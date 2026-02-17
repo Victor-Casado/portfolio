@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Victor Casado — Developer</title>
+    <meta name="description" content="Victor Casado — Software developer portfolio. Projects, skills, and contact.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+    <!-- Nav -->
+    <nav>
+        <div class="nav-inner">
+            <a href="#" class="nav-logo">VC</a>
+            <div class="nav-links">
+                <a href="#about">About</a>
+                <a href="#projects">Projects</a>
+                <a href="#contact">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <p class="hero-greeting">Hi, I'm</p>
+            <h1>Victor Casado</h1>
+            <p class="hero-tagline">Software Developer</p>
+            <div class="hero-cta">
+                <a href="#projects" class="btn btn-primary">View Projects</a>
+                <a href="#contact" class="btn btn-outline">Get in Touch</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="about">
+        <div class="container">
+            <h2>About Me</h2>
+            <div class="about-content">
+                <p>I'm a software developer with a passion for building interactive applications and exploring new technologies. I enjoy working across the full stack — from crafting clean front-end interfaces to architecting robust back-end systems.</p>
+                <p>When I'm not coding, you can find me collaborating on team projects, experimenting with game development, or diving into data-driven tools. I believe in writing clean, purposeful code that solves real problems.</p>
+                <div class="skills">
+                    <span class="skill-tag">JavaScript</span>
+                    <span class="skill-tag">Node.js</span>
+                    <span class="skill-tag">Python</span>
+                    <span class="skill-tag">HTML/CSS</span>
+                    <span class="skill-tag">SQL</span>
+                    <span class="skill-tag">WebSockets</span>
+                    <span class="skill-tag">Express</span>
+                    <span class="skill-tag">Git</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" class="projects">
+        <div class="container">
+            <h2>Projects</h2>
+            <div class="projects-grid">
+
+                <!-- DevoRoyale -->
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3>DevoRoyale</h3>
+                        <span class="project-badge">Multiplayer Game</span>
+                    </div>
+                    <p>A 2D online multiplayer battle royale built with PixiJS and WebSockets. Players loot chests for weapons of varying rarities, battle opponents in real time, and fight to be the last one standing.</p>
+                    <div class="project-tech">
+                        <span>Node.js</span>
+                        <span>Express</span>
+                        <span>PixiJS</span>
+                        <span>WebSockets</span>
+                        <span>SQLite</span>
+                    </div>
+                    <div class="project-links">
+                        <a href="/devo" class="btn btn-small btn-primary">Play Game →</a>
+                        <a href="https://github.com/Victor-Casado/ChimiChangas__victorc353_chongtianm_danielp461_willn2" class="btn btn-small btn-outline" target="_blank" rel="noopener">GitHub</a>
+                    </div>
+                </div>
+
+                <!-- TOTP 2FA -->
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3>TOTP 2FA Demo</h3>
+                        <span class="project-badge">Security</span>
+                    </div>
+                    <p>A TOTP (Time-based One-Time Password) client/server implementation featuring a custom HMAC-SHA1 function written in C. Generates QR codes for authenticator apps and verifies time-based codes in real time.</p>
+                    <div class="project-tech">
+                        <span>Python</span>
+                        <span>Flask</span>
+                        <span>C</span>
+                        <span>OpenSSL</span>
+                        <span>HMAC-SHA1</span>
+                    </div>
+                    <div class="project-links">
+                        <a href="/2fa" class="btn btn-small btn-primary">Try Demo →</a>
+                        <a href="https://github.com/Victor-Casado/finalproject-10-casado-victor-chen-david" class="btn btn-small btn-outline" target="_blank" rel="noopener">GitHub</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2>Get in Touch</h2>
+            <p>Interested in working together or just want to say hello? Feel free to reach out.</p>
+            <div class="contact-links">
+                <a href="https://github.com/Victor-Casado" target="_blank" rel="noopener" class="btn btn-primary">GitHub</a>
+                <a href="mailto:victor@victorcasado.me" class="btn btn-outline">Email Me</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Victor Casado</p>
+        </div>
+    </footer>
+
+</body>
+</html>
