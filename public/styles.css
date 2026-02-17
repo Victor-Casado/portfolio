@@ -1,5 +1,7 @@
 /* ===== Reset & Base ===== */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -30,7 +32,7 @@ body {
 }
 
 .container {
-    max-width: 800px;
+    max-width: 1000px;
     margin: 0 auto;
     padding: 0 24px;
 }
@@ -51,57 +53,9 @@ a:hover {
     color: var(--accent-hover);
 }
 
-/* ===== Nav ===== */
-nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    background: rgba(15, 15, 15, 0.85);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-}
-
-.nav-inner {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 16px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.nav-logo {
-    font-weight: 700;
-    font-size: 1.2rem;
-    color: var(--text);
-    letter-spacing: -0.02em;
-}
-
-.nav-logo:hover {
-    color: var(--accent);
-}
-
-.nav-links {
-    display: flex;
-    gap: 28px;
-}
-
-.nav-links a {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    font-weight: 500;
-    transition: color 0.2s;
-}
-
-.nav-links a:hover {
-    color: var(--text);
-}
-
 /* ===== Hero ===== */
 .hero {
-    padding: 160px 0 100px;
+    padding: 60px 0 80px;
 }
 
 .hero-greeting {
@@ -122,18 +76,21 @@ nav {
 .hero-tagline {
     font-size: 1.2rem;
     color: var(--text-muted);
-    margin-bottom: 36px;
+    margin-bottom: 6px;
 }
 
-.hero-cta {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
+.hero-sub {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 36px;
+    opacity: 0.7;
 }
 
 /* ===== Buttons ===== */
 .btn {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 12px 24px;
     border-radius: 8px;
     font-size: 0.9rem;
@@ -141,6 +98,7 @@ nav {
     transition: background 0.2s, color 0.2s, border-color 0.2s;
     cursor: pointer;
     text-align: center;
+    gap: 8px;
 }
 
 .btn-primary {
@@ -189,6 +147,29 @@ nav {
     margin-top: 24px;
 }
 
+.hero-about {
+    margin-top: 40px;
+}
+
+.hero-about p {
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    font-size: 1rem;
+    line-height: 1.7;
+    /* max-width removed to allow full container width */
+}
+
+.skills-section {
+    margin-top: 28px;
+}
+
+.skills-section h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
 .skill-tag {
     background: var(--bg-card);
     color: var(--text-muted);
@@ -197,6 +178,110 @@ nav {
     font-size: 0.82rem;
     font-weight: 500;
     border: 1px solid var(--border);
+    transition: border-color 0.2s;
+}
+
+.skill-tag:hover {
+    border-color: #444;
+}
+
+/* ===== Languages ===== */
+.languages {
+    margin-top: 28px;
+}
+
+.languages h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+.lang-tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    margin-right: 6px;
+    margin-bottom: 6px;
+    transition: border-color 0.2s;
+}
+
+.lang-tag:hover {
+    border-color: #444;
+}
+
+.lang-tag small {
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 600;
+    opacity: 0.8;
+}
+
+/* ===== Timeline (Education & Experience) ===== */
+.education,
+.experience {
+    padding: 80px 0;
+    border-top: 1px solid var(--border);
+}
+
+.timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.timeline-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: border-color 0.2s;
+}
+
+.timeline-item:hover {
+    border-color: #444;
+}
+
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.timeline-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.timeline-date {
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.timeline-item>p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.timeline-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
 }
 
 /* ===== Projects ===== */
@@ -237,16 +322,7 @@ nav {
     letter-spacing: -0.01em;
 }
 
-.project-badge {
-    background: rgba(109, 154, 255, 0.12);
-    color: var(--accent);
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 20px;
-}
-
-.project-card > p {
+.project-card>p {
     color: var(--text-muted);
     font-size: 0.95rem;
     line-height: 1.6;
@@ -256,23 +332,18 @@ nav {
 .project-tech {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     margin-bottom: 20px;
-}
-
-.project-tech span {
-    background: var(--bg);
-    color: var(--text-muted);
-    padding: 4px 10px;
-    border-radius: 4px;
-    font-size: 0.78rem;
-    font-weight: 500;
 }
 
 .project-links {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+}
+
+.projects-more {
+    margin-top: 32px;
 }
 
 /* ===== Contact ===== */
@@ -295,6 +366,11 @@ nav {
     flex-wrap: wrap;
 }
 
+.contact-icon {
+    width: 18px;
+    height: 18px;
+}
+
 /* ===== Footer ===== */
 footer {
     border-top: 1px solid var(--border);
@@ -305,6 +381,10 @@ footer {
 footer p {
     color: var(--text-muted);
     font-size: 0.82rem;
+}
+
+.back-to-top {
+    margin-bottom: 16px;
 }
 
 /* ===== Responsive ===== */
@@ -321,15 +401,16 @@ footer p {
         font-size: 1.5rem;
     }
 
-    .nav-links {
-        gap: 18px;
-    }
-
-    .nav-links a {
-        font-size: 0.82rem;
-    }
-
     .project-card {
         padding: 20px;
+    }
+
+    .timeline-item {
+        padding: 18px;
+    }
+
+    .timeline-header {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }
