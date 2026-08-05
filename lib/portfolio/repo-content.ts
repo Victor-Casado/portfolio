@@ -1,3 +1,4 @@
+import "server-only";
 import portfolioFile from "@/content/portfolio.json";
 import { PortfolioSourceSchema, type PortfolioSource } from "./schema";
 

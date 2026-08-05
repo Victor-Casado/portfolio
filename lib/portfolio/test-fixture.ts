@@ -43,7 +43,7 @@ export const testPortfolio: PortfolioDocument = {
       solution: "Test full-stack product solution.",
       architecture: "Test product architecture.",
       outcomes: ["Test product outcome"],
-      tech: ["Next.js", "Test Database"],
+      tech: ["Next.js", "Test Storage"],
       year: "2000",
       featured: true,
       visibility: "case-study",
