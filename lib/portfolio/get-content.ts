@@ -1,8 +1,7 @@
-import { createDatabase } from "@/lib/db/client";
 import type { PortfolioContent } from "./content";
-import { demoPortfolio } from "./demo-content";
+import { emptyPortfolio } from "./empty-content";
 import { MemoryPortfolioContent } from "./memory-content";
-import { PostgresPortfolioContent } from "./postgres-content";
+import { testPortfolio } from "./test-fixture";
 
 declare global {
   var portfolioContent: PortfolioContent | undefined;
@@ -11,20 +10,9 @@ declare global {
 export function getPortfolioContent(): PortfolioContent {
   if (globalThis.portfolioContent) return globalThis.portfolioContent;
 
-  if (process.env.DATABASE_URL) {
-    globalThis.portfolioContent = new PostgresPortfolioContent(
-      createDatabase(process.env.DATABASE_URL),
-    );
-    return globalThis.portfolioContent;
-  }
-
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "DATABASE_URL is required in production.",
-    );
-  }
-
-  globalThis.portfolioContent = new MemoryPortfolioContent(demoPortfolio);
+  globalThis.portfolioContent = new MemoryPortfolioContent(
+    process.env.PORTFOLIO_TEST_FIXTURE === "true" ? testPortfolio : emptyPortfolio,
+  );
 
   return globalThis.portfolioContent;
 }

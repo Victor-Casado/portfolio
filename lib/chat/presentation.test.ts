@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { demoPortfolio } from "@/lib/portfolio/demo-content";
+import { testPortfolio } from "@/lib/portfolio/test-fixture";
 import { hydratePresentation } from "./presentation";
 
 describe("ChatPresentation", () => {
   it("hydrates agent-selected project ids from published content", () => {
     const result = hydratePresentation(
-      [{ type: "projectGrid", projectIds: ["decksmith"] }],
-      demoPortfolio,
+      [{ type: "projectGrid", projectIds: ["alpha-ai-system"] }],
+      testPortfolio,
     );
 
     expect(result).toEqual([
       {
         type: "projectGrid",
-        projects: [expect.objectContaining({ id: "decksmith" })],
+        projects: [expect.objectContaining({ id: "alpha-ai-system" })],
       },
     ]);
   });
@@ -20,7 +20,7 @@ describe("ChatPresentation", () => {
   it("drops unknown records instead of allowing invented cards", () => {
     const result = hydratePresentation(
       [{ type: "projectGrid", projectIds: ["invented-project"] }],
-      demoPortfolio,
+      testPortfolio,
     );
 
     expect(result).toEqual([]);

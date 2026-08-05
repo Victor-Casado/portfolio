@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdmin } from "@/lib/auth/admin";
 import { getPortfolioContent } from "@/lib/portfolio/get-content";
-import { PortfolioDocumentSchema } from "@/lib/portfolio/schema";
+import { PortfolioDocumentSchema, PortfolioDraftSchema } from "@/lib/portfolio/schema";
 import { hasValidRequestOrigin } from "@/lib/security/same-origin";
 
 const RequestSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("save"), content: PortfolioDocumentSchema }),
+  z.object({ action: z.literal("save"), content: PortfolioDraftSchema }),
   z.object({ action: z.literal("publish"), content: PortfolioDocumentSchema }),
   z.object({ action: z.literal("restore") }),
 ]);

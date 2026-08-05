@@ -84,6 +84,11 @@ button { color: inherit; }
 .contact-section > p { color: var(--muted); margin: 22px auto 0; }
 .contact-section .hero-actions { justify-content: center; }
 .site-footer { padding-block: 30px; display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.unpublished-portfolio { min-height: 100dvh; padding: 24px; display: grid; place-items: center; }
+.unpublished-portfolio > section { width: min(100%, 620px); padding: 42px; border-radius: 28px; background: var(--surface); box-shadow: var(--raise-shadow-lg); text-align: center; }
+.unpublished-portfolio h1 { margin: 14px 0; font-size: clamp(38px, 7vw, 64px); line-height: 1; letter-spacing: -.05em; }
+.unpublished-portfolio p { margin: 0 auto; max-width: 46ch; color: var(--muted); line-height: 1.6; }
+.unpublished-portfolio .soft-button { margin-top: 26px; }
 
 .case-study { padding-block: 72px 120px; }
 .back-link { color: var(--muted); font-size: 13px; }

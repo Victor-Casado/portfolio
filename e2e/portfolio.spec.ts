@@ -4,17 +4,17 @@ test("the first-class portfolio chat renders grounded interactive cards", async 
   await page.goto("/");
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Victor Casado" }),
+    page.getByRole("heading", { level: 1, name: "Test Portfolio Owner" }),
   ).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Primary navigation" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Systems with evidence behind them." })).toHaveCount(0);
 
-  const chat = page.getByRole("region", { name: "Ask Victor's portfolio" });
+  const chat = page.getByRole("region", { name: "Ask Test Portfolio Owner's portfolio" });
   const initialChatBox = await chat.boundingBox();
   expect(initialChatBox).not.toBeNull();
   await chat.getByRole("button", { name: "Show me the strongest AI systems work" }).click();
   const cards = page.locator(".chat-project-card");
-  await expect(cards.first().getByRole("heading", { name: "Decksmith" })).toBeVisible();
+  await expect(cards.first().getByRole("heading", { name: "Alpha AI System" })).toBeVisible();
   await expect(cards.first()).toContainText("Bounded AI");
 
   await chat.getByRole("button", { name: "Compare these projects" }).last().click();
@@ -28,7 +28,7 @@ test("the first-class portfolio chat renders grounded interactive cards", async 
   expect(messageViewport.scrollHeight).toBeGreaterThan(messageViewport.clientHeight);
   await expect(chat.getByRole("textbox", { name: "Ask about the portfolio" })).toBeVisible();
 
-  await chat.getByRole("button", { name: "Is Victor a fit for an AI engineering internship?" }).click();
+  await chat.getByRole("button", { name: "Is the portfolio owner a fit for an AI engineering role?" }).click();
   const roleFitForm = page.locator(".role-fit-form");
   await expect(roleFitForm).toBeVisible();
   await roleFitForm.getByLabel("Role").selectOption("Software engineering intern");
@@ -38,9 +38,9 @@ test("the first-class portfolio chat renders grounded interactive cards", async 
 });
 
 test("a selected project opens as a complete case study", async ({ page }) => {
-  await page.goto("/work/decksmith");
+  await page.goto("/work/alpha-ai-system");
 
-  await expect(page.getByRole("heading", { level: 1, name: "Decksmith" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Alpha AI System" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "What needed to be true" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Engineering outcomes" })).toBeVisible();
@@ -55,9 +55,9 @@ test("an admin can save a private draft and explicitly publish it", async ({
   page: admin,
 }) => {
   const publicPage = await context.newPage();
-  const updatedHeadline = "I build trustworthy, production-ready AI systems.";
-  const updatedProjectTitle = "Decksmith AI";
-  const resumeUrl = "https://example.com/victor-casado-resume.pdf";
+  const updatedHeadline = "Updated test portfolio headline.";
+  const updatedProjectTitle = "Alpha AI System Updated";
+  const resumeUrl = "https://example.com/resume.pdf";
 
   await admin.goto("/admin");
   await expect(admin).toHaveURL(/\/admin\/login$/);
@@ -79,7 +79,7 @@ test("an admin can save a private draft and explicitly publish it", async ({
   const preview = await context.newPage();
   await preview.goto("/admin/preview");
   await expect(preview.getByText(updatedHeadline, { exact: true })).toBeVisible();
-  const previewChat = preview.getByRole("region", { name: "Ask Victor's portfolio" });
+  const previewChat = preview.getByRole("region", { name: "Ask Test Portfolio Owner's portfolio" });
   await expect(previewChat.getByText("Grounded in saved draft", { exact: true })).toBeVisible();
   await previewChat.getByRole("button", { name: "Show me the strongest AI systems work" }).click();
   const draftProjectCard = preview.locator(".chat-project-card").filter({
@@ -88,12 +88,12 @@ test("an admin can save a private draft and explicitly publish it", async ({
   await expect(draftProjectCard).toBeVisible();
   await expect(draftProjectCard.getByRole("link", { name: "Case study" })).toHaveAttribute(
     "href",
-    "/admin/preview/work/decksmith",
+    "/admin/preview/work/alpha-ai-system",
   );
   await draftProjectCard.getByRole("link", { name: "Case study" }).click();
-  await expect(preview).toHaveURL(/\/admin\/preview\/work\/decksmith$/);
+  await expect(preview).toHaveURL(/\/admin\/preview\/work\/alpha-ai-system$/);
   await expect(preview.getByText("Draft preview", { exact: true })).toBeVisible();
-  await expect(preview.getByRole("link", { name: "Victor Casado, home" })).toHaveAttribute(
+  await expect(preview.getByRole("link", { name: "Test Portfolio Owner, home" })).toHaveAttribute(
     "href",
     "/admin/preview",
   );
@@ -102,16 +102,16 @@ test("an admin can save a private draft and explicitly publish it", async ({
 
   await publicPage.goto("/");
   await expect(
-    publicPage.getByText("I build reliable AI-assisted systems.", { exact: true }),
+    publicPage.getByText("Test portfolio headline.", { exact: true }),
   ).toBeVisible();
-  await expect(publicPage.getByText("Decksmith", { exact: true })).toHaveCount(0);
+  await expect(publicPage.getByText("Alpha AI System", { exact: true })).toHaveCount(0);
   await expect(publicPage.getByRole("link", { name: "Résumé" })).toHaveCount(0);
 
   await admin.getByRole("button", { name: "profile", exact: true }).click();
   admin.once("dialog", (dialog) => void dialog.accept());
   await admin.getByRole("button", { name: "Discard draft and restore published content" }).click();
   await expect(admin.getByLabel("Headline")).toHaveValue(
-    "I build reliable AI-assisted systems.",
+    "Test portfolio headline.",
   );
   await admin.getByLabel("Headline").fill(updatedHeadline);
   await admin.getByLabel("Résumé URL").fill(resumeUrl);
@@ -126,7 +126,7 @@ test("an admin can save a private draft and explicitly publish it", async ({
   await expect(publicPage.getByRole("link", { name: "Résumé" })).toHaveAttribute("href", resumeUrl);
 
   await publicPage
-    .getByRole("region", { name: "Ask Victor's portfolio" })
+    .getByRole("region", { name: "Ask Test Portfolio Owner's portfolio" })
     .getByRole("button", { name: "Show me the strongest AI systems work" })
     .click();
   await expect(
@@ -134,10 +134,10 @@ test("an admin can save a private draft and explicitly publish it", async ({
   ).toBeVisible();
 
   await admin.getByRole("button", { name: "profile", exact: true }).click();
-  await admin.getByLabel("Headline").fill("I build reliable AI-assisted systems.");
+  await admin.getByLabel("Headline").fill("Test portfolio headline.");
   await admin.getByLabel("Résumé URL").fill("");
   await admin.getByRole("button", { name: "projects", exact: true }).click();
-  await admin.getByLabel("Title").fill("Decksmith");
+  await admin.getByLabel("Title").fill("Alpha AI System");
   await admin.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(admin.getByText("Portfolio published.")).toBeVisible();
 
@@ -147,7 +147,7 @@ test("an admin can save a private draft and explicitly publish it", async ({
   await expect(admin).toHaveURL(/\/admin\/login$/);
   await admin.goto("/admin/preview");
   await expect(admin).toHaveURL(/\/admin\/login$/);
-  await admin.goto("/admin/preview/work/decksmith");
+  await admin.goto("/admin/preview/work/alpha-ai-system");
   await expect(admin).toHaveURL(/\/admin\/login$/);
   const unauthorized = await admin.request.post("/api/admin/content", {
     data: { action: "restore" },

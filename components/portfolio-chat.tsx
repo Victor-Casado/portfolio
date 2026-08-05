@@ -27,7 +27,7 @@ function caseStudyHref(basePath: string, slug: string) {
   return `${basePath.replace(/\/$/, "")}/${slug}`;
 }
 
-function ChatBlock({ block, onPrompt, caseStudyBasePath }: { block: HydratedPresentation; onPrompt: (prompt: string) => void; caseStudyBasePath: string }) {
+function ChatBlock({ block, onPrompt, caseStudyBasePath, ownerName }: { block: HydratedPresentation; onPrompt: (prompt: string) => void; caseStudyBasePath: string; ownerName: string }) {
   switch (block.type) {
     case "projectGrid":
       return <div className="chat-project-grid">{block.projects.map((project) => (
@@ -53,22 +53,22 @@ function ChatBlock({ block, onPrompt, caseStudyBasePath }: { block: HydratedPres
       return <article className="chat-detail-card"><span>{block.profile.location}</span><h4>{block.profile.name}</h4><p>{block.profile.intro}</p></article>;
     case "contactActions":
       return <div className="chat-contact-actions">
-        <a href={`mailto:${block.profile.email}`}>Email Victor <ArrowUpRight /></a>
+        <a href={`mailto:${block.profile.email}`}>Email {block.profile.name} <ArrowUpRight /></a>
         <a href={block.profile.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a>
         <a href={block.profile.githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
       </div>;
     case "roleFitForm":
-      return <RoleFitForm onSubmit={onPrompt} />;
+      return <RoleFitForm ownerName={ownerName} onSubmit={onPrompt} />;
   }
 }
 
-function RoleFitForm({ onSubmit }: { onSubmit: (prompt: string) => void }) {
+function RoleFitForm({ ownerName, onSubmit }: { ownerName: string; onSubmit: (prompt: string) => void }) {
   const [role, setRole] = useState("AI engineer");
   const [priority, setPriority] = useState("reliable AI systems");
   const id = useId();
   const roleId = `${id}-role`;
   const priorityId = `${id}-priority`;
-  return <form className="role-fit-form" onSubmit={(event) => { event.preventDefault(); onSubmit(`Assess Victor's fit for a ${role} role focused on ${priority}. Show supporting projects.`); }}>
+  return <form className="role-fit-form" onSubmit={(event) => { event.preventDefault(); onSubmit(`Assess ${ownerName}'s fit for a ${role} role focused on ${priority}. Show supporting projects.`); }}>
     <div><label htmlFor={roleId}>Role</label><select id={roleId} value={role} onChange={(event) => setRole(event.target.value)}><option>AI engineer</option><option>Full-stack engineer</option><option>Backend engineer</option><option>Software engineering intern</option></select></div>
     <div><label htmlFor={priorityId}>Priority</label><select id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)}><option>reliable AI systems</option><option>production product work</option><option>data and backend systems</option><option>low-level engineering</option></select></div>
     <button type="submit">Assess role fit <ArrowRight /></button>
@@ -76,6 +76,7 @@ function RoleFitForm({ onSubmit }: { onSubmit: (prompt: string) => void }) {
 }
 
 type PortfolioChatProps = {
+  ownerName: string;
   welcome: string;
   prompts: string[];
   endpoint?: string;
@@ -84,6 +85,7 @@ type PortfolioChatProps = {
 };
 
 export function PortfolioChat({
+  ownerName,
   welcome,
   prompts,
   endpoint = "/api/chat",
@@ -134,8 +136,8 @@ export function PortfolioChat({
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
         role: "assistant",
-        content: "I couldn’t reach the portfolio guide. Try another question or contact Victor directly.",
-        suggestions: ["Show me portfolio projects", "How can I contact Victor?"],
+        content: `I couldn’t reach the portfolio guide. Try another question or contact ${ownerName} directly.`,
+        suggestions: ["Show me portfolio projects", `How can I contact ${ownerName}?`],
       }]);
     } finally {
       setLoading(false);
@@ -148,7 +150,7 @@ export function PortfolioChat({
         <div>
           <span className="chat-agent-mark"><Message /></span>
           <div>
-            <h2 id="chat-title">Ask Victor&apos;s portfolio</h2>
+            <h2 id="chat-title">Ask {ownerName}&apos;s portfolio</h2>
             <p><span className="status-dot" /> {statusLabel}</p>
           </div>
         </div>
@@ -157,7 +159,7 @@ export function PortfolioChat({
         {messages.map((entry) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
-            {entry.blocks?.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onPrompt={sendMessage} caseStudyBasePath={caseStudyBasePath} />)}
+            {entry.blocks?.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onPrompt={sendMessage} caseStudyBasePath={caseStudyBasePath} ownerName={ownerName} />)}
             {entry.suggestions && (
               <div className="chat-suggestions" aria-label="Suggested questions">
                 {entry.suggestions.map((suggestion) => (

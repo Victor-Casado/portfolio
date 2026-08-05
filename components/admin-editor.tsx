@@ -10,21 +10,21 @@ type Tab = "profile" | "projects" | "chat";
 const emptyProject = (): Project => ({
   id: `project-${Date.now()}`,
   slug: `project-${Date.now()}`,
-  title: "New project",
-  kicker: "Project focus",
-  summary: "What this project demonstrates.",
-  problem: "The problem this project solves.",
-  solution: "The approach and implementation.",
-  architecture: "The important architecture and engineering decisions.",
-  outcomes: ["Outcome or evidence"],
-  tech: ["TypeScript"],
-  year: String(new Date().getFullYear()),
+  title: "",
+  kicker: "",
+  summary: "",
+  problem: "",
+  solution: "",
+  architecture: "",
+  outcomes: [],
+  tech: [],
+  year: "",
   featured: false,
   visibility: "case-study",
   repoUrl: "",
   liveUrl: "",
   imageUrl: "",
-  accent: "#9cffc8",
+  accent: "#8d5838",
 });
 
 function TextField({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
@@ -35,7 +35,7 @@ function TextArea({ label, value, onChange, rows = 4 }: { label: string; value: 
   return <label className="admin-field"><span>{label}</span><textarea rows={rows} value={value} onChange={(event) => onChange(event.target.value)} /></label>;
 }
 
-export function AdminEditor({ initialDraft, initialPublished, databaseConnected }: { initialDraft: PortfolioDocument; initialPublished: PortfolioDocument; databaseConnected: boolean }) {
+export function AdminEditor({ initialDraft, initialPublished }: { initialDraft: PortfolioDocument; initialPublished: PortfolioDocument }) {
   const [draft, setDraft] = useState(initialDraft);
   const [savedDraft, setSavedDraft] = useState(initialDraft);
   const [published, setPublished] = useState(initialPublished);
@@ -72,9 +72,9 @@ export function AdminEditor({ initialDraft, initialPublished, databaseConnected 
 
   return <main className="admin-shell">
     <aside className="admin-sidebar">
-      <Link className="brand" href="/"><span className="brand-mark">VC</span><span>Portfolio CMS</span></Link>
+      <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" /><span>Portfolio CMS</span></Link>
       <nav aria-label="Admin sections">{(["profile", "projects", "chat"] as Tab[]).map((item) => <button className={tab === item ? "active" : ""} onClick={() => setTab(item)} key={item}>{item}</button>)}</nav>
-      <div className="admin-sidebar-footer"><span className={databaseConnected ? "connected" : "local"}><Database /> {databaseConnected ? "Postgres connected" : "Local memory mode"}</span><form method="post" action="/api/admin/logout"><button type="submit">Sign out</button></form></div>
+      <div className="admin-sidebar-footer"><span className="local"><Database /> Storage not configured · resets on restart</span><form method="post" action="/api/admin/logout"><button type="submit">Sign out</button></form></div>
     </aside>
     <section className="admin-workspace">
       <header><div><span className="eyebrow">Content workspace</span><h1>{tab === "profile" ? "Profile and links" : tab === "projects" ? "Case studies" : "Chat guidance"}</h1></div><div className="admin-actions"><span>{status}{dirty ? " · unsaved changes" : ""}</span><a href="/admin/preview" target="_blank">Preview <ArrowUpRight /></a><button disabled={busy} onClick={() => void mutate("save")}>Save draft</button><button className="publish" disabled={busy} onClick={() => void mutate("publish")}><Spark /> Publish</button></div></header>
@@ -107,7 +107,7 @@ export function AdminEditor({ initialDraft, initialPublished, databaseConnected 
         </div>}
         {tab === "chat" && <div className="admin-form-grid"><TextArea label="Welcome message" value={draft.chat.welcome} onChange={(value) => setDraft((current) => ({ ...current, chat: { ...current.chat, welcome: value } }))} /><TextArea label="Suggested prompts (one per line)" value={draft.chat.prompts.join("\n")} onChange={(value) => setDraft((current) => ({ ...current, chat: { ...current.chat, prompts: value.split("\n").map((item) => item.trim()).filter(Boolean) } }))} /><div className="admin-info"><Shield /><div><strong>Safe presentation</strong><p>The model may select published IDs and predefined cards, but cannot create links, HTML, projects, or form fields.</p></div></div></div>}
       </div>
-      <footer><button disabled={busy} onClick={() => void mutate("restore")}>Discard draft and restore published content</button><span>Published headline: {published.profile.headline}</span></footer>
+      <footer><button disabled={busy} onClick={() => void mutate("restore")}>Discard draft and restore published content</button><span>{published.profile.headline ? `Published headline: ${published.profile.headline}` : "Nothing published"}</span></footer>
     </section>
   </main>;
 }

@@ -66,6 +66,45 @@ export const PortfolioDocumentSchema = z.object({
   unique(document.projects.map((project) => project.slug), ["projects"], "Project slugs");
 });
 
+const DraftUrlSchema = z.string().refine(
+  (value) => value === "" || (URL.canParse(value) && ["http:", "https:"].includes(new URL(value).protocol)),
+  "URL must be empty or use HTTP or HTTPS",
+);
+
+export const PortfolioDraftSchema = PortfolioDocumentSchema.safeExtend({
+  profile: ProfileSchema.extend({
+    name: z.string(),
+    headline: z.string(),
+    roleLine: z.string(),
+    intro: z.string(),
+    location: z.string(),
+    availability: z.string(),
+    email: z.string().refine((value) => value === "" || z.string().email().safeParse(value).success, "Email must be empty or valid"),
+    githubUrl: DraftUrlSchema,
+    linkedinUrl: DraftUrlSchema,
+    resumeUrl: DraftUrlSchema,
+  }),
+  projects: z.array(ProjectSchema.extend({
+    title: z.string(),
+    kicker: z.string(),
+    summary: z.string(),
+    problem: z.string(),
+    solution: z.string(),
+    architecture: z.string(),
+    outcomes: z.array(z.string()),
+    tech: z.array(z.string()),
+    year: z.string(),
+  })),
+  chat: z.object({
+    welcome: z.string(),
+    prompts: z.array(z.string()),
+  }),
+});
+
+export function isPublishablePortfolio(content: PortfolioDocument) {
+  return PortfolioDocumentSchema.safeParse(content).success;
+}
+
 export type Profile = z.infer<typeof ProfileSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
 export type PortfolioDocument = z.infer<typeof PortfolioDocumentSchema>;

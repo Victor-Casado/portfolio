@@ -31,6 +31,7 @@ export function PortfolioHome({
             <p className="hero-role">{portfolio.profile.roleLine}</p>
           </div>
           <PortfolioChat
+            ownerName={portfolio.profile.name}
             welcome={portfolio.chat.welcome}
             prompts={portfolio.chat.prompts}
             endpoint={draftPreview ? "/api/admin/preview-chat" : undefined}
@@ -44,9 +45,9 @@ export function PortfolioHome({
         <section className="contact-section" id="contact" aria-labelledby="contact-title">
           <span className="soft-label">Contact</span>
           <h2 id="contact-title">Have a hard systems problem?</h2>
-          <p>Ask the portfolio agent about relevant work, or reach Victor directly.</p>
+          <p>Ask the portfolio agent about relevant work, or reach {portfolio.profile.name} directly.</p>
           <div className="hero-actions">
-            <a className="soft-button primary" href={`mailto:${portfolio.profile.email}`}>Email Victor</a>
+            <a className="soft-button primary" href={`mailto:${portfolio.profile.email}`}>Email {portfolio.profile.name}</a>
             <a className="soft-button" href={portfolio.profile.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a>
             <a className="soft-button" href={portfolio.profile.githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
           </div>

@@ -8,5 +8,5 @@ export default async function AdminPage() {
   await requireAdmin();
   const content = getPortfolioContent();
   const [draft, published] = await Promise.all([content.readDraft(), content.readPublished()]);
-  return <AdminEditor initialDraft={draft} initialPublished={published} databaseConnected={Boolean(process.env.DATABASE_URL)} />;
+  return <AdminEditor initialDraft={draft} initialPublished={published} />;
 }

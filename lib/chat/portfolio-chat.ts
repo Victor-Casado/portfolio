@@ -252,26 +252,28 @@ function fallbackResponse(
   contentScope: ChatContentScope,
 ): ChatResponse {
   const lower = message.toLowerCase();
+  const ownerName = portfolio.profile.name;
+  const ownerNameLower = ownerName.toLowerCase();
   const sourceLabel = contentScope === "draft" ? "saved draft" : "published work";
   const relevantWorkLabel = contentScope === "draft" ? "work in the saved draft" : "published work";
   if (/contact|email|linkedin|reach/.test(lower)) {
     return {
       message: `The fastest way to reach ${portfolio.profile.name} is by email or LinkedIn.`,
       blocks: hydratePresentation([{ type: "contactActions" }], portfolio),
-      suggestions: ["Show me the strongest AI project", "What is Victor building?"],
+      suggestions: ["Show me the strongest AI project", `What is ${ownerName} building?`],
       source: "fallback",
     };
   }
 
-  const isSubmittedRoleAssessment = lower.startsWith("assess victor's fit for ");
+  const isSubmittedRoleAssessment = lower.startsWith(`assess ${ownerNameLower}'s fit for `);
   if (
     !isSubmittedRoleAssessment &&
     /\b(role fit|fit for|hiring|hire|internship|candidate|recruit)\b/.test(lower)
   ) {
     return {
-      message: `Choose the role and engineering priority you want to evaluate against Victor's ${sourceLabel}.`,
+      message: `Choose the role and engineering priority you want to evaluate against ${ownerName}'s ${sourceLabel}.`,
       blocks: hydratePresentation([{ type: "roleFitForm" }], portfolio),
-      suggestions: ["Show me the strongest AI systems work", "How can I contact Victor?"],
+      suggestions: ["Show me the strongest AI systems work", `How can I contact ${ownerName}?`],
       source: "fallback",
     };
   }
@@ -290,7 +292,7 @@ function fallbackResponse(
           [{ type: "projectComparison", projectIds }],
           portfolio,
         ),
-        suggestions: ["Tell me more about the first project", "How can I contact Victor?"],
+        suggestions: ["Tell me more about the first project", `How can I contact ${ownerName}?`],
         source: "fallback",
       };
     }
@@ -309,7 +311,7 @@ function fallbackResponse(
   };
 }
 
-function groundedMessage(blocks: HydratedPresentation[], contentScope: ChatContentScope) {
+function groundedMessage(blocks: HydratedPresentation[], contentScope: ChatContentScope, ownerName: string) {
   const sourceLabel = contentScope === "draft" ? "saved draft" : "published portfolio";
   const projectNames = blocks.flatMap((block) => {
     if (block.type === "projectGrid" || block.type === "projectComparison") {
@@ -321,12 +323,12 @@ function groundedMessage(blocks: HydratedPresentation[], contentScope: ChatConte
     return `I pulled the most relevant evidence from the ${sourceLabel}: ${[...new Set(projectNames)].join(", ")}.`;
   }
   if (blocks.some((block) => block.type === "contactActions")) {
-    return `Here are Victor’s ${contentScope === "draft" ? "draft" : "published"} contact options.`;
+    return `Here are ${ownerName}'s ${contentScope === "draft" ? "draft" : "published"} contact options.`;
   }
   if (blocks.some((block) => block.type === "roleFitForm")) {
     return `Choose a role and priority to assess fit against ${contentScope === "draft" ? "the saved draft" : "published work"}.`;
   }
-  return `I can help you explore Victor’s ${contentScope === "draft" ? "draft" : "published"} projects and contact information.`;
+  return `I can help you explore ${ownerName}'s ${contentScope === "draft" ? "draft" : "published"} projects and contact information.`;
 }
 
 export class PortfolioChatEngine {
@@ -393,12 +395,12 @@ export class PortfolioChatEngine {
         portfolio,
       );
       return {
-        message: groundedMessage(blocks, contentScope),
+        message: groundedMessage(blocks, contentScope, portfolio.profile.name),
         blocks,
         suggestions: [
           "Show me the strongest AI systems work",
           "Compare the featured projects",
-          "How can I contact Victor?",
+          `How can I contact ${portfolio.profile.name}?`,
         ],
         source: "openrouter",
       };

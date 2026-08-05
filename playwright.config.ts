@@ -28,6 +28,7 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       OPENROUTER_API_KEY: "",
+      PORTFOLIO_TEST_FIXTURE: "true",
       NEXT_PUBLIC_SITE_URL: "http://localhost:3100",
       ADMIN_PASSWORD: "portfolio-test-password",
       SESSION_SECRET: "portfolio-test-session-secret-with-32-characters",

@@ -3,6 +3,7 @@ import { isAdmin } from "@/lib/auth/admin";
 import { PortfolioChatEngine } from "@/lib/chat/portfolio-chat";
 import { ChatRequestSchema, createPortfolioModelAdapter } from "@/lib/chat/server";
 import { getPortfolioContent } from "@/lib/portfolio/get-content";
+import { isPublishablePortfolio } from "@/lib/portfolio/schema";
 import { hasValidRequestOrigin } from "@/lib/security/same-origin";
 
 export const runtime = "nodejs";
@@ -21,6 +22,9 @@ export async function POST(request: Request) {
   }
 
   const portfolio = await getPortfolioContent().readDraft();
+  if (!isPublishablePortfolio(portfolio)) {
+    return NextResponse.json({ error: "Draft is incomplete" }, { status: 409 });
+  }
   const chat = new PortfolioChatEngine(createPortfolioModelAdapter());
   return NextResponse.json(await chat.respond(parsed.data, portfolio, "draft"));
 }

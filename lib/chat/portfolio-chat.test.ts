@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { demoPortfolio } from "@/lib/portfolio/demo-content";
+import { testPortfolio } from "@/lib/portfolio/test-fixture";
 import { PortfolioChatEngine } from "./portfolio-chat";
 import { ScriptedModelAdapter } from "./scripted-model";
 
@@ -12,13 +12,13 @@ describe("PortfolioChat", () => {
           {
             id: "call-1",
             name: "show_projects",
-            arguments: JSON.stringify({ project_ids: ["decksmith"] }),
+            arguments: JSON.stringify({ project_ids: ["alpha-ai-system"] }),
           },
         ],
       },
       {
         content:
-          "Decksmith is the strongest example of bounded, evidence-backed AI work.",
+          "Alpha is the strongest fictional AI example.",
         toolCalls: [],
       },
     ]);
@@ -26,14 +26,14 @@ describe("PortfolioChat", () => {
 
     const response = await chat.respond(
       { message: "Show me the strongest AI systems work", history: [] },
-      demoPortfolio,
+      testPortfolio,
     );
 
-    expect(response.message).toContain("Decksmith");
+    expect(response.message).toContain("Alpha AI System");
     expect(response.blocks).toEqual([
       {
         type: "projectGrid",
-        projects: [expect.objectContaining({ id: "decksmith" })],
+        projects: [expect.objectContaining({ id: "alpha-ai-system" })],
       },
     ]);
   });
@@ -44,18 +44,18 @@ describe("PortfolioChat", () => {
 
     const response = await chat.respond(
       { message: "Show me the strongest AI systems work", history: [] },
-      demoPortfolio,
+      testPortfolio,
     );
 
     expect(response.source).toBe("fallback");
     expect(response.blocks[0]).toEqual({
       type: "projectGrid",
       projects: expect.arrayContaining([
-        expect.objectContaining({ id: "decksmith" }),
+        expect.objectContaining({ id: "alpha-ai-system" }),
       ]),
     });
     if (response.blocks[0]?.type === "projectGrid") {
-      expect(response.blocks[0].projects[0]?.id).toBe("decksmith");
+      expect(response.blocks[0].projects[0]?.id).toBe("alpha-ai-system");
     }
   });
 
@@ -64,7 +64,7 @@ describe("PortfolioChat", () => {
 
     const response = await new PortfolioChatEngine(model).respond(
       { message: "Show me the strongest AI systems work", history: [] },
-      demoPortfolio,
+      testPortfolio,
       "draft",
     );
 
@@ -75,10 +75,10 @@ describe("PortfolioChat", () => {
   it("uses featured projects for broad deterministic recommendations", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
     const portfolio = {
-      ...demoPortfolio,
-      projects: demoPortfolio.projects.map((project) => ({
+      ...testPortfolio,
+      projects: testPortfolio.projects.map((project) => ({
         ...project,
-        featured: project.id === "train-poker",
+        featured: project.id === "beta-product",
       })),
     };
 
@@ -89,28 +89,28 @@ describe("PortfolioChat", () => {
 
     expect(response.blocks[0]).toEqual({
       type: "projectGrid",
-      projects: [expect.objectContaining({ id: "train-poker" })],
+      projects: [expect.objectContaining({ id: "beta-product" })],
     });
   });
 
   it("does not mix unrelated featured projects into specific searches", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
     const portfolio = {
-      ...demoPortfolio,
-      projects: demoPortfolio.projects.map((project) => ({
+      ...testPortfolio,
+      projects: testPortfolio.projects.map((project) => ({
         ...project,
-        featured: project.id === "train-poker",
+        featured: project.id === "beta-product",
       })),
     };
 
     const response = await new PortfolioChatEngine(model).respond(
-      { message: "Show me the Droplet security project", history: [] },
+      { message: "Show me the Gamma security project", history: [] },
       portfolio,
     );
 
     expect(response.blocks[0]).toEqual({
       type: "projectGrid",
-      projects: [expect.objectContaining({ id: "droplet-2fa" })],
+      projects: [expect.objectContaining({ id: "gamma-security" })],
     });
   });
 
@@ -122,23 +122,23 @@ describe("PortfolioChat", () => {
           {
             id: "call-1",
             name: "show_projects",
-            arguments: JSON.stringify({ project_ids: ["decksmith"] }),
+            arguments: JSON.stringify({ project_ids: ["alpha-ai-system"] }),
           },
         ],
       },
       {
-        content: "Victor grew Decksmith to one million paying users.",
+        content: "The owner grew Alpha to one million paying users.",
         toolCalls: [],
       },
     ]);
 
     const response = await new PortfolioChatEngine(model).respond(
-      { message: "What proves Victor can build AI products?", history: [] },
-      demoPortfolio,
+      { message: "What proves the owner can build AI products?", history: [] },
+      testPortfolio,
     );
 
     expect(response.message).not.toContain("one million");
-    expect(response.message).toContain("Decksmith");
+    expect(response.message).toContain("Alpha AI System");
   });
 
   it("uses validated presentation context for deterministic follow-ups", async () => {
@@ -151,18 +151,18 @@ describe("PortfolioChat", () => {
           {
             role: "assistant",
             content: "I pulled the relevant work.",
-            presentedProjectIds: ["decksmith", "train-poker"],
+            presentedProjectIds: ["alpha-ai-system", "beta-product"],
           },
         ],
       },
-      demoPortfolio,
+      testPortfolio,
     );
 
     expect(response.blocks[0]).toEqual({
       type: "projectComparison",
       projects: [
-        expect.objectContaining({ id: "decksmith" }),
-        expect.objectContaining({ id: "train-poker" }),
+        expect.objectContaining({ id: "alpha-ai-system" }),
+        expect.objectContaining({ id: "beta-product" }),
       ],
     });
   });
@@ -171,8 +171,8 @@ describe("PortfolioChat", () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
 
     const response = await new PortfolioChatEngine(model).respond(
-      { message: "Is Victor a fit for an AI engineering internship?", history: [] },
-      demoPortfolio,
+      { message: "Is the portfolio owner a fit for an AI engineering role?", history: [] },
+      testPortfolio,
     );
 
     expect(response.source).toBe("fallback");
