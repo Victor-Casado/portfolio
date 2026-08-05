@@ -1,19 +1,163 @@
 {
   "profile": {
-    "name": "",
-    "headline": "",
-    "roleLine": "",
-    "intro": "",
-    "location": "",
-    "availability": "",
+    "name": "Victor Casado",
+    "headline": "Building practical systems from first principles.",
+    "roleLine": "University of Maryland student · Software project builder",
+    "intro": "Victor Casado is a New York–based University of Maryland student whose LinkedIn project portfolio spans AI modeling, numerical optimization, computer graphics, authentication, multiplayer systems, and robotics.",
+    "location": "New York, New York, United States",
+    "availability": "Current at Saaf Finance and studying at the University of Maryland",
     "email": "",
     "githubUrl": "",
-    "linkedinUrl": "",
+    "linkedinUrl": "https://www.linkedin.com/in/victorthecasado/",
     "resumeUrl": ""
   },
-  "projects": [],
+  "projects": [
+    {
+      "id": "teslatweet-analyzer",
+      "slug": "teslatweet-analyzer",
+      "title": "TeslaTweet Analyzer",
+      "kicker": "AI-assisted market analysis",
+      "summary": "A team-built data visualization application exploring potential correlations between Elon Musk’s tweets and Tesla’s stock performance with an AI model.",
+      "problem": "The project explored whether tweet activity and stock-market behavior showed useful correlations that could be analyzed and visualized.",
+      "solution": "The team collected tweet and market datasets, connected a backend for querying processed data, built a visualization interface, and used an AI model to analyze predicted effects on stock price.",
+      "architecture": "LinkedIn describes stored tweet and stock datasets, backend integration for querying and delivering processed data, a visualization frontend, and an AI analysis model.",
+      "outcomes": [
+        "Built as part of a four-person team",
+        "Combined stored datasets, backend delivery, visualization, and AI analysis",
+        "Produced a model-driven view of potential tweet and market relationships"
+      ],
+      "tech": ["AI modeling", "Data visualization", "Backend integration", "Dataset processing"],
+      "year": "",
+      "featured": true,
+      "visibility": "case-study",
+      "repoUrl": "",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#8d5838"
+    },
+    {
+      "id": "gradient-descent-plane-visualizer",
+      "slug": "gradient-descent-plane-visualizer",
+      "title": "Best-Fitting Plane with Gradient Descent Visualizer",
+      "kicker": "Optimization made interactive",
+      "summary": "An interactive Python tool that fits a plane to 3D points with gradient descent and animates the optimization process.",
+      "problem": "The project needed to minimize squared distances between a set of 3D points and a fitted plane while reducing the risk of settling in a local minimum.",
+      "solution": "It applies gradient descent with multiple random restarts and lets users generate points, enter custom coordinates, or use suggested datasets.",
+      "architecture": "A Python optimization loop calculates the plane while a Matplotlib 3D animation shows how the plane evolves across gradient-descent iterations.",
+      "outcomes": [
+        "Implemented best-fitting-plane optimization for 3D point sets",
+        "Added multiple random restarts to avoid local minima",
+        "Built interactive inputs and an animated 3D visualization"
+      ],
+      "tech": ["Python", "Matplotlib", "Gradient descent", "Linear algebra"],
+      "year": "",
+      "featured": true,
+      "visibility": "case-study",
+      "repoUrl": "",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#5e6a49"
+    },
+    {
+      "id": "rfc6238-two-factor-authentication",
+      "slug": "rfc6238-two-factor-authentication",
+      "title": "Two-Factor Authentication Server and Client",
+      "kicker": "Standards-compatible authentication",
+      "summary": "A working RFC 6238-compatible server and client for generating and validating time-based one-time passwords.",
+      "problem": "The project set out to build a complete two-factor authentication flow compatible with production authentication servers.",
+      "solution": "Victor and a project partner built server and client components that generate and validate TOTP codes under RFC 6238.",
+      "architecture": "Separate server and client components exchange time-based one-time passwords; the system was hosted on a DigitalOcean droplet.",
+      "outcomes": [
+        "Implemented RFC 6238-compatible TOTP generation and validation",
+        "Built both server and client components with a partner",
+        "Hosted the working system on DigitalOcean"
+      ],
+      "tech": ["RFC 6238", "TOTP", "Client-server architecture", "DigitalOcean"],
+      "year": "",
+      "featured": true,
+      "visibility": "case-study",
+      "repoUrl": "",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#7f8c63"
+    },
+    {
+      "id": "rasterization-graphics-engine",
+      "slug": "rasterization-graphics-engine",
+      "title": "Rasterization-Based Graphics Engine",
+      "kicker": "3D rendering from scratch",
+      "summary": "A Python graphics engine that implements a first-principles rasterization pipeline for rendering 3D objects onto a 2D screen.",
+      "problem": "The project explored how a complete 3D-to-2D rendering pipeline works without relying on an existing graphics engine.",
+      "solution": "Victor implemented rasterization techniques in Python and applied linear algebra to transform and render 3D objects.",
+      "architecture": "The rendering pipeline uses matrix transformations, dot and cross products, and vector spaces to move from 3D geometry to a 2D image.",
+      "outcomes": [
+        "Built a working graphics engine from first principles",
+        "Applied matrix transformations and vector operations in a rendering pipeline",
+        "Connected mathematical modeling with software implementation"
+      ],
+      "tech": ["Python", "Rasterization", "Linear algebra", "3D graphics"],
+      "year": "",
+      "featured": true,
+      "visibility": "case-study",
+      "repoUrl": "",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#b07a56"
+    },
+    {
+      "id": "devoroyale-multiplayer-game",
+      "slug": "devoroyale-multiplayer-game",
+      "title": "DevoRoyale Online Multiplayer Game",
+      "kicker": "Realtime 1v1 game systems",
+      "summary": "A four-person team project delivering a 2D online multiplayer game with realtime communication and hosted infrastructure.",
+      "problem": "The team needed to coordinate game state and player communication for a 1v1 battle game in which players collect weapons and compete to be the last player remaining.",
+      "solution": "Victor worked as project manager and developer on a browser-based game with a Tailwind, HTML, CSS, and JavaScript frontend.",
+      "architecture": "LinkedIn describes a Node.js middleware layer for game logic and communication, WebSockets for realtime client communication, and deployment on a DigitalOcean droplet.",
+      "outcomes": [
+        "Served as project manager and developer on a four-person team",
+        "Built realtime multiplayer communication with WebSockets",
+        "Hosted the game online with DigitalOcean"
+      ],
+      "tech": ["JavaScript", "Node.js", "WebSockets", "Tailwind CSS", "HTML", "CSS", "DigitalOcean"],
+      "year": "",
+      "featured": false,
+      "visibility": "case-study",
+      "repoUrl": "",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#9a6644"
+    },
+    {
+      "id": "autonomous-robotics-bot",
+      "slug": "autonomous-robotics-bot",
+      "title": "Autonomous Robotics Bot",
+      "kicker": "Movement algorithms and autonomy",
+      "summary": "A class robotics project combining custom movement algorithms, a functional autonomous mode, mechanical collaboration, and match piloting.",
+      "problem": "The robot had to score points faster than competing teams in a class-based robotics challenge.",
+      "solution": "Victor programmed custom movement algorithms, implemented the autonomous mode, and piloted the robot during matches while collaborating on mechanical design and strategy.",
+      "architecture": "Software-controlled movement and autonomous behavior were developed alongside the team’s mechanical design and scoring strategy.",
+      "outcomes": [
+        "Implemented custom movement algorithms",
+        "Delivered a fully functional autonomous mode",
+        "Combined software, mechanical design, strategy, and live piloting"
+      ],
+      "tech": ["Robotics", "Autonomous control", "Movement algorithms", "Mechanical collaboration"],
+      "year": "",
+      "featured": false,
+      "visibility": "case-study",
+      "repoUrl": "",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#786f62"
+    }
+  ],
   "chat": {
-    "welcome": "",
-    "prompts": []
+    "welcome": "Ask about Victor’s AI, optimization, security, graphics, multiplayer, or robotics projects. Every response is grounded in the portfolio information visible on LinkedIn.",
+    "prompts": [
+      "Which project is most relevant to AI engineering?",
+      "Show the strongest mathematical software project",
+      "Compare the authentication and multiplayer systems",
+      "What does Victor’s project work show about engineering range?"
+    ]
   }
 }
