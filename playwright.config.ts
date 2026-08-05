@@ -27,8 +27,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120_000,
     env: {
-      SESSION_SECRET: "e2e-session-secret-at-least-32-characters",
-      ADMIN_PASSWORD: "e2e-admin-password",
       OPENROUTER_API_KEY: "",
       NEXT_PUBLIC_SITE_URL: "http://localhost:3100",
     },

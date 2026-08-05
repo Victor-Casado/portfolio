@@ -226,19 +226,9 @@ button { color: inherit; }
 }
 
 /* Admin */
-.admin-login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-.admin-login section { width: min(440px, 100%); padding: 34px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: 0 30px 100px rgba(0,0,0,.4); }
-.admin-login .brand-mark { margin-bottom: 32px; }
-.admin-login h1 { margin: 12px 0; font-size: 36px; letter-spacing: -.04em; }
-.admin-login > section > p { color: var(--muted); line-height: 1.6; }
-.admin-login form { display: grid; gap: 10px; margin: 28px 0 20px; }
-.admin-login label, .admin-field > span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
-.admin-login input, .admin-field input, .admin-field textarea, .admin-inline-controls select { width: 100%; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; outline: none; color: var(--text); background: #0b100e; }
-.admin-login input:focus, .admin-field input:focus, .admin-field textarea:focus { border-color: rgba(156,255,200,.5); }
-.admin-login form button { min-height: 44px; margin-top: 6px; border: 0; border-radius: 10px; color: #06110b; background: var(--accent); font-weight: 750; cursor: pointer; }
-.admin-login > section > a { color: var(--muted); font-size: 12px; }
-.admin-error { padding: 10px; border-radius: 8px; color: var(--danger); background: rgba(255,142,142,.08); font-size: 12px; }
-
+.admin-field > span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.admin-field input, .admin-field textarea, .admin-inline-controls select { width: 100%; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; outline: none; color: var(--text); background: #0b100e; }
+.admin-field input:focus, .admin-field textarea:focus { border-color: rgba(156,255,200,.5); }
 .admin-shell { min-height: 100vh; display: grid; grid-template-columns: 230px 1fr; background: #090c0b; }
 .admin-sidebar { height: 100vh; padding: 24px 18px; position: sticky; top: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #0e1311; }
 .admin-sidebar .brand { padding: 0 8px 24px; border-bottom: 1px solid var(--line); }

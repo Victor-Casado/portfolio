@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isAdmin } from "@/lib/auth/admin";
 import { getPortfolioContent } from "@/lib/portfolio/get-content";
 import { PortfolioDocumentSchema } from "@/lib/portfolio/schema";
 
@@ -11,7 +10,6 @@ const RequestSchema = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(request: Request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) {
     return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });

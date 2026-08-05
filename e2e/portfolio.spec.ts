@@ -39,12 +39,9 @@ test("an admin can save a private draft and explicitly publish it", async ({
   const publicPage = await context.newPage();
   const updatedHeadline = "I build trustworthy, production-ready AI systems.";
 
-  await admin.goto("/admin/login");
-  await admin.getByLabel("Admin password").fill("e2e-admin-password");
-  await admin.getByRole("button", { name: "Open workspace" }).click();
+  await admin.goto("/admin");
   await expect(admin).toHaveURL("/admin");
   await expect(admin.getByRole("heading", { name: "Profile and links" })).toBeVisible();
-  await expect(admin.getByRole("button", { name: "Sign out" })).toBeVisible();
 
   await admin.getByLabel("Headline").fill(updatedHeadline);
   await admin.getByRole("button", { name: "Save draft" }).click();

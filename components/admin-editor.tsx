@@ -89,7 +89,7 @@ export function AdminEditor({ initialDraft, initialPublished, databaseConnected 
     <aside className="admin-sidebar">
       <Link className="brand" href="/"><span className="brand-mark">VC</span><span>Portfolio CMS</span></Link>
       <nav aria-label="Admin sections">{(["profile", "projects", "experience", "skills", "chat"] as Tab[]).map((item) => <button className={tab === item ? "active" : ""} onClick={() => setTab(item)} key={item}>{item}</button>)}</nav>
-      <div className="admin-sidebar-footer"><span className={databaseConnected ? "connected" : "local"}><Database /> {databaseConnected ? "Postgres connected" : "Local memory mode"}</span><form action="/api/admin/logout" method="post"><button type="submit">Sign out</button></form></div>
+      <div className="admin-sidebar-footer"><span className={databaseConnected ? "connected" : "local"}><Database /> {databaseConnected ? "Postgres connected" : "Local memory mode"}</span></div>
     </aside>
     <section className="admin-workspace">
       <header><div><span className="eyebrow">Private workspace</span><h1>{tab === "profile" ? "Profile and links" : tab === "projects" ? "Case studies" : tab}</h1></div><div className="admin-actions"><span>{status}{dirty ? " · unsaved changes" : ""}</span><a href="/admin/preview" target="_blank">Preview <ArrowUpRight /></a><button disabled={busy} onClick={() => void mutate("save")}>Save draft</button><button className="publish" disabled={busy} onClick={() => void mutate("publish")}><Spark /> Publish</button></div></header>

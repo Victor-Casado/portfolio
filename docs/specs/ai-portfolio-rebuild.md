@@ -42,4 +42,4 @@ Replace the existing portfolio with a database-backed, curated AI engineering po
 - Portfolio, case-study, admin, and chat flows work on desktop and mobile.
 - Keyboard navigation, semantic HTML, reduced motion, and accessible contrast are supported.
 - Unit tests cover the PortfolioContent, PortfolioChat, and ChatPresentation interfaces.
-- End-to-end tests cover login, draft editing, publishing, public rendering, and chat card rendering.
+- End-to-end tests cover direct admin access, draft editing, publishing, public rendering, and chat card rendering.

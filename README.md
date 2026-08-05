@@ -19,14 +19,12 @@ The site is available at `http://localhost:3000`; the editor is at `/admin`. In 
 ```dotenv
 DATABASE_URL=postgres://...
 PORTFOLIO_USE_MEMORY=false
-ADMIN_PASSWORD=choose-a-strong-password
-SESSION_SECRET=at-least-32-random-characters
 OPENROUTER_API_KEY=...
 OPENROUTER_MODEL=openrouter/auto
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-`ADMIN_PASSWORD` and `SESSION_SECRET` are required for the admin panel. `OPENROUTER_API_KEY` enables the live guide; without it, a deterministic database search provides grounded project cards instead. Keep all three server secrets out of `NEXT_PUBLIC_*` variables.
+`OPENROUTER_API_KEY` enables the live guide; without it, a deterministic database search provides grounded project cards instead. Keep it out of `NEXT_PUBLIC_*` variables. The product intentionally has no accounts, sessions, or login screen; `/admin` opens directly.
 
 ## Database
 
@@ -52,7 +50,7 @@ npm run build
 - `PortfolioContent` isolates persistence and publish semantics from the UI.
 - `PortfolioChatEngine` owns the bounded model/tool loop.
 - `ChatPresentation` accepts an allowlisted set of UI intents, then hydrates their facts and links from published content. Model-generated HTML, URLs, IDs, and arbitrary form definitions are never rendered.
-- Admin sessions are signed, HTTP-only, same-site cookies. Mutation routes validate the session, request origin, and complete content schema.
+- Admin mutations validate request origin and the complete content schema. The editor has no login or session layer by product design.
 - The chat API validates input, limits request history, rate-limits callers, applies a provider timeout, and falls back to local published-data search.
 - The included rate limiters are bounded process-local safeguards. Use deployment-shared rate-limit storage when horizontally scaling or exposing the admin publicly.
 
