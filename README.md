@@ -1,6 +1,7 @@
 # Interactive AI portfolio
 
-A chat-first portfolio with an authenticated content editor and OpenRouter-backed presentation agent.
+A chat-first portfolio grounded in versioned repository content, with an
+OpenRouter-backed presentation agent.
 
 ## Local development
 
@@ -9,17 +10,21 @@ npm install
 npm run dev
 ```
 
-The public site is available at `http://localhost:3000`; the authenticated editor is at `/admin`.
+The public site is available at `http://localhost:3000`. There is no admin page,
+login, database, mutable content API, or publish workflow.
 
-The repository does not choose or configure a persistent storage provider. Until one is selected, local edits are held in memory and reset when the development server restarts. Runtime content starts empty and nothing is published automatically.
+Runtime content comes only from `content/portfolio.json`. The file intentionally
+starts empty. Portfolio facts supplied in chat can be added there and committed;
+the same validated snapshot feeds public pages, OpenRouter grounding, project
+cards, comparisons, forms, contact actions, and case studies.
 
 ## Environment
 
 Copy `.env.example` to `.env.local` and set:
 
-- `ADMIN_PASSWORD`
-- `SESSION_SECRET`
 - `OPENROUTER_API_KEY`
 - optionally `OPENROUTER_MODEL` and `NEXT_PUBLIC_SITE_URL`
 
-No personal profile or project data is included in runtime defaults. Automated tests use isolated fictional fixtures.
+No personal profile or project data is included in runtime defaults. Automated
+unit tests use isolated fictional fixtures that are never imported by the
+runtime content loader.

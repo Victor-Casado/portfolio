@@ -2,46 +2,40 @@
 
 ## Objective
 
-Replace the existing portfolio with a database-backed, curated AI engineering portfolio consisting of:
+Provide a curated, chat-first AI engineering portfolio whose public pages,
+OpenRouter agent, interactive cards, buttons, comparisons, and forms are all
+grounded in one versioned repository file.
 
-- a public portfolio homepage and project case-study routes;
-- an admin panel for editing, previewing, publishing, and rolling back portfolio content;
-- an OpenRouter-backed conversational interface that can choose validated, preformatted UI cards, buttons, and forms based on published database records.
+## Content model
 
-## Product constraints
-
-- Preserve the visual language of `feat/softclay-homepage-rewrite`: warm beige Soft Clay palette, Bricolage/Hanken typography, neumorphic raised/inset surfaces, sticky pill navigation, profile-first hero, and responsive behavior. Do not carry over unrelated product surfaces.
-- There are no public user accounts. `/admin`, its draft preview, and its mutation API require a single-password admin session; no user database is maintained.
-- The database is the single source of truth.
-- Draft content must never be exposed to public pages or the chat agent.
-- The agent may choose from an allowlist of presentation blocks but may not generate HTML, URLs, or portfolio facts.
-- All model-selected record identifiers are validated and hydrated from the published portfolio snapshot on the server.
-- The public portfolio and chat read the same published snapshot.
-- The admin is a focused portfolio CMS, not a generic database editor.
-- OpenRouter is the production model provider.
+- `content/portfolio.json` is the only runtime source of portfolio facts.
+- Content is added only from information the owner supplies in conversation or
+  deliberately places in repository files.
+- The repository contains no personal information by default.
+- An incomplete content file renders a neutral empty state and does not expose
+  the chat endpoint.
+- There is no admin page, authentication layer, database, mutation API, draft,
+  preview, publish, or rollback workflow.
 
 ## Public experience
 
-- `/` presents a concise profile, selected work, and contact actions.
-- `/work/[slug]` presents a complete project case study.
-- The public information architecture is intentionally limited to the homepage, project case studies, and the AI chat; it has no separate Work, Assistant, Experience, or Skills index pages.
-- A global chat launcher opens an interactive chat drawer.
-- Chat responses can include project collections, project details, contact actions, suggested prompts, comparisons, and predefined forms.
-
-## Admin experience
-
-- `/admin` edits profile, projects, links, resume metadata, and chat guidance.
-- `/admin/login` creates a time-limited, HTTP-only admin session and the CMS provides a sign-out action.
-- Admin can save drafts, preview the draft, publish it, and restore published content into a new draft.
+- `/` is a chat-focused portfolio experience once the content file is complete.
+- `/work/[slug]` renders case studies from the same content file.
+- The model can choose allowlisted presentation blocks, but record identifiers,
+  links, and portfolio facts are validated and hydrated from repository content.
+- OpenRouter is the production model provider, with deterministic grounded
+  fallback behavior when it is unavailable.
+- The visual language remains the warm Soft Clay experience from the earlier
+  branch, with a bounded, scrollable chat as the first-class interface.
 
 ## Acceptance criteria
 
-- Saving a draft does not change the published portfolio.
-- Publishing a draft updates both public pages and chat grounding.
-- The model cannot invent records, unsupported block types, links, or form fields.
-- Chat degrades to a useful deterministic response if OpenRouter is unavailable.
-- Public routes contain no login or account flow; unauthenticated admin requests are rejected or redirected to `/admin/login`.
-- Portfolio, case-study, admin, and chat flows work on desktop and mobile.
-- Keyboard navigation, semantic HTML, reduced motion, and accessible contrast are supported.
-- Unit tests cover the PortfolioContent, PortfolioChat, and ChatPresentation interfaces.
-- End-to-end tests cover the admin authentication boundary, draft editing, publishing, public rendering, and chat card rendering.
+- `/admin` and `/api/admin/*` resolve as missing routes.
+- No admin credentials, session code, editor components, or admin-only styles
+  remain.
+- Public pages and chat use the same validated repository snapshot.
+- The model cannot invent records, unsupported block types, links, or form
+  fields.
+- Desktop and mobile checks cover the empty content state and removed admin
+  surface; unit tests cover the populated chat and card flows with fictional
+  fixtures.
