@@ -11,7 +11,7 @@ export default async function HomePage() {
   return (
     <>
       <SiteHeader name={portfolio.profile.name} />
-      <main className="soft-page">
+      <main className="soft-page portfolio-home">
         <section className="soft-hero focused-hero chat-first-hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <div className="soft-label">Interactive AI portfolio · {portfolio.profile.location}</div>

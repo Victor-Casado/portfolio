@@ -325,10 +325,11 @@ button, textarea, input, select { font-family: var(--font-body), sans-serif; }
 .brand-copy small { color: var(--muted); font-size: 11px; font-weight: 400; }
 
 .soft-page { width: min(1060px, calc(100vw - 60px)); margin: 0 auto; padding: 44px 0 90px; position: relative; }
+.portfolio-home { padding-top: 16px; }
 .soft-label { display: inline-block; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; }
 .soft-hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 34px; align-items: start; }
 .soft-hero.focused-hero { grid-template-columns: minmax(0, 920px); justify-content: center; padding-block: 42px 28px; }
-.chat-first-hero { gap: 20px; padding-block: 24px 28px; }
+.chat-first-hero { gap: 20px; padding-block: 12px 28px; }
 .soft-hero .hero-copy { padding-top: 4px; }
 .soft-hero h1 { margin: 14px 0 0; font-size: 54px; line-height: 1.02; letter-spacing: -.025em; }
 .soft-hero .hero-role { margin: 14px 0 0; color: var(--accent); font-weight: 600; }
@@ -391,6 +392,7 @@ button, textarea, input, select { font-family: var(--font-body), sans-serif; }
   :root { --shell: min(100% - 28px, 1060px); }
   .site-header { padding: calc(14px + env(safe-area-inset-top)) 16px 12px; gap: 10px; }
   .soft-page { width: calc(100% - 28px); padding: 24px 0 70px; }
+  .portfolio-home { padding-top: 14px; }
   .soft-hero h1 { font-size: 38px; }
   .hero-actions { flex-direction: column; }
   .hero-actions .soft-button { width: 100%; }
