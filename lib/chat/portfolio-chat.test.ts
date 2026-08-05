@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { demoPortfolio } from "@/lib/portfolio/demo-content";
+import { PortfolioChatEngine } from "./portfolio-chat";
+import { ScriptedModelAdapter } from "./scripted-model";
+
+describe("PortfolioChat", () => {
+  it("lets the model select a presentation while hydrating facts from portfolio content", async () => {
+    const model = new ScriptedModelAdapter([
+      {
+        content: null,
+        toolCalls: [
+          {
+            id: "call-1",
+            name: "show_projects",
+            arguments: JSON.stringify({ project_ids: ["decksmith"] }),
+          },
+        ],
+      },
+      {
+        content:
+          "Decksmith is the strongest example of bounded, evidence-backed AI work.",
+        toolCalls: [],
+      },
+    ]);
+    const chat = new PortfolioChatEngine(model);
+
+    const response = await chat.respond(
+      { message: "Show me the strongest AI systems work", history: [] },
+      demoPortfolio,
+    );
+
+    expect(response.message).toContain("Decksmith");
+    expect(response.blocks).toEqual([
+      {
+        type: "projectGrid",
+        projects: [expect.objectContaining({ id: "decksmith" })],
+      },
+    ]);
+  });
+
+  it("returns a grounded deterministic result when the model provider fails", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+    const chat = new PortfolioChatEngine(model);
+
+    const response = await chat.respond(
+      { message: "Show me the strongest AI systems work", history: [] },
+      demoPortfolio,
+    );
+
+    expect(response.source).toBe("fallback");
+    expect(response.blocks[0]).toEqual({
+      type: "projectGrid",
+      projects: expect.arrayContaining([
+        expect.objectContaining({ id: "decksmith" }),
+      ]),
+    });
+    if (response.blocks[0]?.type === "projectGrid") {
+      expect(response.blocks[0].projects[0]?.id).toBe("decksmith");
+    }
+  });
+});

@@ -1,0 +1,44 @@
+# AI Portfolio Rebuild
+
+## Objective
+
+Replace the existing portfolio with a database-backed, curated AI engineering portfolio consisting of:
+
+- a public portfolio homepage and project case-study routes;
+- a private admin panel for editing, previewing, publishing, and rolling back portfolio content;
+- an OpenRouter-backed conversational interface that can choose validated, preformatted UI cards, buttons, and forms based on published database records.
+
+## Product constraints
+
+- The database is the single source of truth.
+- Draft content must never be exposed to public pages or the chat agent.
+- The agent may choose from an allowlist of presentation blocks but may not generate HTML, URLs, or portfolio facts.
+- All model-selected record identifiers are validated and hydrated from the published portfolio snapshot on the server.
+- The public portfolio and chat read the same published snapshot.
+- The admin is a focused portfolio CMS, not a generic database editor.
+- OpenRouter is the production model provider.
+
+## Public experience
+
+- `/` presents a concise profile, selected work, experience, and contact actions.
+- `/work/[slug]` presents a complete project case study.
+- A global chat launcher opens an interactive chat drawer.
+- Chat responses can include project collections, project details, experience, contact actions, suggested prompts, comparisons, and predefined forms.
+
+## Admin experience
+
+- `/admin/login` authenticates the single administrator.
+- `/admin` edits profile, projects, experience, skills, links, and resume metadata.
+- Admin can save drafts, preview the draft, publish it, and restore published content into a new draft.
+
+## Acceptance criteria
+
+- Saving a draft does not change the published portfolio.
+- Publishing a draft updates both public pages and chat grounding.
+- The model cannot invent records, unsupported block types, links, or form fields.
+- Chat degrades to a useful deterministic response if OpenRouter is unavailable.
+- Admin mutation routes require authentication.
+- Portfolio, case-study, admin, and chat flows work on desktop and mobile.
+- Keyboard navigation, semantic HTML, reduced motion, and accessible contrast are supported.
+- Unit tests cover the PortfolioContent, PortfolioChat, and ChatPresentation interfaces.
+- End-to-end tests cover login, draft editing, publishing, public rendering, and chat card rendering.

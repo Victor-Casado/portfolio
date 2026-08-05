@@ -1,0 +1,32 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { isAdmin } from "@/lib/auth/admin";
+import { getPortfolioContent } from "@/lib/portfolio/get-content";
+import { PortfolioDocumentSchema } from "@/lib/portfolio/schema";
+
+const RequestSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("save"), content: PortfolioDocumentSchema }),
+  z.object({ action: z.literal("publish"), content: PortfolioDocumentSchema }),
+  z.object({ action: z.literal("restore") }),
+]);
+
+export async function POST(request: Request) {
+  if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
+  const parsed = RequestSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Invalid portfolio content", details: parsed.error.flatten() }, { status: 400 });
+
+  const content = getPortfolioContent();
+  if (parsed.data.action === "restore") {
+    return NextResponse.json({ content: await content.restorePublishedToDraft(), message: "Published content restored to the draft." });
+  }
+
+  await content.saveDraft(parsed.data.content);
+  if (parsed.data.action === "publish") {
+    return NextResponse.json({ content: await content.publishDraft(), message: "Portfolio published." });
+  }
+  return NextResponse.json({ content: parsed.data.content, message: "Draft saved." });
+}
