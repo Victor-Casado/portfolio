@@ -92,7 +92,7 @@ export function AdminEditor({ initialDraft, initialPublished, databaseConnected 
       <div className="admin-sidebar-footer"><span className={databaseConnected ? "connected" : "local"}><Database /> {databaseConnected ? "Postgres connected" : "Local memory mode"}</span></div>
     </aside>
     <section className="admin-workspace">
-      <header><div><span className="eyebrow">Private workspace</span><h1>{tab === "profile" ? "Profile and links" : tab === "projects" ? "Case studies" : tab}</h1></div><div className="admin-actions"><span>{status}{dirty ? " · unsaved changes" : ""}</span><a href="/admin/preview" target="_blank">Preview <ArrowUpRight /></a><button disabled={busy} onClick={() => void mutate("save")}>Save draft</button><button className="publish" disabled={busy} onClick={() => void mutate("publish")}><Spark /> Publish</button></div></header>
+      <header><div><span className="eyebrow">Content workspace</span><h1>{tab === "profile" ? "Profile and links" : tab === "projects" ? "Case studies" : tab}</h1></div><div className="admin-actions"><span>{status}{dirty ? " · unsaved changes" : ""}</span><a href="/admin/preview" target="_blank">Preview <ArrowUpRight /></a><button disabled={busy} onClick={() => void mutate("save")}>Save draft</button><button className="publish" disabled={busy} onClick={() => void mutate("publish")}><Spark /> Publish</button></div></header>
       <div className="admin-content">
         {tab === "profile" && <div className="admin-form-grid">
           <TextField label="Name" value={draft.profile.name} onChange={(value) => updateProfile("name", value)} />

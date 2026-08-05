@@ -4,22 +4,29 @@ test("the portfolio guide renders grounded project cards", async ({ page }) => {
   await page.goto("/");
 
   await expect(
-    page.getByRole("heading", { name: "I build reliable AI-assisted systems." }),
+    page.getByRole("heading", { level: 1, name: "Victor Casado" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Open portfolio guide" }).click();
+  await expect(page.getByRole("heading", { name: "Tune what you see" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Work", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /Ask AI to rank his work/ }).click();
   await expect(page.getByRole("button", { name: "Close portfolio guide" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Portfolio guide" })).toBeHidden();
   await expect(page.getByRole("button", { name: "Open portfolio guide" })).toBeFocused();
   await page.getByRole("button", { name: "Open portfolio guide" }).click();
   await page
+    .getByRole("dialog", { name: "Portfolio guide" })
     .getByRole("button", { name: "Show me the strongest AI systems work" })
     .click();
 
   const cards = page.locator(".chat-project-card");
   await expect(cards.first().getByRole("heading", { name: "Decksmith" })).toBeVisible();
   await expect(cards.first()).toContainText("Bounded AI");
-  await page.getByRole("button", { name: "Compare these projects" }).click();
+  await page
+    .getByRole("dialog", { name: "Portfolio guide" })
+    .getByRole("button", { name: "Compare these projects" })
+    .last()
+    .click();
   await expect(page.locator(".chat-comparison")).toBeVisible();
 });
 
@@ -53,9 +60,9 @@ test("an admin can save a private draft and explicitly publish it", async ({
   await preview.close();
 
   await publicPage.goto("/");
-  await expect(publicPage.getByRole("heading", { level: 1 })).toHaveText(
-    "I build reliable AI-assisted systems.",
-  );
+  await expect(
+    publicPage.getByRole("heading", { name: "I build reliable AI-assisted systems." }),
+  ).toBeVisible();
 
   admin.once("dialog", (dialog) => void dialog.accept());
   await admin.getByRole("button", { name: "Discard draft and restore published content" }).click();
@@ -67,9 +74,7 @@ test("an admin can save a private draft and explicitly publish it", async ({
   await admin.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(admin.getByText("Portfolio published.")).toBeVisible();
   await publicPage.reload();
-  await expect(publicPage.getByRole("heading", { level: 1 })).toHaveText(
-    updatedHeadline,
-  );
+  await expect(publicPage.getByRole("heading", { name: updatedHeadline })).toBeVisible();
 
   await admin.getByLabel("Headline").fill("I build reliable AI-assisted systems.");
   await admin.getByRole("button", { name: "Publish", exact: true }).click();
