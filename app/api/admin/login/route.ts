@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth/admin";
 import { createAdminSession } from "@/lib/auth/session";
 import { InMemoryRateLimiter, trustedClientKey } from "@/lib/security/rate-limit";
+import { hasValidRequestOrigin } from "@/lib/security/same-origin";
 
 const limiter = new InMemoryRateLimiter({
   limit: 5,
@@ -25,8 +26,7 @@ function loginRedirect(request: NextRequest, error: string) {
 }
 
 export async function POST(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) {
+  if (!hasValidRequestOrigin(request)) {
     return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   }
 

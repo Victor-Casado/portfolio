@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isAdmin } from "@/lib/auth/admin";
 import { getPortfolioContent } from "@/lib/portfolio/get-content";
 import { PortfolioDocumentSchema } from "@/lib/portfolio/schema";
+import { hasValidRequestOrigin } from "@/lib/security/same-origin";
 
 const RequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("save"), content: PortfolioDocumentSchema }),
@@ -14,8 +15,7 @@ export async function POST(request: Request) {
   if (!(await isAdmin().catch(() => false))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) {
+  if (!hasValidRequestOrigin(request)) {
     return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   }
   const parsed = RequestSchema.safeParse(await request.json().catch(() => null));
