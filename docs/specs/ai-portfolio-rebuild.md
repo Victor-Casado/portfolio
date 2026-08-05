@@ -5,11 +5,13 @@
 Replace the existing portfolio with a database-backed, curated AI engineering portfolio consisting of:
 
 - a public portfolio homepage and project case-study routes;
-- a private admin panel for editing, previewing, publishing, and rolling back portfolio content;
+- an admin panel for editing, previewing, publishing, and rolling back portfolio content;
 - an OpenRouter-backed conversational interface that can choose validated, preformatted UI cards, buttons, and forms based on published database records.
 
 ## Product constraints
 
+- Preserve the UI/UX of `feat/softclay-homepage-rewrite`: warm beige Soft Clay palette, Bricolage/Hanken typography, neumorphic raised/inset surfaces, sticky pill navigation, profile-first hero, tune controls, conversational ranked work, and its responsive behavior.
+- There are no user accounts, authentication gates, sessions, or login pages anywhere in the product. `/admin` is directly accessible.
 - The database is the single source of truth.
 - Draft content must never be exposed to public pages or the chat agent.
 - The agent may choose from an allowlist of presentation blocks but may not generate HTML, URLs, or portfolio facts.
@@ -27,7 +29,6 @@ Replace the existing portfolio with a database-backed, curated AI engineering po
 
 ## Admin experience
 
-- `/admin/login` authenticates the single administrator.
 - `/admin` edits profile, projects, experience, skills, links, and resume metadata.
 - Admin can save drafts, preview the draft, publish it, and restore published content into a new draft.
 
@@ -37,7 +38,7 @@ Replace the existing portfolio with a database-backed, curated AI engineering po
 - Publishing a draft updates both public pages and chat grounding.
 - The model cannot invent records, unsupported block types, links, or form fields.
 - Chat degrades to a useful deterministic response if OpenRouter is unavailable.
-- Admin mutation routes require authentication.
+- Admin and public routes contain no login or account flow.
 - Portfolio, case-study, admin, and chat flows work on desktop and mobile.
 - Keyboard navigation, semantic HTML, reduced motion, and accessible contrast are supported.
 - Unit tests cover the PortfolioContent, PortfolioChat, and ChatPresentation interfaces.
