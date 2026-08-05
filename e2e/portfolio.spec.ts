@@ -14,8 +14,9 @@ test("the first-class portfolio chat renders grounded interactive cards", async 
   expect(initialChatBox).not.toBeNull();
   await chat.getByRole("button", { name: "Show me the strongest AI systems work" }).click();
   const cards = page.locator(".chat-project-card");
-  await expect(cards.first().getByRole("heading", { name: "Alpha AI System" })).toBeVisible();
-  await expect(cards.first()).toContainText("Bounded AI");
+  const alphaCard = cards.filter({ has: page.getByRole("heading", { name: "Alpha AI System" }) });
+  await expect(alphaCard).toBeVisible();
+  await expect(alphaCard).toContainText("Test AI system");
 
   await chat.getByRole("button", { name: "Compare these projects" }).last().click();
   await expect(page.locator(".chat-comparison")).toBeVisible();

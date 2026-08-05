@@ -37,7 +37,7 @@ export const testPortfolio: PortfolioDocument = {
       id: "beta-product",
       slug: "beta-product",
       title: "Beta Product",
-      kicker: "Test product system",
+      kicker: "Test AI product systems",
       summary: "A fictional production product used only for automated tests.",
       problem: "Test problem for the fictional Beta project.",
       solution: "Test full-stack product solution.",
