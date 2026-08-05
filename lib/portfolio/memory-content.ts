@@ -26,7 +26,10 @@ export class MemoryPortfolioContent implements PortfolioContent {
     return this.readDraft();
   }
 
-  async publishDraft() {
+  async publishDraft(content?: PortfolioDocument) {
+    if (content) {
+      this.draft = copy(PortfolioDocumentSchema.parse(content));
+    }
     this.published = copy(this.draft);
     return this.readPublished();
   }

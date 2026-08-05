@@ -6,8 +6,7 @@ const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required");
 
 const content = new PostgresPortfolioContent(createDatabase(databaseUrl));
-await content.saveDraft(demoPortfolio);
-await content.publishDraft();
+await content.publishDraft(demoPortfolio);
 
 console.log("Seeded and published the initial portfolio snapshot.");
 process.exit(0);

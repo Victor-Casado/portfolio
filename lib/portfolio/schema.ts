@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+const HttpUrlSchema = z.string().url().refine(
+  (value) =>
+    URL.canParse(value) && ["http:", "https:"].includes(new URL(value).protocol),
+  "URL must use HTTP or HTTPS",
+);
+const OptionalHttpUrlSchema = HttpUrlSchema.or(z.literal(""));
+
 export const ProfileSchema = z.object({
   name: z.string().min(1),
   headline: z.string().min(1),
@@ -7,9 +14,9 @@ export const ProfileSchema = z.object({
   location: z.string().min(1),
   availability: z.string().min(1),
   email: z.string().email(),
-  githubUrl: z.string().url(),
-  linkedinUrl: z.string().url(),
-  resumeUrl: z.string().default(""),
+  githubUrl: HttpUrlSchema,
+  linkedinUrl: HttpUrlSchema,
+  resumeUrl: OptionalHttpUrlSchema.default(""),
 });
 
 export const ProjectSchema = z.object({
@@ -26,9 +33,9 @@ export const ProjectSchema = z.object({
   year: z.string().min(1),
   featured: z.boolean(),
   visibility: z.enum(["public", "private", "case-study"]),
-  repoUrl: z.string().url().or(z.literal("")),
-  liveUrl: z.string().url().or(z.literal("")),
-  imageUrl: z.string().url().or(z.literal("")),
+  repoUrl: OptionalHttpUrlSchema,
+  liveUrl: OptionalHttpUrlSchema,
+  imageUrl: OptionalHttpUrlSchema,
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
 });
 
@@ -56,6 +63,24 @@ export const PortfolioDocumentSchema = z.object({
     welcome: z.string().min(1),
     prompts: z.array(z.string().min(1)).min(1),
   }),
+}).superRefine((document, context) => {
+  const unique = (
+    values: string[],
+    path: (string | number)[],
+    label: string,
+  ) => {
+    if (new Set(values).size !== values.length) {
+      context.addIssue({
+        code: "custom",
+        path,
+        message: `${label} must be unique`,
+      });
+    }
+  };
+
+  unique(document.projects.map((project) => project.id), ["projects"], "Project IDs");
+  unique(document.projects.map((project) => project.slug), ["projects"], "Project slugs");
+  unique(document.experience.map((item) => item.id), ["experience"], "Experience IDs");
 });
 
 export type Profile = z.infer<typeof ProfileSchema>;

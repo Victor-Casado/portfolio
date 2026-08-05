@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import type { HydratedPresentation } from "@/lib/chat/presentation";
@@ -13,6 +13,15 @@ type ChatEntry = {
   blocks?: HydratedPresentation[];
   suggestions?: string[];
 };
+
+function presentedProjectIds(blocks: HydratedPresentation[] | undefined) {
+  return (blocks ?? []).flatMap((block) => {
+    if (block.type === "projectGrid" || block.type === "projectComparison") {
+      return block.projects.map((project) => project.id);
+    }
+    return block.type === "projectDetail" ? [block.project.id] : [];
+  }).slice(0, 4);
+}
 
 function ChatBlock({ block, onPrompt }: { block: HydratedPresentation; onPrompt: (prompt: string) => void }) {
   switch (block.type) {
@@ -56,9 +65,12 @@ function ChatBlock({ block, onPrompt }: { block: HydratedPresentation; onPrompt:
 function RoleFitForm({ onSubmit }: { onSubmit: (prompt: string) => void }) {
   const [role, setRole] = useState("AI engineer");
   const [priority, setPriority] = useState("reliable AI systems");
+  const id = useId();
+  const roleId = `${id}-role`;
+  const priorityId = `${id}-priority`;
   return <form className="role-fit-form" onSubmit={(event) => { event.preventDefault(); onSubmit(`Assess Victor's fit for a ${role} role focused on ${priority}. Show supporting projects.`); }}>
-    <div><label htmlFor="role">Role</label><select id="role" value={role} onChange={(event) => setRole(event.target.value)}><option>AI engineer</option><option>Full-stack engineer</option><option>Backend engineer</option><option>Software engineering intern</option></select></div>
-    <div><label htmlFor="priority">Priority</label><select id="priority" value={priority} onChange={(event) => setPriority(event.target.value)}><option>reliable AI systems</option><option>production product work</option><option>data and backend systems</option><option>low-level engineering</option></select></div>
+    <div><label htmlFor={roleId}>Role</label><select id={roleId} value={role} onChange={(event) => setRole(event.target.value)}><option>AI engineer</option><option>Full-stack engineer</option><option>Backend engineer</option><option>Software engineering intern</option></select></div>
+    <div><label htmlFor={priorityId}>Priority</label><select id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)}><option>reliable AI systems</option><option>production product work</option><option>data and backend systems</option><option>low-level engineering</option></select></div>
     <button type="submit">Assess role fit <ArrowRight /></button>
   </form>;
 }
@@ -71,16 +83,63 @@ export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: 
     { id: "welcome", role: "assistant", content: welcome, suggestions: prompts },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (open) endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    const launcher = launcherRef.current;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !dialogRef.current) return;
+
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), select:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      launcher?.focus();
+    };
+  }, [open]);
+
   async function sendMessage(rawMessage: string) {
     const message = rawMessage.trim();
     if (!message || loading) return;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: message };
-    const history = messages.slice(-10).map(({ role, content }) => ({ role, content }));
+    const history = messages.slice(-10).map(({ role, content, blocks }) => ({
+      role,
+      content,
+      presentedProjectIds: presentedProjectIds(blocks),
+    }));
     setMessages((current) => [...current, userEntry]);
     setInput("");
     setLoading(true);
@@ -113,12 +172,12 @@ export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: 
   }
 
   return <>
-    <button className="chat-launcher" onClick={() => setOpen(true)} aria-label="Open portfolio guide" aria-expanded={open}>
+    <button ref={launcherRef} className="chat-launcher" onClick={() => setOpen(true)} aria-label="Open portfolio guide" aria-expanded={open}>
       <Spark /><span>Ask the portfolio</span>
     </button>
     {open && <div className="chat-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <section className="chat-drawer" role="dialog" aria-modal="true" aria-labelledby="chat-title">
-        <header><div><span className="chat-agent-mark"><Message /></span><div><h2 id="chat-title">Portfolio guide</h2><p><span className="status-dot" /> Grounded in published work</p></div></div><button onClick={() => setOpen(false)} aria-label="Close portfolio guide"><Close /></button></header>
+      <section ref={dialogRef} className="chat-drawer" role="dialog" aria-modal="true" aria-labelledby="chat-title">
+        <header><div><span className="chat-agent-mark"><Message /></span><div><h2 id="chat-title">Portfolio guide</h2><p><span className="status-dot" /> Grounded in published work</p></div></div><button ref={closeButtonRef} onClick={() => setOpen(false)} aria-label="Close portfolio guide"><Close /></button></header>
         <div className="chat-messages" aria-live="polite">
           {messages.map((entry) => <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>

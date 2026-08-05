@@ -24,9 +24,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ content: await content.restorePublishedToDraft(), message: "Published content restored to the draft." });
   }
 
-  await content.saveDraft(parsed.data.content);
   if (parsed.data.action === "publish") {
-    return NextResponse.json({ content: await content.publishDraft(), message: "Portfolio published." });
+    return NextResponse.json({ content: await content.publishDraft(parsed.data.content), message: "Portfolio published." });
   }
+  await content.saveDraft(parsed.data.content);
   return NextResponse.json({ content: parsed.data.content, message: "Draft saved." });
 }

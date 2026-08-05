@@ -4,26 +4,20 @@ import type { ModelAdapter } from "@/lib/chat/model";
 import { OpenRouterModelAdapter } from "@/lib/chat/openrouter-model";
 import { PortfolioChatEngine } from "@/lib/chat/portfolio-chat";
 import { getPortfolioContent } from "@/lib/portfolio/get-content";
+import { InMemoryRateLimiter, trustedClientKey } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
 
 const RequestSchema = z.object({
   message: z.string().trim().min(1).max(2_000),
-  history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2_000) })).max(12).default([]),
+  history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2_000), presentedProjectIds: z.array(z.string()).max(4).optional() })).max(12).default([]),
 });
 
-const buckets = new Map<string, { count: number; resetAt: number }>();
-
-function rateLimited(key: string) {
-  const now = Date.now();
-  const bucket = buckets.get(key);
-  if (!bucket || bucket.resetAt < now) {
-    buckets.set(key, { count: 1, resetAt: now + 60_000 });
-    return false;
-  }
-  bucket.count += 1;
-  return bucket.count > 12;
-}
+const limiter = new InMemoryRateLimiter({
+  limit: 12,
+  windowMs: 60_000,
+  maxEntries: 5_000,
+});
 
 function modelAdapter(): ModelAdapter {
   const apiKey = process.env.OPENROUTER_API_KEY;
@@ -36,8 +30,11 @@ function modelAdapter(): ModelAdapter {
 }
 
 export async function POST(request: NextRequest) {
-  const key = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  if (rateLimited(key)) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  const rate = limiter.check(trustedClientKey(request));
+  if (rate.limited) return NextResponse.json(
+    { error: "Too many requests" },
+    { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+  );
 
   const parsed = RequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid chat request" }, { status: 400 });

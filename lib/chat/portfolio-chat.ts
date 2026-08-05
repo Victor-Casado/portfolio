@@ -14,6 +14,7 @@ const ChatInputSchema = z.object({
       z.object({
         role: z.enum(["user", "assistant"]),
         content: z.string().max(2_000),
+        presentedProjectIds: z.array(z.string()).max(4).optional(),
       }),
     )
     .max(12),
@@ -21,6 +22,9 @@ const ChatInputSchema = z.object({
 
 const ProjectIdsSchema = z.object({
   project_ids: z.array(z.string()).min(1).max(4),
+});
+const ProjectComparisonSchema = z.object({
+  project_ids: z.array(z.string()).min(2).max(3),
 });
 const ProjectIdSchema = z.object({ project_id: z.string() });
 const ExperienceIdsSchema = z.object({
@@ -254,8 +258,8 @@ function executeTool(
       return { accepted_project_id: parsed.data.project_id };
     }
     case "compare_projects": {
-      const parsed = ProjectIdsSchema.safeParse(args);
-      if (!parsed.success || parsed.data.project_ids.length < 2) {
+      const parsed = ProjectComparisonSchema.safeParse(args);
+      if (!parsed.success) {
         return { error: "Choose at least two projects" };
       }
       intents.push({ type: "projectComparison", projectIds: parsed.data.project_ids });
@@ -284,6 +288,7 @@ function executeTool(
 function fallbackResponse(
   message: string,
   portfolio: PortfolioDocument,
+  history: ChatInput["history"],
 ): ChatResponse {
   const lower = message.toLowerCase();
   if (/contact|email|linkedin|reach/.test(lower)) {
@@ -293,6 +298,26 @@ function fallbackResponse(
       suggestions: ["Show me the strongest AI project", "What is Victor building?"],
       source: "fallback",
     };
+  }
+
+  if (/compare|difference|versus|\bvs\b/.test(lower)) {
+    const validIds = new Set(portfolio.projects.map((project) => project.id));
+    const projectIds = [...history]
+      .reverse()
+      .find((entry) => (entry.presentedProjectIds?.length ?? 0) >= 2)
+      ?.presentedProjectIds?.filter((id) => validIds.has(id))
+      .slice(0, 3);
+    if (projectIds && projectIds.length >= 2) {
+      return {
+        message: "Here is a grounded comparison of the published projects you were viewing.",
+        blocks: hydratePresentation(
+          [{ type: "projectComparison", projectIds }],
+          portfolio,
+        ),
+        suggestions: ["Tell me more about the first project", "How can I contact Victor?"],
+        source: "fallback",
+      };
+    }
   }
 
   const matches = projectSearch(message, portfolio.projects);
@@ -308,6 +333,28 @@ function fallbackResponse(
   };
 }
 
+function groundedMessage(blocks: HydratedPresentation[]) {
+  const projectNames = blocks.flatMap((block) => {
+    if (block.type === "projectGrid" || block.type === "projectComparison") {
+      return block.projects.map((project) => project.title);
+    }
+    return block.type === "projectDetail" ? [block.project.title] : [];
+  });
+  if (projectNames.length) {
+    return `I pulled the most relevant evidence from the published portfolio: ${[...new Set(projectNames)].join(", ")}.`;
+  }
+  if (blocks.some((block) => block.type === "experienceList")) {
+    return "Here is the relevant experience from the published portfolio.";
+  }
+  if (blocks.some((block) => block.type === "contactActions")) {
+    return "Here are Victor’s published contact options.";
+  }
+  if (blocks.some((block) => block.type === "roleFitForm")) {
+    return "Choose a role and priority to assess fit against published work.";
+  }
+  return "I can help you explore Victor’s published projects, experience, and contact information.";
+}
+
 export class PortfolioChatEngine {
   constructor(private readonly model: ModelAdapter) {}
 
@@ -320,22 +367,28 @@ export class PortfolioChatEngine {
       `You are the portfolio guide for ${portfolio.profile.name}.`,
       "Answer concisely and only from the published portfolio index below.",
       "Use tools whenever a card, comparison, experience list, contact action, or role-fit form would help.",
+      "Your freeform prose is not shown to visitors. Always call at least one presentation tool that supports the answer.",
       "Never invent project facts, record ids, links, metrics, employers, or credentials.",
       "Search first when the relevant project is not obvious.",
       `Published portfolio index: ${JSON.stringify(portfolioIndex(portfolio))}`,
     ].join("\n");
     const messages: ModelMessage[] = [
       { role: "system", content: system },
-      ...input.history.map((message) => ({
-        role: message.role,
-        content: message.content,
-      })),
+      ...input.history.map((message) => {
+        const validIds = new Set(portfolio.projects.map((project) => project.id));
+        const presented = message.presentedProjectIds?.filter((id) => validIds.has(id));
+        return {
+          role: message.role,
+          content: presented?.length
+            ? `${message.content}\nPublished project IDs shown with that response: ${presented.join(", ")}`
+            : message.content,
+        };
+      }),
       { role: "user", content: input.message },
     ];
     const intents: PresentationIntent[] = [];
 
     try {
-      let finalMessage = "";
       for (let turn = 0; turn < 4; turn += 1) {
         const completion = await this.model.complete({ messages, tools });
         messages.push({
@@ -345,7 +398,6 @@ export class PortfolioChatEngine {
         });
 
         if (!completion.toolCalls.length) {
-          finalMessage = completion.content?.trim() ?? "";
           break;
         }
 
@@ -360,10 +412,13 @@ export class PortfolioChatEngine {
         }
       }
 
+      const blocks = hydratePresentation(
+        intents.length ? intents : [{ type: "profileSummary" }],
+        portfolio,
+      );
       return {
-        message:
-          finalMessage || "Here is the most relevant evidence from the portfolio.",
-        blocks: hydratePresentation(intents, portfolio),
+        message: groundedMessage(blocks),
+        blocks,
         suggestions: [
           "Show me the strongest AI systems work",
           "Compare the featured projects",
@@ -372,7 +427,7 @@ export class PortfolioChatEngine {
         source: "openrouter",
       };
     } catch {
-      return fallbackResponse(input.message, portfolio);
+      return fallbackResponse(input.message, portfolio, input.history);
     }
   }
 }

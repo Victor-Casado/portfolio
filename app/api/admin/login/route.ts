@@ -2,6 +2,13 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_COOKIE, getSessionSecret } from "@/lib/auth/admin";
 import { createAdminSession } from "@/lib/auth/session";
+import { InMemoryRateLimiter, trustedClientKey } from "@/lib/security/rate-limit";
+
+const limiter = new InMemoryRateLimiter({
+  limit: 5,
+  windowMs: 15 * 60_000,
+  maxEntries: 5_000,
+});
 
 function matchesPassword(candidate: string, expected: string) {
   const left = createHash("sha256").update(candidate).digest();
@@ -15,6 +22,13 @@ export async function POST(request: NextRequest) {
   const expected = process.env.ADMIN_PASSWORD;
 
   if (!expected || !matchesPassword(password, expected)) {
+    const rate = limiter.check(trustedClientKey(request));
+    if (rate.limited) {
+      return NextResponse.json(
+        { error: "Too many login attempts. Try again later." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+      );
+    }
     return NextResponse.redirect(new URL("/admin/login?error=1", request.url), 303);
   }
 

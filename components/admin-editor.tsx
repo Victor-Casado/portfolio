@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import type { Experience, PortfolioDocument, Project, SkillGroup } from "@/lib/portfolio/schema";
 import { ArrowUpRight, Database, Shield, Spark } from "./icons";
 
 type Tab = "profile" | "projects" | "experience" | "skills" | "chat";
@@ -25,6 +25,21 @@ const emptyProject = (): Project => ({
   liveUrl: "",
   imageUrl: "",
   accent: "#9cffc8",
+});
+
+const emptyExperience = (): Experience => ({
+  id: `experience-${Date.now()}`,
+  role: "New role",
+  organization: "Organization",
+  period: "Year — year",
+  summary: "What this experience demonstrates.",
+  highlights: [],
+  tech: ["TypeScript"],
+});
+
+const emptySkillGroup = (): SkillGroup => ({
+  category: "New skill group",
+  items: ["Skill"],
 });
 
 function TextField({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
@@ -56,6 +71,7 @@ export function AdminEditor({ initialDraft, initialPublished, databaseConnected 
   }
 
   async function mutate(action: "save" | "publish" | "restore") {
+    if (action === "restore" && !confirm("Discard the saved draft and restore the currently published portfolio?")) return;
     setBusy(true); setStatus(action === "publish" ? "Publishing…" : "Saving…");
     try {
       const response = await fetch("/api/admin/content", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action === "restore" ? { action } : { action, content: draft }) });
@@ -103,8 +119,20 @@ export function AdminEditor({ initialDraft, initialPublished, databaseConnected 
             <div className="admin-inline-controls"><label><input type="checkbox" checked={project.featured} onChange={(event) => updateProject("featured", event.target.checked)} /> Featured on homepage</label><label>Visibility<select value={project.visibility} onChange={(event) => updateProject("visibility", event.target.value as Project["visibility"])}><option value="public">Public repository</option><option value="private">Private repository</option><option value="case-study">Case study only</option></select></label><button className="danger" onClick={deleteProject}>Delete project</button></div>
           </div>}
         </div>}
-        {tab === "experience" && <div className="stack-editor">{draft.experience.map((item, index) => <article key={item.id}><div className="admin-form-grid two"><TextField label="Role" value={item.role} onChange={(value) => setDraft((current) => ({ ...current, experience: current.experience.map((entry, i) => i === index ? { ...entry, role: value } : entry) }))} /><TextField label="Organization" value={item.organization} onChange={(value) => setDraft((current) => ({ ...current, experience: current.experience.map((entry, i) => i === index ? { ...entry, organization: value } : entry) }))} /><TextField label="Period" value={item.period} onChange={(value) => setDraft((current) => ({ ...current, experience: current.experience.map((entry, i) => i === index ? { ...entry, period: value } : entry) }))} /></div><TextArea label="Summary" value={item.summary} onChange={(value) => setDraft((current) => ({ ...current, experience: current.experience.map((entry, i) => i === index ? { ...entry, summary: value } : entry) }))} /></article>)}</div>}
-        {tab === "skills" && <div className="stack-editor">{draft.skills.map((group, index) => <article key={`${group.category}-${index}`}><TextField label="Category" value={group.category} onChange={(value) => setDraft((current) => ({ ...current, skills: current.skills.map((entry, i) => i === index ? { ...entry, category: value } : entry) }))} /><TextArea label="Skills (comma separated)" value={group.items.join(", ")} onChange={(value) => setDraft((current) => ({ ...current, skills: current.skills.map((entry, i) => i === index ? { ...entry, items: value.split(",").map((item) => item.trim()).filter(Boolean) } : entry) }))} rows={2} /></article>)}</div>}
+        {tab === "experience" && <div className="stack-editor">
+          <button className="stack-add" onClick={() => setDraft((current) => ({ ...current, experience: [...current.experience, emptyExperience()] }))}>+ New experience</button>
+          {draft.experience.map((item, index) => <article key={item.id}>
+            <div className="admin-form-grid two"><TextField label="Role" value={item.role} onChange={(value) => setDraft((current) => ({ ...current, experience: current.experience.map((entry, i) => i === index ? { ...entry, role: value } : entry) }))} /><TextField label="Organization" value={item.organization} onChange={(value) => setDraft((current) => ({ ...current, experience: current.experience.map((entry, i) => i === index ? { ...entry, organization: value } : entry) }))} /><TextField label="Period" value={item.period} onChange={(value) => setDraft((current) => ({ ...current, experience: current.experience.map((entry, i) => i === index ? { ...entry, period: value } : entry) }))} /></div>
+            <TextArea label="Summary" value={item.summary} onChange={(value) => setDraft((current) => ({ ...current, experience: current.experience.map((entry, i) => i === index ? { ...entry, summary: value } : entry) }))} />
+            <TextArea label="Highlights (one per line)" value={item.highlights.join("\n")} onChange={(value) => setDraft((current) => ({ ...current, experience: current.experience.map((entry, i) => i === index ? { ...entry, highlights: value.split("\n").map((part) => part.trim()).filter(Boolean) } : entry) }))} />
+            <TextField label="Technologies (comma separated)" value={item.tech.join(", ")} onChange={(value) => setDraft((current) => ({ ...current, experience: current.experience.map((entry, i) => i === index ? { ...entry, tech: value.split(",").map((part) => part.trim()).filter(Boolean) } : entry) }))} />
+            <button className="stack-delete" onClick={() => setDraft((current) => ({ ...current, experience: current.experience.filter((_, i) => i !== index) }))}>Delete experience</button>
+          </article>)}
+        </div>}
+        {tab === "skills" && <div className="stack-editor">
+          <button className="stack-add" onClick={() => setDraft((current) => ({ ...current, skills: [...current.skills, emptySkillGroup()] }))}>+ New skill group</button>
+          {draft.skills.map((group, index) => <article key={`${group.category}-${index}`}><TextField label="Category" value={group.category} onChange={(value) => setDraft((current) => ({ ...current, skills: current.skills.map((entry, i) => i === index ? { ...entry, category: value } : entry) }))} /><TextArea label="Skills (comma separated)" value={group.items.join(", ")} onChange={(value) => setDraft((current) => ({ ...current, skills: current.skills.map((entry, i) => i === index ? { ...entry, items: value.split(",").map((item) => item.trim()).filter(Boolean) } : entry) }))} rows={2} /><button className="stack-delete" onClick={() => setDraft((current) => ({ ...current, skills: current.skills.filter((_, i) => i !== index) }))}>Delete skill group</button></article>)}
+        </div>}
         {tab === "chat" && <div className="admin-form-grid"><TextArea label="Welcome message" value={draft.chat.welcome} onChange={(value) => setDraft((current) => ({ ...current, chat: { ...current.chat, welcome: value } }))} /><TextArea label="Suggested prompts (one per line)" value={draft.chat.prompts.join("\n")} onChange={(value) => setDraft((current) => ({ ...current, chat: { ...current.chat, prompts: value.split("\n").map((item) => item.trim()).filter(Boolean) } }))} /><div className="admin-info"><Shield /><div><strong>Safe presentation</strong><p>The model may select published IDs and predefined cards, but cannot create links, HTML, projects, or form fields.</p></div></div></div>}
       </div>
       <footer><button disabled={busy} onClick={() => void mutate("restore")}>Discard draft and restore published content</button><span>Published headline: {published.profile.headline}</span></footer>

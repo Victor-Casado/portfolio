@@ -12,12 +12,13 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The site is available at `http://localhost:3000`; the editor is at `/admin`. Without `DATABASE_URL`, the app intentionally runs against seeded in-memory content so the complete experience can be reviewed immediately.
+The site is available at `http://localhost:3000`; the editor is at `/admin`. In development, the app can run against seeded in-memory content so the complete experience can be reviewed immediately. Production requires `DATABASE_URL` unless `PORTFOLIO_USE_MEMORY=true` is explicitly set for an ephemeral review deployment.
 
 ## Environment
 
 ```dotenv
 DATABASE_URL=postgres://...
+PORTFOLIO_USE_MEMORY=false
 ADMIN_PASSWORD=choose-a-strong-password
 SESSION_SECRET=at-least-32-random-characters
 OPENROUTER_API_KEY=...
@@ -53,5 +54,6 @@ npm run build
 - `ChatPresentation` accepts an allowlisted set of UI intents, then hydrates their facts and links from published content. Model-generated HTML, URLs, IDs, and arbitrary form definitions are never rendered.
 - Admin sessions are signed, HTTP-only, same-site cookies. Mutation routes validate the session, request origin, and complete content schema.
 - The chat API validates input, limits request history, rate-limits callers, applies a provider timeout, and falls back to local published-data search.
+- The included rate limiters are bounded process-local safeguards. Use deployment-shared rate-limit storage when horizontally scaling or exposing the admin publicly.
 
 The model can choose the presentation. The database remains the source of truth.

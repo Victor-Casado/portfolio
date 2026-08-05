@@ -58,4 +58,57 @@ describe("PortfolioChat", () => {
       expect(response.blocks[0].projects[0]?.id).toBe("decksmith");
     }
   });
+
+  it("never exposes unverified model prose as a portfolio fact", async () => {
+    const model = new ScriptedModelAdapter([
+      {
+        content: null,
+        toolCalls: [
+          {
+            id: "call-1",
+            name: "show_projects",
+            arguments: JSON.stringify({ project_ids: ["decksmith"] }),
+          },
+        ],
+      },
+      {
+        content: "Victor grew Decksmith to one million paying users.",
+        toolCalls: [],
+      },
+    ]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "What proves Victor can build AI products?", history: [] },
+      demoPortfolio,
+    );
+
+    expect(response.message).not.toContain("one million");
+    expect(response.message).toContain("Decksmith");
+  });
+
+  it("uses validated presentation context for deterministic follow-ups", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      {
+        message: "Compare these projects",
+        history: [
+          {
+            role: "assistant",
+            content: "I pulled the relevant work.",
+            presentedProjectIds: ["decksmith", "train-poker"],
+          },
+        ],
+      },
+      demoPortfolio,
+    );
+
+    expect(response.blocks[0]).toEqual({
+      type: "projectComparison",
+      projects: [
+        expect.objectContaining({ id: "decksmith" }),
+        expect.objectContaining({ id: "train-poker" }),
+      ],
+    });
+  });
 });

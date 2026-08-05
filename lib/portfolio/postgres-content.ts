@@ -2,7 +2,6 @@ import { desc, eq } from "drizzle-orm";
 import { portfolioVersions } from "@/lib/db/schema";
 import type { PortfolioDatabase } from "@/lib/db/client";
 import type { PortfolioContent } from "./content";
-import { demoPortfolio } from "./demo-content";
 import { PortfolioDocumentSchema, type PortfolioDocument } from "./schema";
 
 export class PostgresPortfolioContent implements PortfolioContent {
@@ -19,15 +18,15 @@ export class PostgresPortfolioContent implements PortfolioContent {
   }
 
   async readDraft() {
-    return (
-      (await this.latest("draft")) ??
-      (await this.latest("published")) ??
-      structuredClone(demoPortfolio)
-    );
+    const content = (await this.latest("draft")) ?? (await this.latest("published"));
+    if (!content) throw new Error("Portfolio content is not initialized. Run npm run db:seed.");
+    return content;
   }
 
   async readPublished() {
-    return (await this.latest("published")) ?? structuredClone(demoPortfolio);
+    const content = await this.latest("published");
+    if (!content) throw new Error("No portfolio has been published. Run npm run db:seed.");
+    return content;
   }
 
   async saveDraft(content: PortfolioDocument) {
@@ -54,15 +53,34 @@ export class PostgresPortfolioContent implements PortfolioContent {
     return structuredClone(validated);
   }
 
-  async publishDraft() {
-    const draft = await this.readDraft();
+  async publishDraft(content?: PortfolioDocument) {
+    const draft = content
+      ? PortfolioDocumentSchema.parse(content)
+      : await this.readDraft();
     const now = new Date();
-    await this.database.insert(portfolioVersions).values({
-      status: "published",
-      content: draft,
-      createdAt: now,
-      updatedAt: now,
-      publishedAt: now,
+    await this.database.transaction(async (transaction) => {
+      if (content) {
+        const updated = await transaction
+          .update(portfolioVersions)
+          .set({ content: draft, updatedAt: now })
+          .where(eq(portfolioVersions.status, "draft"))
+          .returning({ id: portfolioVersions.id });
+        if (!updated.length) {
+          await transaction.insert(portfolioVersions).values({
+            status: "draft",
+            content: draft,
+            createdAt: now,
+            updatedAt: now,
+          });
+        }
+      }
+      await transaction.insert(portfolioVersions).values({
+        status: "published",
+        content: draft,
+        createdAt: now,
+        updatedAt: now,
+        publishedAt: now,
+      });
     });
     return structuredClone(draft);
   }
