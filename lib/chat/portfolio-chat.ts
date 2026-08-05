@@ -1,24 +1,12 @@
 import { z } from "zod";
 import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import { ChatInputSchema, type ChatInput } from "./input";
 import type { ModelAdapter, ModelMessage, ModelTool, ToolCall } from "./model";
 import {
   hydratePresentation,
   type HydratedPresentation,
   type PresentationIntent,
 } from "./presentation";
-
-const ChatInputSchema = z.object({
-  message: z.string().trim().min(1).max(2_000),
-  history: z
-    .array(
-      z.object({
-        role: z.enum(["user", "assistant"]),
-        content: z.string().max(2_000),
-        presentedProjectIds: z.array(z.string()).max(4).optional(),
-      }),
-    )
-    .max(12),
-});
 
 const ProjectIdsSchema = z.object({
   project_ids: z.array(z.string()).min(1).max(4),
@@ -29,7 +17,6 @@ const ProjectComparisonSchema = z.object({
 const ProjectIdSchema = z.object({ project_id: z.string() });
 const SearchSchema = z.object({ query: z.string().min(1).max(200) });
 
-export type ChatInput = z.infer<typeof ChatInputSchema>;
 export type ChatResponse = {
   message: string;
   blocks: HydratedPresentation[];
@@ -44,7 +31,7 @@ const tools: ModelTool[] = [
     function: {
       name: "search_portfolio",
       description:
-        "Search the published portfolio for projects relevant to the visitor's question before deciding what to present.",
+        "Search the grounded portfolio snapshot for projects relevant to the visitor's question before deciding what to present.",
       parameters: {
         type: "object",
         properties: { query: { type: "string" } },
@@ -105,7 +92,7 @@ const tools: ModelTool[] = [
     type: "function",
     function: {
       name: "show_contact",
-      description: "Render trusted contact actions from the published profile.",
+      description: "Render trusted contact actions from the grounded profile.",
       parameters: { type: "object", properties: {}, additionalProperties: false },
     },
   },
@@ -137,6 +124,7 @@ function portfolioIndex(portfolio: PortfolioDocument) {
       summary: project.summary,
       tech: project.tech,
       outcomes: project.outcomes,
+      featured: project.featured,
     })),
   };
 }
@@ -148,6 +136,8 @@ function projectSearch(query: string, projects: Project[]) {
     "give",
     "help",
     "most",
+    "overview",
+    "portfolio",
     "show",
     "strongest",
     "tell",
@@ -160,7 +150,7 @@ function projectSearch(query: string, projects: Project[]) {
   const terms = query
     .toLowerCase()
     .split(/\W+/)
-    .filter((term) => term.length >= 2 && !stopWords.has(term));
+    .filter((term) => (term === "ai" || term.length >= 3) && !stopWords.has(term));
   const asksAboutAi = terms.some((term) =>
     ["ai", "agent", "agents", "llm", "model", "models"].includes(term),
   );
@@ -183,16 +173,18 @@ function projectSearch(query: string, projects: Project[]) {
         )
           ? 4
           : 0;
+      const featuredBoost = project.featured ? 0.5 : 0;
       return {
         project,
         index,
         score: terms.reduce(
           (total, term) => total + (haystack.includes(term) ? 1 : 0),
           0,
-        ) + topicalBoost,
+        ) + topicalBoost + featuredBoost,
       };
     })
     .sort((left, right) => right.score - left.score || left.index - right.index)
+    .filter(({ score }) => score > 0)
     .slice(0, 3)
     .map(({ project }) => ({
       id: project.id,
@@ -294,7 +286,7 @@ function fallbackResponse(
       .slice(0, 3);
     if (projectIds && projectIds.length >= 2) {
       return {
-        message: "Here is a grounded comparison of the published projects you were viewing.",
+        message: `Here is a grounded comparison of the ${contentScope === "draft" ? "draft" : "published"} projects you were viewing.`,
         blocks: hydratePresentation(
           [{ type: "projectComparison", projectIds }],
           portfolio,
@@ -350,6 +342,7 @@ export class PortfolioChatEngine {
     const system = [
       `You are the portfolio guide for ${portfolio.profile.name}.`,
       `Answer concisely and only from the ${contentScope === "draft" ? "saved draft" : "published portfolio"} index below.`,
+      "Prefer projects marked featured for broad or default recommendations; use relevance for specific questions.",
       "Use tools whenever a project card, comparison, contact action, or role-fit form would help.",
       "Your freeform prose is not shown to visitors. Always call at least one presentation tool that supports the answer.",
       "Never invent project facts, record ids, links, metrics, employers, or credentials.",
@@ -364,7 +357,7 @@ export class PortfolioChatEngine {
         return {
           role: message.role,
           content: presented?.length
-            ? `${message.content}\nPublished project IDs shown with that response: ${presented.join(", ")}`
+            ? `${message.content}\n${contentScope === "draft" ? "Draft" : "Published"} project IDs shown with that response: ${presented.join(", ")}`
             : message.content,
         };
       }),

@@ -14,5 +14,5 @@ export default async function AdminProjectPreviewPage({ params }: Props) {
   const project = portfolio.projects.find((item) => item.slug === slug);
   if (!project) notFound();
 
-  return <ProjectCaseStudy name={portfolio.profile.name} project={project} backHref="/admin/preview#portfolio-chat" backLabel="Draft portfolio" />;
+  return <ProjectCaseStudy name={portfolio.profile.name} project={project} backHref="/admin/preview#portfolio-chat" backLabel="Draft portfolio" draftPreview />;
 }

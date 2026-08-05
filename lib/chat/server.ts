@@ -1,16 +1,9 @@
 import "server-only";
-import { z } from "zod";
+import { ChatInputSchema } from "./input";
 import type { ModelAdapter } from "./model";
 import { OpenRouterModelAdapter } from "./openrouter-model";
 
-export const ChatRequestSchema = z.object({
-  message: z.string().trim().min(1).max(2_000),
-  history: z.array(z.object({
-    role: z.enum(["user", "assistant"]),
-    content: z.string().max(2_000),
-    presentedProjectIds: z.array(z.string()).max(4).optional(),
-  })).max(12).default([]),
-});
+export const ChatRequestSchema = ChatInputSchema;
 
 export function createPortfolioModelAdapter(): ModelAdapter {
   const apiKey = process.env.OPENROUTER_API_KEY;

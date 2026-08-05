@@ -72,6 +72,27 @@ describe("PortfolioChat", () => {
     expect(response.message).not.toContain("published work");
   });
 
+  it("uses featured projects for broad deterministic recommendations", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+    const portfolio = {
+      ...demoPortfolio,
+      projects: demoPortfolio.projects.map((project) => ({
+        ...project,
+        featured: project.id === "train-poker",
+      })),
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Give me a portfolio overview", history: [] },
+      portfolio,
+    );
+
+    expect(response.blocks[0]).toEqual({
+      type: "projectGrid",
+      projects: [expect.objectContaining({ id: "train-poker" })],
+    });
+  });
+
   it("never exposes unverified model prose as a portfolio fact", async () => {
     const model = new ScriptedModelAdapter([
       {

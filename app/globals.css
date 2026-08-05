@@ -246,6 +246,7 @@ button { color: inherit; }
 .preview-banner { padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid rgba(255,182,128,.2); border-radius: 12px; color: var(--warm); background: rgba(255,182,128,.06); font-size: 12px; }
 .preview-banner span { color: var(--muted); }
 .home-preview-banner { margin-bottom: 18px; }
+.case-preview-banner { margin-bottom: 32px; }
 
 @media (max-width: 1000px) {
   .admin-shell { grid-template-columns: 1fr; }

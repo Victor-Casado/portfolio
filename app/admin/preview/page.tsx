@@ -10,10 +10,7 @@ export default async function AdminPreviewPage() {
   return (
     <PortfolioHome
       portfolio={portfolio}
-      chatEndpoint="/api/admin/preview-chat"
-      caseStudyBasePath="/admin/preview/work"
-      chatStatusLabel="Grounded in saved draft"
-      draftPreview
+      mode="draft-preview"
     />
   );
 }

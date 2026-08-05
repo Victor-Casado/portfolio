@@ -5,19 +5,14 @@ import { SiteHeader } from "./site-header";
 
 type PortfolioHomeProps = {
   portfolio: PortfolioDocument;
-  chatEndpoint?: string;
-  caseStudyBasePath?: string;
-  chatStatusLabel?: string;
-  draftPreview?: boolean;
+  mode?: "published" | "draft-preview";
 };
 
 export function PortfolioHome({
   portfolio,
-  chatEndpoint,
-  caseStudyBasePath,
-  chatStatusLabel,
-  draftPreview = false,
+  mode = "published",
 }: PortfolioHomeProps) {
+  const draftPreview = mode === "draft-preview";
   return (
     <>
       <SiteHeader name={portfolio.profile.name} />
@@ -38,9 +33,9 @@ export function PortfolioHome({
           <PortfolioChat
             welcome={portfolio.chat.welcome}
             prompts={portfolio.chat.prompts}
-            endpoint={chatEndpoint}
-            caseStudyBasePath={caseStudyBasePath}
-            statusLabel={chatStatusLabel}
+            endpoint={draftPreview ? "/api/admin/preview-chat" : undefined}
+            caseStudyBasePath={draftPreview ? "/admin/preview/work" : undefined}
+            statusLabel={draftPreview ? "Grounded in saved draft" : undefined}
           />
           <div className="hero-context"><strong>{portfolio.profile.headline}</strong><p>{portfolio.profile.intro}</p></div>
           {portfolio.profile.resumeUrl && <a className="hero-resume-link" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight /></a>}

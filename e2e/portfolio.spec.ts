@@ -92,6 +92,11 @@ test("an admin can save a private draft and explicitly publish it", async ({
   );
   await draftProjectCard.getByRole("link", { name: "Case study" }).click();
   await expect(preview).toHaveURL(/\/admin\/preview\/work\/decksmith$/);
+  await expect(preview.getByText("Draft preview", { exact: true })).toBeVisible();
+  await expect(preview.getByRole("link", { name: "Victor Casado, home" })).toHaveAttribute(
+    "href",
+    "/admin/preview",
+  );
   await expect(preview.getByRole("heading", { level: 1, name: updatedProjectTitle })).toBeVisible();
   await preview.close();
 
