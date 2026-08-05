@@ -18,12 +18,9 @@ export function getPortfolioContent(): PortfolioContent {
     return globalThis.portfolioContent;
   }
 
-  const memoryAllowed =
-    process.env.NODE_ENV !== "production" ||
-    process.env.PORTFOLIO_USE_MEMORY === "true";
-  if (!memoryAllowed) {
+  if (process.env.NODE_ENV === "production") {
     throw new Error(
-      "DATABASE_URL is required in production. Set PORTFOLIO_USE_MEMORY=true only for an intentional ephemeral review deployment.",
+      "DATABASE_URL is required in production.",
     );
   }
 

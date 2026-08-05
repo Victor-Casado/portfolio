@@ -4,6 +4,7 @@ export const demoPortfolio: PortfolioDocument = {
   profile: {
     name: "Victor Casado",
     headline: "I build reliable AI-assisted systems.",
+    roleLine: "Computer Engineering Student · Builder",
     intro:
       "Computer Engineering student focused on products where models are bounded by deterministic logic, evidence, evaluation, and production safeguards.",
     location: "New York City",

@@ -97,6 +97,7 @@ export function AdminEditor({ initialDraft, initialPublished, databaseConnected 
         {tab === "profile" && <div className="admin-form-grid">
           <TextField label="Name" value={draft.profile.name} onChange={(value) => updateProfile("name", value)} />
           <TextField label="Location" value={draft.profile.location} onChange={(value) => updateProfile("location", value)} />
+          <TextField label="Role line" value={draft.profile.roleLine} onChange={(value) => updateProfile("roleLine", value)} />
           <TextArea label="Headline" value={draft.profile.headline} onChange={(value) => updateProfile("headline", value)} rows={2} />
           <TextArea label="Introduction" value={draft.profile.intro} onChange={(value) => updateProfile("intro", value)} />
           <TextField label="Availability / current status" value={draft.profile.availability} onChange={(value) => updateProfile("availability", value)} />

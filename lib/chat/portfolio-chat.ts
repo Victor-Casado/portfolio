@@ -142,6 +142,7 @@ function portfolioIndex(portfolio: PortfolioDocument) {
     profile: {
       name: portfolio.profile.name,
       headline: portfolio.profile.headline,
+      roleLine: portfolio.profile.roleLine,
       intro: portfolio.profile.intro,
       location: portfolio.profile.location,
       availability: portfolio.profile.availability,

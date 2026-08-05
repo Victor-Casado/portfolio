@@ -45,12 +45,17 @@ test("an admin can save a private draft and explicitly publish it", async ({
 }) => {
   const publicPage = await context.newPage();
   const updatedHeadline = "I build trustworthy, production-ready AI systems.";
+  const updatedProjectTitle = "Decksmith AI";
+  const resumeUrl = "https://example.com/victor-casado-resume.pdf";
 
   await admin.goto("/admin");
   await expect(admin).toHaveURL("/admin");
   await expect(admin.getByRole("heading", { name: "Profile and links" })).toBeVisible();
 
   await admin.getByLabel("Headline").fill(updatedHeadline);
+  await admin.getByLabel("Résumé URL").fill(resumeUrl);
+  await admin.getByRole("button", { name: "projects", exact: true }).click();
+  await admin.getByLabel("Title").fill(updatedProjectTitle);
   await admin.getByRole("button", { name: "Save draft" }).click();
   await expect(admin.getByText("Draft saved.")).toBeVisible();
 
@@ -63,20 +68,41 @@ test("an admin can save a private draft and explicitly publish it", async ({
   await expect(
     publicPage.getByRole("heading", { name: "I build reliable AI-assisted systems." }),
   ).toBeVisible();
+  await expect(publicPage.getByText("Decksmith", { exact: true })).toBeVisible();
+  await expect(publicPage.getByRole("link", { name: "Résumé" })).toHaveCount(0);
 
+  await admin.getByRole("button", { name: "profile", exact: true }).click();
   admin.once("dialog", (dialog) => void dialog.accept());
   await admin.getByRole("button", { name: "Discard draft and restore published content" }).click();
   await expect(admin.getByLabel("Headline")).toHaveValue(
     "I build reliable AI-assisted systems.",
   );
   await admin.getByLabel("Headline").fill(updatedHeadline);
+  await admin.getByLabel("Résumé URL").fill(resumeUrl);
+  await admin.getByRole("button", { name: "projects", exact: true }).click();
+  await admin.getByLabel("Title").fill(updatedProjectTitle);
 
   await admin.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(admin.getByText("Portfolio published.")).toBeVisible();
   await publicPage.reload();
   await expect(publicPage.getByRole("heading", { name: updatedHeadline })).toBeVisible();
+  await expect(publicPage.getByText(updatedProjectTitle, { exact: true })).toBeVisible();
+  await expect(publicPage.getByRole("link", { name: "Résumé" })).toHaveAttribute("href", resumeUrl);
 
+  await publicPage.getByRole("button", { name: "Open portfolio guide" }).click();
+  await publicPage
+    .getByRole("dialog", { name: "Portfolio guide" })
+    .getByRole("button", { name: "Show me the strongest AI systems work" })
+    .click();
+  await expect(
+    publicPage.locator(".chat-project-card").getByRole("heading", { name: updatedProjectTitle }),
+  ).toBeVisible();
+
+  await admin.getByRole("button", { name: "profile", exact: true }).click();
   await admin.getByLabel("Headline").fill("I build reliable AI-assisted systems.");
+  await admin.getByLabel("Résumé URL").fill("");
+  await admin.getByRole("button", { name: "projects", exact: true }).click();
+  await admin.getByLabel("Title").fill("Decksmith");
   await admin.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(admin.getByText("Portfolio published.")).toBeVisible();
 

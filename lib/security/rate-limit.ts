@@ -38,9 +38,15 @@ export class InMemoryRateLimiter {
   }
 }
 
-export function trustedClientKey(request: Request) {
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || "local";
+export function trustedClientKey(
+  request: Request,
+  trustedHeader = process.env.TRUSTED_CLIENT_IP_HEADER ||
+    (process.env.VERCEL === "1" ? "x-vercel-forwarded-for" : ""),
+) {
+  if (!trustedHeader) return "shared-untrusted-edge";
+  const forwarded = request.headers
+    .get(trustedHeader)
+    ?.split(",")[0]
+    ?.trim();
+  return forwarded || "shared-untrusted-edge";
 }

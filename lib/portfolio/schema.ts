@@ -10,6 +10,7 @@ const OptionalHttpUrlSchema = HttpUrlSchema.or(z.literal(""));
 export const ProfileSchema = z.object({
   name: z.string().min(1),
   headline: z.string().min(1),
+  roleLine: z.string().min(1),
   intro: z.string().min(1),
   location: z.string().min(1),
   availability: z.string().min(1),

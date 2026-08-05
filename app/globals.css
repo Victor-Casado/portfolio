@@ -319,11 +319,11 @@ button { color: inherit; }
   --line: rgba(120, 105, 85, .12);
   --line-strong: rgba(120, 105, 85, .22);
   --text: #473f35;
-  --muted: #8b8170;
+  --muted: #6e6558;
   --soft: #645b4f;
-  --accent: #b07a56;
+  --accent: #8d5838;
   --accent-dark: #9a6644;
-  --sage: #7f8c63;
+  --sage: #5e6a49;
   --danger: #9a5d4f;
   --raise-shadow: 6px 6px 14px rgba(120,105,85,.24), -6px -6px 14px rgba(255,252,245,.72);
   --raise-shadow-sm: 3px 3px 8px rgba(120,105,85,.2), -3px -3px 8px rgba(255,252,245,.66);

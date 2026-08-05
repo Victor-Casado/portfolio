@@ -27,13 +27,14 @@ export default async function HomePage() {
           <div className="hero-copy">
             <div className="soft-label">{portfolio.profile.location}</div>
             <h1 id="hero-title">{portfolio.profile.name}</h1>
-            <p className="hero-role">Computer Engineering Student · Builder</p>
+            <p className="hero-role">{portfolio.profile.roleLine}</p>
             <h2>{portfolio.profile.headline}</h2>
             <p className="hero-intro">{portfolio.profile.intro}</p>
             <div className="hero-actions">
               <Link className="soft-button primary" href="/work"><Spark /> See my work →</Link>
               <Link className="soft-button" href="/assistant">Meet the Assistant</Link>
               <a className="soft-button ghost" href="#contact">Contact ↓</a>
+              {portfolio.profile.resumeUrl && <a className="soft-button ghost" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight /></a>}
             </div>
             <div className="stats-grid">{stats.map(([value, label, note]) => <article key={label}><strong>{value}</strong><span>{label}</span><small>{note}</small></article>)}</div>
           </div>
@@ -45,7 +46,7 @@ export default async function HomePage() {
         <section className="work-section" id="work" aria-labelledby="work-title">
           <div className="section-heading">
             <div><span className="soft-label">Selected work</span><h2 id="work-title">Systems with evidence behind them.</h2></div>
-            <p>Three projects, selected for engineering depth rather than repository count.</p>
+            <p>{featured.length} {featured.length === 1 ? "project" : "projects"}, selected for engineering depth rather than repository count.</p>
           </div>
           <div className="project-grid">
             {featured.map((project) => <ProjectCard project={project} key={project.id} />)}

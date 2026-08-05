@@ -12,19 +12,21 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The site is available at `http://localhost:3000`; the editor is at `/admin`. In development, the app can run against seeded in-memory content so the complete experience can be reviewed immediately. Production requires `DATABASE_URL` unless `PORTFOLIO_USE_MEMORY=true` is explicitly set for an ephemeral review deployment.
+The site is available at `http://localhost:3000`; the editor is at `/admin`. In development, the app can run against seeded in-memory content so the complete experience can be reviewed immediately. Production requires `DATABASE_URL`.
 
 ## Environment
 
 ```dotenv
 DATABASE_URL=postgres://...
-PORTFOLIO_USE_MEMORY=false
 OPENROUTER_API_KEY=...
 OPENROUTER_MODEL=openrouter/auto
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+TRUSTED_CLIENT_IP_HEADER=
 ```
 
 `OPENROUTER_API_KEY` enables the live guide; without it, a deterministic database search provides grounded project cards instead. Keep it out of `NEXT_PUBLIC_*` variables. The product intentionally has no accounts, sessions, or login screen; `/admin` opens directly.
+
+Leave `TRUSTED_CLIENT_IP_HEADER` empty when Next.js is directly reachable. Set it only to a header that your deployment edge strips and rewrites (for example, `x-real-ip` behind a controlled reverse proxy); Vercel deployments use `x-vercel-forwarded-for` automatically.
 
 ## Database
 
@@ -33,7 +35,7 @@ npm run db:migrate
 npm run db:seed
 ```
 
-Content is stored as versioned JSONB snapshots. Editors work on a private draft, preview it behind the admin session, and publish the complete snapshot atomically. Public pages and chat read only the published version.
+Content is stored as versioned JSONB snapshots. Editors work on a draft, preview it from the CMS, and publish the complete snapshot atomically. Public portfolio pages and chat read only the published version.
 
 ## Quality checks
 
