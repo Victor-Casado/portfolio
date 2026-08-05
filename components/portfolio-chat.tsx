@@ -86,6 +86,11 @@ export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: 
   const dialogRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const sendMessageRef = useRef<(prompt: string) => void>(() => undefined);
+
+  useEffect(() => {
+    sendMessageRef.current = (prompt) => void sendMessage(prompt);
+  });
 
   useEffect(() => {
     if (open) endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -130,6 +135,17 @@ export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: 
       launcher?.focus();
     };
   }, [open]);
+
+  useEffect(() => {
+    function handlePortfolioPrompt(event: Event) {
+      const prompt = (event as CustomEvent<{ prompt?: string }>).detail?.prompt?.trim();
+      if (!prompt) return;
+      setOpen(true);
+      queueMicrotask(() => sendMessageRef.current(prompt));
+    }
+    window.addEventListener("portfolio:prompt", handlePortfolioPrompt);
+    return () => window.removeEventListener("portfolio:prompt", handlePortfolioPrompt);
+  }, []);
 
   async function sendMessage(rawMessage: string) {
     const message = rawMessage.trim();

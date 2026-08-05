@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { PortfolioChat } from "@/components/portfolio-chat";
 import { ProjectCard } from "@/components/project-card";
 import { SiteHeader } from "@/components/site-header";
-import { ArrowUpRight, Database, GitBranch, Shield, Spark } from "@/components/icons";
+import { ArrowUpRight, Spark } from "@/components/icons";
+import { AskPanel, TunePanel } from "@/components/softclay-controls";
 import { getPortfolioContent } from "@/lib/portfolio/get-content";
 
 export const dynamic = "force-dynamic";
@@ -9,38 +11,40 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const portfolio = await getPortfolioContent().readPublished();
   const featured = portfolio.projects.filter((project) => project.featured);
+  const technologies = [...new Set(portfolio.projects.flatMap((project) => project.tech))];
+  const stats = [
+    [String(portfolio.projects.length), "Case studies", "published"],
+    [String(featured.length), "Selected work", "curated"],
+    [String(technologies.length), "Technologies", "across the stack"],
+    [String(portfolio.experience.length), "Experience", "records"],
+  ];
 
   return (
     <>
-      <SiteHeader name={portfolio.profile.name} />
-      <main>
-        <section className="hero shell" aria-labelledby="hero-title">
+      <SiteHeader name={portfolio.profile.name} availability={portfolio.profile.availability} />
+      <main className="soft-page">
+        <section className="soft-hero" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="status-dot" /> {portfolio.profile.location}</div>
-            <h1 id="hero-title">{portfolio.profile.headline}</h1>
+            <div className="soft-label">{portfolio.profile.location}</div>
+            <h1 id="hero-title">{portfolio.profile.name}</h1>
+            <p className="hero-role">Computer Engineering Student · Builder</p>
+            <h2>{portfolio.profile.headline}</h2>
             <p className="hero-intro">{portfolio.profile.intro}</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#work">Explore selected work</a>
-              <a className="button button-quiet" href={`mailto:${portfolio.profile.email}`}>
-                Start a conversation <ArrowUpRight />
-              </a>
+              <Link className="soft-button primary" href="/work"><Spark /> See my work →</Link>
+              <Link className="soft-button" href="/assistant">Meet the Assistant</Link>
+              <a className="soft-button ghost" href="#contact">Contact ↓</a>
             </div>
-            <p className="availability">{portfolio.profile.availability}</p>
+            <div className="stats-grid">{stats.map(([value, label, note]) => <article key={label}><strong>{value}</strong><span>{label}</span><small>{note}</small></article>)}</div>
           </div>
-          <aside className="hero-system" aria-label="Engineering approach">
-            <div className="system-heading"><Spark /> The reliable AI loop</div>
-            <ol>
-              <li><Database /><div><strong>Ground</strong><span>Published data and explicit evidence</span></div></li>
-              <li><GitBranch /><div><strong>Constrain</strong><span>Typed tools and deterministic gates</span></div></li>
-              <li><Shield /><div><strong>Verify</strong><span>Evals, critics, and useful fallbacks</span></div></li>
-            </ol>
-            <div className="system-footer"><span>Current focus</span><strong>AI systems · product reliability</strong></div>
-          </aside>
+          <TunePanel technologies={technologies} />
         </section>
 
-        <section className="work-section shell" id="work" aria-labelledby="work-title">
+        <AskPanel prompts={portfolio.chat.prompts} />
+
+        <section className="work-section" id="work" aria-labelledby="work-title">
           <div className="section-heading">
-            <div><span className="eyebrow">Selected work</span><h2 id="work-title">Systems with evidence behind them.</h2></div>
+            <div><span className="soft-label">Selected work</span><h2 id="work-title">Systems with evidence behind them.</h2></div>
             <p>Three projects, selected for engineering depth rather than repository count.</p>
           </div>
           <div className="project-grid">
@@ -48,9 +52,9 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="approach-section shell" aria-labelledby="approach-title">
+        <section className="approach-section" aria-labelledby="approach-title">
           <div className="section-heading compact-heading">
-            <div><span className="eyebrow">How I work</span><h2 id="approach-title">Models are one layer, not the whole system.</h2></div>
+            <div><span className="soft-label">How I work</span><h2 id="approach-title">Models are one layer, not the whole system.</h2></div>
           </div>
           <div className="principles-grid">
             <article><span>01</span><h3>Deterministic first</h3><p>Exact rules, constraints, and retrieval remain ordinary software so model output cannot redefine product truth.</p></article>
@@ -59,9 +63,9 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="experience-section shell" id="experience" aria-labelledby="experience-title">
+        <section className="experience-section" id="experience" aria-labelledby="experience-title">
           <div className="section-heading compact-heading">
-            <div><span className="eyebrow">Experience</span><h2 id="experience-title">Building across the stack.</h2></div>
+            <div><span className="soft-label">Experience</span><h2 id="experience-title">Building across the stack.</h2></div>
           </div>
           <div className="experience-list">
             {portfolio.experience.map((item) => (
@@ -73,18 +77,18 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="contact-section shell" id="contact" aria-labelledby="contact-title">
-          <span className="eyebrow">Contact</span>
+        <section className="contact-section" id="contact" aria-labelledby="contact-title">
+          <span className="soft-label">Contact</span>
           <h2 id="contact-title">Have a hard systems problem?</h2>
           <p>Ask the portfolio agent about relevant work, or reach Victor directly.</p>
           <div className="hero-actions">
-            <a className="button button-primary" href={`mailto:${portfolio.profile.email}`}>Email Victor</a>
-            <a className="button button-quiet" href={portfolio.profile.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a>
-            <a className="button button-quiet" href={portfolio.profile.githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
+            <a className="soft-button primary" href={`mailto:${portfolio.profile.email}`}>Email Victor</a>
+            <a className="soft-button" href={portfolio.profile.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a>
+            <a className="soft-button" href={portfolio.profile.githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
           </div>
         </section>
       </main>
-      <footer className="site-footer shell"><span>© {new Date().getFullYear()} {portfolio.profile.name}</span><span>Designed around real, published portfolio data.</span></footer>
+      <footer className="site-footer soft-page"><span>© {new Date().getFullYear()} {portfolio.profile.name}</span><span>Soft Clay experience · published portfolio data.</span></footer>
       <PortfolioChat welcome={portfolio.chat.welcome} prompts={portfolio.chat.prompts} />
     </>
   );
