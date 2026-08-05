@@ -10,6 +10,8 @@ test("the first-class portfolio chat renders grounded interactive cards", async 
   await expect(page.getByRole("heading", { name: "Systems with evidence behind them." })).toHaveCount(0);
 
   const chat = page.getByRole("region", { name: "Ask Victor's portfolio" });
+  const initialChatBox = await chat.boundingBox();
+  expect(initialChatBox).not.toBeNull();
   await chat.getByRole("button", { name: "Show me the strongest AI systems work" }).click();
   const cards = page.locator(".chat-project-card");
   await expect(cards.first().getByRole("heading", { name: "Decksmith" })).toBeVisible();
@@ -17,6 +19,14 @@ test("the first-class portfolio chat renders grounded interactive cards", async 
 
   await chat.getByRole("button", { name: "Compare these projects" }).last().click();
   await expect(page.locator(".chat-comparison")).toBeVisible();
+  const finalChatBox = await chat.boundingBox();
+  expect(finalChatBox?.height).toBeCloseTo(initialChatBox?.height ?? 0, 0);
+  const messageViewport = await page.locator(".chat-messages").evaluate((element) => ({
+    clientHeight: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+  }));
+  expect(messageViewport.scrollHeight).toBeGreaterThan(messageViewport.clientHeight);
+  await expect(chat.getByRole("textbox", { name: "Ask about the portfolio" })).toBeVisible();
 
   await chat.getByRole("button", { name: "Is Victor a fit for an AI engineering internship?" }).click();
   const roleFitForm = page.locator(".role-fit-form");
