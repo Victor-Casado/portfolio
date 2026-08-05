@@ -10,7 +10,7 @@ Replace the existing portfolio with a database-backed, curated AI engineering po
 
 ## Product constraints
 
-- Preserve the UI/UX of `feat/softclay-homepage-rewrite`: warm beige Soft Clay palette, Bricolage/Hanken typography, neumorphic raised/inset surfaces, sticky pill navigation, profile-first hero, tune controls, conversational ranked work, and its responsive behavior.
+- Preserve the visual language of `feat/softclay-homepage-rewrite`: warm beige Soft Clay palette, Bricolage/Hanken typography, neumorphic raised/inset surfaces, sticky pill navigation, profile-first hero, and responsive behavior. Do not carry over unrelated product surfaces.
 - There are no public user accounts. `/admin`, its draft preview, and its mutation API require a single-password admin session; no user database is maintained.
 - The database is the single source of truth.
 - Draft content must never be exposed to public pages or the chat agent.
@@ -22,14 +22,15 @@ Replace the existing portfolio with a database-backed, curated AI engineering po
 
 ## Public experience
 
-- `/` presents a concise profile, selected work, experience, and contact actions.
+- `/` presents a concise profile, selected work, and contact actions.
 - `/work/[slug]` presents a complete project case study.
+- The public information architecture is intentionally limited to the homepage, project case studies, and the AI chat; it has no separate Work, Assistant, Experience, or Skills index pages.
 - A global chat launcher opens an interactive chat drawer.
-- Chat responses can include project collections, project details, experience, contact actions, suggested prompts, comparisons, and predefined forms.
+- Chat responses can include project collections, project details, contact actions, suggested prompts, comparisons, and predefined forms.
 
 ## Admin experience
 
-- `/admin` edits profile, projects, experience, skills, links, and resume metadata.
+- `/admin` edits profile, projects, links, resume metadata, and chat guidance.
 - `/admin/login` creates a time-limited, HTTP-only admin session and the CMS provides a sign-out action.
 - Admin can save drafts, preview the draft, publish it, and restore published content into a new draft.
 

@@ -45,10 +45,6 @@ function ChatBlock({ block, onPrompt }: { block: HydratedPresentation; onPrompt:
       return <div className="chat-comparison">{block.projects.map((project) => (
         <article key={project.id}><span>{project.title}</span><p>{project.kicker}</p><strong>{project.tech.slice(0, 3).join(" · ")}</strong></article>
       ))}</div>;
-    case "experienceList":
-      return <div className="chat-experience">{block.experience.map((item) => (
-        <article key={item.id}><span>{item.period}</span><h4>{item.role}</h4><p>{item.summary}</p></article>
-      ))}</div>;
     case "profileSummary":
       return <article className="chat-detail-card"><span>{block.profile.location}</span><h4>{block.profile.name}</h4><p>{block.profile.intro}</p></article>;
     case "contactActions":

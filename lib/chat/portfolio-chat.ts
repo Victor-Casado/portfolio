@@ -27,9 +27,6 @@ const ProjectComparisonSchema = z.object({
   project_ids: z.array(z.string()).min(2).max(3),
 });
 const ProjectIdSchema = z.object({ project_id: z.string() });
-const ExperienceIdsSchema = z.object({
-  experience_ids: z.array(z.string()).min(1).max(4),
-});
 const SearchSchema = z.object({ query: z.string().min(1).max(200) });
 
 export type ChatInput = z.infer<typeof ChatInputSchema>;
@@ -106,21 +103,6 @@ const tools: ModelTool[] = [
   {
     type: "function",
     function: {
-      name: "show_experience",
-      description: "Render relevant experience records.",
-      parameters: {
-        type: "object",
-        properties: {
-          experience_ids: { type: "array", items: { type: "string" }, maxItems: 4 },
-        },
-        required: ["experience_ids"],
-        additionalProperties: false,
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
       name: "show_contact",
       description: "Render trusted contact actions from the published profile.",
       parameters: { type: "object", properties: {}, additionalProperties: false },
@@ -154,12 +136,6 @@ function portfolioIndex(portfolio: PortfolioDocument) {
       summary: project.summary,
       tech: project.tech,
       outcomes: project.outcomes,
-    })),
-    experience: portfolio.experience.map((item) => ({
-      id: item.id,
-      role: item.role,
-      organization: item.organization,
-      summary: item.summary,
     })),
   };
 }
@@ -266,15 +242,6 @@ function executeTool(
       intents.push({ type: "projectComparison", projectIds: parsed.data.project_ids });
       return { accepted_project_ids: parsed.data.project_ids };
     }
-    case "show_experience": {
-      const parsed = ExperienceIdsSchema.safeParse(args);
-      if (!parsed.success) return { error: "Invalid experience selection" };
-      intents.push({
-        type: "experienceList",
-        experienceIds: parsed.data.experience_ids,
-      });
-      return { accepted_experience_ids: parsed.data.experience_ids };
-    }
     case "show_contact":
       intents.push({ type: "contactActions" });
       return { accepted: true };
@@ -344,16 +311,13 @@ function groundedMessage(blocks: HydratedPresentation[]) {
   if (projectNames.length) {
     return `I pulled the most relevant evidence from the published portfolio: ${[...new Set(projectNames)].join(", ")}.`;
   }
-  if (blocks.some((block) => block.type === "experienceList")) {
-    return "Here is the relevant experience from the published portfolio.";
-  }
   if (blocks.some((block) => block.type === "contactActions")) {
     return "Here are Victor’s published contact options.";
   }
   if (blocks.some((block) => block.type === "roleFitForm")) {
     return "Choose a role and priority to assess fit against published work.";
   }
-  return "I can help you explore Victor’s published projects, experience, and contact information.";
+  return "I can help you explore Victor’s published projects and contact information.";
 }
 
 export class PortfolioChatEngine {
@@ -367,7 +331,7 @@ export class PortfolioChatEngine {
     const system = [
       `You are the portfolio guide for ${portfolio.profile.name}.`,
       "Answer concisely and only from the published portfolio index below.",
-      "Use tools whenever a card, comparison, experience list, contact action, or role-fit form would help.",
+      "Use tools whenever a project card, comparison, contact action, or role-fit form would help.",
       "Your freeform prose is not shown to visitors. Always call at least one presentation tool that supports the answer.",
       "Never invent project facts, record ids, links, metrics, employers, or credentials.",
       "Search first when the relevant project is not obvious.",

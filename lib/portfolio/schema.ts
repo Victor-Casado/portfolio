@@ -40,26 +40,9 @@ export const ProjectSchema = z.object({
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
 });
 
-export const ExperienceSchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/),
-  role: z.string().min(1),
-  organization: z.string().min(1),
-  period: z.string().min(1),
-  summary: z.string().min(1),
-  highlights: z.array(z.string().min(1)),
-  tech: z.array(z.string().min(1)),
-});
-
-export const SkillGroupSchema = z.object({
-  category: z.string().min(1),
-  items: z.array(z.string().min(1)).min(1),
-});
-
 export const PortfolioDocumentSchema = z.object({
   profile: ProfileSchema,
   projects: z.array(ProjectSchema),
-  experience: z.array(ExperienceSchema),
-  skills: z.array(SkillGroupSchema),
   chat: z.object({
     welcome: z.string().min(1),
     prompts: z.array(z.string().min(1)).min(1),
@@ -81,11 +64,8 @@ export const PortfolioDocumentSchema = z.object({
 
   unique(document.projects.map((project) => project.id), ["projects"], "Project IDs");
   unique(document.projects.map((project) => project.slug), ["projects"], "Project slugs");
-  unique(document.experience.map((item) => item.id), ["experience"], "Experience IDs");
 });
 
 export type Profile = z.infer<typeof ProfileSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
-export type Experience = z.infer<typeof ExperienceSchema>;
-export type SkillGroup = z.infer<typeof SkillGroupSchema>;
 export type PortfolioDocument = z.infer<typeof PortfolioDocumentSchema>;

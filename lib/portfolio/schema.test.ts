@@ -7,8 +7,6 @@ describe("PortfolioDocumentSchema", () => {
     const document = structuredClone(demoPortfolio);
     document.projects[1].id = document.projects[0].id;
     document.projects[1].slug = document.projects[0].slug;
-    document.experience[1].id = document.experience[0].id;
-
     expect(PortfolioDocumentSchema.safeParse(document).success).toBe(false);
   });
 

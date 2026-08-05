@@ -93,40 +93,9 @@ export const demoPortfolio: PortfolioDocument = {
       accent: "#ffb680",
     },
   ],
-  experience: [
-    {
-      id: "independent-products",
-      role: "Independent product engineer",
-      organization: "AI and developer products",
-      period: "2026 — present",
-      summary:
-        "Designing and shipping AI-assisted and data-intensive products from architecture through deployment and verification.",
-      highlights: [
-        "Built deterministic safeguards around probabilistic model output",
-        "Shipped authenticated, database-backed product workflows",
-        "Designed offline evaluations and production readiness gates",
-      ],
-      tech: ["TypeScript", "Python", "Postgres", "LLMs", "Playwright"],
-    },
-    {
-      id: "education",
-      role: "B.S. Computer Engineering",
-      organization: "University of Maryland",
-      period: "2025 — 2029",
-      summary:
-        "Coursework and projects spanning software systems, robotics, authentication, graphics, and applied mathematics.",
-      highlights: [],
-      tech: ["C++", "Embedded systems", "Linear algebra"],
-    },
-  ],
-  skills: [
-    { category: "AI systems", items: ["Tool calling", "Structured outputs", "Evaluation", "Grounding", "Ollama"] },
-    { category: "Product", items: ["Next.js", "TypeScript", "Postgres", "Drizzle", "Analytics"] },
-    { category: "Systems", items: ["Python", "C", "C++", "WebSockets", "Robotics"] },
-  ],
   chat: {
     welcome:
-      "Ask about Victor’s projects, AI reliability work, production experience, or role fit. I can pull up the relevant portfolio evidence.",
+      "Ask about Victor’s projects, AI reliability work, or role fit. I can pull up the relevant portfolio evidence.",
     prompts: [
       "Show me the strongest AI systems work",
       "How does Victor evaluate model output?",

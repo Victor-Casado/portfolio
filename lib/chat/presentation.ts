@@ -1,9 +1,8 @@
-import type { Experience, PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
 
 export type PresentationIntent =
   | { type: "projectGrid"; projectIds: string[] }
   | { type: "projectDetail"; projectId: string }
-  | { type: "experienceList"; experienceIds: string[] }
   | { type: "profileSummary" }
   | { type: "contactActions" }
   | { type: "roleFitForm" }
@@ -12,7 +11,6 @@ export type PresentationIntent =
 export type HydratedPresentation =
   | { type: "projectGrid"; projects: Project[] }
   | { type: "projectDetail"; project: Project }
-  | { type: "experienceList"; experience: Experience[] }
   | { type: "profileSummary"; profile: PortfolioDocument["profile"] }
   | { type: "contactActions"; profile: PortfolioDocument["profile"] }
   | { type: "roleFitForm" }
@@ -40,14 +38,6 @@ export function hydratePresentation(
           (candidate) => candidate.id === intent.projectId,
         );
         return project ? [{ type: "projectDetail", project }] : [];
-      }
-      case "experienceList": {
-        const experience = unique(
-          intent.experienceIds
-            .map((id) => portfolio.experience.find((item) => item.id === id))
-            .filter((item): item is Experience => Boolean(item)),
-        );
-        return experience.length ? [{ type: "experienceList", experience }] : [];
       }
       case "profileSummary":
         return [{ type: "profileSummary", profile: portfolio.profile }];
