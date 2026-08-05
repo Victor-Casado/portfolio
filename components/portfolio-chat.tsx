@@ -2,10 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { PORTFOLIO_PROMPT_EVENT, type PortfolioPromptDetail } from "@/lib/chat/browser-events";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import type { HydratedPresentation } from "@/lib/chat/presentation";
-import { ArrowRight, ArrowUpRight, Close, Message, Send, Spark } from "./icons";
+import { ArrowRight, ArrowUpRight, Message, Send } from "./icons";
 
 type ChatEntry = {
   id: string;
@@ -73,76 +72,17 @@ function RoleFitForm({ onSubmit }: { onSubmit: (prompt: string) => void }) {
 }
 
 export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: string[] }) {
-  const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatEntry[]>([
     { id: "welcome", role: "assistant", content: welcome, suggestions: prompts },
   ]);
-  const endRef = useRef<HTMLDivElement>(null);
-  const dialogRef = useRef<HTMLElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const launcherRef = useRef<HTMLButtonElement>(null);
-  const sendMessageRef = useRef<(prompt: string) => void>(() => undefined);
+  const messagesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    sendMessageRef.current = (prompt) => void sendMessage(prompt);
-  });
-
-  useEffect(() => {
-    if (open) endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const previousOverflow = document.body.style.overflow;
-    const launcher = launcherRef.current;
-    document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setOpen(false);
-        return;
-      }
-      if (event.key !== "Tab" || !dialogRef.current) return;
-
-      const focusable = Array.from(
-        dialogRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), textarea:not([disabled]), select:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      );
-      const first = focusable[0];
-      const last = focusable.at(-1);
-      if (!first || !last) return;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-      launcher?.focus();
-    };
-  }, [open]);
-
-  useEffect(() => {
-    function handlePortfolioPrompt(event: Event) {
-      const prompt = (event as CustomEvent<PortfolioPromptDetail>).detail?.prompt?.trim();
-      if (!prompt) return;
-      setOpen(true);
-      queueMicrotask(() => sendMessageRef.current(prompt));
-    }
-    window.addEventListener(PORTFOLIO_PROMPT_EVENT, handlePortfolioPrompt);
-    return () => window.removeEventListener(PORTFOLIO_PROMPT_EVENT, handlePortfolioPrompt);
-  }, []);
+    const container = messagesRef.current;
+    if (container) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+  }, [messages, loading]);
 
   async function sendMessage(rawMessage: string) {
     const message = rawMessage.trim();
@@ -176,7 +116,7 @@ export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: 
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
         role: "assistant",
-        content: "I couldn’t reach the portfolio guide. You can still explore the selected work or contact Victor directly.",
+        content: "I couldn’t reach the portfolio guide. Try another question or contact Victor directly.",
         suggestions: ["Show me selected work", "How can I contact Victor?"],
       }]);
     } finally {
@@ -184,28 +124,38 @@ export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: 
     }
   }
 
-  return <>
-    <button ref={launcherRef} className="chat-launcher" onClick={() => setOpen(true)} aria-label="Open portfolio guide" aria-expanded={open}>
-      <Spark /><span>Ask the portfolio</span>
-    </button>
-    {open && <div className="chat-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <section ref={dialogRef} className="chat-drawer" role="dialog" aria-modal="true" aria-labelledby="chat-title">
-        <header><div><span className="chat-agent-mark"><Message /></span><div><h2 id="chat-title">Portfolio guide</h2><p><span className="status-dot" /> Grounded in published work</p></div></div><button ref={closeButtonRef} onClick={() => setOpen(false)} aria-label="Close portfolio guide"><Close /></button></header>
-        <div className="chat-messages" aria-live="polite">
-          {messages.map((entry) => <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
+  return (
+    <section className="portfolio-chat-panel" aria-labelledby="chat-title">
+      <header>
+        <div>
+          <span className="chat-agent-mark"><Message /></span>
+          <div>
+            <h2 id="chat-title">Ask Victor&apos;s portfolio</h2>
+            <p><span className="status-dot" /> Grounded in published work</p>
+          </div>
+        </div>
+      </header>
+      <div ref={messagesRef} className="chat-messages" aria-live="polite">
+        {messages.map((entry) => (
+          <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
             {entry.blocks?.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onPrompt={sendMessage} />)}
-            {entry.suggestions && <div className="chat-suggestions">{entry.suggestions.map((suggestion) => <button onClick={() => sendMessage(suggestion)} key={suggestion}>{suggestion}</button>)}</div>}
-          </div>)}
-          {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking"><i /><i /><i /><span className="sr-only">Thinking</span></div></div>}
-          <div ref={endRef} />
-        </div>
-        <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(input); }}>
-          <label className="sr-only" htmlFor="portfolio-question">Ask about the portfolio</label>
-          <textarea id="portfolio-question" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask about AI systems, projects, or role fit…" rows={1} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
-          <button type="submit" disabled={loading || !input.trim()} aria-label="Send question"><Send /></button>
-        </form>
-      </section>
-    </div>}
-  </>;
+            {entry.suggestions && (
+              <div className="chat-suggestions" aria-label="Suggested questions">
+                {entry.suggestions.map((suggestion) => (
+                  <button onClick={() => sendMessage(suggestion)} key={suggestion}>{suggestion}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+        {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking"><i /><i /><i /><span className="sr-only">Thinking</span></div></div>}
+      </div>
+      <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(input); }}>
+        <label className="sr-only" htmlFor="portfolio-question">Ask about the portfolio</label>
+        <textarea id="portfolio-question" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask about AI systems, projects, or role fit…" rows={1} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
+        <button type="submit" disabled={loading || !input.trim()} aria-label="Send question"><Send /></button>
+      </form>
+    </section>
+  );
 }

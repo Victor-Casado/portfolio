@@ -1,6 +1,4 @@
-import { HeroChatForm } from "@/components/hero-chat-form";
 import { PortfolioChat } from "@/components/portfolio-chat";
-import { ProjectCard } from "@/components/project-card";
 import { SiteHeader } from "@/components/site-header";
 import { ArrowUpRight } from "@/components/icons";
 import { getPortfolioContent } from "@/lib/portfolio/get-content";
@@ -9,31 +7,20 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const portfolio = await getPortfolioContent().readPublished();
-  const featured = portfolio.projects.filter((project) => project.featured);
 
   return (
     <>
       <SiteHeader name={portfolio.profile.name} />
       <main className="soft-page">
-        <section className="soft-hero focused-hero" aria-labelledby="hero-title">
+        <section className="soft-hero focused-hero chat-first-hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <div className="soft-label">Interactive AI portfolio · {portfolio.profile.location}</div>
             <h1 id="hero-title">{portfolio.profile.name}</h1>
             <p className="hero-role">{portfolio.profile.roleLine}</p>
-            <HeroChatForm />
-            <div className="hero-context"><strong>{portfolio.profile.headline}</strong><p>{portfolio.profile.intro}</p></div>
-            {portfolio.profile.resumeUrl && <a className="hero-resume-link" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight /></a>}
           </div>
-        </section>
-
-        <section className="work-section" id="work" aria-labelledby="work-title">
-          <div className="section-heading">
-            <div><span className="soft-label">Selected work</span><h2 id="work-title">Systems with evidence behind them.</h2></div>
-            <p>{featured.length} {featured.length === 1 ? "project" : "projects"}, selected for engineering depth rather than repository count.</p>
-          </div>
-          <div className="project-grid">
-            {featured.map((project) => <ProjectCard project={project} key={project.id} />)}
-          </div>
+          <PortfolioChat welcome={portfolio.chat.welcome} prompts={portfolio.chat.prompts} />
+          <div className="hero-context"><strong>{portfolio.profile.headline}</strong><p>{portfolio.profile.intro}</p></div>
+          {portfolio.profile.resumeUrl && <a className="hero-resume-link" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight /></a>}
         </section>
 
         <section className="contact-section" id="contact" aria-labelledby="contact-title">
@@ -48,7 +35,6 @@ export default async function HomePage() {
         </section>
       </main>
       <footer className="site-footer soft-page"><span>© {new Date().getFullYear()} {portfolio.profile.name}</span><span>Portfolio data and AI guide, kept in sync.</span></footer>
-      <PortfolioChat welcome={portfolio.chat.welcome} prompts={portfolio.chat.prompts} />
     </>
   );
 }

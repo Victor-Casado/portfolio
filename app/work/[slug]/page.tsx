@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "@/components/icons";
-import { PortfolioChat } from "@/components/portfolio-chat";
 import { SiteHeader } from "@/components/site-header";
 import { getPortfolioContent } from "@/lib/portfolio/get-content";
 
@@ -49,7 +48,6 @@ export default async function ProjectPage({ params }: Props) {
           </aside>
         </div>
       </main>
-      <PortfolioChat welcome={portfolio.chat.welcome} prompts={[`Tell me more about ${project.title}`, "Compare this with another project", ...portfolio.chat.prompts.slice(0, 2)]} />
     </>
   );
 }
