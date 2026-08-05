@@ -101,10 +101,13 @@ export const PortfolioDraftSchema = PortfolioDocumentSchema.safeExtend({
   }),
 });
 
-export function isPublishablePortfolio(content: PortfolioDocument) {
+export function isPublishablePortfolio(
+  content: PortfolioDraft,
+): content is PortfolioDocument {
   return PortfolioDocumentSchema.safeParse(content).success;
 }
 
 export type Profile = z.infer<typeof ProfileSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
 export type PortfolioDocument = z.infer<typeof PortfolioDocumentSchema>;
+export type PortfolioDraft = z.infer<typeof PortfolioDraftSchema>;

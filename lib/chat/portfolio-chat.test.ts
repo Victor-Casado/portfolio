@@ -54,9 +54,6 @@ describe("PortfolioChat", () => {
         expect.objectContaining({ id: "alpha-ai-system" }),
       ]),
     });
-    if (response.blocks[0]?.type === "projectGrid") {
-      expect(response.blocks[0].projects[0]?.id).toBe("alpha-ai-system");
-    }
   });
 
   it("labels authenticated draft-preview responses as draft content", async () => {

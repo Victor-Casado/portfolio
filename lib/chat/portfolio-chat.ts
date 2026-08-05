@@ -304,7 +304,7 @@ function fallbackResponse(
     : portfolio.projects.filter((project) => project.featured).slice(0, 2).map((project) => project.id);
   return {
     message:
-      `Here is the most relevant ${relevantWorkLabel}. The live model is temporarily unavailable, so this result was selected directly from ${contentScope === "draft" ? "the saved draft" : "the portfolio database"}.`,
+      `Here is the most relevant ${relevantWorkLabel}. The live model is temporarily unavailable, so this result was selected directly from ${contentScope === "draft" ? "the saved draft" : "the published portfolio"}.`,
     blocks: hydratePresentation([{ type: "projectGrid", projectIds }], portfolio),
     suggestions: ["Compare these projects", "How is model output evaluated?"],
     source: "fallback",

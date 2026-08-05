@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import type { PortfolioDraft, Project } from "@/lib/portfolio/schema";
 import { ArrowUpRight, Database, Shield, Spark } from "./icons";
 
 type Tab = "profile" | "projects" | "chat";
@@ -35,7 +35,7 @@ function TextArea({ label, value, onChange, rows = 4 }: { label: string; value: 
   return <label className="admin-field"><span>{label}</span><textarea rows={rows} value={value} onChange={(event) => onChange(event.target.value)} /></label>;
 }
 
-export function AdminEditor({ initialDraft, initialPublished }: { initialDraft: PortfolioDocument; initialPublished: PortfolioDocument }) {
+export function AdminEditor({ initialDraft, initialPublished }: { initialDraft: PortfolioDraft; initialPublished: PortfolioDraft }) {
   const [draft, setDraft] = useState(initialDraft);
   const [savedDraft, setSavedDraft] = useState(initialDraft);
   const [published, setPublished] = useState(initialPublished);
@@ -46,7 +46,7 @@ export function AdminEditor({ initialDraft, initialPublished }: { initialDraft: 
   const project = draft.projects.find((item) => item.id === selectedProject) ?? draft.projects[0];
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(savedDraft), [draft, savedDraft]);
 
-  function updateProfile(key: keyof PortfolioDocument["profile"], value: string) {
+  function updateProfile(key: keyof PortfolioDraft["profile"], value: string) {
     setDraft((current) => ({ ...current, profile: { ...current.profile, [key]: value } }));
   }
 
@@ -60,7 +60,7 @@ export function AdminEditor({ initialDraft, initialPublished }: { initialDraft: 
     setBusy(true); setStatus(action === "publish" ? "Publishing…" : "Saving…");
     try {
       const response = await fetch("/api/admin/content", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action === "restore" ? { action } : { action, content: draft }) });
-      const result = await response.json() as { content?: PortfolioDocument; message?: string; error?: string };
+      const result = await response.json() as { content?: PortfolioDraft; message?: string; error?: string };
       if (!response.ok || !result.content) throw new Error(result.error ?? "Request failed");
       setDraft(result.content); setSavedDraft(result.content); if (action === "publish") setPublished(result.content); setStatus(result.message ?? "Saved");
     } catch (error) { setStatus(error instanceof Error ? error.message : "Could not save"); }

@@ -1,14 +1,18 @@
 import type { PortfolioContent } from "./content";
 import { emptyPortfolio } from "./empty-content";
-import { PortfolioDocumentSchema, PortfolioDraftSchema, type PortfolioDocument } from "./schema";
+import {
+  PortfolioDocumentSchema,
+  PortfolioDraftSchema,
+  type PortfolioDraft,
+} from "./schema";
 
-const copy = (content: PortfolioDocument) => structuredClone(content);
+const copy = <Content>(content: Content): Content => structuredClone(content);
 
 export class MemoryPortfolioContent implements PortfolioContent {
-  private draft: PortfolioDocument;
-  private published: PortfolioDocument;
+  private draft: PortfolioDraft;
+  private published: PortfolioDraft;
 
-  constructor(initial: PortfolioDocument = emptyPortfolio) {
+  constructor(initial: PortfolioDraft = emptyPortfolio) {
     const valid = PortfolioDraftSchema.parse(initial);
     this.draft = copy(valid);
     this.published = copy(valid);
@@ -22,12 +26,12 @@ export class MemoryPortfolioContent implements PortfolioContent {
     return copy(this.published);
   }
 
-  async saveDraft(content: PortfolioDocument) {
+  async saveDraft(content: PortfolioDraft) {
     this.draft = copy(PortfolioDraftSchema.parse(content));
     return this.readDraft();
   }
 
-  async publishDraft(content?: PortfolioDocument) {
+  async publishDraft(content?: PortfolioDraft) {
     if (content) {
       this.draft = copy(PortfolioDraftSchema.parse(content));
     }

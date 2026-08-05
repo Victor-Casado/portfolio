@@ -1,6 +1,6 @@
-import type { PortfolioDocument } from "./schema";
+import type { PortfolioDraft } from "./schema";
 
-export const emptyPortfolio: PortfolioDocument = {
+export const emptyPortfolio: PortfolioDraft = {
   profile: {
     name: "",
     headline: "",

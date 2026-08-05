@@ -1,9 +1,9 @@
-import type { PortfolioDocument } from "./schema";
+import type { PortfolioDocument, PortfolioDraft } from "./schema";
 
 export interface PortfolioContent {
-  readDraft(): Promise<PortfolioDocument>;
-  readPublished(): Promise<PortfolioDocument>;
-  saveDraft(content: PortfolioDocument): Promise<PortfolioDocument>;
-  publishDraft(content?: PortfolioDocument): Promise<PortfolioDocument>;
-  restorePublishedToDraft(): Promise<PortfolioDocument>;
+  readDraft(): Promise<PortfolioDraft>;
+  readPublished(): Promise<PortfolioDraft>;
+  saveDraft(content: PortfolioDraft): Promise<PortfolioDraft>;
+  publishDraft(content?: PortfolioDraft): Promise<PortfolioDocument>;
+  restorePublishedToDraft(): Promise<PortfolioDraft>;
 }

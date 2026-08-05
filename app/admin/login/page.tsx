@@ -21,7 +21,7 @@ export default async function AdminLoginPage({
       <Link className="admin-login-brand" href="/" aria-label="Return to portfolio"><span className="brand-mark" aria-hidden="true" /></Link>
       <span className="eyebrow">Protected workspace</span>
       <h1>Portfolio admin</h1>
-      <p>Edit the portfolio database, preview drafts, and publish one coherent snapshot to the site and its AI guide.</p>
+      <p>Edit portfolio content, preview drafts, and publish one coherent snapshot to the site and its AI guide.</p>
       <form method="post" action="/api/admin/login">
         <label htmlFor="password">Admin password</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required autoFocus />
