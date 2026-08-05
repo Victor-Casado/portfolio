@@ -268,6 +268,19 @@ function fallbackResponse(
     };
   }
 
+  const isSubmittedRoleAssessment = lower.startsWith("assess victor's fit for ");
+  if (
+    !isSubmittedRoleAssessment &&
+    /\b(role fit|fit for|hiring|hire|internship|candidate|recruit)\b/.test(lower)
+  ) {
+    return {
+      message: "Choose the role and engineering priority you want to evaluate against Victor's published work.",
+      blocks: hydratePresentation([{ type: "roleFitForm" }], portfolio),
+      suggestions: ["Show me the strongest AI systems work", "How can I contact Victor?"],
+      source: "fallback",
+    };
+  }
+
   if (/compare|difference|versus|\bvs\b/.test(lower)) {
     const validIds = new Set(portfolio.projects.map((project) => project.id));
     const projectIds = [...history]

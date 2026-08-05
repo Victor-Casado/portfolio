@@ -111,4 +111,16 @@ describe("PortfolioChat", () => {
       ],
     });
   });
+
+  it("renders the predefined role-fit form when the provider is unavailable", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Is Victor a fit for an AI engineering internship?", history: [] },
+      demoPortfolio,
+    );
+
+    expect(response.source).toBe("fallback");
+    expect(response.blocks).toEqual([{ type: "roleFitForm" }]);
+  });
 });

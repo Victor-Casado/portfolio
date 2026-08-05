@@ -27,6 +27,17 @@ test("the portfolio guide renders grounded project cards", async ({ page }) => {
     .last()
     .click();
   await expect(page.locator(".chat-comparison")).toBeVisible();
+
+  await page
+    .getByRole("dialog", { name: "Portfolio guide" })
+    .getByRole("button", { name: "Is Victor a fit for an AI engineering internship?" })
+    .click();
+  const roleFitForm = page.locator(".role-fit-form");
+  await expect(roleFitForm).toBeVisible();
+  await roleFitForm.getByLabel("Role").selectOption("Software engineering intern");
+  await roleFitForm.getByLabel("Priority").selectOption("production product work");
+  await roleFitForm.getByRole("button", { name: "Assess role fit" }).click();
+  await expect(page.locator(".chat-project-card").last()).toBeVisible();
 });
 
 test("a selected project opens as a complete case study", async ({ page }) => {

@@ -128,11 +128,12 @@ button { color: inherit; }
 .chat-suggestions button:hover { color: var(--text); border-color: var(--line-strong); }
 .chat-project-grid { display: grid; gap: 9px; margin-top: 10px; width: 100%; }
 .chat-project-card, .chat-detail-card { padding: 16px; border: 1px solid var(--line); border-left: 3px solid var(--project-accent, var(--accent)); border-radius: 15px; background: var(--surface); }
-.chat-project-card > span, .chat-detail-card > span { color: var(--project-accent, var(--accent)); font-size: 9px; text-transform: uppercase; letter-spacing: .1em; }
+.chat-project-card > span, .chat-detail-card > span { color: var(--accent); color: color-mix(in srgb, var(--project-accent, var(--accent)) 22%, #3f382f); font-size: 9px; font-weight: 750; text-transform: uppercase; letter-spacing: .1em; }
 .chat-project-card h4, .chat-detail-card h4 { margin: 8px 0; font-size: 16px; }
 .chat-project-card p, .chat-detail-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .chat-card-actions { display: flex; gap: 16px; align-items: center; margin-top: 13px; }
-.chat-card-actions a, .chat-card-actions button, .chat-detail-card > a { border: 0; padding: 0; display: inline-flex; align-items: center; gap: 5px; color: var(--project-accent, var(--accent)); background: none; font-size: 11px; font-weight: 700; cursor: pointer; }
+.chat-card-actions a, .chat-card-actions button, .chat-detail-card > a { border: 0; padding: 0; display: inline-flex; align-items: center; gap: 5px; color: var(--accent); color: color-mix(in srgb, var(--project-accent, var(--accent)) 22%, #3f382f); background: none; font-size: 11px; font-weight: 750; cursor: pointer; }
+.chat-card-actions a:hover, .chat-card-actions button:hover, .chat-detail-card > a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .chat-detail-card ul { padding-left: 18px; color: var(--muted); font-size: 11px; line-height: 1.7; }
 .chat-comparison { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
 .chat-comparison article { padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
@@ -368,7 +369,7 @@ button, textarea, input, select { font-family: var(--font-body), sans-serif; }
 .project-card::before, .project-card::after { display: none; }
 .project-card:hover { border: 0; box-shadow: var(--raise-shadow-lg); }
 .project-card-topline { align-items: center; color: var(--text); text-transform: none; letter-spacing: 0; }
-.project-glyph { width: 42px; height: 42px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 13px; color: var(--project-accent); background: var(--surface-2); box-shadow: var(--raise-shadow-sm); font-size: 11px; font-weight: 800; }
+.project-card-topline span.project-glyph { width: 42px; height: 42px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 13px; color: var(--accent); background: var(--surface-2); box-shadow: var(--raise-shadow-sm), inset 3px 0 0 var(--project-accent); font-size: 11px; font-weight: 800; }
 .project-card-topline > span:nth-child(2) { min-width: 0; display: grid; gap: 2px; }
 .project-card-topline strong { font-family: var(--font-display); font-size: 17px; }
 .project-card-topline small { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
