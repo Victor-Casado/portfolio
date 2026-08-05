@@ -77,6 +77,29 @@ describe("PortfolioChat", () => {
     });
   });
 
+  it("falls back to repository order when no project is featured", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+    const portfolio = {
+      ...testPortfolio,
+      projects: testPortfolio.projects.map((project) => ({
+        ...project,
+        featured: false,
+      })),
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Give me a portfolio overview", history: [] },
+      portfolio,
+    );
+
+    expect(response.blocks[0]).toEqual({
+      type: "projectGrid",
+      projects: expect.arrayContaining([
+        expect.objectContaining({ id: "alpha-ai-system" }),
+      ]),
+    });
+  });
+
   it("does not mix unrelated featured projects into specific searches", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
     const portfolio = {

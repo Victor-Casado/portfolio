@@ -38,6 +38,14 @@ function ChatBlock({ block, onPrompt, ownerName }: { block: HydratedPresentation
     case "projectDetail":
       return <article className="chat-detail-card" style={{ "--project-accent": block.project.accent } as React.CSSProperties}>
         <span>{block.project.kicker} · {block.project.year}</span><h4>{block.project.title}</h4><p>{block.project.summary}</p>
+        {block.project.imageUrl ? (
+          <div
+            className="chat-detail-image"
+            role="img"
+            aria-label={`${block.project.title} project preview`}
+            style={{ backgroundImage: `url(${JSON.stringify(block.project.imageUrl)})` }}
+          />
+        ) : null}
         <div className="chat-detail-facts">
           <p><b>Problem</b>{block.project.problem}</p>
           <p><b>Solution</b>{block.project.solution}</p>

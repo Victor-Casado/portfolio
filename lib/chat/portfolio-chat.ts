@@ -106,13 +106,6 @@ const tools: ModelTool[] = [
   },
 ];
 
-function portfolioIndex(portfolio: PortfolioDocument) {
-  return {
-    profile: portfolio.profile,
-    projects: portfolio.projects,
-  };
-}
-
 function projectSearch(query: string, projects: Project[]) {
   const stopWords = new Set([
     "about",
@@ -153,6 +146,7 @@ function projectSearch(query: string, projects: Project[]) {
         project.year,
         project.repoUrl,
         project.liveUrl,
+        project.imageUrl,
         ...project.tech,
         ...project.outcomes,
       ]
@@ -176,7 +170,8 @@ function projectSearch(query: string, projects: Project[]) {
     })
     .sort((left, right) => right.score - left.score || Number(right.project.featured) - Number(left.project.featured) || left.index - right.index);
   const relevant = ranked.filter(({ score }) => score > 0);
-  return (relevant.length ? relevant : ranked.filter(({ project }) => project.featured))
+  const featured = ranked.filter(({ project }) => project.featured);
+  return (relevant.length ? relevant : featured.length ? featured : ranked)
     .slice(0, 3)
     .map(({ project }) => ({
       id: project.id,
@@ -336,7 +331,7 @@ export class PortfolioChatEngine {
       "Your freeform prose is not shown to visitors. Always call at least one presentation tool that supports the answer.",
       "Never invent project facts, record ids, links, metrics, employers, or credentials.",
       "Search first when the relevant project is not obvious.",
-      `Portfolio index: ${JSON.stringify(portfolioIndex(portfolio))}`,
+      `Portfolio index: ${JSON.stringify({ profile: portfolio.profile, projects: portfolio.projects })}`,
     ].join("\n");
     const messages: ModelMessage[] = [
       { role: "system", content: system },
