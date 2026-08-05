@@ -502,7 +502,8 @@ button, textarea, input, select { font-family: var(--font-body), sans-serif; }
 
 @media (max-width: 960px) {
   .site-header { flex-wrap: wrap; }
-  .site-header nav { order: 3; width: 100%; margin-left: 0; overflow-x: auto; }
+  .site-header nav { order: 3; width: 100%; margin-left: 0; overflow-x: auto; scrollbar-width: none; }
+  .site-header nav::-webkit-scrollbar { display: none; }
   .nav-availability { margin-left: auto; }
   .soft-hero { grid-template-columns: 1fr; }
   .soft-hero .hero-copy { max-width: 680px; }
