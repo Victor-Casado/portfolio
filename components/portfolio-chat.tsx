@@ -117,7 +117,7 @@ export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: 
         id: crypto.randomUUID(),
         role: "assistant",
         content: "I couldn’t reach the portfolio guide. Try another question or contact Victor directly.",
-        suggestions: ["Show me selected work", "How can I contact Victor?"],
+        suggestions: ["Show me portfolio projects", "How can I contact Victor?"],
       }]);
     } finally {
       setLoading(false);
@@ -125,7 +125,7 @@ export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: 
   }
 
   return (
-    <section className="portfolio-chat-panel" aria-labelledby="chat-title">
+    <section id="portfolio-chat" className="portfolio-chat-panel" aria-labelledby="chat-title">
       <header>
         <div>
           <span className="chat-agent-mark"><Message /></span>

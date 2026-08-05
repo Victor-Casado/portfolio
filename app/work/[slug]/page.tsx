@@ -26,7 +26,7 @@ export default async function ProjectPage({ params }: Props) {
     <>
       <SiteHeader name={portfolio.profile.name} />
       <main className="case-study shell" style={{ "--project-accent": project.accent } as React.CSSProperties}>
-        <Link className="back-link" href="/#work">← Selected work</Link>
+        <Link className="back-link" href="/#portfolio-chat">← Ask the portfolio</Link>
         <header className="case-hero">
           <div><span className="eyebrow">{project.kicker}</span><h1>{project.title}</h1><p>{project.summary}</p></div>
           <div className="case-meta"><span>{project.year}</span><span>{project.visibility} work</span></div>

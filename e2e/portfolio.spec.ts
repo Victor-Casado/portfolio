@@ -34,6 +34,10 @@ test("a selected project opens as a complete case study", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "What needed to be true" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Engineering outcomes" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ask the portfolio" })).toHaveAttribute(
+    "href",
+    "/#portfolio-chat",
+  );
 });
 
 test("an admin can save a private draft and explicitly publish it", async ({
