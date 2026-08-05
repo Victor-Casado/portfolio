@@ -14,9 +14,9 @@ export const ProfileSchema = z.object({
   intro: z.string().min(1),
   location: z.string().min(1),
   availability: z.string().min(1),
-  email: z.string().email(),
-  githubUrl: HttpUrlSchema,
-  linkedinUrl: HttpUrlSchema,
+  email: z.string().email().or(z.literal("")),
+  githubUrl: OptionalHttpUrlSchema,
+  linkedinUrl: OptionalHttpUrlSchema,
   resumeUrl: OptionalHttpUrlSchema.default(""),
 });
 
@@ -31,7 +31,7 @@ export const ProjectSchema = z.object({
   architecture: z.string().min(1),
   outcomes: z.array(z.string().min(1)).min(1),
   tech: z.array(z.string().min(1)).min(1),
-  year: z.string().min(1),
+  year: z.string(),
   featured: z.boolean(),
   visibility: z.enum(["public", "private", "case-study"]),
   repoUrl: OptionalHttpUrlSchema,

@@ -146,6 +146,40 @@ describe("PortfolioChat", () => {
     });
   });
 
+  it("does not treat AI as a substring inside technology names", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+    const portfolio = {
+      ...testPortfolio,
+      projects: testPortfolio.projects.map((project) =>
+        project.id === "beta-product"
+          ? {
+              ...project,
+              kicker: "Realtime product systems",
+              summary: "A fictional multiplayer product.",
+              problem: "Coordinate realtime participants.",
+              solution: "Use a browser client and server.",
+              architecture: "A realtime client-server system.",
+              outcomes: ["Test realtime outcome"],
+              tech: ["Tailwind"],
+              featured: false,
+            }
+          : project,
+      ),
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Show AI work", history: [] },
+      portfolio,
+    );
+
+    expect(response.blocks[0]).toEqual({
+      type: "projectGrid",
+      projects: expect.not.arrayContaining([
+        expect.objectContaining({ id: "beta-product" }),
+      ]),
+    });
+  });
+
   it("never exposes unverified model prose as a portfolio fact", async () => {
     const model = new ScriptedModelAdapter([
       {

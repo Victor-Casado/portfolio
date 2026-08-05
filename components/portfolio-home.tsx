@@ -32,9 +32,9 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
           <h2 id="contact-title">Have a hard systems problem?</h2>
           <p>Ask the portfolio agent about relevant work, or reach {portfolio.profile.name} directly.</p>
           <div className="hero-actions">
-            <a className="soft-button primary" href={`mailto:${portfolio.profile.email}`}>Email {portfolio.profile.name}</a>
-            <a className="soft-button" href={portfolio.profile.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a>
-            <a className="soft-button" href={portfolio.profile.githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
+            {portfolio.profile.email ? <a className="soft-button primary" href={`mailto:${portfolio.profile.email}`}>Email {portfolio.profile.name}</a> : null}
+            {portfolio.profile.linkedinUrl ? <a className="soft-button" href={portfolio.profile.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a> : null}
+            {portfolio.profile.githubUrl ? <a className="soft-button" href={portfolio.profile.githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a> : null}
           </div>
         </section>
       </main>

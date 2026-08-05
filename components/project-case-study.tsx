@@ -24,7 +24,7 @@ export function ProjectCaseStudy({ name, project, backHref, backLabel }: Project
         <Link className="back-link" href={backHref}>← {backLabel}</Link>
         <header className="case-hero">
           <div><span className="eyebrow">{project.kicker}</span><h1>{project.title}</h1><p>{project.summary}</p></div>
-          <div className="case-meta"><span>{project.year}</span><span>{visibilityLabels[project.visibility]}</span></div>
+          <div className="case-meta">{project.year ? <span>{project.year}</span> : null}<span>{visibilityLabels[project.visibility]}</span></div>
         </header>
         <ul className="tech-list case-tech">{project.tech.map((tech) => <li key={tech}>{tech}</li>)}</ul>
         <div className="case-grid">

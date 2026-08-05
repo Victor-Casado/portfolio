@@ -163,7 +163,13 @@ function projectSearch(query: string, projects: Project[]) {
         project,
         index,
         score: terms.reduce(
-          (total, term) => total + (haystack.includes(term) ? 1 : 0),
+          (total, term) =>
+            total +
+            (term === "ai"
+              ? Number(/\bai\b/.test(haystack))
+              : haystack.includes(term)
+                ? 1
+                : 0),
           0,
         ) + topicalBoost,
       };
@@ -242,8 +248,15 @@ function fallbackResponse(
   const ownerName = portfolio.profile.name;
   const ownerNameLower = ownerName.toLowerCase();
   if (/contact|email|linkedin|reach/.test(lower)) {
+    const contactMethods = [
+      portfolio.profile.email ? "email" : null,
+      portfolio.profile.linkedinUrl ? "LinkedIn" : null,
+      portfolio.profile.githubUrl ? "GitHub" : null,
+    ].filter(Boolean);
     return {
-      message: `The fastest way to reach ${portfolio.profile.name} is by email or LinkedIn.`,
+      message: contactMethods.length
+        ? `The available contact ${contactMethods.length === 1 ? "method is" : "methods are"} ${contactMethods.join(", ")}.`
+        : `No direct contact method is listed for ${portfolio.profile.name}.`,
       blocks: hydratePresentation([{ type: "contactActions" }], portfolio),
       suggestions: ["Show me the strongest AI project", `What is ${ownerName} building?`],
       source: "fallback",

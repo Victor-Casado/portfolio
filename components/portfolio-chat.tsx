@@ -28,7 +28,7 @@ function ChatBlock({ block, onPrompt, ownerName }: { block: HydratedPresentation
     case "projectGrid":
       return <div className="chat-project-grid">{block.projects.map((project) => (
         <article className="chat-project-card" style={{ "--project-accent": project.accent } as React.CSSProperties} key={project.id}>
-          <span>{project.kicker} · {project.year}</span><h4>{project.title}</h4><p>{project.summary}</p>
+          <span>{project.kicker}{project.year ? ` · ${project.year}` : ""}</span><h4>{project.title}</h4><p>{project.summary}</p>
           <div className="chat-card-actions">
             <Link href={`/work/${project.slug}`}>Case study <ArrowRight /></Link>
             <button onClick={() => onPrompt(`Tell me more about ${project.title}`)}>Ask about it</button>
@@ -37,7 +37,7 @@ function ChatBlock({ block, onPrompt, ownerName }: { block: HydratedPresentation
       ))}</div>;
     case "projectDetail":
       return <article className="chat-detail-card" style={{ "--project-accent": block.project.accent } as React.CSSProperties}>
-        <span>{block.project.kicker} · {block.project.year}</span><h4>{block.project.title}</h4><p>{block.project.summary}</p>
+        <span>{block.project.kicker}{block.project.year ? ` · ${block.project.year}` : ""}</span><h4>{block.project.title}</h4><p>{block.project.summary}</p>
         {block.project.imageUrl ? (
           <div
             className="chat-detail-image"
@@ -60,15 +60,15 @@ function ChatBlock({ block, onPrompt, ownerName }: { block: HydratedPresentation
       </article>;
     case "projectComparison":
       return <div className="chat-comparison">{block.projects.map((project) => (
-        <article key={project.id}><span>{project.title} · {project.year}</span><p>{project.kicker}</p><strong>{project.tech.slice(0, 3).join(" · ")}</strong></article>
+        <article key={project.id}><span>{project.title}{project.year ? ` · ${project.year}` : ""}</span><p>{project.kicker}</p><strong>{project.tech.slice(0, 3).join(" · ")}</strong></article>
       ))}</div>;
     case "profileSummary":
       return <article className="chat-detail-card"><span>{block.profile.location}</span><h4>{block.profile.name}</h4><p>{block.profile.intro}</p></article>;
     case "contactActions":
       return <div className="chat-contact-actions">
-        <a href={`mailto:${block.profile.email}`}>Email {block.profile.name} <ArrowUpRight /></a>
-        <a href={block.profile.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a>
-        <a href={block.profile.githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
+        {block.profile.email ? <a href={`mailto:${block.profile.email}`}>Email {block.profile.name} <ArrowUpRight /></a> : null}
+        {block.profile.linkedinUrl ? <a href={block.profile.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a> : null}
+        {block.profile.githubUrl ? <a href={block.profile.githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a> : null}
       </div>;
     case "roleFitForm":
       return <RoleFitForm ownerName={ownerName} onSubmit={onPrompt} />;
