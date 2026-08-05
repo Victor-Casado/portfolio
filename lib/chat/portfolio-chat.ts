@@ -154,8 +154,7 @@ function projectSearch(query: string, projects: Project[]) {
   const asksAboutAi = terms.some((term) =>
     ["ai", "agent", "agents", "llm", "model", "models"].includes(term),
   );
-  return projects
-    .map((project, index) => {
+  const ranked = projects.map((project, index) => {
       const haystack = [
         project.title,
         project.kicker,
@@ -173,18 +172,18 @@ function projectSearch(query: string, projects: Project[]) {
         )
           ? 4
           : 0;
-      const featuredBoost = project.featured ? 0.5 : 0;
       return {
         project,
         index,
         score: terms.reduce(
           (total, term) => total + (haystack.includes(term) ? 1 : 0),
           0,
-        ) + topicalBoost + featuredBoost,
+        ) + topicalBoost,
       };
     })
-    .sort((left, right) => right.score - left.score || left.index - right.index)
-    .filter(({ score }) => score > 0)
+    .sort((left, right) => right.score - left.score || Number(right.project.featured) - Number(left.project.featured) || left.index - right.index);
+  const relevant = ranked.filter(({ score }) => score > 0);
+  return (relevant.length ? relevant : ranked.filter(({ project }) => project.featured))
     .slice(0, 3)
     .map(({ project }) => ({
       id: project.id,
@@ -385,8 +384,8 @@ export class PortfolioChatEngine {
             toolCallId: call.id,
             name: call.name,
             content: JSON.stringify(result),
-          });
-        }
+  });
+}
       }
 
       const blocks = hydratePresentation(

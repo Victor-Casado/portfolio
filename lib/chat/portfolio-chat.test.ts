@@ -93,6 +93,27 @@ describe("PortfolioChat", () => {
     });
   });
 
+  it("does not mix unrelated featured projects into specific searches", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+    const portfolio = {
+      ...demoPortfolio,
+      projects: demoPortfolio.projects.map((project) => ({
+        ...project,
+        featured: project.id === "train-poker",
+      })),
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Show me the Droplet security project", history: [] },
+      portfolio,
+    );
+
+    expect(response.blocks[0]).toEqual({
+      type: "projectGrid",
+      projects: [expect.objectContaining({ id: "droplet-2fa" })],
+    });
+  });
+
   it("never exposes unverified model prose as a portfolio fact", async () => {
     const model = new ScriptedModelAdapter([
       {
