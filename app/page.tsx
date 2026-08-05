@@ -1,9 +1,8 @@
-import Link from "next/link";
-import { ChatTrigger } from "@/components/chat-trigger";
+import { HeroChatForm } from "@/components/hero-chat-form";
 import { PortfolioChat } from "@/components/portfolio-chat";
 import { ProjectCard } from "@/components/project-card";
 import { SiteHeader } from "@/components/site-header";
-import { ArrowUpRight, Spark } from "@/components/icons";
+import { ArrowUpRight } from "@/components/icons";
 import { getPortfolioContent } from "@/lib/portfolio/get-content";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +13,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <SiteHeader name={portfolio.profile.name} availability={portfolio.profile.availability} />
+      <SiteHeader name={portfolio.profile.name} />
       <main className="soft-page">
         <section className="soft-hero focused-hero" aria-labelledby="hero-title">
           <div className="hero-copy">
@@ -23,12 +22,8 @@ export default async function HomePage() {
             <p className="hero-role">{portfolio.profile.roleLine}</p>
             <h2>{portfolio.profile.headline}</h2>
             <p className="hero-intro">{portfolio.profile.intro}</p>
-            <div className="hero-actions">
-              <Link className="soft-button primary" href="#work"><Spark /> See my work →</Link>
-              <ChatTrigger prompt="Give me a concise tour of Victor's strongest published work." />
-              <a className="soft-button ghost" href="#contact">Contact ↓</a>
-              {portfolio.profile.resumeUrl && <a className="soft-button ghost" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight /></a>}
-            </div>
+            <HeroChatForm />
+            {portfolio.profile.resumeUrl && <a className="hero-resume-link" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight /></a>}
           </div>
         </section>
 

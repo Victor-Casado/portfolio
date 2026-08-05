@@ -6,8 +6,10 @@ test("the portfolio guide renders grounded project cards", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Victor Casado" }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Portfolio", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Ask AI about Victor" }).click();
+  await expect(page.getByRole("navigation", { name: "Primary navigation" })).toHaveCount(0);
+  const heroQuestion = page.getByPlaceholder("Ask about projects, AI systems, or role fit…");
+  await heroQuestion.fill("Give me a concise tour of Victor's strongest published work.");
+  await heroQuestion.press("Enter");
   await expect(page.getByRole("button", { name: "Close portfolio guide" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Portfolio guide" })).toBeHidden();
