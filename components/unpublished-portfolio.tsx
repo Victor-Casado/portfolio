@@ -27,8 +27,8 @@ export function UnpublishedPortfolio() {
   return (
     <PortfolioEmptyState
       label="Portfolio"
-      title="Nothing has been published yet."
-      description="This portfolio is intentionally empty until its owner adds and publishes content."
+      title="Portfolio content has not been added yet."
+      description="This site stays empty until its owner supplies portfolio information for the repository."
     />
   );
 }

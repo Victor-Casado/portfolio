@@ -71,7 +71,7 @@ const DraftUrlSchema = z.string().refine(
   "URL must be empty or use HTTP or HTTPS",
 );
 
-export const PortfolioDraftSchema = PortfolioDocumentSchema.safeExtend({
+export const PortfolioSourceSchema = PortfolioDocumentSchema.safeExtend({
   profile: ProfileSchema.extend({
     name: z.string(),
     headline: z.string(),
@@ -101,8 +101,8 @@ export const PortfolioDraftSchema = PortfolioDocumentSchema.safeExtend({
   }),
 });
 
-export function isPublishablePortfolio(
-  content: PortfolioDraft,
+export function isCompletePortfolio(
+  content: PortfolioSource,
 ): content is PortfolioDocument {
   return PortfolioDocumentSchema.safeParse(content).success;
 }
@@ -110,4 +110,4 @@ export function isPublishablePortfolio(
 export type Profile = z.infer<typeof ProfileSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
 export type PortfolioDocument = z.infer<typeof PortfolioDocumentSchema>;
-export type PortfolioDraft = z.infer<typeof PortfolioDraftSchema>;
+export type PortfolioSource = z.infer<typeof PortfolioSourceSchema>;

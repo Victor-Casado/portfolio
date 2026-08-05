@@ -14,21 +14,13 @@ type ProjectCaseStudyProps = {
   project: Project;
   backHref: string;
   backLabel: string;
-  draftPreview?: boolean;
 };
 
-export function ProjectCaseStudy({ name, project, backHref, backLabel, draftPreview = false }: ProjectCaseStudyProps) {
+export function ProjectCaseStudy({ name, project, backHref, backLabel }: ProjectCaseStudyProps) {
   return (
     <>
-      <SiteHeader name={name} homeHref={draftPreview ? "/admin/preview" : "/"} />
+      <SiteHeader name={name} />
       <main className="case-study shell" style={{ "--project-accent": project.accent } as React.CSSProperties}>
-        {draftPreview && (
-          <div className="preview-banner case-preview-banner">
-            <strong>Draft preview</strong>
-            <span>This case study uses the saved draft.</span>
-            <Link href="/admin">Return to admin</Link>
-          </div>
-        )}
         <Link className="back-link" href={backHref}>← {backLabel}</Link>
         <header className="case-hero">
           <div><span className="eyebrow">{project.kicker}</span><h1>{project.title}</h1><p>{project.summary}</p></div>

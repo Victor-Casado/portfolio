@@ -3,7 +3,7 @@ import { testPortfolio } from "@/lib/portfolio/test-fixture";
 import { hydratePresentation } from "./presentation";
 
 describe("ChatPresentation", () => {
-  it("hydrates agent-selected project ids from published content", () => {
+  it("hydrates agent-selected project ids from repository content", () => {
     const result = hydratePresentation(
       [{ type: "projectGrid", projectIds: ["alpha-ai-system"] }],
       testPortfolio,

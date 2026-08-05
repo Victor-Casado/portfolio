@@ -5,25 +5,13 @@ import { SiteHeader } from "./site-header";
 
 type PortfolioHomeProps = {
   portfolio: PortfolioDocument;
-  mode?: "published" | "draft-preview";
 };
 
-export function PortfolioHome({
-  portfolio,
-  mode = "published",
-}: PortfolioHomeProps) {
-  const draftPreview = mode === "draft-preview";
+export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
   return (
     <>
       <SiteHeader name={portfolio.profile.name} />
       <main className="soft-page portfolio-home">
-        {draftPreview && (
-          <div className="preview-banner home-preview-banner">
-            <strong>Draft preview</strong>
-            <span>Chat and case studies use the saved draft.</span>
-            <a href="/admin">Return to admin</a>
-          </div>
-        )}
         <section className="soft-hero focused-hero chat-first-hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <div className="soft-label">Interactive AI portfolio · {portfolio.profile.location}</div>
@@ -34,9 +22,6 @@ export function PortfolioHome({
             ownerName={portfolio.profile.name}
             welcome={portfolio.chat.welcome}
             prompts={portfolio.chat.prompts}
-            endpoint={draftPreview ? "/api/admin/preview-chat" : undefined}
-            caseStudyBasePath={draftPreview ? "/admin/preview/work" : undefined}
-            statusLabel={draftPreview ? "Grounded in saved draft" : undefined}
           />
           <div className="hero-context"><strong>{portfolio.profile.headline}</strong><p>{portfolio.profile.intro}</p></div>
           {portfolio.profile.resumeUrl && <a className="hero-resume-link" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight /></a>}
@@ -53,7 +38,7 @@ export function PortfolioHome({
           </div>
         </section>
       </main>
-      <footer className="site-footer soft-page"><span>© {new Date().getFullYear()} {portfolio.profile.name}</span><span>{draftPreview ? "Saved draft content and chat preview." : "Portfolio data and AI guide, kept in sync."}</span></footer>
+      <footer className="site-footer soft-page"><span>© {new Date().getFullYear()} {portfolio.profile.name}</span><span>Portfolio data and AI guide, kept in sync.</span></footer>
     </>
   );
 }

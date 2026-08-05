@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { testPortfolio } from "./test-fixture";
-import { PortfolioDocumentSchema, PortfolioDraftSchema } from "./schema";
+import { PortfolioDocumentSchema, PortfolioSourceSchema } from "./schema";
 
 describe("PortfolioDocumentSchema", () => {
-  it("accepts an incomplete draft but rejects it for publication", () => {
-    const draft = structuredClone(testPortfolio);
-    draft.profile.name = "";
-    draft.projects = [];
-    draft.chat.prompts = [];
+  it("accepts an incomplete source file but rejects it as complete content", () => {
+    const source = structuredClone(testPortfolio);
+    source.profile.name = "";
+    source.projects = [];
+    source.chat.prompts = [];
 
-    expect(PortfolioDraftSchema.safeParse(draft).success).toBe(true);
-    expect(PortfolioDocumentSchema.safeParse(draft).success).toBe(false);
+    expect(PortfolioSourceSchema.safeParse(source).success).toBe(true);
+    expect(PortfolioDocumentSchema.safeParse(source).success).toBe(false);
   });
 
   it("rejects duplicate record identities", () => {
