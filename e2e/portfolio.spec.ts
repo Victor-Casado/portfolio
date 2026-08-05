@@ -10,18 +10,15 @@ test("the portfolio guide renders grounded project cards", async ({ page }) => {
   const heroQuestion = page.getByPlaceholder("Ask about projects, AI systems, or role fit…");
   await heroQuestion.fill("Give me a concise tour of Victor's strongest published work.");
   await heroQuestion.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Portfolio guide" });
+  await expect(dialog.getByText("Give me a concise tour of Victor's strongest published work.", { exact: true })).toBeVisible();
+  const cards = page.locator(".chat-project-card");
+  await expect(cards.first().getByRole("heading", { name: "Decksmith" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Close portfolio guide" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Portfolio guide" })).toBeHidden();
   await expect(page.getByRole("button", { name: "Open portfolio guide" })).toBeFocused();
   await page.getByRole("button", { name: "Open portfolio guide" }).click();
-  await page
-    .getByRole("dialog", { name: "Portfolio guide" })
-    .getByRole("button", { name: "Show me the strongest AI systems work" })
-    .click();
-
-  const cards = page.locator(".chat-project-card");
-  await expect(cards.first().getByRole("heading", { name: "Decksmith" })).toBeVisible();
   await expect(cards.first()).toContainText("Bounded AI");
   await page
     .getByRole("dialog", { name: "Portfolio guide" })
@@ -84,7 +81,7 @@ test("an admin can save a private draft and explicitly publish it", async ({
 
   await publicPage.goto("/");
   await expect(
-    publicPage.getByRole("heading", { name: "I build reliable AI-assisted systems." }),
+    publicPage.getByText("I build reliable AI-assisted systems.", { exact: true }),
   ).toBeVisible();
   await expect(publicPage.getByText("Decksmith", { exact: true })).toBeVisible();
   await expect(publicPage.getByRole("link", { name: "Résumé" })).toHaveCount(0);
@@ -103,7 +100,7 @@ test("an admin can save a private draft and explicitly publish it", async ({
   await admin.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(admin.getByText("Portfolio published.")).toBeVisible();
   await publicPage.reload();
-  await expect(publicPage.getByRole("heading", { name: updatedHeadline })).toBeVisible();
+  await expect(publicPage.getByText(updatedHeadline, { exact: true })).toBeVisible();
   await expect(publicPage.getByText(updatedProjectTitle, { exact: true })).toBeVisible();
   await expect(publicPage.getByRole("link", { name: "Résumé" })).toHaveAttribute("href", resumeUrl);
 

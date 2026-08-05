@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { PORTFOLIO_PROMPT_EVENT, type PortfolioPromptDetail } from "@/lib/chat/browser-events";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import type { HydratedPresentation } from "@/lib/chat/presentation";
 import { ArrowRight, ArrowUpRight, Close, Message, Send, Spark } from "./icons";
@@ -134,13 +135,13 @@ export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: 
 
   useEffect(() => {
     function handlePortfolioPrompt(event: Event) {
-      const prompt = (event as CustomEvent<{ prompt?: string }>).detail?.prompt?.trim();
+      const prompt = (event as CustomEvent<PortfolioPromptDetail>).detail?.prompt?.trim();
       if (!prompt) return;
       setOpen(true);
       queueMicrotask(() => sendMessageRef.current(prompt));
     }
-    window.addEventListener("portfolio:prompt", handlePortfolioPrompt);
-    return () => window.removeEventListener("portfolio:prompt", handlePortfolioPrompt);
+    window.addEventListener(PORTFOLIO_PROMPT_EVENT, handlePortfolioPrompt);
+    return () => window.removeEventListener(PORTFOLIO_PROMPT_EVENT, handlePortfolioPrompt);
   }, []);
 
   async function sendMessage(rawMessage: string) {

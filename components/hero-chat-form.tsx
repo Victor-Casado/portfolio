@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { dispatchPortfolioPrompt } from "@/lib/chat/browser-events";
 import { Send, Spark } from "./icons";
 
 export function HeroChatForm() {
@@ -10,9 +11,7 @@ export function HeroChatForm() {
     event.preventDefault();
     const prompt = question.trim();
     if (!prompt) return;
-    window.dispatchEvent(new CustomEvent("portfolio:prompt", {
-      detail: { prompt },
-    }));
+    dispatchPortfolioPrompt(prompt);
     setQuestion("");
   }
 

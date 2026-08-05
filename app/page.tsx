@@ -17,12 +17,11 @@ export default async function HomePage() {
       <main className="soft-page">
         <section className="soft-hero focused-hero" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <div className="soft-label">{portfolio.profile.location}</div>
+            <div className="soft-label">Interactive AI portfolio · {portfolio.profile.location}</div>
             <h1 id="hero-title">{portfolio.profile.name}</h1>
             <p className="hero-role">{portfolio.profile.roleLine}</p>
-            <h2>{portfolio.profile.headline}</h2>
-            <p className="hero-intro">{portfolio.profile.intro}</p>
             <HeroChatForm />
+            <div className="hero-context"><strong>{portfolio.profile.headline}</strong><p>{portfolio.profile.intro}</p></div>
             {portfolio.profile.resumeUrl && <a className="hero-resume-link" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight /></a>}
           </div>
         </section>
