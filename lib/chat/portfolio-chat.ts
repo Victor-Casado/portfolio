@@ -16,6 +16,26 @@ const ProjectComparisonSchema = z.object({
 });
 const ProjectIdSchema = z.object({ project_id: z.string() });
 const SearchSchema = z.object({ query: z.string().min(1).max(200) });
+const aiQueryTerms = new Set(["ai", "agent", "agents", "llm", "model", "models"]);
+const aiEvidenceTerms = new Set([
+  ...aiQueryTerms,
+  "evaluation",
+  "grounding",
+  "ollama",
+  "schema",
+]);
+
+function searchTokens(value: string) {
+  return value.toLowerCase().split(/\W+/).filter(Boolean);
+}
+
+function matchesSearchTerm(term: string, tokens: Set<string>) {
+  return (
+    tokens.has(term) ||
+    tokens.has(`${term}s`) ||
+    (term.endsWith("s") && tokens.has(term.slice(0, -1)))
+  );
+}
 
 export type ChatResponse = {
   message: string;
@@ -128,13 +148,9 @@ function projectSearch(query: string, projects: Project[]) {
     "which",
     "work",
   ]);
-  const terms = query
-    .toLowerCase()
-    .split(/\W+/)
+  const terms = searchTokens(query)
     .filter((term) => (term === "ai" || term.length >= 3) && !stopWords.has(term));
-  const asksAboutAi = terms.some((term) =>
-    ["ai", "agent", "agents", "llm", "model", "models"].includes(term),
-  );
+  const asksAboutAi = terms.some((term) => aiQueryTerms.has(term));
   const ranked = projects.map((project, index) => {
       const haystack = [
         project.title,
@@ -152,11 +168,9 @@ function projectSearch(query: string, projects: Project[]) {
       ]
         .join(" ")
         .toLowerCase();
+      const evidenceTokens = new Set(searchTokens(haystack));
       const topicalBoost =
-        asksAboutAi &&
-        /\b(ai|llm|model|ollama|evaluation|grounding|schema-constrained)\b/.test(
-          haystack,
-        )
+        asksAboutAi && [...aiEvidenceTerms].some((term) => evidenceTokens.has(term))
           ? 4
           : 0;
       return {
@@ -165,11 +179,7 @@ function projectSearch(query: string, projects: Project[]) {
         score: terms.reduce(
           (total, term) =>
             total +
-            (term === "ai"
-              ? Number(/\bai\b/.test(haystack))
-              : haystack.includes(term)
-                ? 1
-                : 0),
+            Number(matchesSearchTerm(term, evidenceTokens)),
           0,
         ) + topicalBoost,
       };

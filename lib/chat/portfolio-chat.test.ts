@@ -180,6 +180,27 @@ describe("PortfolioChat", () => {
     });
   });
 
+  it("does not match generic search terms inside unrelated words", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+    const portfolio = {
+      ...testPortfolio,
+      projects: testPortfolio.projects.map((project) => ({
+        ...project,
+        featured: project.id === "alpha-ai-system",
+      })),
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Show tail work", history: [] },
+      portfolio,
+    );
+
+    expect(response.blocks[0]).toEqual({
+      type: "projectGrid",
+      projects: [expect.objectContaining({ id: "alpha-ai-system" })],
+    });
+  });
+
   it("never exposes unverified model prose as a portfolio fact", async () => {
     const model = new ScriptedModelAdapter([
       {

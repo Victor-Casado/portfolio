@@ -5,7 +5,7 @@
     "roleLine": "University of Maryland student · Software project builder",
     "intro": "Victor Casado is a New York–based University of Maryland student whose LinkedIn project portfolio spans AI modeling, numerical optimization, computer graphics, authentication, multiplayer systems, and robotics.",
     "location": "New York, New York, United States",
-    "availability": "Current at Saaf Finance and studying at the University of Maryland",
+    "availability": "",
     "email": "",
     "githubUrl": "",
     "linkedinUrl": "https://www.linkedin.com/in/victorthecasado/",
@@ -27,7 +27,6 @@
         "Produced a model-driven view of potential tweet and market relationships"
       ],
       "tech": ["AI modeling", "Data visualization", "Backend integration", "Dataset processing"],
-      "year": "",
       "featured": true,
       "visibility": "case-study",
       "repoUrl": "",
@@ -50,7 +49,6 @@
         "Built interactive inputs and an animated 3D visualization"
       ],
       "tech": ["Python", "Matplotlib", "Gradient descent", "Linear algebra"],
-      "year": "",
       "featured": true,
       "visibility": "case-study",
       "repoUrl": "",
@@ -73,7 +71,6 @@
         "Hosted the working system on DigitalOcean"
       ],
       "tech": ["RFC 6238", "TOTP", "Client-server architecture", "DigitalOcean"],
-      "year": "",
       "featured": true,
       "visibility": "case-study",
       "repoUrl": "",
@@ -96,7 +93,6 @@
         "Connected mathematical modeling with software implementation"
       ],
       "tech": ["Python", "Rasterization", "Linear algebra", "3D graphics"],
-      "year": "",
       "featured": true,
       "visibility": "case-study",
       "repoUrl": "",
@@ -119,7 +115,6 @@
         "Hosted the game online with DigitalOcean"
       ],
       "tech": ["JavaScript", "Node.js", "WebSockets", "Tailwind CSS", "HTML", "CSS", "DigitalOcean"],
-      "year": "",
       "featured": false,
       "visibility": "case-study",
       "repoUrl": "",
@@ -142,7 +137,6 @@
         "Combined software, mechanical design, strategy, and live piloting"
       ],
       "tech": ["Robotics", "Autonomous control", "Movement algorithms", "Mechanical collaboration"],
-      "year": "",
       "featured": false,
       "visibility": "case-study",
       "repoUrl": "",

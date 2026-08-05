@@ -27,4 +27,12 @@ describe("PortfolioDocumentSchema", () => {
 
     expect(PortfolioDocumentSchema.safeParse(document).success).toBe(false);
   });
+
+  it("accepts source-limited profiles and projects without private or redacted facts", () => {
+    const document = structuredClone(testPortfolio);
+    document.profile.availability = "";
+    delete (document.projects[0] as { year?: string }).year;
+
+    expect(PortfolioDocumentSchema.safeParse(document).success).toBe(true);
+  });
 });

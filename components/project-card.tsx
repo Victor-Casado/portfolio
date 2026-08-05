@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Project } from "@/lib/portfolio/schema";
+import { formatProjectMeta } from "@/lib/portfolio/format";
 import { ArrowRight } from "./icons";
 
 export function ProjectCard({ project, compact = false, rank }: { project: Project; compact?: boolean; rank?: number }) {
@@ -10,7 +11,7 @@ export function ProjectCard({ project, compact = false, rank }: { project: Proje
     >
       <div className="project-card-topline">
         <span className="project-glyph">{project.title.slice(0, 2).toUpperCase()}</span>
-        <span><strong>{project.title}</strong><small>{project.kicker}{project.year ? ` · ${project.year}` : ""}</small></span>
+        <span><strong>{project.title}</strong><small>{formatProjectMeta(project.kicker, project.year)}</small></span>
         {rank && <span className="project-rank">#{rank}</span>}
       </div>
       <ul className="tech-list" aria-label="Technologies">
