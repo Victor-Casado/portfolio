@@ -49,6 +49,12 @@ test("an admin can save a private draft and explicitly publish it", async ({
   const resumeUrl = "https://example.com/victor-casado-resume.pdf";
 
   await admin.goto("/admin");
+  await expect(admin).toHaveURL(/\/admin\/login$/);
+  await admin.getByLabel("Admin password").fill("incorrect-password");
+  await admin.getByRole("button", { name: "Open workspace" }).click();
+  await expect(admin.getByRole("alert")).toHaveText("That password was not accepted.");
+  await admin.getByLabel("Admin password").fill("portfolio-test-password");
+  await admin.getByRole("button", { name: "Open workspace" }).click();
   await expect(admin).toHaveURL("/admin");
   await expect(admin.getByRole("heading", { name: "Profile and links" })).toBeVisible();
 
@@ -107,4 +113,13 @@ test("an admin can save a private draft and explicitly publish it", async ({
   await expect(admin.getByText("Portfolio published.")).toBeVisible();
 
   await publicPage.close();
+  await admin.getByRole("button", { name: "Sign out" }).focus();
+  await admin.keyboard.press("Enter");
+  await expect(admin).toHaveURL(/\/admin\/login$/);
+  await admin.goto("/admin/preview");
+  await expect(admin).toHaveURL(/\/admin\/login$/);
+  const unauthorized = await admin.request.post("/api/admin/content", {
+    data: { action: "restore" },
+  });
+  expect(unauthorized.status()).toBe(401);
 });

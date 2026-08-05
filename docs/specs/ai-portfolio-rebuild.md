@@ -11,7 +11,7 @@ Replace the existing portfolio with a database-backed, curated AI engineering po
 ## Product constraints
 
 - Preserve the UI/UX of `feat/softclay-homepage-rewrite`: warm beige Soft Clay palette, Bricolage/Hanken typography, neumorphic raised/inset surfaces, sticky pill navigation, profile-first hero, tune controls, conversational ranked work, and its responsive behavior.
-- There are no user accounts, authentication gates, sessions, or login pages anywhere in the product. `/admin` is directly accessible.
+- There are no public user accounts. `/admin`, its draft preview, and its mutation API require a single-password admin session; no user database is maintained.
 - The database is the single source of truth.
 - Draft content must never be exposed to public pages or the chat agent.
 - The agent may choose from an allowlist of presentation blocks but may not generate HTML, URLs, or portfolio facts.
@@ -30,6 +30,7 @@ Replace the existing portfolio with a database-backed, curated AI engineering po
 ## Admin experience
 
 - `/admin` edits profile, projects, experience, skills, links, and resume metadata.
+- `/admin/login` creates a time-limited, HTTP-only admin session and the CMS provides a sign-out action.
 - Admin can save drafts, preview the draft, publish it, and restore published content into a new draft.
 
 ## Acceptance criteria
@@ -38,8 +39,8 @@ Replace the existing portfolio with a database-backed, curated AI engineering po
 - Publishing a draft updates both public pages and chat grounding.
 - The model cannot invent records, unsupported block types, links, or form fields.
 - Chat degrades to a useful deterministic response if OpenRouter is unavailable.
-- Admin and public routes contain no login or account flow.
+- Public routes contain no login or account flow; unauthenticated admin requests are rejected or redirected to `/admin/login`.
 - Portfolio, case-study, admin, and chat flows work on desktop and mobile.
 - Keyboard navigation, semantic HTML, reduced motion, and accessible contrast are supported.
 - Unit tests cover the PortfolioContent, PortfolioChat, and ChatPresentation interfaces.
-- End-to-end tests cover direct admin access, draft editing, publishing, public rendering, and chat card rendering.
+- End-to-end tests cover the admin authentication boundary, draft editing, publishing, public rendering, and chat card rendering.
