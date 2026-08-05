@@ -28,7 +28,7 @@ function ChatBlock({ block, onPrompt, ownerName }: { block: HydratedPresentation
     case "projectGrid":
       return <div className="chat-project-grid">{block.projects.map((project) => (
         <article className="chat-project-card" style={{ "--project-accent": project.accent } as React.CSSProperties} key={project.id}>
-          <span>{project.kicker}</span><h4>{project.title}</h4><p>{project.summary}</p>
+          <span>{project.kicker} · {project.year}</span><h4>{project.title}</h4><p>{project.summary}</p>
           <div className="chat-card-actions">
             <Link href={`/work/${project.slug}`}>Case study <ArrowRight /></Link>
             <button onClick={() => onPrompt(`Tell me more about ${project.title}`)}>Ask about it</button>
@@ -37,13 +37,22 @@ function ChatBlock({ block, onPrompt, ownerName }: { block: HydratedPresentation
       ))}</div>;
     case "projectDetail":
       return <article className="chat-detail-card" style={{ "--project-accent": block.project.accent } as React.CSSProperties}>
-        <span>{block.project.kicker}</span><h4>{block.project.title}</h4><p>{block.project.solution}</p>
+        <span>{block.project.kicker} · {block.project.year}</span><h4>{block.project.title}</h4><p>{block.project.summary}</p>
+        <div className="chat-detail-facts">
+          <p><b>Problem</b>{block.project.problem}</p>
+          <p><b>Solution</b>{block.project.solution}</p>
+          <p><b>Architecture</b>{block.project.architecture}</p>
+        </div>
         <ul>{block.project.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
-        <Link href={`/work/${block.project.slug}`}>Open full case study <ArrowRight /></Link>
+        <div className="chat-card-actions">
+          <Link href={`/work/${block.project.slug}`}>Open full case study <ArrowRight /></Link>
+          {block.project.repoUrl ? <a href={block.project.repoUrl} target="_blank" rel="noreferrer">Repository <ArrowUpRight /></a> : null}
+          {block.project.liveUrl ? <a href={block.project.liveUrl} target="_blank" rel="noreferrer">Live product <ArrowUpRight /></a> : null}
+        </div>
       </article>;
     case "projectComparison":
       return <div className="chat-comparison">{block.projects.map((project) => (
-        <article key={project.id}><span>{project.title}</span><p>{project.kicker}</p><strong>{project.tech.slice(0, 3).join(" · ")}</strong></article>
+        <article key={project.id}><span>{project.title} · {project.year}</span><p>{project.kicker}</p><strong>{project.tech.slice(0, 3).join(" · ")}</strong></article>
       ))}</div>;
     case "profileSummary":
       return <article className="chat-detail-card"><span>{block.profile.location}</span><h4>{block.profile.name}</h4><p>{block.profile.intro}</p></article>;

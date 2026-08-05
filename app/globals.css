@@ -134,6 +134,9 @@ button { color: inherit; }
 .chat-card-actions a, .chat-card-actions button, .chat-detail-card > a { border: 0; padding: 0; display: inline-flex; align-items: center; gap: 5px; color: var(--accent); color: color-mix(in srgb, var(--project-accent, var(--accent)) 22%, #3f382f); background: none; font-size: 11px; font-weight: 750; cursor: pointer; }
 .chat-card-actions a:hover, .chat-card-actions button:hover, .chat-detail-card > a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .chat-detail-card ul { padding-left: 18px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.chat-detail-facts { display: grid; gap: 9px; margin-top: 13px; }
+.chat-detail-facts p { display: grid; gap: 2px; }
+.chat-detail-facts b { color: var(--text); font-size: 10px; }
 .chat-comparison { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
 .chat-comparison article { padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
 .chat-comparison span { color: var(--accent); font-size: 10px; }

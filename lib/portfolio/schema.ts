@@ -42,7 +42,7 @@ export const ProjectSchema = z.object({
 
 export const PortfolioDocumentSchema = z.object({
   profile: ProfileSchema,
-  projects: z.array(ProjectSchema),
+  projects: z.array(ProjectSchema).min(1),
   chat: z.object({
     welcome: z.string().min(1),
     prompts: z.array(z.string().min(1)).min(1),

@@ -98,6 +98,31 @@ describe("PortfolioChat", () => {
     });
   });
 
+  it("uses architecture facts from repository content for fallback search", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+    const portfolio = {
+      ...testPortfolio,
+      projects: testPortfolio.projects.map((project) => ({
+        ...project,
+        architecture:
+          project.id === "alpha-ai-system"
+            ? "A fictional event lattice coordinates bounded model calls."
+            : project.architecture,
+        featured: project.id === "beta-product",
+      })),
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Which project uses an event lattice?", history: [] },
+      portfolio,
+    );
+
+    expect(response.blocks[0]).toEqual({
+      type: "projectGrid",
+      projects: [expect.objectContaining({ id: "alpha-ai-system" })],
+    });
+  });
+
   it("never exposes unverified model prose as a portfolio fact", async () => {
     const model = new ScriptedModelAdapter([
       {

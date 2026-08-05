@@ -4,24 +4,27 @@ import { ProjectCaseStudy } from "@/components/project-case-study";
 import { getPortfolioContent } from "@/lib/portfolio/repo-content";
 import { isCompletePortfolio } from "@/lib/portfolio/schema";
 
-export const dynamic = "force-dynamic";
-
 type Props = { params: Promise<{ slug: string }> };
+
+function getProjectContext(slug: string) {
+  const portfolio = getPortfolioContent();
+  if (!isCompletePortfolio(portfolio)) return null;
+  const project = portfolio.projects.find((item) => item.slug === slug);
+  return project ? { portfolio, project } : null;
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const portfolio = getPortfolioContent();
-  if (!isCompletePortfolio(portfolio)) return {};
-  const project = portfolio.projects.find((item) => item.slug === slug);
-  return project ? { title: project.title, description: project.summary } : {};
+  const context = getProjectContext(slug);
+  return context
+    ? { title: context.project.title, description: context.project.summary }
+    : {};
 }
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const portfolio = getPortfolioContent();
-  if (!isCompletePortfolio(portfolio)) notFound();
-  const project = portfolio.projects.find((item) => item.slug === slug);
-  if (!project) notFound();
+  const context = getProjectContext(slug);
+  if (!context) notFound();
 
-  return <ProjectCaseStudy name={portfolio.profile.name} project={project} backHref="/#portfolio-chat" backLabel="Ask the portfolio" />;
+  return <ProjectCaseStudy name={context.portfolio.profile.name} project={context.project} backHref="/#portfolio-chat" backLabel="Ask the portfolio" />;
 }

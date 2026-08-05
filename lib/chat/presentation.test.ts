@@ -12,7 +12,14 @@ describe("ChatPresentation", () => {
     expect(result).toEqual([
       {
         type: "projectGrid",
-        projects: [expect.objectContaining({ id: "alpha-ai-system" })],
+        projects: [
+          expect.objectContaining({
+            id: "alpha-ai-system",
+            problem: testPortfolio.projects[0].problem,
+            architecture: testPortfolio.projects[0].architecture,
+            year: testPortfolio.projects[0].year,
+          }),
+        ],
       },
     ]);
   });

@@ -108,23 +108,8 @@ const tools: ModelTool[] = [
 
 function portfolioIndex(portfolio: PortfolioDocument) {
   return {
-    profile: {
-      name: portfolio.profile.name,
-      headline: portfolio.profile.headline,
-      roleLine: portfolio.profile.roleLine,
-      intro: portfolio.profile.intro,
-      location: portfolio.profile.location,
-      availability: portfolio.profile.availability,
-    },
-    projects: portfolio.projects.map((project) => ({
-      id: project.id,
-      title: project.title,
-      kicker: project.kicker,
-      summary: project.summary,
-      tech: project.tech,
-      outcomes: project.outcomes,
-      featured: project.featured,
-    })),
+    profile: portfolio.profile,
+    projects: portfolio.projects,
   };
 }
 
@@ -137,13 +122,17 @@ function projectSearch(query: string, projects: Project[]) {
     "most",
     "overview",
     "portfolio",
+    "project",
+    "projects",
     "show",
     "strongest",
     "tell",
     "that",
     "the",
     "this",
+    "uses",
     "what",
+    "which",
     "work",
   ]);
   const terms = query
@@ -158,7 +147,12 @@ function projectSearch(query: string, projects: Project[]) {
         project.title,
         project.kicker,
         project.summary,
+        project.problem,
         project.solution,
+        project.architecture,
+        project.year,
+        project.repoUrl,
+        project.liveUrl,
         ...project.tech,
         ...project.outcomes,
       ]
