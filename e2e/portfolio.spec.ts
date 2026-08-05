@@ -78,7 +78,21 @@ test("an admin can save a private draft and explicitly publish it", async ({
 
   const preview = await context.newPage();
   await preview.goto("/admin/preview");
-  await expect(preview.getByRole("heading", { level: 1 })).toHaveText(updatedHeadline);
+  await expect(preview.getByText(updatedHeadline, { exact: true })).toBeVisible();
+  const previewChat = preview.getByRole("region", { name: "Ask Victor's portfolio" });
+  await expect(previewChat.getByText("Grounded in saved draft", { exact: true })).toBeVisible();
+  await previewChat.getByRole("button", { name: "Show me the strongest AI systems work" }).click();
+  const draftProjectCard = preview.locator(".chat-project-card").filter({
+    has: preview.getByRole("heading", { name: updatedProjectTitle }),
+  });
+  await expect(draftProjectCard).toBeVisible();
+  await expect(draftProjectCard.getByRole("link", { name: "Case study" })).toHaveAttribute(
+    "href",
+    "/admin/preview/work/decksmith",
+  );
+  await draftProjectCard.getByRole("link", { name: "Case study" }).click();
+  await expect(preview).toHaveURL(/\/admin\/preview\/work\/decksmith$/);
+  await expect(preview.getByRole("heading", { level: 1, name: updatedProjectTitle })).toBeVisible();
   await preview.close();
 
   await publicPage.goto("/");
@@ -128,8 +142,14 @@ test("an admin can save a private draft and explicitly publish it", async ({
   await expect(admin).toHaveURL(/\/admin\/login$/);
   await admin.goto("/admin/preview");
   await expect(admin).toHaveURL(/\/admin\/login$/);
+  await admin.goto("/admin/preview/work/decksmith");
+  await expect(admin).toHaveURL(/\/admin\/login$/);
   const unauthorized = await admin.request.post("/api/admin/content", {
     data: { action: "restore" },
   });
   expect(unauthorized.status()).toBe(401);
+  const unauthorizedPreviewChat = await admin.request.post("/api/admin/preview-chat", {
+    data: { message: "Show me the strongest AI systems work", history: [] },
+  });
+  expect(unauthorizedPreviewChat.status()).toBe(401);
 });

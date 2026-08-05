@@ -36,6 +36,7 @@ export type ChatResponse = {
   suggestions: string[];
   source: "openrouter" | "fallback";
 };
+export type ChatContentScope = "published" | "draft";
 
 const tools: ModelTool[] = [
   {
@@ -257,8 +258,11 @@ function fallbackResponse(
   message: string,
   portfolio: PortfolioDocument,
   history: ChatInput["history"],
+  contentScope: ChatContentScope,
 ): ChatResponse {
   const lower = message.toLowerCase();
+  const sourceLabel = contentScope === "draft" ? "saved draft" : "published work";
+  const relevantWorkLabel = contentScope === "draft" ? "work in the saved draft" : "published work";
   if (/contact|email|linkedin|reach/.test(lower)) {
     return {
       message: `The fastest way to reach ${portfolio.profile.name} is by email or LinkedIn.`,
@@ -274,7 +278,7 @@ function fallbackResponse(
     /\b(role fit|fit for|hiring|hire|internship|candidate|recruit)\b/.test(lower)
   ) {
     return {
-      message: "Choose the role and engineering priority you want to evaluate against Victor's published work.",
+      message: `Choose the role and engineering priority you want to evaluate against Victor's ${sourceLabel}.`,
       blocks: hydratePresentation([{ type: "roleFitForm" }], portfolio),
       suggestions: ["Show me the strongest AI systems work", "How can I contact Victor?"],
       source: "fallback",
@@ -307,14 +311,15 @@ function fallbackResponse(
     : portfolio.projects.filter((project) => project.featured).slice(0, 2).map((project) => project.id);
   return {
     message:
-      "Here is the most relevant published work. The live model is temporarily unavailable, so this result was selected directly from the portfolio database.",
+      `Here is the most relevant ${relevantWorkLabel}. The live model is temporarily unavailable, so this result was selected directly from ${contentScope === "draft" ? "the saved draft" : "the portfolio database"}.`,
     blocks: hydratePresentation([{ type: "projectGrid", projectIds }], portfolio),
     suggestions: ["Compare these projects", "How is model output evaluated?"],
     source: "fallback",
   };
 }
 
-function groundedMessage(blocks: HydratedPresentation[]) {
+function groundedMessage(blocks: HydratedPresentation[], contentScope: ChatContentScope) {
+  const sourceLabel = contentScope === "draft" ? "saved draft" : "published portfolio";
   const projectNames = blocks.flatMap((block) => {
     if (block.type === "projectGrid" || block.type === "projectComparison") {
       return block.projects.map((project) => project.title);
@@ -322,15 +327,15 @@ function groundedMessage(blocks: HydratedPresentation[]) {
     return block.type === "projectDetail" ? [block.project.title] : [];
   });
   if (projectNames.length) {
-    return `I pulled the most relevant evidence from the published portfolio: ${[...new Set(projectNames)].join(", ")}.`;
+    return `I pulled the most relevant evidence from the ${sourceLabel}: ${[...new Set(projectNames)].join(", ")}.`;
   }
   if (blocks.some((block) => block.type === "contactActions")) {
-    return "Here are Victor’s published contact options.";
+    return `Here are Victor’s ${contentScope === "draft" ? "draft" : "published"} contact options.`;
   }
   if (blocks.some((block) => block.type === "roleFitForm")) {
-    return "Choose a role and priority to assess fit against published work.";
+    return `Choose a role and priority to assess fit against ${contentScope === "draft" ? "the saved draft" : "published work"}.`;
   }
-  return "I can help you explore Victor’s published projects and contact information.";
+  return `I can help you explore Victor’s ${contentScope === "draft" ? "draft" : "published"} projects and contact information.`;
 }
 
 export class PortfolioChatEngine {
@@ -339,16 +344,17 @@ export class PortfolioChatEngine {
   async respond(
     rawInput: ChatInput,
     portfolio: PortfolioDocument,
+    contentScope: ChatContentScope = "published",
   ): Promise<ChatResponse> {
     const input = ChatInputSchema.parse(rawInput);
     const system = [
       `You are the portfolio guide for ${portfolio.profile.name}.`,
-      "Answer concisely and only from the published portfolio index below.",
+      `Answer concisely and only from the ${contentScope === "draft" ? "saved draft" : "published portfolio"} index below.`,
       "Use tools whenever a project card, comparison, contact action, or role-fit form would help.",
       "Your freeform prose is not shown to visitors. Always call at least one presentation tool that supports the answer.",
       "Never invent project facts, record ids, links, metrics, employers, or credentials.",
       "Search first when the relevant project is not obvious.",
-      `Published portfolio index: ${JSON.stringify(portfolioIndex(portfolio))}`,
+      `${contentScope === "draft" ? "Saved draft" : "Published portfolio"} index: ${JSON.stringify(portfolioIndex(portfolio))}`,
     ].join("\n");
     const messages: ModelMessage[] = [
       { role: "system", content: system },
@@ -395,7 +401,7 @@ export class PortfolioChatEngine {
         portfolio,
       );
       return {
-        message: groundedMessage(blocks),
+        message: groundedMessage(blocks, contentScope),
         blocks,
         suggestions: [
           "Show me the strongest AI systems work",
@@ -405,7 +411,7 @@ export class PortfolioChatEngine {
         source: "openrouter",
       };
     } catch {
-      return fallbackResponse(input.message, portfolio, input.history);
+      return fallbackResponse(input.message, portfolio, input.history, contentScope);
     }
   }
 }

@@ -23,14 +23,18 @@ function presentedProjectIds(blocks: HydratedPresentation[] | undefined) {
   }).slice(0, 4);
 }
 
-function ChatBlock({ block, onPrompt }: { block: HydratedPresentation; onPrompt: (prompt: string) => void }) {
+function caseStudyHref(basePath: string, slug: string) {
+  return `${basePath.replace(/\/$/, "")}/${slug}`;
+}
+
+function ChatBlock({ block, onPrompt, caseStudyBasePath }: { block: HydratedPresentation; onPrompt: (prompt: string) => void; caseStudyBasePath: string }) {
   switch (block.type) {
     case "projectGrid":
       return <div className="chat-project-grid">{block.projects.map((project) => (
         <article className="chat-project-card" style={{ "--project-accent": project.accent } as React.CSSProperties} key={project.id}>
           <span>{project.kicker}</span><h4>{project.title}</h4><p>{project.summary}</p>
           <div className="chat-card-actions">
-            <Link href={`/work/${project.slug}`}>Case study <ArrowRight /></Link>
+            <Link href={caseStudyHref(caseStudyBasePath, project.slug)}>Case study <ArrowRight /></Link>
             <button onClick={() => onPrompt(`Tell me more about ${project.title}`)}>Ask about it</button>
           </div>
         </article>
@@ -39,7 +43,7 @@ function ChatBlock({ block, onPrompt }: { block: HydratedPresentation; onPrompt:
       return <article className="chat-detail-card" style={{ "--project-accent": block.project.accent } as React.CSSProperties}>
         <span>{block.project.kicker}</span><h4>{block.project.title}</h4><p>{block.project.solution}</p>
         <ul>{block.project.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
-        <Link href={`/work/${block.project.slug}`}>Open full case study <ArrowRight /></Link>
+        <Link href={caseStudyHref(caseStudyBasePath, block.project.slug)}>Open full case study <ArrowRight /></Link>
       </article>;
     case "projectComparison":
       return <div className="chat-comparison">{block.projects.map((project) => (
@@ -71,7 +75,21 @@ function RoleFitForm({ onSubmit }: { onSubmit: (prompt: string) => void }) {
   </form>;
 }
 
-export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: string[] }) {
+type PortfolioChatProps = {
+  welcome: string;
+  prompts: string[];
+  endpoint?: string;
+  caseStudyBasePath?: string;
+  statusLabel?: string;
+};
+
+export function PortfolioChat({
+  welcome,
+  prompts,
+  endpoint = "/api/chat",
+  caseStudyBasePath = "/work",
+  statusLabel = "Grounded in published work",
+}: PortfolioChatProps) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatEntry[]>([
@@ -98,7 +116,7 @@ export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: 
     setLoading(true);
 
     try {
-      const response = await fetch("/api/chat", {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message, history }),
@@ -131,7 +149,7 @@ export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: 
           <span className="chat-agent-mark"><Message /></span>
           <div>
             <h2 id="chat-title">Ask Victor&apos;s portfolio</h2>
-            <p><span className="status-dot" /> Grounded in published work</p>
+            <p><span className="status-dot" /> {statusLabel}</p>
           </div>
         </div>
       </header>
@@ -139,7 +157,7 @@ export function PortfolioChat({ welcome, prompts }: { welcome: string; prompts: 
         {messages.map((entry) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
-            {entry.blocks?.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onPrompt={sendMessage} />)}
+            {entry.blocks?.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onPrompt={sendMessage} caseStudyBasePath={caseStudyBasePath} />)}
             {entry.suggestions && (
               <div className="chat-suggestions" aria-label="Suggested questions">
                 {entry.suggestions.map((suggestion) => (

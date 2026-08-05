@@ -59,6 +59,19 @@ describe("PortfolioChat", () => {
     }
   });
 
+  it("labels authenticated draft-preview responses as draft content", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Show me the strongest AI systems work", history: [] },
+      demoPortfolio,
+      "draft",
+    );
+
+    expect(response.message).toContain("work in the saved draft");
+    expect(response.message).not.toContain("published work");
+  });
+
   it("never exposes unverified model prose as a portfolio fact", async () => {
     const model = new ScriptedModelAdapter([
       {
