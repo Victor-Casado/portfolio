@@ -10,6 +10,10 @@ type PortfolioHomeProps = {
 export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
   const featuredProjects = portfolio.projects.filter((project) => project.featured);
   const starterProjects = (featuredProjects.length ? featuredProjects : portfolio.projects).slice(0, 2);
+  const socialLinks = [
+    portfolio.profile.linkedinUrl ? { label: "LinkedIn", href: portfolio.profile.linkedinUrl } : null,
+    portfolio.profile.githubUrl ? { label: "GitHub", href: portfolio.profile.githubUrl } : null,
+  ].filter((link): link is { label: string; href: string } => link !== null);
 
   return (
     <>
@@ -36,15 +40,9 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
           {portfolio.profile.resumeUrl && <a className="hero-resume-link" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight /></a>}
         </section>
 
-        <section className="contact-section" id="contact" aria-labelledby="contact-title">
-          <div><span className="soft-label">Continue the conversation</span><h2 id="contact-title">Ask for the evidence that matters to you.</h2><p>The guide can compare projects, assess role fit, or surface a relevant case study. Victor&apos;s verified profile is available on LinkedIn.</p></div>
-          <div className="hero-actions">
-            <a className="soft-button primary" href="#portfolio-chat">Ask the portfolio <ArrowUpRight /></a>
-            {portfolio.profile.email ? <a className="soft-button primary" href={`mailto:${portfolio.profile.email}`}>Email {portfolio.profile.name}</a> : null}
-            {portfolio.profile.linkedinUrl ? <a className="soft-button" href={portfolio.profile.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a> : null}
-            {portfolio.profile.githubUrl ? <a className="soft-button" href={portfolio.profile.githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a> : null}
-          </div>
-        </section>
+        {socialLinks.length ? <section className="social-links-section" aria-label="Social links">
+          {socialLinks.map((link) => <a href={link.href} target="_blank" rel="noreferrer" key={link.label}>{link.label} <ArrowUpRight /></a>)}
+        </section> : null}
       </main>
       <footer className="site-footer soft-page"><span>© {new Date().getFullYear()} {portfolio.profile.name}</span><span>Built as a conversation, supported by documented work.</span></footer>
     </>

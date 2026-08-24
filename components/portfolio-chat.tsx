@@ -168,6 +168,21 @@ function initialMessages(welcome: string, prompts: string[], starterProjects: Pr
   }];
 }
 
+function handOffBoundaryScroll(event: React.WheelEvent<HTMLDivElement>) {
+  const container = event.currentTarget;
+  const atTop = container.scrollTop <= 0;
+  const atBottom = Math.ceil(container.scrollTop + container.clientHeight) >= container.scrollHeight;
+  if ((event.deltaY < 0 && atTop) || (event.deltaY > 0 && atBottom)) {
+    event.preventDefault();
+    const distance = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+      ? event.deltaY * 16
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+        ? event.deltaY * window.innerHeight
+        : event.deltaY;
+    window.scrollBy({ top: distance, behavior: "auto" });
+  }
+}
+
 export function PortfolioChat({
   portfolio,
   starterProjects,
@@ -278,7 +293,7 @@ export function PortfolioChat({
         </div>
         {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}>Start over</button> : null}
       </header>
-      <div ref={messagesRef} className="chat-messages" aria-live="polite">
+      <div ref={messagesRef} className="chat-messages" aria-live="polite" onWheel={handOffBoundaryScroll}>
         {messages.map((entry) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>

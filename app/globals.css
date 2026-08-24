@@ -81,7 +81,7 @@ button { color: inherit; }
 .chat-reset { padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); background: transparent; font-size: 10px; cursor: pointer; }
 .chat-reset:hover { color: var(--ink); background: var(--paper-soft); }
 
-.chat-messages { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 22px 22px 28px; scroll-behavior: smooth; background: linear-gradient(180deg, rgba(236, 228, 216, .55), transparent 120px), var(--paper-soft); scrollbar-color: rgba(89, 78, 65, .25) transparent; scrollbar-width: thin; }
+.chat-messages { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; padding: 22px 22px 28px; scroll-behavior: smooth; background: linear-gradient(180deg, rgba(236, 228, 216, .55), transparent 120px), var(--paper-soft); scrollbar-color: rgba(89, 78, 65, .25) transparent; scrollbar-width: thin; }
 .chat-messages::-webkit-scrollbar { width: 8px; }
 .chat-messages::-webkit-scrollbar-track { background: transparent; }
 .chat-messages::-webkit-scrollbar-thumb { background: rgba(89, 78, 65, .22); border: 2px solid transparent; border-radius: 999px; background-clip: padding-box; }
@@ -140,10 +140,10 @@ button { color: inherit; }
 .hero-context strong { font-family: var(--font-display), sans-serif; font-size: 17px; letter-spacing: -.02em; }
 .hero-context p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.62; }
 .hero-resume-link { width: fit-content; display: inline-flex; align-items: center; gap: 6px; color: var(--clay-dark); font-size: 12px; font-weight: 700; }
-.contact-section { margin: 76px 0 0; padding: 32px 36px; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; border: 1px solid var(--line); border-radius: var(--radius-lg); background: rgba(247, 241, 232, .7); box-shadow: var(--shadow-sm); }
-.contact-section h2 { margin: 8px 0 0; font-size: clamp(28px, 4vw, 42px); line-height: 1.05; letter-spacing: -.04em; }
-.contact-section p { max-width: 650px; margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.social-links-section { margin-top: 76px; padding: 24px 0; display: flex; flex-wrap: wrap; gap: 10px 34px; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+.social-links-section a { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-family: var(--font-display), sans-serif; font-size: clamp(22px, 3vw, 30px); font-weight: 650; letter-spacing: -.035em; }
+.social-links-section a:hover { color: var(--clay-dark); }
+.social-links-section svg { width: 18px; height: 18px; }
 .soft-button { min-height: 44px; padding: 10px 15px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--paper); font-size: 12px; font-weight: 700; transition: transform .16s, box-shadow .16s; }
 .soft-button:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
 .soft-button.primary { color: #fffaf3; border-color: var(--clay); background: var(--clay); }
@@ -197,7 +197,6 @@ button { color: inherit; }
   .hero-proof { grid-template-columns: repeat(3, 1fr); }
   .hero-proof div { min-width: 0; }
   .chat-entry:first-child .chat-suggestions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .contact-section { grid-template-columns: 1fr; gap: 22px; }
   .case-hero, .case-grid { grid-template-columns: 1fr; }
   .case-system-map { max-width: 520px; }
   .case-outcomes { position: static; }
@@ -228,8 +227,7 @@ button { color: inherit; }
   .chat-comparison, .role-fit-form { grid-template-columns: 1fr; }
   .chat-composer { padding: 10px; }
   .hero-context { padding-left: 13px; }
-  .contact-section { margin-top: 56px; padding: 26px 22px; }
-  .hero-actions { display: grid; }
+  .social-links-section { margin-top: 56px; }
   .site-footer { padding-inline: 0; flex-direction: column; }
   .case-study { padding-top: 32px; }
   .case-hero { margin-top: 34px; gap: 36px; }

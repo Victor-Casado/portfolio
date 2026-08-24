@@ -69,6 +69,21 @@ test("the conversation survives a case-study visit", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("chat scrolling hands off to the page at its boundary", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Wheel scroll chaining is covered in the desktop browser");
+  test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
+
+  await page.goto("/");
+  const messages = page.locator(".chat-messages");
+  await messages.hover();
+  await messages.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  const pageScrollBefore = await page.evaluate(() => window.scrollY);
+
+  await page.mouse.wheel(0, 500);
+
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(pageScrollBefore);
+});
+
 test("the admin surface has been removed", async ({ page }) => {
   const response = await page.goto("/admin");
 
