@@ -138,6 +138,88 @@ test("an agent-selected project detail opens its popup", async ({ page }) => {
   }
 });
 
+test("the chat supports comparisons, role fit, profile, contact, and reset", async ({ page }) => {
+  test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
+
+  await page.route("**/api/chat", async (route) => {
+    const { message } = route.request().postDataJSON() as { message: string };
+    let blocks: object[];
+    if (message === portfolio.chat.prompts[2]) {
+      blocks = [{ type: "projectComparison", projects: portfolio.projects.slice(0, 2) }];
+    } else if (message === portfolio.chat.prompts[3]) {
+      blocks = [{ type: "roleFitForm" }];
+    } else if (message.startsWith("Assess ")) {
+      blocks = [{ type: "projectGrid", projects: portfolio.projects.slice(0, 2) }];
+    } else if (message.includes("background")) {
+      blocks = [{ type: "profileSummary", profile: portfolio.profile }];
+    } else {
+      blocks = [{ type: "contactActions", profile: portfolio.profile }];
+    }
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({ message: "Verified response.", blocks, suggestions: [], source: "fallback" }),
+    });
+  });
+  await page.goto("/");
+  const chat = page.getByRole("region", { name: portfolio.copy.chat.title });
+
+  await chat.getByRole("button", { name: portfolio.chat.prompts[2] }).click();
+  await expect(chat.locator(".chat-comparison > button")).toHaveCount(2);
+
+  await chat.getByRole("button", { name: portfolio.copy.chat.resetLabel }).click();
+  await chat.getByRole("button", { name: portfolio.chat.prompts[3] }).click();
+  const roleFit = chat.locator(".role-fit-form");
+  await expect(roleFit).toBeVisible();
+  await roleFit.getByLabel(portfolio.copy.chat.roleFit.priorityLabel).selectOption({ label: portfolio.copy.chat.roleFit.priorities[1] });
+  await roleFit.getByRole("button", { name: portfolio.copy.chat.roleFit.submitLabel }).click();
+  await expect(chat.getByText(new RegExp(portfolio.copy.chat.roleFit.priorities[1], "i")).last()).toBeVisible();
+  await expect(chat.locator(".chat-entry-assistant")).toHaveCount(3);
+
+  const composer = chat.getByRole("textbox", { name: portfolio.copy.chat.inputLabel });
+  await composer.fill("What is Victor's UMD background and availability?");
+  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await expect(chat.locator(".chat-entry-assistant")).toHaveCount(4);
+  await expect(chat.locator(".chat-profile-card")).toContainText(portfolio.profile.availability);
+
+  await composer.fill("How can I contact Victor?");
+  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await expect(chat.locator(".chat-entry-assistant")).toHaveCount(5);
+  const contactActions = chat.locator(".chat-contact-actions");
+  if (portfolio.profile.linkedinUrl) await expect(contactActions.getByRole("link", { name: portfolio.copy.chat.contact.linkedinLabel })).toBeVisible();
+  if (portfolio.profile.githubUrl) await expect(contactActions.getByRole("link", { name: portfolio.copy.chat.contact.githubLabel })).toBeVisible();
+
+  await chat.getByRole("button", { name: portfolio.copy.chat.resetLabel }).click();
+  await expect(chat.locator(".chat-project-card")).toHaveCount(2);
+  await expect(chat.getByRole("button", { name: portfolio.copy.chat.resetLabel })).toHaveCount(0);
+});
+
+test("the case-study action returns a comparison to chat", async ({ page }) => {
+  test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
+
+  const project = portfolio.projects.find((item) => item.featured) ?? portfolio.projects[0];
+  await page.route("**/api/chat", async (route) => {
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        message: portfolio.copy.chat.responses.comparison,
+        blocks: [{ type: "projectComparison", projects: portfolio.projects.slice(0, 2) }],
+        suggestions: portfolio.copy.chat.responses.comparisonSuggestions,
+        source: "fallback",
+      }),
+    });
+  });
+  await page.goto("/");
+  const chat = page.getByRole("region", { name: portfolio.copy.chat.title });
+  await chat.getByRole("button", { name: `${portfolio.copy.chat.openCaseStudyLabel}: ${project.title}` }).click();
+
+  const dialog = page.getByRole("dialog", { name: project.title });
+  await dialog.getByRole("button", { name: portfolio.copy.caseStudy.ctaAction }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(chat.getByText(`Compare ${project.title} with another case study`, { exact: true })).toBeVisible();
+  await expect(chat.locator(".chat-entry-assistant")).toHaveCount(2);
+  await expect(chat.locator(".chat-comparison")).toBeVisible();
+});
+
 test("chat scrolling hands off to the page at its boundary", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Wheel scroll chaining is covered in the desktop browser");
   test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
