@@ -77,7 +77,7 @@ test("the conversation survives a case-study visit", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("every documented case study opens", async ({ page }) => {
+test("every documented case-study route opens", async ({ page }) => {
   test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
 
   for (const project of portfolio.projects) {
@@ -85,6 +85,20 @@ test("every documented case study opens", async ({ page }) => {
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1, name: project.title })).toBeVisible();
     await expect(page.getByRole("banner")).toHaveCount(0);
+  }
+});
+
+test("the full visible project-card surface opens its case study", async ({ page }) => {
+  test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
+
+  const starterProjects = portfolio.projects.filter((project) => project.featured).slice(0, 2);
+  for (const project of starterProjects) {
+    await page.goto("/");
+    const chat = page.getByRole("region", { name: portfolio.copy.chat.title });
+    const card = chat.locator(".chat-project-card").filter({ hasText: project.title });
+    await card.click({ position: { x: 18, y: 18 } });
+    await expect(page).toHaveURL(new RegExp(`/work/${project.slug}$`));
+    await expect(page.getByRole("heading", { level: 1, name: project.title })).toBeVisible();
   }
 });
 

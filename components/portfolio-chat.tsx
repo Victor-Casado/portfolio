@@ -96,7 +96,7 @@ function ChatBlock({ block, onPrompt, ownerName, copy }: { block: HydratedPresen
           <h4>{project.title}</h4><p>{project.summary}</p>
           <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: project.title })}>{project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
           <div className="chat-card-actions">
-            <Link href={`/work/${project.slug}`} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`}>{copy.openCaseStudyLabel} <ArrowRight /></Link>
+            <Link className="chat-card-primary-link" href={`/work/${project.slug}`} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`}>{copy.openCaseStudyLabel} <ArrowRight /></Link>
             <button onClick={() => onPrompt(formatCopy(copy.askAboutPrompt, { project: project.title }))}>{copy.askAboutLabel}</button>
           </div>
         </article>
@@ -119,7 +119,7 @@ function ChatBlock({ block, onPrompt, ownerName, copy }: { block: HydratedPresen
         </div>
         <ul>{block.project.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
         <div className="chat-card-actions">
-          <Link href={`/work/${block.project.slug}`} aria-label={`${copy.openFullCaseStudyLabel}: ${block.project.title}`}>{copy.openFullCaseStudyLabel} <ArrowRight /></Link>
+          <Link className="chat-card-primary-link" href={`/work/${block.project.slug}`} aria-label={`${copy.openFullCaseStudyLabel}: ${block.project.title}`}>{copy.openFullCaseStudyLabel} <ArrowRight /></Link>
           {block.project.repoUrl ? <a href={block.project.repoUrl} target="_blank" rel="noreferrer">{copy.repositoryLabel} <ArrowUpRight /></a> : null}
           {block.project.liveUrl ? <a href={block.project.liveUrl} target="_blank" rel="noreferrer">{copy.liveProductLabel} <ArrowUpRight /></a> : null}
         </div>
