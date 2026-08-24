@@ -171,7 +171,11 @@ button { color: inherit; }
 .case-conversation button { cursor: pointer; }
 
 body:has(.case-study-modal[open]) { overflow: hidden; }
-.case-study-modal { width: min(960px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; border: 0; border-radius: 24px; color: var(--ink); background: var(--canvas); box-shadow: 0 28px 90px rgba(48, 38, 28, .28); }
+.case-study-modal { width: min(960px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; border: 0; border-radius: 24px; color: var(--ink); background: var(--canvas); box-shadow: 0 28px 90px rgba(48, 38, 28, .28); scrollbar-color: rgba(116, 69, 46, .52) var(--canvas); scrollbar-width: thin; }
+.case-study-modal::-webkit-scrollbar { width: 11px; }
+.case-study-modal::-webkit-scrollbar-track { background: var(--canvas); }
+.case-study-modal::-webkit-scrollbar-thumb { min-height: 48px; border: 3px solid var(--canvas); border-radius: 999px; background: rgba(116, 69, 46, .48); }
+.case-study-modal::-webkit-scrollbar-thumb:hover { background: rgba(116, 69, 46, .7); }
 .case-study-modal::backdrop { background: rgba(47, 39, 31, .48); backdrop-filter: blur(8px); }
 .case-study-modal-shell { min-height: 100%; position: relative; }
 .case-study-modal-close { width: 40px; height: 40px; margin: 14px 14px -54px auto; position: sticky; top: 14px; z-index: 4; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: color-mix(in srgb, var(--paper) 92%, transparent); box-shadow: var(--shadow-sm); cursor: pointer; }
