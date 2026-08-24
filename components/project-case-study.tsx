@@ -2,16 +2,14 @@ import Link from "next/link";
 import { formatCopy } from "@/lib/portfolio/copy";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowUpRight } from "./icons";
-import { SiteHeader } from "./site-header";
 
 type ProjectCaseStudyProps = {
-  name: string;
   project: Project;
   copy: SiteCopy;
   backHref: string;
 };
 
-export function ProjectCaseStudy({ name, project, copy, backHref }: ProjectCaseStudyProps) {
+export function ProjectCaseStudy({ project, copy, backHref }: ProjectCaseStudyProps) {
   const labels = copy.caseStudy;
   const visibilityLabels: Record<Project["visibility"], string> = {
     public: labels.visibility.public,
@@ -20,9 +18,7 @@ export function ProjectCaseStudy({ name, project, copy, backHref }: ProjectCaseS
   };
   const outcomesLabel = formatCopy(labels.outcomesLabel, { count: project.outcomes.length });
   return (
-    <>
-      <SiteHeader name={name} copy={copy.header} />
-      <main className="case-study shell" style={{ "--project-accent": project.accent } as React.CSSProperties}>
+    <main className="case-study shell" style={{ "--project-accent": project.accent } as React.CSSProperties}>
         <Link className="back-link" href={backHref}>← {labels.backLabel}</Link>
         <header className="case-hero">
           <div className="case-hero-copy"><span className="eyebrow">{project.kicker}</span><h1>{project.title}</h1><p>{project.summary}</p><div className="case-meta">{project.year ? <span>{project.year}</span> : null}<span>{visibilityLabels[project.visibility]}</span><span>{outcomesLabel}</span></div></div>
@@ -49,7 +45,6 @@ export function ProjectCaseStudy({ name, project, copy, backHref }: ProjectCaseS
           </aside>
         </div>
         <section className="case-conversation"><span className="soft-label">{labels.ctaLabel}</span><h2>{labels.ctaHeading}</h2><p>{labels.ctaBody}</p><Link className="soft-button primary" href={backHref}>{labels.ctaAction} <ArrowUpRight /></Link></section>
-      </main>
-    </>
+    </main>
   );
 }

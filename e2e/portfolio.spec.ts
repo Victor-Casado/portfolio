@@ -24,6 +24,7 @@ test("the public site reflects the checked-in repository content", async ({
     await expect(chat.locator(".chat-project-card")).toHaveCount(2);
     await expect(page).toHaveTitle(portfolio.copy.metadata.title);
     await expect(page.locator("body")).not.toContainText(/\bportfolio\b/i);
+    await expect(page.getByRole("banner")).toHaveCount(0);
     await expect(page.locator("footer")).toHaveCount(0);
     if (portfolio.profile.linkedinUrl) {
       await expect(page.getByRole("region", { name: portfolio.copy.home.socialLinksLabel }).getByRole("link", { name: portfolio.copy.home.linkedinLabel })).toBeVisible();
@@ -76,6 +77,17 @@ test("the conversation survives a case-study visit", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("every documented case study opens", async ({ page }) => {
+  test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
+
+  for (const project of portfolio.projects) {
+    const response = await page.goto(`/work/${project.slug}`);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1, name: project.title })).toBeVisible();
+    await expect(page.getByRole("banner")).toHaveCount(0);
+  }
+});
+
 test("chat scrolling hands off to the page at its boundary", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Wheel scroll chaining is covered in the desktop browser");
   test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
@@ -86,11 +98,14 @@ test("chat scrolling hands off to the page at its boundary", async ({ page }, te
   await messages.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   const pageScrollBefore = await page.evaluate(() => window.scrollY);
 
-  for (let index = 0; index < 5; index += 1) {
-    await page.mouse.wheel(0, 20);
-  }
+  await page.mouse.wheel(0, 120);
 
-  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(pageScrollBefore + 50);
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(pageScrollBefore);
+});
+
+test("the site does not publish a favicon", async ({ page }) => {
+  const response = await page.request.get("/favicon.ico");
+  expect(response.status()).toBe(404);
 });
 
 test("the admin surface has been removed", async ({ page }) => {

@@ -83,7 +83,6 @@ export const testPortfolio: PortfolioDocument = {
   },
   copy: {
     metadata: { title: "Test Engineer", pageTitleTemplate: "%s · Test Engineer", description: "Test engineering work." },
-    header: { homeLabel: "Test engineer, home", subtitle: "Test engineering", note: "Systems · outcomes" },
     home: {
       eyebrow: "Test engineering",
       title: "Building verified test systems.",

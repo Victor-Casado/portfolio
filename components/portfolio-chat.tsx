@@ -169,21 +169,6 @@ function initialMessages(welcome: string, prompts: string[], starterProjects: Pr
   }];
 }
 
-function handOffBoundaryScroll(event: WheelEvent, container: HTMLDivElement) {
-  const atTop = container.scrollTop <= 0;
-  const atBottom = Math.ceil(container.scrollTop + container.clientHeight) >= container.scrollHeight;
-  if ((event.deltaY < 0 && atTop) || (event.deltaY > 0 && atBottom)) {
-    event.preventDefault();
-    const distance = event.deltaMode === WheelEvent.DOM_DELTA_LINE
-      ? event.deltaY * 16
-      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-        ? event.deltaY * window.innerHeight
-        : event.deltaY;
-    const page = document.scrollingElement ?? document.documentElement;
-    page.scrollTop += distance;
-  }
-}
-
 export function PortfolioChat({
   portfolio,
   starterProjects,
@@ -235,14 +220,6 @@ export function PortfolioChat({
     const container = messagesRef.current;
     if (container) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading, storageReady]);
-
-  useEffect(() => {
-    const container = messagesRef.current;
-    if (!container) return;
-    const handleWheel = (event: WheelEvent) => handOffBoundaryScroll(event, container);
-    container.addEventListener("wheel", handleWheel, { passive: false });
-    return () => container.removeEventListener("wheel", handleWheel);
-  }, []);
 
   async function sendMessage(rawMessage: string) {
     const message = rawMessage.trim();

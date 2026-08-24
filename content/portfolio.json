@@ -160,11 +160,6 @@
       "pageTitleTemplate": "%s · Victor Casado",
       "description": "Victor Casado builds practical systems across AI, optimization, security, graphics, realtime software, and robotics."
     },
-    "header": {
-      "homeLabel": "Victor Casado, home",
-      "subtitle": "AI & software engineering",
-      "note": "Projects · systems · outcomes"
-    },
     "home": {
       "eyebrow": "AI & software engineering",
       "title": "Engineering intelligent systems from first principles.",

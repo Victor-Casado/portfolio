@@ -66,11 +66,6 @@ export const SiteCopySchema = z.object({
     pageTitleTemplate: RequiredCopySchema.includes("%s"),
     description: RequiredCopySchema,
   }),
-  header: z.object({
-    homeLabel: RequiredCopySchema,
-    subtitle: RequiredCopySchema,
-    note: RequiredCopySchema,
-  }),
   home: z.object({
     eyebrow: RequiredCopySchema,
     title: RequiredCopySchema,

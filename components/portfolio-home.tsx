@@ -1,7 +1,6 @@
 import type { PortfolioDocument } from "@/lib/portfolio/schema";
 import { ArrowUpRight } from "./icons";
 import { PortfolioChat } from "./portfolio-chat";
-import { SiteHeader } from "./site-header";
 
 type PortfolioHomeProps = {
   portfolio: PortfolioDocument;
@@ -17,9 +16,7 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
   ].filter((link): link is { label: string; href: string } => link !== null);
 
   return (
-    <>
-      <SiteHeader name={portfolio.profile.name} copy={portfolio.copy.header} />
-      <main className="soft-page portfolio-home">
+    <main className="soft-page portfolio-home">
         <section className="soft-hero focused-hero chat-first-hero" aria-labelledby="hero-title">
           <div className="hero-introduction">
             <div className="hero-copy">
@@ -44,7 +41,6 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
         {socialLinks.length ? <section className="social-links-section" aria-label={home.socialLinksLabel}>
           {socialLinks.map((link) => <a href={link.href} target="_blank" rel="noreferrer" key={link.label}>{link.label} <ArrowUpRight /></a>)}
         </section> : null}
-      </main>
-    </>
+    </main>
   );
 }
