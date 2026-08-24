@@ -68,7 +68,7 @@
       "outcomes": [
         "Generates and validates RFC 6238 TOTP codes",
         "Includes both client and server components",
-        "Runs on a DigitalOcean droplet"
+        "The team hosted the system on DigitalOcean"
       ],
       "tech": ["RFC 6238", "TOTP", "Client-server architecture", "DigitalOcean"],
       "featured": true,
@@ -108,11 +108,11 @@
       "summary": "A four-person team project that put a 2D multiplayer battle game online with realtime communication.",
       "problem": "The team needed to keep game state and player actions in sync during a 1v1 battle. Players collect weapons and compete to be the last one standing.",
       "solution": "Victor served as project manager and developer. The team built the browser frontend with Tailwind CSS, HTML, CSS, and JavaScript.",
-      "architecture": "Node.js middleware handles game logic and communication. WebSockets keep clients in sync, and the game runs on a DigitalOcean droplet.",
+      "architecture": "Node.js middleware handled game logic and communication. WebSockets kept clients in sync, and the team deployed the game to a DigitalOcean droplet.",
       "outcomes": [
         "Victor worked as both project manager and developer",
         "WebSockets keep the two players in sync",
-        "The game runs online on DigitalOcean"
+        "The team deployed the game to DigitalOcean"
       ],
       "tech": ["JavaScript", "Node.js", "WebSockets", "Tailwind CSS", "HTML", "CSS", "DigitalOcean"],
       "featured": false,
@@ -133,7 +133,7 @@
       "architecture": "The movement code and autonomous behavior work with the team's mechanical design and scoring strategy.",
       "outcomes": [
         "Custom algorithms control the robot's movement",
-        "The autonomous mode completed the required match behavior",
+        "The project included a working autonomous mode",
         "Victor contributed code, mechanical work, strategy, and live piloting"
       ],
       "tech": ["Robotics", "Autonomous control", "Movement algorithms", "Mechanical collaboration"],
@@ -213,7 +213,7 @@
       "responses": {
         "contactSingle": "Available contact: {methods}.",
         "contactMultiple": "Available contacts: {methods}.",
-        "noContact": "No direct contact method is listed for {name}.",
+        "noContact": "The profile lists no direct contact method for {name}.",
         "contactSuggestions": ["Show Victor's AI projects", "What has Victor built?"],
         "roleFit": "Select a role and priority. The response will cite the projects that support the assessment.",
         "roleFitSuggestions": ["Show Victor's AI projects", "How can I contact Victor Casado?"],
@@ -286,8 +286,8 @@
     "states": {
       "unpublished": {
         "label": "Profile",
-        "title": "Verified information is not available yet.",
-        "description": "Published information will appear here once it has been supplied and verified."
+        "title": "The profile has no published information.",
+        "description": "This page has no profile information yet."
       },
       "notFound": {
         "label": "404",
