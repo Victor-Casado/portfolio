@@ -13,16 +13,16 @@ const body = Hanken_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "Interactive AI Portfolio",
-    template: "%s · Interactive AI Portfolio",
+    default: "Victor Casado — AI & Software Engineering Portfolio",
+    template: "%s · Victor Casado",
   },
-  description: "An interactive AI portfolio.",
+  description: "Explore Victor Casado's AI, optimization, security, graphics, multiplayer, and robotics projects through an interactive portfolio guide.",
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   ),
   openGraph: {
-    title: "Interactive AI Portfolio",
-    description: "An interactive AI portfolio.",
+    title: "Victor Casado — AI & Software Engineering Portfolio",
+    description: "An interactive guide to Victor Casado's documented engineering projects.",
     type: "website",
   },
 };

@@ -125,19 +125,24 @@ export function PortfolioChat({
   const shouldScrollRef = useRef(false);
 
   useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem(CHAT_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as ChatEntry[];
-        if (Array.isArray(parsed) && parsed.length) {
-          setMessages(parsed.slice(-12));
-          shouldScrollRef.current = true;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const saved = sessionStorage.getItem(CHAT_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved) as ChatEntry[];
+          if (Array.isArray(parsed) && parsed.length) {
+            setMessages(parsed.slice(-12));
+            shouldScrollRef.current = true;
+          }
         }
+      } catch {
+        sessionStorage.removeItem(CHAT_STORAGE_KEY);
       }
-    } catch {
-      sessionStorage.removeItem(CHAT_STORAGE_KEY);
-    }
-    setStorageReady(true);
+      setStorageReady(true);
+    });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {

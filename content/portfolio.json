@@ -20,7 +20,7 @@
       "summary": "A team-built data visualization application exploring potential correlations between Elon Musk’s tweets and Tesla’s stock performance with an AI model.",
       "problem": "The project explored whether tweet activity and stock-market behavior showed useful correlations that could be analyzed and visualized.",
       "solution": "The team collected tweet and market datasets, connected a backend for querying processed data, built a visualization interface, and used an AI model to analyze predicted effects on stock price.",
-      "architecture": "LinkedIn describes stored tweet and stock datasets, backend integration for querying and delivering processed data, a visualization frontend, and an AI analysis model.",
+      "architecture": "The documented system combines stored tweet and stock datasets, backend integration for querying and delivering processed data, a visualization frontend, and an AI analysis model.",
       "outcomes": [
         "Built as part of a four-person team",
         "Combined stored datasets, backend delivery, visualization, and AI analysis",
@@ -108,7 +108,7 @@
       "summary": "A four-person team project delivering a 2D online multiplayer game with realtime communication and hosted infrastructure.",
       "problem": "The team needed to coordinate game state and player communication for a 1v1 battle game in which players collect weapons and compete to be the last player remaining.",
       "solution": "Victor worked as project manager and developer on a browser-based game with a Tailwind, HTML, CSS, and JavaScript frontend.",
-      "architecture": "LinkedIn describes a Node.js middleware layer for game logic and communication, WebSockets for realtime client communication, and deployment on a DigitalOcean droplet.",
+      "architecture": "The documented system uses a Node.js middleware layer for game logic and communication, WebSockets for realtime client communication, and deployment on a DigitalOcean droplet.",
       "outcomes": [
         "Served as project manager and developer on a four-person team",
         "Built realtime multiplayer communication with WebSockets",
@@ -146,12 +146,12 @@
     }
   ],
   "chat": {
-    "welcome": "Ask about Victor’s AI, optimization, security, graphics, multiplayer, or robotics projects. Every response is grounded in the portfolio information visible on LinkedIn.",
+    "welcome": "Explore Victor’s documented engineering work. Ask a question, compare systems, or open one of the featured case studies below.",
     "prompts": [
-      "Which project is most relevant to AI engineering?",
-      "Show the strongest mathematical software project",
-      "Compare the authentication and multiplayer systems",
-      "What does Victor’s project work show about engineering range?"
+      "Show Victor’s AI engineering work",
+      "Find the strongest mathematical project",
+      "Compare two backend systems",
+      "Assess Victor for a role"
     ]
   }
 }
