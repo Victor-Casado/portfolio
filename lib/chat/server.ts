@@ -12,7 +12,7 @@ export function createPortfolioModelAdapter(appName: string): ModelAdapter {
   }
   return new OpenRouterModelAdapter({
     apiKey,
-    model: process.env.OPENROUTER_MODEL ?? "openrouter/auto",
+    model: process.env.OPENROUTER_MODEL ?? "openrouter/free",
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
     appName,
   });

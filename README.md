@@ -25,6 +25,11 @@ Copy `.env.example` to `.env.local` and set:
 - `OPENROUTER_API_KEY`
 - optionally `OPENROUTER_MODEL` and `NEXT_PUBLIC_SITE_URL`
 
+The default model is OpenRouter's `openrouter/free` router. It selects a
+currently available free model that supports the request's tools. Set
+`OPENROUTER_MODEL=thinkingmachines/inkling-small:free` to pin Inkling Small
+while that free endpoint remains available.
+
 No personal profile or project data is included in runtime defaults. Automated
 unit tests use isolated fictional fixtures that are never imported by the
 runtime content loader.
