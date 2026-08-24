@@ -63,7 +63,7 @@ function templateCopy(...requiredTokens: string[]) {
 export const SiteCopySchema = z.object({
   metadata: z.object({
     title: RequiredCopySchema,
-    pageTitleTemplate: RequiredCopySchema,
+    pageTitleTemplate: RequiredCopySchema.includes("%s"),
     description: RequiredCopySchema,
   }),
   header: z.object({

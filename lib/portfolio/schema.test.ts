@@ -49,4 +49,11 @@ describe("PortfolioDocumentSchema", () => {
 
     expect(PortfolioDocumentSchema.safeParse(document).success).toBe(false);
   });
+
+  it("requires the page-title replacement token", () => {
+    const document = structuredClone(testPortfolio);
+    document.copy.metadata.pageTitleTemplate = "Test Engineer";
+
+    expect(PortfolioDocumentSchema.safeParse(document).success).toBe(false);
+  });
 });
