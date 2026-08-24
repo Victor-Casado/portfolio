@@ -259,7 +259,7 @@ test("the case-study action returns a comparison to chat", async ({ page }) => {
   await expect(chat.locator(".chat-comparison")).toBeVisible();
 });
 
-test("chat scrolling hands off to the page at its boundary", async ({ page }, testInfo) => {
+test("desktop wheel scrolling hands off at both chat boundaries", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Wheel scroll chaining is covered in the desktop browser");
   test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
 
@@ -272,6 +272,13 @@ test("chat scrolling hands off to the page at its boundary", async ({ page }, te
   await page.mouse.wheel(0, 120);
 
   await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(pageScrollBefore);
+
+  await messages.evaluate((element) => { element.scrollTop = 0; });
+  const pageScrollBeforeTopHandoff = await page.evaluate(() => window.scrollY);
+
+  await page.mouse.wheel(0, -120);
+
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeLessThan(pageScrollBeforeTopHandoff);
 });
 
 test("mobile touch scrolling stays in chat until handing off at both boundaries", async ({ page }, testInfo) => {
