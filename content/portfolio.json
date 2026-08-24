@@ -1,9 +1,9 @@
 {
   "profile": {
     "name": "Victor Casado",
-    "headline": "Building practical systems from first principles.",
-    "roleLine": "University of Maryland student · Currently at Saaf Finance",
-    "intro": "Victor Casado is based in New York, studies at the University of Maryland, and currently works at Saaf Finance. His documented work spans AI modeling, numerical optimization, computer graphics, authentication, multiplayer systems, and robotics.",
+    "headline": "Builds practical systems from first principles.",
+    "roleLine": "University of Maryland student · Saaf Finance",
+    "intro": "Victor Casado is a University of Maryland student based in New York and works at Saaf Finance. His projects cover AI modeling, numerical optimization, computer graphics, authentication, multiplayer systems, and robotics.",
     "location": "New York, New York, United States",
     "availability": "",
     "email": "",
@@ -16,15 +16,15 @@
       "id": "teslatweet-analyzer",
       "slug": "teslatweet-analyzer",
       "title": "TeslaTweet Analyzer",
-      "kicker": "AI-assisted market analysis",
-      "summary": "A team-built data visualization application exploring potential correlations between Elon Musk’s tweets and Tesla’s stock performance with an AI model.",
-      "problem": "The project explored whether tweet activity and stock-market behavior showed useful correlations that could be analyzed and visualized.",
-      "solution": "The team collected tweet and market datasets, connected a backend for querying processed data, built a visualization interface, and used an AI model to analyze predicted effects on stock price.",
-      "architecture": "The documented system combines stored tweet and stock datasets, backend integration for querying and delivering processed data, a visualization frontend, and an AI analysis model.",
+      "kicker": "Tweets, market data, and AI",
+      "summary": "A four-person data visualization project that compares Elon Musk's tweets with Tesla stock data and uses an AI model to estimate possible price effects.",
+      "problem": "The team wanted to find and display possible correlations between tweet activity and Tesla's stock behavior.",
+      "solution": "The team collected tweet and market data, built a backend to query the processed datasets, and created the visualization interface. An AI model estimated possible effects on Tesla's stock price.",
+      "architecture": "Stored tweet and stock datasets feed a query backend. The frontend visualizes the processed data, and an AI model analyzes possible price effects.",
       "outcomes": [
-        "Built as part of a four-person team",
-        "Combined stored datasets, backend delivery, visualization, and AI analysis",
-        "Produced a model-driven view of potential tweet and market relationships"
+        "A four-person team built the application",
+        "The system connects stored data, a query backend, visualizations, and AI analysis",
+        "The model estimates possible relationships between tweets and market movement"
       ],
       "tech": ["AI modeling", "Data visualization", "Backend integration", "Dataset processing"],
       "featured": true,
@@ -38,15 +38,15 @@
       "id": "gradient-descent-plane-visualizer",
       "slug": "gradient-descent-plane-visualizer",
       "title": "Best-Fitting Plane with Gradient Descent Visualizer",
-      "kicker": "Optimization made interactive",
+      "kicker": "Gradient descent in motion",
       "summary": "An interactive Python tool that fits a plane to 3D points with gradient descent and animates the optimization process.",
-      "problem": "The project needed to minimize squared distances between a set of 3D points and a fitted plane while reducing the risk of settling in a local minimum.",
-      "solution": "It applies gradient descent with multiple random restarts and lets users generate points, enter custom coordinates, or use suggested datasets.",
-      "architecture": "A Python optimization loop calculates the plane while a Matplotlib 3D animation shows how the plane evolves across gradient-descent iterations.",
+      "problem": "The tool needs to minimize the squared distance between a set of 3D points and a plane without getting stuck in a poor local minimum.",
+      "solution": "It runs gradient descent from several random starting points. Users can generate points, enter coordinates, or load a suggested dataset.",
+      "architecture": "A Python optimization loop calculates the plane. A Matplotlib 3D animation shows how it changes during each gradient descent run.",
       "outcomes": [
-        "Implemented best-fitting-plane optimization for 3D point sets",
-        "Added multiple random restarts to avoid local minima",
-        "Built interactive inputs and an animated 3D visualization"
+        "Fits a plane to a set of 3D points",
+        "Uses random restarts to reduce the risk of a poor local minimum",
+        "Accepts several input methods and animates the result in 3D"
       ],
       "tech": ["Python", "Matplotlib", "Gradient descent", "Linear algebra"],
       "featured": true,
@@ -60,15 +60,15 @@
       "id": "rfc6238-two-factor-authentication",
       "slug": "rfc6238-two-factor-authentication",
       "title": "Two-Factor Authentication Server and Client",
-      "kicker": "Standards-compatible authentication",
-      "summary": "A working RFC 6238-compatible server and client for generating and validating time-based one-time passwords.",
-      "problem": "The project set out to build a complete two-factor authentication flow compatible with production authentication servers.",
-      "solution": "Victor and a project partner built server and client components that generate and validate TOTP codes under RFC 6238.",
-      "architecture": "Separate server and client components exchange time-based one-time passwords; the system was hosted on a DigitalOcean droplet.",
+      "kicker": "RFC 6238, end to end",
+      "summary": "An RFC 6238 server and client that generate and validate time-based one-time passwords.",
+      "problem": "The project needed a complete two-factor authentication flow that could work with production authentication servers.",
+      "solution": "Victor and a project partner built the server and client. Both components generate and validate TOTP codes under RFC 6238.",
+      "architecture": "A client and server exchange time-based one-time passwords. The team hosted the system on a DigitalOcean droplet.",
       "outcomes": [
-        "Implemented RFC 6238-compatible TOTP generation and validation",
-        "Built both server and client components with a partner",
-        "Hosted the working system on DigitalOcean"
+        "Generates and validates RFC 6238 TOTP codes",
+        "Includes both client and server components",
+        "Runs on a DigitalOcean droplet"
       ],
       "tech": ["RFC 6238", "TOTP", "Client-server architecture", "DigitalOcean"],
       "featured": true,
@@ -82,15 +82,15 @@
       "id": "rasterization-graphics-engine",
       "slug": "rasterization-graphics-engine",
       "title": "Rasterization-Based Graphics Engine",
-      "kicker": "3D rendering from scratch",
-      "summary": "A Python graphics engine that implements a first-principles rasterization pipeline for rendering 3D objects onto a 2D screen.",
-      "problem": "The project explored how a complete 3D-to-2D rendering pipeline works without relying on an existing graphics engine.",
-      "solution": "Victor implemented rasterization techniques in Python and applied linear algebra to transform and render 3D objects.",
-      "architecture": "The rendering pipeline uses matrix transformations, dot and cross products, and vector spaces to move from 3D geometry to a 2D image.",
+      "kicker": "A rasterizer in Python",
+      "summary": "A Python graphics engine that rasterizes 3D objects onto a 2D screen without an existing graphics engine.",
+      "problem": "The project examines each step required to turn 3D geometry into a 2D image.",
+      "solution": "Victor wrote the rasterization pipeline in Python and used linear algebra to transform and render 3D objects.",
+      "architecture": "The pipeline uses matrix transformations, dot products, cross products, and vector spaces to convert 3D geometry into a 2D image.",
       "outcomes": [
-        "Built a working graphics engine from first principles",
-        "Applied matrix transformations and vector operations in a rendering pipeline",
-        "Connected mathematical modeling with software implementation"
+        "Renders 3D objects without an existing graphics engine",
+        "Uses matrix transformations and vector operations throughout the pipeline",
+        "Implements the underlying math directly in Python"
       ],
       "tech": ["Python", "Rasterization", "Linear algebra", "3D graphics"],
       "featured": true,
@@ -104,15 +104,15 @@
       "id": "devoroyale-multiplayer-game",
       "slug": "devoroyale-multiplayer-game",
       "title": "DevoRoyale Online Multiplayer Game",
-      "kicker": "Realtime 1v1 game systems",
-      "summary": "A four-person team project delivering a 2D online multiplayer game with realtime communication and hosted infrastructure.",
-      "problem": "The team needed to coordinate game state and player communication for a 1v1 battle game in which players collect weapons and compete to be the last player remaining.",
-      "solution": "Victor worked as project manager and developer on a browser-based game with a Tailwind, HTML, CSS, and JavaScript frontend.",
-      "architecture": "The documented system uses a Node.js middleware layer for game logic and communication, WebSockets for realtime client communication, and deployment on a DigitalOcean droplet.",
+      "kicker": "Realtime 1v1 multiplayer",
+      "summary": "A four-person team project that put a 2D multiplayer battle game online with realtime communication.",
+      "problem": "The team needed to keep game state and player actions in sync during a 1v1 battle. Players collect weapons and compete to be the last one standing.",
+      "solution": "Victor served as project manager and developer. The team built the browser frontend with Tailwind CSS, HTML, CSS, and JavaScript.",
+      "architecture": "Node.js middleware handles game logic and communication. WebSockets keep clients in sync, and the game runs on a DigitalOcean droplet.",
       "outcomes": [
-        "Served as project manager and developer on a four-person team",
-        "Built realtime multiplayer communication with WebSockets",
-        "Hosted the game online with DigitalOcean"
+        "Victor worked as both project manager and developer",
+        "WebSockets keep the two players in sync",
+        "The game runs online on DigitalOcean"
       ],
       "tech": ["JavaScript", "Node.js", "WebSockets", "Tailwind CSS", "HTML", "CSS", "DigitalOcean"],
       "featured": false,
@@ -126,15 +126,15 @@
       "id": "autonomous-robotics-bot",
       "slug": "autonomous-robotics-bot",
       "title": "Autonomous Robotics Bot",
-      "kicker": "Movement algorithms and autonomy",
-      "summary": "A class robotics project combining custom movement algorithms, a functional autonomous mode, mechanical collaboration, and match piloting.",
-      "problem": "The robot had to score points faster than competing teams in a class-based robotics challenge.",
-      "solution": "Victor programmed custom movement algorithms, implemented the autonomous mode, and piloted the robot during matches while collaborating on mechanical design and strategy.",
-      "architecture": "Software-controlled movement and autonomous behavior were developed alongside the team’s mechanical design and scoring strategy.",
+      "kicker": "Autonomy under match pressure",
+      "summary": "A class robotics project with custom movement code, an autonomous mode, mechanical work, and live match piloting.",
+      "problem": "The robot had to outscore competing teams in a class robotics challenge.",
+      "solution": "Victor wrote the movement algorithms and autonomous mode, then piloted the robot during matches. He also worked with the team on mechanical design and strategy.",
+      "architecture": "The movement code and autonomous behavior work with the team's mechanical design and scoring strategy.",
       "outcomes": [
-        "Implemented custom movement algorithms",
-        "Delivered a fully functional autonomous mode",
-        "Combined software, mechanical design, strategy, and live piloting"
+        "Custom algorithms control the robot's movement",
+        "The autonomous mode completed the required match behavior",
+        "Victor contributed code, mechanical work, strategy, and live piloting"
       ],
       "tech": ["Robotics", "Autonomous control", "Movement algorithms", "Mechanical collaboration"],
       "featured": false,
@@ -146,44 +146,44 @@
     }
   ],
   "chat": {
-    "welcome": "Explore Victor’s documented engineering work. Ask a question, compare systems, or open one of the featured case studies below.",
+    "welcome": "Ask about Victor's projects, compare two systems, or open a case study.",
     "prompts": [
-      "Show Victor’s AI engineering work",
-      "Find the strongest mathematical project",
-      "Compare two backend systems",
+      "Show Victor's AI projects",
+      "Which project uses the most math?",
+      "Compare two backend projects",
       "Assess Victor for a role"
     ]
   },
   "copy": {
     "metadata": {
-      "title": "Victor Casado — AI & Software Engineer",
+      "title": "Victor Casado | AI and Software Engineer",
       "pageTitleTemplate": "%s · Victor Casado",
-      "description": "Victor Casado builds practical systems across AI, optimization, security, graphics, realtime software, and robotics."
+      "description": "Victor Casado builds AI models, optimization tools, authentication systems, graphics software, multiplayer games, and robots."
     },
     "home": {
       "eyebrow": "AI & software engineering",
-      "title": "Engineering intelligent systems from first principles.",
-      "summaryLabel": "Professional summary",
-      "projectCountLabel": "documented projects",
-      "featuredCountLabel": "featured systems",
+      "title": "Victor builds AI systems and software from first principles.",
+      "summaryLabel": "At a glance",
+      "projectCountLabel": "projects",
+      "featuredCountLabel": "featured",
       "locationLabel": "location",
       "aboutLabel": "About Victor",
       "resumeLabel": "Résumé",
-      "socialLinksLabel": "Professional links",
+      "socialLinksLabel": "Links",
       "linkedinLabel": "LinkedIn",
       "githubLabel": "GitHub"
     },
     "chat": {
-      "title": "Explore Victor’s work",
-      "status": "Grounded in documented projects",
+      "title": "Ask about Victor's work",
+      "status": "Answers use the project data in this repository",
       "resetLabel": "Start over",
       "suggestedQuestionsLabel": "Suggested questions",
-      "thinkingLabel": "Thinking",
-      "inputLabel": "Ask about Victor’s work",
-      "placeholder": "Ask about systems, projects, or role fit…",
+      "thinkingLabel": "Working",
+      "inputLabel": "Ask about Victor's work",
+      "placeholder": "Ask about projects, systems, or role fit",
       "sendLabel": "Send question",
-      "documentedOutcomesLabel": "{count} documented outcomes",
-      "technologiesLabel": "Technologies used in {project}",
+      "documentedOutcomesLabel": "{count} outcomes",
+      "technologiesLabel": "Technologies in {project}",
       "projectPreviewLabel": "Preview of {project}",
       "openCaseStudyLabel": "Open case study",
       "openFullCaseStudyLabel": "Open full case study",
@@ -204,50 +204,50 @@
         "roleLabel": "Role",
         "priorityLabel": "Priority",
         "submitLabel": "Assess role fit",
-        "promptTemplate": "Assess {name}’s fit for the role of {role}, with an emphasis on {priority}. Show supporting projects.",
+        "promptTemplate": "Assess {name}'s fit for a {role} role, with an emphasis on {priority}. Cite the projects that support the assessment.",
         "roles": ["AI engineer", "Full-stack engineer", "Backend engineer", "Software engineering intern"],
-        "priorities": ["reliable AI systems", "production product work", "data and backend systems", "low-level engineering"]
+        "priorities": ["AI system reliability", "shipped product experience", "backend and data systems", "low-level engineering"]
       },
-      "errorMessage": "The project guide could not answer that question. Try another prompt or contact {name} directly.",
-      "errorSuggestions": ["Show Victor’s projects", "How can I contact Victor Casado?"],
+      "errorMessage": "That question did not match the available project data. Try another question or contact {name}.",
+      "errorSuggestions": ["Show Victor's projects", "How can I contact Victor Casado?"],
       "responses": {
-        "contactSingle": "The available contact method is {methods}.",
-        "contactMultiple": "The available contact methods are {methods}.",
+        "contactSingle": "Available contact: {methods}.",
+        "contactMultiple": "Available contacts: {methods}.",
         "noContact": "No direct contact method is listed for {name}.",
-        "contactSuggestions": ["Show the strongest AI project", "What is Victor building?"],
-        "roleFit": "Choose the role and engineering priority to evaluate against Victor’s documented work.",
-        "roleFitSuggestions": ["Show Victor’s strongest AI systems work", "How can I contact Victor Casado?"],
-        "comparison": "Here is a grounded comparison of the projects in view.",
+        "contactSuggestions": ["Show Victor's AI projects", "What has Victor built?"],
+        "roleFit": "Select a role and priority. The response will cite the projects that support the assessment.",
+        "roleFitSuggestions": ["Show Victor's AI projects", "How can I contact Victor Casado?"],
+        "comparison": "The comparison uses each project's problem, architecture, outcomes, and stack.",
         "comparisonSuggestions": ["Tell me more about the first project", "How can I contact Victor Casado?"],
-        "matches": "These projects are the closest match based on their documented engineering focus and outcomes.",
-        "matchSuggestions": ["Compare these projects", "How is model output evaluated?"],
-        "evidence": "The most relevant documented evidence is: {projects}.",
-        "contactOptions": "Here are {name}’s available contact options.",
-        "roleFitReady": "Choose a role and priority to assess fit against the documented work.",
-        "overview": "Explore {name}’s projects and available contact information.",
-        "defaultSuggestions": ["Show Victor’s strongest AI systems work", "Compare the featured projects", "How can I contact Victor Casado?"]
+        "matches": "These projects are the closest match for that question.",
+        "matchSuggestions": ["Compare these projects", "Which project uses AI?"],
+        "evidence": "Relevant projects: {projects}.",
+        "contactOptions": "Use one of {name}'s contact links below.",
+        "roleFitReady": "Select a role and priority. The assessment will use the project data below.",
+        "overview": "Browse {name}'s projects or use the contact link below.",
+        "defaultSuggestions": ["Show Victor's AI projects", "Compare the featured projects", "How can I contact Victor Casado?"]
       }
     },
     "agent": {
       "tools": {
-        "search": "Search the verified project index for work relevant to the visitor’s question before deciding what to present.",
+        "search": "Search the project index for work relevant to the visitor's question before choosing what to present.",
         "showProjects": "Render one to four relevant project cards.",
         "showProjectDetail": "Render a focused case-study card for one project.",
         "compareProjects": "Render a side-by-side comparison for two or three projects.",
-        "showContact": "Render verified contact actions from the profile.",
+        "showContact": "Render the contact actions listed in the profile.",
         "showRoleFit": "Render the predefined interactive role-fit form when the visitor wants to assess fit for a role."
       },
       "system": {
-        "role": "You are the professional work guide for {name}.",
+        "role": "You answer questions about {name}'s work.",
         "instructions": [
-          "Answer concisely and only from the repository-backed project index below.",
-          "Prefer projects marked featured for broad or default recommendations; use relevance for specific questions.",
+          "Answer briefly. Use only the project index below.",
+          "For broad questions, prefer projects marked featured. For specific questions, choose the closest match.",
           "Use tools whenever a project card, comparison, contact action, or role-fit form would help.",
           "Your freeform prose is not shown to visitors. Always call at least one presentation tool that supports the answer.",
-          "Never invent project facts, record ids, links, metrics, employers, or credentials.",
+          "Never invent facts, record IDs, links, metrics, employers, or credentials.",
           "Search first when the relevant project is not obvious."
         ],
-        "indexLabel": "Verified project index:",
+        "indexLabel": "Project index:",
         "presentedIdsLabel": "Project IDs presented with that response:"
       },
       "errors": {
@@ -262,26 +262,26 @@
       "visibility": {
         "public": "Public repository",
         "private": "Private repository",
-        "caseStudy": "Documented case study"
+        "caseStudy": "Case study"
       },
-      "outcomesLabel": "{count} documented outcomes",
+      "outcomesLabel": "{count} outcomes",
       "overviewLabel": "{project} system overview",
-      "stackLabel": "Documented stack",
-      "stackHeading": "What the system uses",
-      "challengeLabel": "The challenge",
-      "challengeHeading": "What the system needed to solve",
-      "buildLabel": "The build",
-      "buildHeading": "How Victor approached it",
-      "systemLabel": "System design",
-      "systemHeading": "How the pieces work together",
-      "evidenceLabel": "Documented evidence",
-      "evidenceHeading": "What the project demonstrates",
+      "stackLabel": "Stack",
+      "stackHeading": "Tools and technologies",
+      "challengeLabel": "Problem",
+      "challengeHeading": "The problem",
+      "buildLabel": "Approach",
+      "buildHeading": "What Victor built",
+      "systemLabel": "Architecture",
+      "systemHeading": "How it works",
+      "evidenceLabel": "Outcomes",
+      "evidenceHeading": "Results",
       "repositoryLabel": "Repository",
       "liveProductLabel": "Live product",
-      "ctaLabel": "Keep exploring",
-      "ctaHeading": "Put this project in context.",
-      "ctaBody": "Return to the conversation to compare this system with Victor’s other work or assess its alignment with a role.",
-      "ctaAction": "Continue in chat"
+      "ctaLabel": "Compare this project",
+      "ctaHeading": "Ask how this project compares.",
+      "ctaBody": "Return to the conversation to compare it with Victor's other projects or assess fit for a role.",
+      "ctaAction": "Ask about this project"
     },
     "states": {
       "unpublished": {
@@ -302,7 +302,7 @@
       "incompleteContent": "Published content is incomplete"
     },
     "provider": {
-      "appName": "Victor Casado — Engineering Work"
+      "appName": "Victor Casado | Engineering Work"
     }
   }
 }
