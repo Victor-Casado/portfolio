@@ -187,6 +187,16 @@
         "promptTemplate": "Assess {name}'s fit for the {role} role, with an emphasis on {priority}. Cite the case studies that support the assessment.",
         "roles": ["AI engineering intern", "Software engineering intern", "Backend engineering intern", "Developer infrastructure intern"],
         "priorities": ["AI infrastructure and RAG", "developer tooling", "backend and data systems", "first-principles engineering"],
+        "evidenceTerms": {
+          "AI engineering intern": ["AI", "agent", "agents", "document AI", "information retrieval", "model", "models", "RAG", "retrieval-augmented generation"],
+          "Software engineering intern": ["algorithm", "algorithms", "code", "developer", "development", "JavaScript", "Node.js", "programmed", "Python", "software"],
+          "Backend engineering intern": ["backend", "client-server", "database", "indexing", "ingestion", "Node.js", "server", "SQL", "storage", "WebSockets"],
+          "Developer infrastructure intern": ["code review", "developer tooling", "MCP", "pull-request", "Slackbot", "specification", "ticket-to-spec"],
+          "AI infrastructure and RAG": ["AI", "agent", "agents", "document AI", "information retrieval", "model", "models", "RAG", "retrieval-augmented generation"],
+          "developer tooling": ["code review", "developer tooling", "MCP", "pull-request", "Slackbot", "specification", "ticket-to-spec"],
+          "backend and data systems": ["backend", "client-server", "database", "document processing", "indexing", "ingestion", "Node.js", "server", "SQL", "storage", "structured extraction", "WebSockets"],
+          "first-principles engineering": ["custom algorithm", "custom algorithms", "from scratch", "matrix", "movement algorithm", "movement algorithms", "rasterization", "underlying math", "vector", "without an existing", "without using an external"]
+        },
         "assessmentLabel": "Evidence-based role assessment",
         "evidenceHeading": "Documented evidence",
         "limitationsHeading": "Scope of this assessment",

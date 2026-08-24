@@ -125,6 +125,10 @@ export const testPortfolio: PortfolioDocument = {
         promptTemplate: "Assess {name}'s fit for a {role} role focused on {priority}.",
         roles: ["AI engineer"],
         priorities: ["reliable systems"],
+        evidenceTerms: {
+          "AI engineer": ["ai", "model", "evaluation"],
+          "reliable systems": ["bounded", "validation", "security", "crypto"],
+        },
         assessmentLabel: "Evidence-based assessment",
         evidenceHeading: "Documented evidence",
         limitationsHeading: "Scope",

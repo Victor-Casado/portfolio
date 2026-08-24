@@ -60,6 +60,30 @@ function templateCopy(...requiredTokens: string[]) {
   });
 }
 
+const RoleFitCopySchema = z.object({
+  roleLabel: RequiredCopySchema,
+  priorityLabel: RequiredCopySchema,
+  submitLabel: RequiredCopySchema,
+  promptTemplate: templateCopy("name", "role", "priority"),
+  roles: CopyListSchema,
+  priorities: CopyListSchema,
+  evidenceTerms: z.record(z.string(), CopyListSchema),
+  assessmentLabel: RequiredCopySchema,
+  evidenceHeading: RequiredCopySchema,
+  limitationsHeading: RequiredCopySchema,
+  limitationsBody: RequiredCopySchema,
+}).superRefine((roleFit, context) => {
+  for (const option of [...roleFit.roles, ...roleFit.priorities]) {
+    if (!roleFit.evidenceTerms[option]) {
+      context.addIssue({
+        code: "custom",
+        path: ["evidenceTerms", option],
+        message: `Missing evidence terms for role-fit option: ${option}`,
+      });
+    }
+  }
+});
+
 export const SiteCopySchema = z.object({
   metadata: z.object({
     title: RequiredCopySchema,
@@ -106,18 +130,7 @@ export const SiteCopySchema = z.object({
       linkedinLabel: RequiredCopySchema,
       githubLabel: RequiredCopySchema,
     }),
-    roleFit: z.object({
-      roleLabel: RequiredCopySchema,
-      priorityLabel: RequiredCopySchema,
-      submitLabel: RequiredCopySchema,
-      promptTemplate: templateCopy("name", "role", "priority"),
-      roles: CopyListSchema,
-      priorities: CopyListSchema,
-      assessmentLabel: RequiredCopySchema,
-      evidenceHeading: RequiredCopySchema,
-      limitationsHeading: RequiredCopySchema,
-      limitationsBody: RequiredCopySchema,
-    }),
+    roleFit: RoleFitCopySchema,
     errorMessage: templateCopy("name"),
     errorSuggestions: CopyListSchema,
     responses: z.object({
