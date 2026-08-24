@@ -8,6 +8,9 @@ type PortfolioHomeProps = {
 };
 
 export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
+  const featuredProjects = portfolio.projects.filter((project) => project.featured);
+  const starterProjects = (featuredProjects.length ? featuredProjects : portfolio.projects).slice(0, 2);
+
   return (
     <>
       <SiteHeader name={portfolio.profile.name} />
@@ -22,6 +25,7 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
             ownerName={portfolio.profile.name}
             welcome={portfolio.chat.welcome}
             prompts={portfolio.chat.prompts}
+            starterProjects={starterProjects}
           />
           <div className="hero-context"><strong>{portfolio.profile.headline}</strong><p>{portfolio.profile.intro}</p></div>
           {portfolio.profile.resumeUrl && <a className="hero-resume-link" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight /></a>}

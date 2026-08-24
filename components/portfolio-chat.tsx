@@ -5,7 +5,10 @@ import Link from "next/link";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import type { HydratedPresentation } from "@/lib/chat/presentation";
 import { formatProjectMeta } from "@/lib/portfolio/format";
+import type { Project } from "@/lib/portfolio/schema";
 import { ArrowRight, ArrowUpRight, Message, Send } from "./icons";
+
+const CHAT_STORAGE_KEY = "victor-portfolio-chat-v1";
 
 type ChatEntry = {
   id: string;
@@ -29,9 +32,11 @@ function ChatBlock({ block, onPrompt, ownerName }: { block: HydratedPresentation
     case "projectGrid":
       return <div className="chat-project-grid">{block.projects.map((project) => (
         <article className="chat-project-card" style={{ "--project-accent": project.accent } as React.CSSProperties} key={project.id}>
-          <span>{formatProjectMeta(project.kicker, project.year)}</span><h4>{project.title}</h4><p>{project.summary}</p>
+          <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span><strong>{project.outcomes.length} documented outcomes</strong></div>
+          <h4>{project.title}</h4><p>{project.summary}</p>
+          <ul className="chat-card-tech" aria-label={`${project.title} technologies`}>{project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
           <div className="chat-card-actions">
-            <Link href={`/work/${project.slug}`}>Case study <ArrowRight /></Link>
+            <Link href={`/work/${project.slug}`} aria-label={`Open ${project.title} case study`}>Open case study <ArrowRight /></Link>
             <button onClick={() => onPrompt(`Tell me more about ${project.title}`)}>Ask about it</button>
           </div>
         </article>
@@ -54,7 +59,7 @@ function ChatBlock({ block, onPrompt, ownerName }: { block: HydratedPresentation
         </div>
         <ul>{block.project.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
         <div className="chat-card-actions">
-          <Link href={`/work/${block.project.slug}`}>Open full case study <ArrowRight /></Link>
+          <Link href={`/work/${block.project.slug}`} aria-label={`Open ${block.project.title} case study`}>Open full case study <ArrowRight /></Link>
           {block.project.repoUrl ? <a href={block.project.repoUrl} target="_blank" rel="noreferrer">Repository <ArrowUpRight /></a> : null}
           {block.project.liveUrl ? <a href={block.project.liveUrl} target="_blank" rel="noreferrer">Live product <ArrowUpRight /></a> : null}
         </div>
@@ -93,23 +98,58 @@ type PortfolioChatProps = {
   ownerName: string;
   welcome: string;
   prompts: string[];
+  starterProjects: Project[];
 };
+
+function initialMessages(welcome: string, prompts: string[], starterProjects: Project[]): ChatEntry[] {
+  return [{
+    id: "welcome",
+    role: "assistant",
+    content: welcome,
+    blocks: starterProjects.length ? [{ type: "projectGrid", projects: starterProjects }] : undefined,
+    suggestions: prompts,
+  }];
+}
 
 export function PortfolioChat({
   ownerName,
   welcome,
   prompts,
+  starterProjects,
 }: PortfolioChatProps) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState<ChatEntry[]>([
-    { id: "welcome", role: "assistant", content: welcome, suggestions: prompts },
-  ]);
+  const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome, prompts, starterProjects));
+  const [storageReady, setStorageReady] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
+  const shouldScrollRef = useRef(false);
 
   useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(CHAT_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as ChatEntry[];
+        if (Array.isArray(parsed) && parsed.length) {
+          setMessages(parsed.slice(-12));
+          shouldScrollRef.current = true;
+        }
+      }
+    } catch {
+      sessionStorage.removeItem(CHAT_STORAGE_KEY);
+    }
+    setStorageReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    sessionStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages.slice(-12)));
+  }, [messages, storageReady]);
+
+  useEffect(() => {
+    if (!shouldScrollRef.current) return;
     const container = messagesRef.current;
     if (container) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+    shouldScrollRef.current = false;
   }, [messages, loading]);
 
   async function sendMessage(rawMessage: string) {
@@ -121,6 +161,7 @@ export function PortfolioChat({
       content,
       presentedProjectIds: presentedProjectIds(blocks),
     }));
+    shouldScrollRef.current = true;
     setMessages((current) => [...current, userEntry]);
     setInput("");
     setLoading(true);
@@ -152,6 +193,14 @@ export function PortfolioChat({
     }
   }
 
+  function resetConversation() {
+    sessionStorage.removeItem(CHAT_STORAGE_KEY);
+    setMessages(initialMessages(welcome, prompts, starterProjects));
+    setInput("");
+    shouldScrollRef.current = false;
+    messagesRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   return (
     <section id="portfolio-chat" className="portfolio-chat-panel" aria-labelledby="chat-title">
       <header>
@@ -159,9 +208,10 @@ export function PortfolioChat({
           <span className="chat-agent-mark"><Message /></span>
           <div>
             <h2 id="chat-title">Ask {ownerName}&apos;s portfolio</h2>
-            <p><span className="status-dot" /> Grounded in portfolio files</p>
+            <p><span className="status-dot" /> Verified project evidence</p>
           </div>
         </div>
+        {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}>Start over</button> : null}
       </header>
       <div ref={messagesRef} className="chat-messages" aria-live="polite">
         {messages.map((entry) => (

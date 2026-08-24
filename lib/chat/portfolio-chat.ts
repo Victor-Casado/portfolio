@@ -311,8 +311,7 @@ function fallbackResponse(
     ? matches.map((project) => project.id)
     : portfolio.projects.filter((project) => project.featured).slice(0, 2).map((project) => project.id);
   return {
-    message:
-      "Here is the most relevant portfolio work. The live model is temporarily unavailable, so this result was selected directly from the repository-backed portfolio content.",
+    message: "These projects are the closest match, based on their documented engineering focus and outcomes.",
     blocks: hydratePresentation([{ type: "projectGrid", projectIds }], portfolio),
     suggestions: ["Compare these projects", "How is model output evaluated?"],
     source: "fallback",

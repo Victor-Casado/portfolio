@@ -19,7 +19,8 @@ test("the public site reflects the checked-in repository content", async ({
     const chat = page.getByRole("region", {
       name: `Ask ${portfolio.profile.name}'s portfolio`,
     });
-    await expect(chat.getByText("Grounded in portfolio files")).toBeVisible();
+    await expect(chat.getByText("Verified project evidence")).toBeVisible();
+    await expect(chat.locator(".chat-project-card")).toHaveCount(2);
     await chat
       .getByRole("textbox", { name: "Ask about the portfolio" })
       .fill(`Show the ${portfolio.projects[0].title} project`);
@@ -42,6 +43,30 @@ test("the public site reflects the checked-in repository content", async ({
       error: "Portfolio content is incomplete",
     });
   }
+});
+
+test("the conversation survives a case-study visit", async ({ page }) => {
+  test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
+
+  await page.goto("/");
+  const chat = page.getByRole("region", {
+    name: `Ask ${portfolio.profile.name}'s portfolio`,
+  });
+  const question = `Tell me about ${portfolio.projects[0].title}`;
+  await chat.getByRole("textbox", { name: "Ask about the portfolio" }).fill(question);
+  await chat.getByRole("button", { name: "Send question" }).click();
+  await expect(chat.getByText(question, { exact: true })).toBeVisible();
+
+  await chat.getByRole("link", { name: `Open ${portfolio.projects[0].title} case study` }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/work/${portfolio.projects[0].slug}$`));
+  await page.getByRole("link", { name: "Return to conversation" }).click();
+
+  await expect(page).toHaveURL(/\/#portfolio-chat$/);
+  await expect(
+    page.getByRole("region", {
+      name: `Ask ${portfolio.profile.name}'s portfolio`,
+    }).getByText(question, { exact: true }),
+  ).toBeVisible();
 });
 
 test("the admin surface has been removed", async ({ page }) => {
