@@ -1,4 +1,5 @@
 import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import { selectRoleEvidence } from "./role-fit-evidence";
 
 export type PresentationIntent =
   | { type: "projectGrid"; projectIds: string[] }
@@ -62,7 +63,11 @@ export function restorePresentationBlock(
       return { type: "roleFitForm" };
     case "roleAssessment": {
       if (typeof value.role !== "string" || typeof value.priority !== "string") return null;
-      const projects = restoreProjects(value.projects, portfolio);
+      const projects = selectRoleEvidence(
+        { role: value.role, priority: value.priority },
+        restoreProjects(value.projects, portfolio).map((project) => project.id),
+        portfolio,
+      );
       return projects.length ? { type: "roleAssessment", role: value.role, priority: value.priority, projects } : null;
     }
     default:
@@ -106,10 +111,10 @@ export function hydratePresentation(
       case "roleFitForm":
         return [{ type: "roleFitForm" }];
       case "roleAssessment": {
-        const projects = unique(
-          intent.projectIds
-            .map((id) => portfolio.projects.find((project) => project.id === id))
-            .filter((project): project is Project => Boolean(project)),
+        const projects = selectRoleEvidence(
+          { role: intent.role, priority: intent.priority },
+          intent.projectIds,
+          portfolio,
         );
         return projects.length
           ? [{ type: "roleAssessment", role: intent.role, priority: intent.priority, projects }]
