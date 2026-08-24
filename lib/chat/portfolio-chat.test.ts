@@ -98,6 +98,23 @@ describe("PortfolioChat", () => {
     });
   });
 
+  it("opens one project detail for an explicit fallback case-study request", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Tell me more about Alpha AI System", history: [] },
+      testPortfolio,
+    );
+
+    expect(response.source).toBe("fallback");
+    expect(response.blocks).toEqual([
+      {
+        type: "projectDetail",
+        project: expect.objectContaining({ id: "alpha-ai-system" }),
+      },
+    ]);
+  });
+
   it("uses featured projects for broad deterministic recommendations", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
     const portfolio = {

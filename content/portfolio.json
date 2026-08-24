@@ -285,7 +285,8 @@
       "ctaLabel": "Compare this project",
       "ctaHeading": "Ask how this project compares.",
       "ctaBody": "Return to the conversation to compare it with Victor's other projects or assess fit for a role.",
-      "ctaAction": "Ask about this project"
+      "ctaAction": "Compare in chat",
+      "ctaPrompt": "Compare {project} with another project"
     },
     "states": {
       "unpublished": {

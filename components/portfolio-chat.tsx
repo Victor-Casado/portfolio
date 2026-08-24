@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import type { HydratedPresentation } from "@/lib/chat/presentation";
 import { formatCopy } from "@/lib/portfolio/copy";
 import { formatProjectMeta } from "@/lib/portfolio/format";
 import type { PortfolioDocument, Project, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowRight, ArrowUpRight, Message, Send } from "./icons";
+import { ProjectCaseStudyDialog } from "./project-case-study-dialog";
 
 const CHAT_STORAGE_KEY = "victor-portfolio-chat-v1";
 const MAX_PERSISTED_MESSAGES = 12;
@@ -87,7 +87,7 @@ function presentedProjectIds(blocks: HydratedPresentation[] | undefined) {
   }).slice(0, 4);
 }
 
-function ChatBlock({ block, onPrompt, ownerName, copy }: { block: HydratedPresentation; onPrompt: (prompt: string) => void; ownerName: string; copy: SiteCopy["chat"] }) {
+function ChatBlock({ block, onOpenProject, onPrompt, ownerName, copy }: { block: HydratedPresentation; onOpenProject: (project: Project) => void; onPrompt: (prompt: string) => void; ownerName: string; copy: SiteCopy["chat"] }) {
   switch (block.type) {
     case "projectGrid":
       return <div className="chat-project-grid">{block.projects.map((project) => (
@@ -96,37 +96,25 @@ function ChatBlock({ block, onPrompt, ownerName, copy }: { block: HydratedPresen
           <h4>{project.title}</h4><p>{project.summary}</p>
           <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: project.title })}>{project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
           <div className="chat-card-actions">
-            <Link className="chat-card-primary-link" href={`/work/${project.slug}`} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`}>{copy.openCaseStudyLabel} <ArrowRight /></Link>
+            <button type="button" className="chat-card-primary-link" onClick={() => onOpenProject(project)} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`}>{copy.openCaseStudyLabel} <ArrowRight /></button>
             <button onClick={() => onPrompt(formatCopy(copy.askAboutPrompt, { project: project.title }))}>{copy.askAboutLabel}</button>
           </div>
         </article>
       ))}</div>;
     case "projectDetail":
-      return <article className="chat-detail-card" style={{ "--project-accent": block.project.accent } as React.CSSProperties}>
-        <span>{formatProjectMeta(block.project.kicker, block.project.year)}</span><h4>{block.project.title}</h4><p>{block.project.summary}</p>
-        {block.project.imageUrl ? (
-          <div
-            className="chat-detail-image"
-            role="img"
-            aria-label={formatCopy(copy.projectPreviewLabel, { project: block.project.title })}
-            style={{ backgroundImage: `url(${JSON.stringify(block.project.imageUrl)})` }}
-          />
-        ) : null}
-        <div className="chat-detail-facts">
-          <p><b>{copy.problemLabel}</b>{block.project.problem}</p>
-          <p><b>{copy.solutionLabel}</b>{block.project.solution}</p>
-          <p><b>{copy.architectureLabel}</b>{block.project.architecture}</p>
-        </div>
-        <ul>{block.project.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
+      return <article className="chat-project-card chat-model-selected-card" style={{ "--project-accent": block.project.accent } as React.CSSProperties}>
+        <div className="chat-card-heading"><span>{formatProjectMeta(block.project.kicker, block.project.year)}</span><strong>{formatCopy(copy.documentedOutcomesLabel, { count: block.project.outcomes.length })}</strong></div>
+        <h4>{block.project.title}</h4><p>{block.project.summary}</p>
+        <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: block.project.title })}>{block.project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
         <div className="chat-card-actions">
-          <Link className="chat-card-primary-link" href={`/work/${block.project.slug}`} aria-label={`${copy.openFullCaseStudyLabel}: ${block.project.title}`}>{copy.openFullCaseStudyLabel} <ArrowRight /></Link>
+          <button type="button" className="chat-card-primary-link" onClick={() => onOpenProject(block.project)} aria-label={`${copy.openFullCaseStudyLabel}: ${block.project.title}`}>{copy.openFullCaseStudyLabel} <ArrowRight /></button>
           {block.project.repoUrl ? <a href={block.project.repoUrl} target="_blank" rel="noreferrer">{copy.repositoryLabel} <ArrowUpRight /></a> : null}
           {block.project.liveUrl ? <a href={block.project.liveUrl} target="_blank" rel="noreferrer">{copy.liveProductLabel} <ArrowUpRight /></a> : null}
         </div>
       </article>;
     case "projectComparison":
       return <div className="chat-comparison">{block.projects.map((project) => (
-        <article key={project.id}><span>{formatProjectMeta(project.title, project.year)}</span><p>{project.kicker}</p><strong>{project.tech.slice(0, 3).join(" · ")}</strong></article>
+        <button type="button" onClick={() => onOpenProject(project)} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`} key={project.id}><span>{formatProjectMeta(project.title, project.year)}</span><p>{project.kicker}</p><strong>{project.tech.slice(0, 3).join(" · ")}</strong></button>
       ))}</div>;
     case "profileSummary":
       return <article className="chat-detail-card"><span>{block.profile.location}</span><h4>{block.profile.name}</h4><p>{block.profile.intro}</p></article>;
@@ -180,6 +168,7 @@ export function PortfolioChat({
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome, prompts, starterProjects));
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [storageReady, setStorageReady] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
 
@@ -221,7 +210,7 @@ export function PortfolioChat({
     if (container) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading, storageReady]);
 
-  async function sendMessage(rawMessage: string) {
+  async function sendMessage(rawMessage: string, openSelectedDetail = true) {
     const message = rawMessage.trim();
     if (!message || loading) return;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: message };
@@ -242,6 +231,10 @@ export function PortfolioChat({
       });
       if (!response.ok) throw new Error("Chat request failed");
       const result = (await response.json()) as ChatResponse;
+      const selectedDetail = result.blocks.find((block) => block.type === "projectDetail");
+      if (openSelectedDetail && selectedDetail?.type === "projectDetail") {
+        setActiveProject(selectedDetail.project);
+      }
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
         role: "assistant",
@@ -264,11 +257,12 @@ export function PortfolioChat({
   function resetConversation() {
     sessionStorage.removeItem(CHAT_STORAGE_KEY);
     setMessages(initialMessages(welcome, prompts, starterProjects));
+    setActiveProject(null);
     setInput("");
     messagesRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  return (
+  return <>
     <section id="portfolio-chat" className="portfolio-chat-panel" aria-labelledby="chat-title">
       <header>
         <div>
@@ -284,7 +278,7 @@ export function PortfolioChat({
         {messages.map((entry) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
-            {entry.blocks?.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onPrompt={sendMessage} ownerName={ownerName} copy={copy} />)}
+            {entry.blocks?.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onOpenProject={setActiveProject} onPrompt={sendMessage} ownerName={ownerName} copy={copy} />)}
             {entry.suggestions && (
               <div className="chat-suggestions" aria-label={copy.suggestedQuestionsLabel}>
                 {entry.suggestions.map((suggestion) => (
@@ -302,5 +296,14 @@ export function PortfolioChat({
         <button type="submit" disabled={loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
     </section>
-  );
+    {activeProject ? (
+      <ProjectCaseStudyDialog
+        key={activeProject.id}
+        project={activeProject}
+        copy={portfolio.copy}
+        onClose={() => setActiveProject(null)}
+        onAsk={() => sendMessage(formatCopy(portfolio.copy.caseStudy.ctaPrompt, { project: activeProject.title }), false)}
+      />
+    ) : null}
+  </>;
 }

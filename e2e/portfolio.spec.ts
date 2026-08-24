@@ -53,7 +53,7 @@ test("the public site reflects the checked-in repository content", async ({
   }
 });
 
-test("the conversation survives a case-study visit", async ({ page }) => {
+test("the conversation survives a case-study popup", async ({ page }) => {
   test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
 
   await page.goto("/");
@@ -65,11 +65,14 @@ test("the conversation survives a case-study visit", async ({ page }) => {
   await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
   await expect(chat.getByText(question, { exact: true })).toBeVisible();
 
-  await chat.getByRole("link", { name: `${portfolio.copy.chat.openCaseStudyLabel}: ${portfolio.projects[0].title}` }).first().click();
-  await expect(page).toHaveURL(new RegExp(`/work/${portfolio.projects[0].slug}$`));
-  await page.getByRole("link", { name: portfolio.copy.caseStudy.backLabel }).click();
+  await chat.getByRole("button", { name: `${portfolio.copy.chat.openCaseStudyLabel}: ${portfolio.projects[0].title}` }).first().click();
+  const dialog = page.getByRole("dialog", { name: portfolio.projects[0].title });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("heading", { level: 1, name: portfolio.projects[0].title })).toBeVisible();
+  await dialog.getByRole("button", { name: portfolio.copy.caseStudy.closeLabel }).click();
 
-  await expect(page).toHaveURL(/\/#portfolio-chat$/);
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
   await expect(
     page.getByRole("region", {
       name: portfolio.copy.chat.title,
@@ -88,7 +91,7 @@ test("every documented case-study route opens", async ({ page }) => {
   }
 });
 
-test("the full visible project-card surface opens its case study", async ({ page }) => {
+test("the full visible project-card surface opens its case-study popup", async ({ page }) => {
   test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
 
   const starterProjects = portfolio.projects.filter((project) => project.featured).slice(0, 2);
@@ -97,9 +100,27 @@ test("the full visible project-card surface opens its case study", async ({ page
     const chat = page.getByRole("region", { name: portfolio.copy.chat.title });
     const card = chat.locator(".chat-project-card").filter({ hasText: project.title });
     await card.click({ position: { x: 18, y: 18 } });
-    await expect(page).toHaveURL(new RegExp(`/work/${project.slug}$`));
-    await expect(page.getByRole("heading", { level: 1, name: project.title })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("dialog", { name: project.title })).toBeVisible();
+    await page.getByRole("button", { name: portfolio.copy.caseStudy.closeLabel }).click();
   }
+});
+
+test("an agent-selected project detail opens its popup", async ({ page }) => {
+  test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
+
+  const project = portfolio.projects.filter((item) => item.featured)[0] ?? portfolio.projects[0];
+  await page.goto("/");
+  const chat = page.getByRole("region", { name: portfolio.copy.chat.title });
+  const card = chat.locator(".chat-project-card").filter({ hasText: project.title });
+  await card.getByRole("button", { name: portfolio.copy.chat.askAboutLabel }).click();
+
+  const dialog = page.getByRole("dialog", { name: project.title });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: portfolio.copy.caseStudy.ctaAction }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(chat.getByText(`Compare ${project.title} with another project`, { exact: true })).toBeVisible();
+  await expect(chat.getByRole("button", { name: "Which project uses AI?" }).last()).toBeVisible();
 });
 
 test("chat scrolling hands off to the page at its boundary", async ({ page }, testInfo) => {

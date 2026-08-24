@@ -192,6 +192,7 @@ export const testPortfolio: PortfolioDocument = {
       ctaHeading: "Put this project in context.",
       ctaBody: "Return to the conversation to compare this system.",
       ctaAction: "Continue in chat",
+      ctaPrompt: "Compare {project} with another project",
     },
     states: {
       unpublished: { label: "Profile", title: "Information is unavailable.", description: "Verified information will appear here." },

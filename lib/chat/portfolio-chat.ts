@@ -339,6 +339,21 @@ function fallbackResponse(
     }
   }
 
+  if (/tell me more|case study|details?|architecture/.test(lower)) {
+    const [match] = projectSearch(message, portfolio.projects);
+    if (match) {
+      return {
+        message: formatCopy(copy.responses.evidence, { projects: match.title }),
+        blocks: hydratePresentation(
+          [{ type: "projectDetail", projectId: match.id }],
+          portfolio,
+        ),
+        suggestions: copy.responses.matchSuggestions,
+        source: "fallback",
+      };
+    }
+  }
+
   const matches = projectSearch(message, portfolio.projects);
   const projectIds = matches.length
     ? matches.map((project) => project.id)

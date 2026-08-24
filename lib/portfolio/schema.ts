@@ -184,6 +184,7 @@ export const SiteCopySchema = z.object({
     ctaHeading: RequiredCopySchema,
     ctaBody: RequiredCopySchema,
     ctaAction: RequiredCopySchema,
+    ctaPrompt: templateCopy("project"),
   }),
   states: z.object({
     unpublished: z.object({
