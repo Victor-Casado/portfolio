@@ -147,6 +147,7 @@ export const SiteCopySchema = z.object({
     system: z.object({
       role: templateCopy("name"),
       instructions: CopyListSchema,
+      suggestionInstruction: RequiredCopySchema,
       indexLabel: RequiredCopySchema,
       presentedIdsLabel: RequiredCopySchema,
     }),

@@ -32,9 +32,14 @@ export type ModelTool = {
   };
 };
 
+export type ModelToolChoice =
+  | "auto"
+  | { type: "function"; function: { name: string } };
+
 export interface ModelAdapter {
   complete(input: {
     messages: ModelMessage[];
     tools: ModelTool[];
+    toolChoice?: ModelToolChoice;
   }): Promise<ModelCompletion>;
 }

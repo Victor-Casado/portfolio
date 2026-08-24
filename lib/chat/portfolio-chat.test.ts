@@ -80,6 +80,47 @@ describe("PortfolioChat", () => {
     ]);
   });
 
+  it("requests model-written questions after the presentation when needed", async () => {
+    const model = new ScriptedModelAdapter([
+      {
+        content: null,
+        toolCalls: [
+          {
+            id: "call-projects",
+            name: "show_projects",
+            arguments: JSON.stringify({ project_ids: ["alpha-ai-system"] }),
+          },
+        ],
+      },
+      { content: null, toolCalls: [] },
+      {
+        content: null,
+        toolCalls: [
+          {
+            id: "call-required-questions",
+            name: "suggest_questions",
+            arguments: JSON.stringify({
+              questions: [
+                "What does Alpha evaluate?",
+                "How does Alpha limit model output?",
+              ],
+            }),
+          },
+        ],
+      },
+    ]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Show Alpha", history: [] },
+      testPortfolio,
+    );
+
+    expect(response.suggestions).toEqual([
+      "What does Alpha evaluate?",
+      "How does Alpha limit model output?",
+    ]);
+  });
+
   it("returns a grounded deterministic result when the model provider fails", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
     const chat = new PortfolioChatEngine(model);
@@ -113,6 +154,24 @@ describe("PortfolioChat", () => {
         project: expect.objectContaining({ id: "alpha-ai-system" }),
       },
     ]);
+  });
+
+  it("does not open an arbitrary fallback detail for a generic architecture question", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+    const portfolio = {
+      ...testPortfolio,
+      projects: testPortfolio.projects.map((project, index) => index === 0
+        ? { ...project, summary: `${project.summary} It uses common architecture patterns.` }
+        : project),
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "What architecture patterns does he use?", history: [] },
+      portfolio,
+    );
+
+    expect(response.source).toBe("fallback");
+    expect(response.blocks[0]?.type).toBe("projectGrid");
   });
 
   it("uses featured projects for broad deterministic recommendations", async () => {

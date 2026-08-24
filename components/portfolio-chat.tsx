@@ -87,31 +87,46 @@ function presentedProjectIds(blocks: HydratedPresentation[] | undefined) {
   }).slice(0, 4);
 }
 
+type ChatProjectCardProps = {
+  project: Project;
+  copy: SiteCopy["chat"];
+  openLabel: string;
+  onOpen: (project: Project) => void;
+  onPrompt?: (prompt: string) => void;
+  showExternalLinks?: boolean;
+  selectedByModel?: boolean;
+};
+
+function ChatProjectCard({
+  project,
+  copy,
+  openLabel,
+  onOpen,
+  onPrompt,
+  showExternalLinks = false,
+  selectedByModel = false,
+}: ChatProjectCardProps) {
+  return <article className={`chat-project-card${selectedByModel ? " chat-model-selected-card" : ""}`} style={{ "--project-accent": project.accent } as React.CSSProperties}>
+    <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span><strong>{formatCopy(copy.documentedOutcomesLabel, { count: project.outcomes.length })}</strong></div>
+    <h4>{project.title}</h4><p>{project.summary}</p>
+    <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: project.title })}>{project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
+    <div className="chat-card-actions">
+      <button type="button" className="chat-card-primary-link" onClick={() => onOpen(project)} aria-label={`${openLabel}: ${project.title}`}>{openLabel} <ArrowRight /></button>
+      {onPrompt ? <button type="button" onClick={() => onPrompt(formatCopy(copy.askAboutPrompt, { project: project.title }))}>{copy.askAboutLabel}</button> : null}
+      {showExternalLinks && project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noreferrer">{copy.repositoryLabel} <ArrowUpRight /></a> : null}
+      {showExternalLinks && project.liveUrl ? <a href={project.liveUrl} target="_blank" rel="noreferrer">{copy.liveProductLabel} <ArrowUpRight /></a> : null}
+    </div>
+  </article>;
+}
+
 function ChatBlock({ block, onOpenProject, onPrompt, ownerName, copy }: { block: HydratedPresentation; onOpenProject: (project: Project) => void; onPrompt: (prompt: string) => void; ownerName: string; copy: SiteCopy["chat"] }) {
   switch (block.type) {
     case "projectGrid":
       return <div className="chat-project-grid">{block.projects.map((project) => (
-        <article className="chat-project-card" style={{ "--project-accent": project.accent } as React.CSSProperties} key={project.id}>
-          <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span><strong>{formatCopy(copy.documentedOutcomesLabel, { count: project.outcomes.length })}</strong></div>
-          <h4>{project.title}</h4><p>{project.summary}</p>
-          <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: project.title })}>{project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
-          <div className="chat-card-actions">
-            <button type="button" className="chat-card-primary-link" onClick={() => onOpenProject(project)} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`}>{copy.openCaseStudyLabel} <ArrowRight /></button>
-            <button onClick={() => onPrompt(formatCopy(copy.askAboutPrompt, { project: project.title }))}>{copy.askAboutLabel}</button>
-          </div>
-        </article>
+        <ChatProjectCard key={project.id} project={project} copy={copy} openLabel={copy.openCaseStudyLabel} onOpen={onOpenProject} onPrompt={onPrompt} />
       ))}</div>;
     case "projectDetail":
-      return <article className="chat-project-card chat-model-selected-card" style={{ "--project-accent": block.project.accent } as React.CSSProperties}>
-        <div className="chat-card-heading"><span>{formatProjectMeta(block.project.kicker, block.project.year)}</span><strong>{formatCopy(copy.documentedOutcomesLabel, { count: block.project.outcomes.length })}</strong></div>
-        <h4>{block.project.title}</h4><p>{block.project.summary}</p>
-        <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: block.project.title })}>{block.project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
-        <div className="chat-card-actions">
-          <button type="button" className="chat-card-primary-link" onClick={() => onOpenProject(block.project)} aria-label={`${copy.openFullCaseStudyLabel}: ${block.project.title}`}>{copy.openFullCaseStudyLabel} <ArrowRight /></button>
-          {block.project.repoUrl ? <a href={block.project.repoUrl} target="_blank" rel="noreferrer">{copy.repositoryLabel} <ArrowUpRight /></a> : null}
-          {block.project.liveUrl ? <a href={block.project.liveUrl} target="_blank" rel="noreferrer">{copy.liveProductLabel} <ArrowUpRight /></a> : null}
-        </div>
-      </article>;
+      return <ChatProjectCard project={block.project} copy={copy} openLabel={copy.openFullCaseStudyLabel} onOpen={onOpenProject} showExternalLinks selectedByModel />;
     case "projectComparison":
       return <div className="chat-comparison">{block.projects.map((project) => (
         <button type="button" onClick={() => onOpenProject(project)} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`} key={project.id}><span>{formatProjectMeta(project.title, project.year)}</span><p>{project.kicker}</p><strong>{project.tech.slice(0, 3).join(" · ")}</strong></button>
@@ -210,7 +225,8 @@ export function PortfolioChat({
     if (container) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading, storageReady]);
 
-  async function sendMessage(rawMessage: string, openSelectedDetail = true) {
+  async function sendMessage(rawMessage: string, options: { openReturnedProject?: boolean } = {}) {
+    const { openReturnedProject = true } = options;
     const message = rawMessage.trim();
     if (!message || loading) return;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: message };
@@ -232,7 +248,7 @@ export function PortfolioChat({
       if (!response.ok) throw new Error("Chat request failed");
       const result = (await response.json()) as ChatResponse;
       const selectedDetail = result.blocks.find((block) => block.type === "projectDetail");
-      if (openSelectedDetail && selectedDetail?.type === "projectDetail") {
+      if (openReturnedProject && selectedDetail?.type === "projectDetail") {
         setActiveProject(selectedDetail.project);
       }
       setMessages((current) => [...current, {
@@ -302,7 +318,7 @@ export function PortfolioChat({
         project={activeProject}
         copy={portfolio.copy}
         onClose={() => setActiveProject(null)}
-        onAsk={() => sendMessage(formatCopy(portfolio.copy.caseStudy.ctaPrompt, { project: activeProject.title }), false)}
+        onAsk={() => sendMessage(formatCopy(portfolio.copy.caseStudy.ctaPrompt, { project: activeProject.title }), { openReturnedProject: false })}
       />
     ) : null}
   </>;

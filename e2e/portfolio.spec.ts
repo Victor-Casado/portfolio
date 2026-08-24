@@ -110,6 +110,21 @@ test("an agent-selected project detail opens its popup", async ({ page }) => {
   test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
 
   const project = portfolio.projects.filter((item) => item.featured)[0] ?? portfolio.projects[0];
+  const generatedQuestions = [
+    `How was ${project.title} built?`,
+    `What should I compare with ${project.title}?`,
+  ];
+  await page.route("**/api/chat", async (route) => {
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        message: `Relevant project: ${project.title}.`,
+        blocks: [{ type: "projectDetail", project }],
+        suggestions: generatedQuestions,
+        source: "openrouter",
+      }),
+    });
+  });
   await page.goto("/");
   const chat = page.getByRole("region", { name: portfolio.copy.chat.title });
   const card = chat.locator(".chat-project-card").filter({ hasText: project.title });
@@ -117,10 +132,11 @@ test("an agent-selected project detail opens its popup", async ({ page }) => {
 
   const dialog = page.getByRole("dialog", { name: project.title });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: portfolio.copy.caseStudy.ctaAction }).click();
+  await dialog.getByRole("button", { name: portfolio.copy.caseStudy.closeLabel }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(chat.getByText(`Compare ${project.title} with another project`, { exact: true })).toBeVisible();
-  await expect(chat.getByRole("button", { name: "Which project uses AI?" }).last()).toBeVisible();
+  for (const question of generatedQuestions) {
+    await expect(chat.getByRole("button", { name: question }).last()).toBeVisible();
+  }
 });
 
 test("chat scrolling hands off to the page at its boundary", async ({ page }, testInfo) => {

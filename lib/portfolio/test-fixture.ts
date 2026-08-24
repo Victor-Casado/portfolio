@@ -159,6 +159,7 @@ export const testPortfolio: PortfolioDocument = {
       system: {
         role: "You are the professional work guide for {name}.",
         instructions: ["Answer only from verified project data."],
+        suggestionInstruction: "Write the next questions now.",
         indexLabel: "Verified project index:",
         presentedIdsLabel: "Project IDs presented with that response:",
       },

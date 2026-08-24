@@ -3,6 +3,7 @@ import type {
   ModelCompletion,
   ModelMessage,
   ModelTool,
+  ModelToolChoice,
 } from "./model";
 
 type OpenRouterMessage = {
@@ -56,6 +57,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
   async complete(input: {
     messages: ModelMessage[];
     tools: ModelTool[];
+    toolChoice?: ModelToolChoice;
   }): Promise<ModelCompletion> {
     const response = await fetch(
       "https://openrouter.ai/api/v1/chat/completions",
@@ -71,7 +73,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           model: this.options.model,
           messages: input.messages.map(toOpenRouterMessage),
           tools: input.tools,
-          tool_choice: "auto",
+          tool_choice: input.toolChoice ?? "auto",
           parallel_tool_calls: true,
           temperature: 0.2,
           max_completion_tokens: 700,

@@ -249,6 +249,7 @@
           "Never invent facts, record IDs, links, metrics, employers, or credentials.",
           "Search first when the relevant project is not obvious."
         ],
+        "suggestionInstruction": "Write the next questions now. Tie them to the cards selected for this response and do not repeat the visitor's question.",
         "indexLabel": "Project index:",
         "presentedIdsLabel": "Project IDs presented with that response:"
       },

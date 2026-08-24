@@ -150,19 +150,29 @@ function modelTools(copy: SiteCopy["agent"]["tools"]): ModelTool[] {
   ];
 }
 
-function projectSearch(query: string, projects: Project[]) {
+function projectSearch(
+  query: string,
+  projects: Project[],
+  options: { requireMatch?: boolean } = {},
+) {
   const stopWords = new Set([
     "about",
+    "architecture",
     "best",
+    "case",
+    "details",
     "give",
     "help",
     "most",
+    "more",
     "overview",
+    "patterns",
     "portfolio",
     "project",
     "projects",
     "show",
     "strongest",
+    "study",
     "tell",
     "that",
     "the",
@@ -176,42 +186,54 @@ function projectSearch(query: string, projects: Project[]) {
     .filter((term) => (term === "ai" || term.length >= 3) && !stopWords.has(term));
   const asksAboutAi = terms.some((term) => aiQueryTerms.has(term));
   const ranked = projects.map((project, index) => {
-      const haystack = [
-        project.title,
-        project.kicker,
-        project.summary,
-        project.problem,
-        project.solution,
-        project.architecture,
-        project.year,
-        project.repoUrl,
-        project.liveUrl,
-        project.imageUrl,
-        ...project.tech,
-        ...project.outcomes,
-      ]
-        .join(" ")
-        .toLowerCase();
-      const evidenceTokens = new Set(searchTokens(haystack));
-      const topicalBoost =
-        asksAboutAi && [...aiEvidenceTerms].some((term) => evidenceTokens.has(term))
-          ? 4
-          : 0;
-      return {
-        project,
-        index,
-        score: terms.reduce(
-          (total, term) =>
-            total +
-            Number(matchesSearchTerm(term, evidenceTokens)),
-          0,
-        ) + topicalBoost,
-      };
-    })
+    const haystack = [
+      project.title,
+      project.kicker,
+      project.summary,
+      project.problem,
+      project.solution,
+      project.architecture,
+      project.year,
+      project.repoUrl,
+      project.liveUrl,
+      project.imageUrl,
+      ...project.tech,
+      ...project.outcomes,
+    ]
+      .join(" ")
+      .toLowerCase();
+    const evidenceTokens = new Set(searchTokens(haystack));
+    const identityTokens = new Set(
+      searchTokens(`${project.title} ${project.slug}`).filter(
+        (term) => term !== "ai",
+      ),
+    );
+    const matchingTokens = options.requireMatch ? identityTokens : evidenceTokens;
+    const topicalBoost =
+      !options.requireMatch &&
+      asksAboutAi &&
+      [...aiEvidenceTerms].some((term) => evidenceTokens.has(term))
+        ? 4
+        : 0;
+    return {
+      project,
+      index,
+      score: terms.reduce(
+        (total, term) =>
+          total +
+          Number(matchesSearchTerm(term, matchingTokens)),
+        0,
+      ) + topicalBoost,
+    };
+  })
     .sort((left, right) => right.score - left.score || Number(right.project.featured) - Number(left.project.featured) || left.index - right.index);
   const relevant = ranked.filter(({ score }) => score > 0);
   const featured = ranked.filter(({ project }) => project.featured);
-  return (relevant.length ? relevant : featured.length ? featured : ranked)
+  let candidates = relevant;
+  if (!candidates.length && !options.requireMatch) {
+    candidates = featured.length ? featured : ranked;
+  }
+  return candidates
     .slice(0, 3)
     .map(({ project }) => ({
       id: project.id,
@@ -340,7 +362,7 @@ function fallbackResponse(
   }
 
   if (/tell me more|case study|details?|architecture/.test(lower)) {
-    const [match] = projectSearch(message, portfolio.projects);
+    const [match] = projectSearch(message, portfolio.projects, { requireMatch: true });
     if (match) {
       return {
         message: formatCopy(copy.responses.evidence, { projects: match.title }),
@@ -417,10 +439,11 @@ export class PortfolioChatEngine {
     ];
     const intents: PresentationIntent[] = [];
     const suggestedQuestions: string[] = [];
+    const tools = modelTools(agentCopy.tools);
 
     try {
       for (let turn = 0; turn < 4; turn += 1) {
-        const completion = await this.model.complete({ messages, tools: modelTools(agentCopy.tools) });
+        const completion = await this.model.complete({ messages, tools });
         messages.push({
           role: "assistant",
           content: completion.content,
@@ -438,8 +461,34 @@ export class PortfolioChatEngine {
             toolCallId: call.id,
             name: call.name,
             content: JSON.stringify(result),
-  });
-}
+          });
+        }
+      }
+
+      if (!suggestedQuestions.length) {
+        const suggestionTool = tools.find(
+          (tool) => tool.function.name === "suggest_questions",
+        );
+        if (suggestionTool) {
+          try {
+            const completion = await this.model.complete({
+              messages: [
+                ...messages,
+                { role: "system", content: agentCopy.system.suggestionInstruction },
+              ],
+              tools: [suggestionTool],
+              toolChoice: {
+                type: "function",
+                function: { name: "suggest_questions" },
+              },
+            });
+            for (const call of completion.toolCalls) {
+              executeTool(call, portfolio, intents, suggestedQuestions);
+            }
+          } catch {
+            // Static repository questions remain available if the provider fails.
+          }
+        }
       }
 
       const blocks = hydratePresentation(
