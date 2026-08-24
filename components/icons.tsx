@@ -1,0 +1,29 @@
+type IconProps = React.SVGProps<SVGSVGElement>;
+
+const base = {
+  width: 18,
+  height: 18,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+
+export const ArrowUpRight = (props: IconProps) => (
+  <svg {...base} {...props}><path d="M7 17 17 7M7 7h10v10" /></svg>
+);
+
+export const ArrowRight = (props: IconProps) => (
+  <svg {...base} {...props}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+);
+
+export const Message = (props: IconProps) => (
+  <svg {...base} {...props}><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z" /></svg>
+);
+
+export const Send = (props: IconProps) => (
+  <svg {...base} {...props}><path d="m22 2-7 20-4-9-9-4 20-7Z" /><path d="M22 2 11 13" /></svg>
+);

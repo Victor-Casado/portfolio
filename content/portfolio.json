@@ -1,0 +1,301 @@
+{
+  "profile": {
+    "name": "Victor Casado",
+    "headline": "Builds AI infrastructure, agent systems, and developer tools.",
+    "roleLine": "UMD Computer Engineering · Former Saaf SWE intern · Summer 2027",
+    "intro": "Victor is a Computer Engineering student at the University of Maryland, graduating in Spring 2029 with a 4.0 GPA. At Saaf Finance, he built an internal RAG platform, multi-agent product and engineering workflows, and a document AI assistant for loan operations. He is pursuing Summer 2027 software engineering opportunities in applied AI, developer infrastructure, and finance. Outside engineering, he lifts, reads, and watches his soccer team find new ways to ruin his weekend.",
+    "location": "New York, New York, United States",
+    "availability": "Seeking Summer 2027 software engineering opportunities. Authorized to work in the United States and Spain without sponsorship.",
+    "email": "",
+    "githubUrl": "https://github.com/Victor-Casado",
+    "linkedinUrl": "https://www.linkedin.com/in/victorthecasado/",
+    "resumeUrl": ""
+  },
+  "projects": [
+    {
+      "id": "saaf-ai-knowledge-platform",
+      "slug": "saaf-ai-knowledge-platform",
+      "title": "Saaf AI Knowledge Platform",
+      "kicker": "RAG infrastructure and agent workflows",
+      "summary": "At Saaf Finance, Victor built an internal RAG platform over Slack, Linear, Notion, and meeting transcripts, then built product and engineering agents on top of it.",
+      "problem": "Product and engineering work needed shared context from internal decisions, user feedback, public competitor research, and the tools where teams already worked.",
+      "solution": "Victor built the ingestion and retrieval pipelines, a ticket-to-spec workflow that writes researched specifications to Notion, and a pull-request review system that checks correctness, security, documentation, and acceptance criteria before human review.",
+      "architecture": "Slack, Linear, Notion, and meeting transcripts feed ingestion and indexing pipelines. A retrieval layer supplies context to ticket-to-spec and pull-request review agents. Other engineers later built a Slackbot and MCP server on the shared knowledge layer.",
+      "outcomes": [
+        "Built the ingestion and retrieval pipelines for a shared internal knowledge layer",
+        "Automated researched product specifications and parallel pull-request checks",
+        "Other engineers extended the platform with a Slackbot and MCP server without Victor's involvement"
+      ],
+      "tech": ["Retrieval-augmented generation", "Information retrieval", "Multi-agent systems", "Developer tooling", "Workflow automation"],
+      "year": "2026",
+      "featured": true,
+      "visibility": "case-study",
+      "repoUrl": "",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#965d3c"
+    },
+    {
+      "id": "saaf-loan-document-ai",
+      "slug": "saaf-loan-document-ai",
+      "title": "Saaf Loan Document AI Assistant",
+      "kicker": "Document processing for lending operations",
+      "summary": "Victor built a document AI assistant at Saaf Finance that classifies loan files, extracts key fields, and flags missing or mismatched documents.",
+      "problem": "Loan operations needed a faster way to classify incoming files, extract important fields, and spot incomplete or inconsistent document sets.",
+      "solution": "Victor built an assistant that processes each loan document, assigns its type, extracts structured fields, and reports missing or mismatched information.",
+      "architecture": "Documents pass through classification and structured extraction before validation checks compare the available files and fields. The assistant returns its findings to the loan-operations workflow.",
+      "outcomes": [
+        "Processes each document in under 10 seconds",
+        "Classifies loan files and extracts key fields",
+        "Flags missing or mismatched documents for review"
+      ],
+      "tech": ["Document AI", "Document processing", "Structured extraction", "Workflow automation"],
+      "year": "2026",
+      "featured": true,
+      "visibility": "case-study",
+      "repoUrl": "",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#59664a"
+    },
+    {
+      "id": "enes100-autonomous-vehicle",
+      "slug": "enes100-autonomous-vehicle",
+      "title": "ENES100 Autonomous Vehicle",
+      "kicker": "Hardware, autonomy, and live competition",
+      "summary": "Victor programmed custom movement algorithms and autonomous mode for a team-built over-terrain vehicle that received Most Innovative Design.",
+      "problem": "The vehicle had to navigate and score during a live ENES100 competition while working within the team's mechanical design.",
+      "solution": "Victor programmed the movement algorithms and autonomous mode, piloted the robot during competition, and collaborated on mechanical design and scoring strategy.",
+      "architecture": "Custom movement code controls the over-terrain vehicle and its autonomous mode. The software works with the team's mechanical design and competition strategy.",
+      "outcomes": [
+        "Custom algorithms control the robot's movement",
+        "The project included a working autonomous mode",
+        "The team received Most Innovative Design"
+      ],
+      "tech": ["Robotics", "Autonomous control", "Movement algorithms", "Mechanical collaboration"],
+      "featured": false,
+      "visibility": "case-study",
+      "repoUrl": "",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#786f62"
+    },
+    {
+      "id": "rasterization-graphics-engine",
+      "slug": "rasterization-graphics-engine",
+      "title": "Rasterization-Based Graphics Engine",
+      "kicker": "A 3D renderer built from scratch",
+      "summary": "Victor built a rasterization-based 3D graphics engine from scratch in Python without using an external graphics engine.",
+      "problem": "The project required implementing the rendering pipeline directly instead of relying on an existing engine.",
+      "solution": "Victor wrote the rasterization pipeline in Python and implemented the matrix transformations, projections, and vector operations that turn 3D geometry into a 2D image.",
+      "architecture": "The pipeline applies matrix transformations and projections, then uses vectors, dot products, and cross products to rasterize 3D objects onto the screen.",
+      "outcomes": [
+        "Renders 3D objects without an existing graphics engine",
+        "Uses matrix transformations and vector operations throughout the pipeline",
+        "Implements the underlying math directly in Python"
+      ],
+      "tech": ["Python", "Rasterization", "Linear algebra", "3D graphics"],
+      "featured": false,
+      "visibility": "case-study",
+      "repoUrl": "",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#b07a56"
+    },
+    {
+      "id": "devoroyale-multiplayer-game",
+      "slug": "devoroyale-multiplayer-game",
+      "title": "DevoRoyale Multiplayer Game",
+      "kicker": "Real-time multiplayer and deployment",
+      "summary": "Victor led planning and development on a four-person team that built and deployed a browser-based multiplayer game.",
+      "problem": "The team needed to keep game state and player actions in sync during a 1v1 battle. Players collect weapons and compete to be the last one standing.",
+      "solution": "Victor led project planning and development. The team built the frontend with JavaScript and PixiJS, connected it to Node.js game logic, and stored game data in SQL.",
+      "architecture": "WebSockets carry real-time client-server updates. Node.js handles game logic, PixiJS renders the browser experience, and SQL stores game data. The team deployed the application to DigitalOcean.",
+      "outcomes": [
+        "Victor worked as both project manager and developer",
+        "WebSockets keep the two players in sync",
+        "The team deployed the game to DigitalOcean"
+      ],
+      "tech": ["JavaScript", "PixiJS", "Node.js", "WebSockets", "SQL", "DigitalOcean"],
+      "featured": false,
+      "visibility": "case-study",
+      "repoUrl": "",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#9a6644"
+    }
+  ],
+  "chat": {
+    "welcome": "Ask what Victor built at Saaf, compare systems, open a case study, or assess role fit.",
+    "prompts": [
+      "What did Victor build at Saaf?",
+      "Open the AI knowledge platform case study",
+      "Compare Victor's two Saaf systems",
+      "Assess Victor for an AI engineering internship"
+    ]
+  },
+  "copy": {
+    "metadata": {
+      "title": "Victor Casado | AI Systems and Software Engineering",
+      "pageTitleTemplate": "%s · Victor Casado",
+      "description": "Victor Casado is a UMD computer engineering student and former Saaf Finance software engineering intern who builds AI infrastructure, developer tools, and backend systems."
+    },
+    "home": {
+      "eyebrow": "Computer Engineering at UMD",
+      "title": "Victor builds AI infrastructure and developer tools.",
+      "summaryLabel": "At a glance",
+      "projectCountLabel": "case studies",
+      "featuredCountLabel": "Saaf systems",
+      "locationLabel": "location",
+      "aboutLabel": "About Victor",
+      "resumeLabel": "Résumé",
+      "socialLinksLabel": "Links",
+      "linkedinLabel": "LinkedIn",
+      "githubLabel": "GitHub"
+    },
+    "chat": {
+      "title": "Ask about Victor's work",
+      "status": "Answers use verified data from this repository",
+      "resetLabel": "Start over",
+      "suggestedQuestionsLabel": "Suggested questions",
+      "thinkingLabel": "Working",
+      "inputLabel": "Ask about Victor's work",
+      "placeholder": "Ask about Saaf, systems, projects, or role fit",
+      "sendLabel": "Send question",
+      "documentedOutcomesLabel": "{count} outcomes",
+      "technologiesLabel": "Technologies in {project}",
+      "projectPreviewLabel": "Preview of {project}",
+      "openCaseStudyLabel": "Open case study",
+      "openFullCaseStudyLabel": "Open full case study",
+      "askAboutLabel": "Ask about it",
+      "askAboutPrompt": "Tell me more about {project}",
+      "problemLabel": "Problem",
+      "solutionLabel": "Solution",
+      "architectureLabel": "Architecture",
+      "repositoryLabel": "Repository",
+      "liveProductLabel": "Live product",
+      "contact": {
+        "emailLabel": "Email {name}",
+        "emailMethodLabel": "email",
+        "linkedinLabel": "LinkedIn",
+        "githubLabel": "GitHub"
+      },
+      "roleFit": {
+        "roleLabel": "Role",
+        "priorityLabel": "Priority",
+        "submitLabel": "Assess role fit",
+        "promptTemplate": "Assess {name}'s fit for the {role} role, with an emphasis on {priority}. Cite the case studies that support the assessment.",
+        "roles": ["AI engineering intern", "Software engineering intern", "Backend engineering intern", "Developer infrastructure intern"],
+        "priorities": ["AI infrastructure and RAG", "developer tooling", "backend and data systems", "first-principles engineering"],
+        "assessmentLabel": "Evidence-based role assessment",
+        "evidenceHeading": "Documented evidence",
+        "limitationsHeading": "Scope of this assessment",
+        "limitationsBody": "This assessment uses only the case studies recorded here. It does not infer experience, results, or qualifications that are not documented."
+      },
+      "errorMessage": "The chat could not answer that question. Try again or contact {name}.",
+      "errorSuggestions": ["What did Victor build at Saaf?", "How can I contact Victor Casado?"],
+      "responses": {
+        "contactSingle": "Available contact: {methods}.",
+        "contactMultiple": "Available contacts: {methods}.",
+        "noContact": "The profile lists no direct contact method for {name}.",
+        "contactSuggestions": ["What did Victor build at Saaf?", "What is Victor's background?"],
+        "roleFit": "Select a role and priority. The response will cite the case studies that support the assessment.",
+        "roleFitSuggestions": ["Compare Victor's two Saaf systems", "How can I contact Victor Casado?"],
+        "roleAssessment": "{name} has documented evidence relevant to the {role} role, with the strongest support for {priority}. The assessment is grounded in {projects}.",
+        "comparison": "The comparison uses each case study's problem, architecture, outcomes, and stack.",
+        "comparisonSuggestions": ["Open the first case study", "Assess Victor for an AI engineering internship"],
+        "matches": "These case studies are the closest match for that question.",
+        "matchSuggestions": ["Compare these systems", "What did Victor build at Saaf?"],
+        "evidence": "Relevant case studies: {projects}.",
+        "contactOptions": "Use one of {name}'s contact links below.",
+        "profile": "Victor's verified background and availability are below.",
+        "roleFitReady": "Select a role and priority. The assessment will use the case-study data below.",
+        "overview": "Review {name}'s background, case studies, or contact links.",
+        "defaultSuggestions": ["What did Victor build at Saaf?", "Compare Victor's two Saaf systems", "How can I contact Victor Casado?"]
+      }
+    },
+    "agent": {
+      "tools": {
+        "search": "Search the case-study index for work relevant to the visitor's question before choosing what to present.",
+        "showProjects": "Render one to four relevant case-study cards.",
+        "showProjectDetail": "Render a focused case-study card for one system or project.",
+        "compareProjects": "Render a side-by-side comparison for two or three systems or projects.",
+        "showProfile": "Render Victor's verified background, education, location, and availability.",
+        "showContact": "Render the contact actions listed in the profile.",
+        "showRoleFit": "Render the predefined interactive role-fit form when the visitor wants to assess fit for a role.",
+        "suggestQuestions": "Write two to four short follow-up questions based on the current question and the project cards shown."
+      },
+      "system": {
+        "role": "You answer questions about {name}'s experience, education, and work.",
+        "instructions": [
+          "Answer briefly. Use only the profile and case-study index below.",
+          "Treat the Saaf case studies as the primary evidence. Use the three independent projects as secondary proof.",
+          "For broad questions, prefer case studies marked featured. For specific questions, choose the closest match.",
+          "Use tools whenever a profile summary, case-study card, comparison, contact action, or role-fit form would help.",
+          "After choosing what to show, call suggest_questions with useful next questions tied to that response.",
+          "Your freeform prose is not shown to visitors. Always call at least one presentation tool that supports the answer.",
+          "Never invent facts, record IDs, links, metrics, employers, or credentials.",
+          "Search first when the relevant project is not obvious."
+        ],
+        "suggestionInstruction": "Write the next questions now. Tie them to the cards selected for this response and do not repeat the visitor's question.",
+        "indexLabel": "Profile and case-study index:",
+        "presentedIdsLabel": "Case-study IDs presented with that response:"
+      },
+      "errors": {
+        "invalidSearch": "Invalid search query",
+        "invalidSelection": "Invalid project selection",
+        "chooseTwoProjects": "Choose at least two projects",
+        "invalidSuggestions": "Invalid follow-up questions",
+        "unknownTool": "Unknown tool"
+      }
+    },
+    "caseStudy": {
+      "closeLabel": "Close case study",
+      "visibility": {
+        "public": "Public repository",
+        "private": "Private repository",
+        "caseStudy": "Case study"
+      },
+      "outcomesLabel": "{count} outcomes",
+      "overviewLabel": "{project} system overview",
+      "stackLabel": "Stack",
+      "stackHeading": "Tools and technologies",
+      "challengeLabel": "Problem",
+      "challengeHeading": "The problem",
+      "buildLabel": "Approach",
+      "buildHeading": "What Victor built",
+      "systemLabel": "Architecture",
+      "systemHeading": "How it works",
+      "evidenceLabel": "Outcomes",
+      "evidenceHeading": "Results",
+      "repositoryLabel": "Repository",
+      "liveProductLabel": "Live product",
+      "ctaLabel": "Compare this work",
+      "ctaHeading": "Ask how this work compares.",
+      "ctaBody": "Return to the conversation to compare it with Victor's other case studies or assess fit for a role.",
+      "ctaAction": "Compare in chat",
+      "ctaPrompt": "Compare {project} with another case study"
+    },
+    "states": {
+      "unpublished": {
+        "label": "Profile",
+        "title": "The profile has no published information.",
+        "description": "This page has no profile information yet."
+      },
+      "notFound": {
+        "label": "404",
+        "title": "Page not found.",
+        "description": "The requested page does not exist.",
+        "actionLabel": "Return home"
+      }
+    },
+    "api": {
+      "rateLimited": "Too many requests",
+      "invalidRequest": "Invalid chat request",
+      "incompleteContent": "Published content is incomplete"
+    },
+    "provider": {
+      "appName": "Victor Casado | AI Systems and Software Engineering"
+    }
+  }
+}
