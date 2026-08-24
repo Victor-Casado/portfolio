@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { formatCopy } from "@/lib/portfolio/copy";
-import type { Experience, Project } from "@/lib/portfolio/schema";
+import type { Project, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowUpRight } from "./icons";
 import { SiteHeader } from "./site-header";
 
 type ProjectCaseStudyProps = {
   name: string;
   project: Project;
-  copy: Experience;
+  copy: SiteCopy;
   backHref: string;
 };
 

@@ -16,7 +16,7 @@ const body = Hanken_Grotesk({
 export function generateMetadata(): Metadata {
   const portfolio = getPortfolioContent();
   const metadataBase = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000");
-  const { metadata } = portfolio.experience;
+  const { metadata } = portfolio.copy;
   if (!isCompletePortfolio(portfolio)) {
     return { title: metadata.title, description: metadata.description, metadataBase };
   }

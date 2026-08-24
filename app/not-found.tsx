@@ -2,7 +2,7 @@ import { PortfolioEmptyState } from "@/components/unpublished-portfolio";
 import { getPortfolioContent } from "@/lib/portfolio/repo-content";
 
 export default function NotFoundPage() {
-  const { notFound } = getPortfolioContent().experience.states;
+  const { notFound } = getPortfolioContent().copy.states;
   return (
     <PortfolioEmptyState
       label={notFound.label}

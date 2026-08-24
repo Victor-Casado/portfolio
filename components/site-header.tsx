@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { Experience } from "@/lib/portfolio/schema";
+import type { SiteCopy } from "@/lib/portfolio/schema";
 
-export function SiteHeader({ name, copy, homeHref = "/" }: { name: string; copy: Experience["header"]; homeHref?: string }) {
+export function SiteHeader({ name, copy, homeHref = "/" }: { name: string; copy: SiteCopy["header"]; homeHref?: string }) {
   const monogram = name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2);
 
   return (

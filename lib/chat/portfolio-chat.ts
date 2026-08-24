@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { formatCopy } from "@/lib/portfolio/copy";
-import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import type { PortfolioDocument, Project, SiteCopy } from "@/lib/portfolio/schema";
 import { ChatInputSchema, type ChatInput } from "./input";
 import type { ModelAdapter, ModelMessage, ModelTool, ToolCall } from "./model";
 import {
@@ -45,13 +45,13 @@ export type ChatResponse = {
   source: "openrouter" | "fallback";
 };
 
-const tools: ModelTool[] = [
+function modelTools(copy: SiteCopy["agent"]["tools"]): ModelTool[] {
+  return [
   {
     type: "function",
     function: {
       name: "search_portfolio",
-      description:
-        "Search the grounded portfolio snapshot for projects relevant to the visitor's question before deciding what to present.",
+      description: copy.search,
       parameters: {
         type: "object",
         properties: { query: { type: "string" } },
@@ -64,7 +64,7 @@ const tools: ModelTool[] = [
     type: "function",
     function: {
       name: "show_projects",
-      description: "Render one to four relevant portfolio project cards.",
+      description: copy.showProjects,
       parameters: {
         type: "object",
         properties: {
@@ -79,7 +79,7 @@ const tools: ModelTool[] = [
     type: "function",
     function: {
       name: "show_project_detail",
-      description: "Render a focused case-study card for one portfolio project.",
+      description: copy.showProjectDetail,
       parameters: {
         type: "object",
         properties: { project_id: { type: "string" } },
@@ -92,7 +92,7 @@ const tools: ModelTool[] = [
     type: "function",
     function: {
       name: "compare_projects",
-      description: "Render a side-by-side comparison for two or three projects.",
+      description: copy.compareProjects,
       parameters: {
         type: "object",
         properties: {
@@ -112,7 +112,7 @@ const tools: ModelTool[] = [
     type: "function",
     function: {
       name: "show_contact",
-      description: "Render trusted contact actions from the grounded profile.",
+      description: copy.showContact,
       parameters: { type: "object", properties: {}, additionalProperties: false },
     },
   },
@@ -120,12 +120,12 @@ const tools: ModelTool[] = [
     type: "function",
     function: {
       name: "show_role_fit_form",
-      description:
-        "Render the predefined interactive role-fit form when the visitor wants to assess fit for a role.",
+      description: copy.showRoleFit,
       parameters: { type: "object", properties: {}, additionalProperties: false },
     },
   },
-];
+  ];
+}
 
 function projectSearch(query: string, projects: Project[]) {
   const stopWords = new Set([
@@ -212,29 +212,30 @@ function executeTool(
   intents: PresentationIntent[],
 ) {
   const args = parseArguments(call);
+  const errors = portfolio.copy.agent.errors;
   switch (call.name) {
     case "search_portfolio": {
       const parsed = SearchSchema.safeParse(args);
       return parsed.success
         ? { matches: projectSearch(parsed.data.query, portfolio.projects) }
-        : { error: "Invalid search query" };
+        : { error: errors.invalidSearch };
     }
     case "show_projects": {
       const parsed = ProjectIdsSchema.safeParse(args);
-      if (!parsed.success) return { error: "Invalid project selection" };
+      if (!parsed.success) return { error: errors.invalidSelection };
       intents.push({ type: "projectGrid", projectIds: parsed.data.project_ids });
       return { accepted_project_ids: parsed.data.project_ids };
     }
     case "show_project_detail": {
       const parsed = ProjectIdSchema.safeParse(args);
-      if (!parsed.success) return { error: "Invalid project selection" };
+      if (!parsed.success) return { error: errors.invalidSelection };
       intents.push({ type: "projectDetail", projectId: parsed.data.project_id });
       return { accepted_project_id: parsed.data.project_id };
     }
     case "compare_projects": {
       const parsed = ProjectComparisonSchema.safeParse(args);
       if (!parsed.success) {
-        return { error: "Choose at least two projects" };
+        return { error: errors.chooseTwoProjects };
       }
       intents.push({ type: "projectComparison", projectIds: parsed.data.project_ids });
       return { accepted_project_ids: parsed.data.project_ids };
@@ -246,7 +247,7 @@ function executeTool(
       intents.push({ type: "roleFitForm" });
       return { accepted: true };
     default:
-      return { error: "Unknown tool" };
+      return { error: errors.unknownTool };
   }
 }
 
@@ -257,7 +258,7 @@ function fallbackResponse(
 ): ChatResponse {
   const lower = message.toLowerCase();
   const ownerName = portfolio.profile.name;
-  const copy = portfolio.experience.chat;
+  const copy = portfolio.copy.chat;
   if (/contact|email|linkedin|reach/.test(lower)) {
     const contactMethods = [
       portfolio.profile.email ? copy.contact.emailMethodLabel : null,
@@ -322,7 +323,7 @@ function fallbackResponse(
 
 function groundedMessage(blocks: HydratedPresentation[], portfolio: PortfolioDocument) {
   const ownerName = portfolio.profile.name;
-  const copy = portfolio.experience.chat.responses;
+  const copy = portfolio.copy.chat.responses;
   const projectNames = blocks.flatMap((block) => {
     if (block.type === "projectGrid" || block.type === "projectComparison") {
       return block.projects.map((project) => project.title);
@@ -349,15 +350,11 @@ export class PortfolioChatEngine {
     portfolio: PortfolioDocument,
   ): Promise<ChatResponse> {
     const input = ChatInputSchema.parse(rawInput);
+    const agentCopy = portfolio.copy.agent;
     const system = [
-      `You are the portfolio guide for ${portfolio.profile.name}.`,
-      "Answer concisely and only from the repository-backed portfolio index below.",
-      "Prefer projects marked featured for broad or default recommendations; use relevance for specific questions.",
-      "Use tools whenever a project card, comparison, contact action, or role-fit form would help.",
-      "Your freeform prose is not shown to visitors. Always call at least one presentation tool that supports the answer.",
-      "Never invent project facts, record ids, links, metrics, employers, or credentials.",
-      "Search first when the relevant project is not obvious.",
-      `Portfolio index: ${JSON.stringify({ profile: portfolio.profile, projects: portfolio.projects })}`,
+      formatCopy(agentCopy.system.role, { name: portfolio.profile.name }),
+      ...agentCopy.system.instructions,
+      `${agentCopy.system.indexLabel} ${JSON.stringify({ profile: portfolio.profile, projects: portfolio.projects })}`,
     ].join("\n");
     const messages: ModelMessage[] = [
       { role: "system", content: system },
@@ -367,7 +364,7 @@ export class PortfolioChatEngine {
         return {
           role: message.role,
           content: presented?.length
-            ? `${message.content}\nPortfolio project IDs shown with that response: ${presented.join(", ")}`
+            ? `${message.content}\n${agentCopy.system.presentedIdsLabel} ${presented.join(", ")}`
             : message.content,
         };
       }),
@@ -377,7 +374,7 @@ export class PortfolioChatEngine {
 
     try {
       for (let turn = 0; turn < 4; turn += 1) {
-        const completion = await this.model.complete({ messages, tools });
+        const completion = await this.model.complete({ messages, tools: modelTools(agentCopy.tools) });
         messages.push({
           role: "assistant",
           content: completion.content,
@@ -406,7 +403,7 @@ export class PortfolioChatEngine {
       return {
         message: groundedMessage(blocks, portfolio),
         blocks,
-        suggestions: portfolio.experience.chat.responses.defaultSuggestions,
+        suggestions: portfolio.copy.chat.responses.defaultSuggestions,
         source: "openrouter",
       };
     } catch {

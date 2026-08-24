@@ -6,7 +6,7 @@ import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import type { HydratedPresentation } from "@/lib/chat/presentation";
 import { formatCopy } from "@/lib/portfolio/copy";
 import { formatProjectMeta } from "@/lib/portfolio/format";
-import type { Experience, PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import type { PortfolioDocument, Project, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowRight, ArrowUpRight, Message, Send } from "./icons";
 
 const CHAT_STORAGE_KEY = "victor-portfolio-chat-v1";
@@ -87,7 +87,7 @@ function presentedProjectIds(blocks: HydratedPresentation[] | undefined) {
   }).slice(0, 4);
 }
 
-function ChatBlock({ block, onPrompt, ownerName, copy }: { block: HydratedPresentation; onPrompt: (prompt: string) => void; ownerName: string; copy: Experience["chat"] }) {
+function ChatBlock({ block, onPrompt, ownerName, copy }: { block: HydratedPresentation; onPrompt: (prompt: string) => void; ownerName: string; copy: SiteCopy["chat"] }) {
   switch (block.type) {
     case "projectGrid":
       return <div className="chat-project-grid">{block.projects.map((project) => (
@@ -141,7 +141,7 @@ function ChatBlock({ block, onPrompt, ownerName, copy }: { block: HydratedPresen
   }
 }
 
-function RoleFitForm({ ownerName, copy, onSubmit }: { ownerName: string; copy: Experience["chat"]["roleFit"]; onSubmit: (prompt: string) => void }) {
+function RoleFitForm({ ownerName, copy, onSubmit }: { ownerName: string; copy: SiteCopy["chat"]["roleFit"]; onSubmit: (prompt: string) => void }) {
   const [role, setRole] = useState(copy.roles[0]);
   const [priority, setPriority] = useState(copy.priorities[0]);
   const id = useId();
@@ -190,7 +190,7 @@ export function PortfolioChat({
 }: PortfolioChatProps) {
   const ownerName = portfolio.profile.name;
   const { welcome, prompts } = portfolio.chat;
-  const copy = portfolio.experience.chat;
+  const copy = portfolio.copy.chat;
   const contentSignature = useMemo(() => JSON.stringify(portfolio), [portfolio]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);

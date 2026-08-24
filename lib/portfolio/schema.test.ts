@@ -36,9 +36,16 @@ describe("PortfolioDocumentSchema", () => {
     expect(PortfolioDocumentSchema.safeParse(document).success).toBe(true);
   });
 
-  it("requires the visitor experience copy to come from repository content", () => {
+  it("requires the visitor-facing copy to come from repository content", () => {
     const document = structuredClone(testPortfolio);
-    delete (document.experience.chat as Partial<typeof document.experience.chat>).inputLabel;
+    delete (document.copy.chat as Partial<typeof document.copy.chat>).inputLabel;
+
+    expect(PortfolioDocumentSchema.safeParse(document).success).toBe(false);
+  });
+
+  it("rejects missing and unknown copy-template tokens", () => {
+    const document = structuredClone(testPortfolio);
+    document.copy.chat.errorMessage = "The guide could not answer for {owner}.";
 
     expect(PortfolioDocumentSchema.safeParse(document).success).toBe(false);
   });

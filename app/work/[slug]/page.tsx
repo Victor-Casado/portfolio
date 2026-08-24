@@ -26,5 +26,5 @@ export default async function ProjectPage({ params }: Props) {
   const context = getProjectContext(slug);
   if (!context) notFound();
 
-  return <ProjectCaseStudy name={context.portfolio.profile.name} project={context.project} copy={context.portfolio.experience} backHref="/#portfolio-chat" />;
+  return <ProjectCaseStudy name={context.portfolio.profile.name} project={context.project} copy={context.portfolio.copy} backHref="/#portfolio-chat" />;
 }

@@ -154,7 +154,7 @@
       "Assess Victor for a role"
     ]
   },
-  "experience": {
+  "copy": {
     "metadata": {
       "title": "Victor Casado — AI & Software Engineer",
       "pageTitleTemplate": "%s · Victor Casado",
@@ -231,6 +231,35 @@
         "roleFitReady": "Choose a role and priority to assess fit against the documented work.",
         "overview": "Explore {name}’s projects and available contact information.",
         "defaultSuggestions": ["Show Victor’s strongest AI systems work", "Compare the featured projects", "How can I contact Victor Casado?"]
+      }
+    },
+    "agent": {
+      "tools": {
+        "search": "Search the verified project index for work relevant to the visitor’s question before deciding what to present.",
+        "showProjects": "Render one to four relevant project cards.",
+        "showProjectDetail": "Render a focused case-study card for one project.",
+        "compareProjects": "Render a side-by-side comparison for two or three projects.",
+        "showContact": "Render verified contact actions from the profile.",
+        "showRoleFit": "Render the predefined interactive role-fit form when the visitor wants to assess fit for a role."
+      },
+      "system": {
+        "role": "You are the professional work guide for {name}.",
+        "instructions": [
+          "Answer concisely and only from the repository-backed project index below.",
+          "Prefer projects marked featured for broad or default recommendations; use relevance for specific questions.",
+          "Use tools whenever a project card, comparison, contact action, or role-fit form would help.",
+          "Your freeform prose is not shown to visitors. Always call at least one presentation tool that supports the answer.",
+          "Never invent project facts, record ids, links, metrics, employers, or credentials.",
+          "Search first when the relevant project is not obvious."
+        ],
+        "indexLabel": "Verified project index:",
+        "presentedIdsLabel": "Project IDs presented with that response:"
+      },
+      "errors": {
+        "invalidSearch": "Invalid search query",
+        "invalidSelection": "Invalid project selection",
+        "chooseTwoProjects": "Choose at least two projects",
+        "unknownTool": "Unknown tool"
       }
     },
     "caseStudy": {

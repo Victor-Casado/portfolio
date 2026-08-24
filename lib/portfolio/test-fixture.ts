@@ -81,7 +81,7 @@ export const testPortfolio: PortfolioDocument = {
       "Is the portfolio owner a fit for an AI engineering role?",
     ],
   },
-  experience: {
+  copy: {
     metadata: { title: "Test Engineer", pageTitleTemplate: "%s · Test Engineer", description: "Test engineering work." },
     header: { homeLabel: "Test engineer, home", subtitle: "Test engineering", note: "Systems · outcomes" },
     home: {
@@ -145,6 +145,28 @@ export const testPortfolio: PortfolioDocument = {
         roleFitReady: "Choose a role and priority to assess fit.",
         overview: "Explore {name}'s projects and contact information.",
         defaultSuggestions: ["Show AI systems work"],
+      },
+    },
+    agent: {
+      tools: {
+        search: "Search the verified project index.",
+        showProjects: "Render project cards.",
+        showProjectDetail: "Render a project detail card.",
+        compareProjects: "Render a project comparison.",
+        showContact: "Render contact actions.",
+        showRoleFit: "Render a role-fit form.",
+      },
+      system: {
+        role: "You are the professional work guide for {name}.",
+        instructions: ["Answer only from verified project data."],
+        indexLabel: "Verified project index:",
+        presentedIdsLabel: "Project IDs presented with that response:",
+      },
+      errors: {
+        invalidSearch: "Invalid search query",
+        invalidSelection: "Invalid project selection",
+        chooseTwoProjects: "Choose at least two projects",
+        unknownTool: "Unknown tool",
       },
     },
     caseStudy: {

@@ -15,7 +15,7 @@ const limiter = new InMemoryRateLimiter({
 
 export async function POST(request: NextRequest) {
   const portfolio = getPortfolioContent();
-  const copy = portfolio.experience.api;
+  const copy = portfolio.copy.api;
   const rate = limiter.check(trustedClientKey(request));
   if (rate.limited) return NextResponse.json(
     { error: copy.rateLimited },
@@ -28,6 +28,6 @@ export async function POST(request: NextRequest) {
   if (!isCompletePortfolio(portfolio)) {
     return NextResponse.json({ error: copy.incompleteContent }, { status: 503 });
   }
-  const chat = new PortfolioChatEngine(createPortfolioModelAdapter(portfolio.experience.provider.appName));
+  const chat = new PortfolioChatEngine(createPortfolioModelAdapter(portfolio.copy.provider.appName));
   return NextResponse.json(await chat.respond(parsed.data, portfolio));
 }

@@ -10,7 +10,7 @@ type PortfolioHomeProps = {
 export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
   const featuredProjects = portfolio.projects.filter((project) => project.featured);
   const starterProjects = (featuredProjects.length ? featuredProjects : portfolio.projects).slice(0, 2);
-  const { home } = portfolio.experience;
+  const { home } = portfolio.copy;
   const socialLinks = [
     portfolio.profile.linkedinUrl ? { label: home.linkedinLabel, href: portfolio.profile.linkedinUrl } : null,
     portfolio.profile.githubUrl ? { label: home.githubLabel, href: portfolio.profile.githubUrl } : null,
@@ -18,7 +18,7 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
 
   return (
     <>
-      <SiteHeader name={portfolio.profile.name} copy={portfolio.experience.header} />
+      <SiteHeader name={portfolio.profile.name} copy={portfolio.copy.header} />
       <main className="soft-page portfolio-home">
         <section className="soft-hero focused-hero chat-first-hero" aria-labelledby="hero-title">
           <div className="hero-introduction">
