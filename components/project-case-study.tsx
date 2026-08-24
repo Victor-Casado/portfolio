@@ -25,12 +25,12 @@ export function ProjectCaseStudy({ name, project, backHref, backLabel }: Project
         <header className="case-hero">
           <div className="case-hero-copy"><span className="eyebrow">{project.kicker}</span><h1>{project.title}</h1><p>{project.summary}</p><div className="case-meta">{project.year ? <span>{project.year}</span> : null}<span>{visibilityLabels[project.visibility]}</span><span>{project.outcomes.length} documented outcomes</span></div></div>
           <div className="case-system-map" aria-label={`${project.title} system overview`}>
-            <div className="system-map-heading"><span>System view</span><strong>How the work connects</strong></div>
-            <ol>{project.tech.slice(0, 4).map((technology, index) => <li key={technology}><span>{String(index + 1).padStart(2, "0")}</span><strong>{technology}</strong></li>)}</ol>
-            <p>Challenge → implementation → evidence</p>
+            <div className="system-map-heading"><span>Documented stack</span><strong>What the system uses</strong></div>
+            <ul>{project.tech.slice(0, 4).map((technology) => <li key={technology}><span aria-hidden="true">•</span><strong>{technology}</strong></li>)}</ul>
+            <p>{project.outcomes.length} documented outcomes</p>
           </div>
         </header>
-        <ul className="tech-list case-tech">{project.tech.map((tech) => <li key={tech}>{tech}</li>)}</ul>
+        <ul className="tech-list">{project.tech.map((tech) => <li key={tech}>{tech}</li>)}</ul>
         <div className="case-grid">
           <div className="case-main">
             <section><span className="case-section-number">01</span><div><span className="eyebrow">The challenge</span><h2>What the system needed to solve</h2><p>{project.problem}</p></div></section>

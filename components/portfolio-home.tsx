@@ -25,13 +25,11 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
             <dl className="hero-proof" aria-label="Portfolio summary">
               <div><dt>{portfolio.projects.length}</dt><dd>documented projects</dd></div>
               <div><dt>{featuredProjects.length}</dt><dd>featured systems</dd></div>
-              <div><dt>NYC</dt><dd>based in New York</dd></div>
+              <div><dt>{portfolio.profile.location.split(",")[0]}</dt><dd>location</dd></div>
             </dl>
           </div>
           <PortfolioChat
-            ownerName={portfolio.profile.name}
-            welcome={portfolio.chat.welcome}
-            prompts={portfolio.chat.prompts}
+            portfolio={portfolio}
             starterProjects={starterProjects}
           />
           <div className="hero-context"><span className="soft-label">About Victor</span><strong>{portfolio.profile.headline}</strong><p>{portfolio.profile.intro}</p></div>

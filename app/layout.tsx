@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
+import { getPortfolioContent } from "@/lib/portfolio/repo-content";
+import { isCompletePortfolio } from "@/lib/portfolio/schema";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -11,21 +13,21 @@ const body = Hanken_Grotesk({
   variable: "--font-body",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Victor Casado — AI & Software Engineering Portfolio",
-    template: "%s · Victor Casado",
-  },
-  description: "Explore Victor Casado's AI, optimization, security, graphics, multiplayer, and robotics projects through an interactive portfolio guide.",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ),
-  openGraph: {
-    title: "Victor Casado — AI & Software Engineering Portfolio",
-    description: "An interactive guide to Victor Casado's documented engineering projects.",
-    type: "website",
-  },
-};
+export function generateMetadata(): Metadata {
+  const portfolio = getPortfolioContent();
+  const metadataBase = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000");
+  if (!isCompletePortfolio(portfolio)) {
+    return { title: "Portfolio", description: "Portfolio content has not been published yet.", metadataBase };
+  }
+
+  const title = `${portfolio.profile.name} — AI & Software Engineering Portfolio`;
+  return {
+    title: { default: title, template: `%s · ${portfolio.profile.name}` },
+    description: portfolio.profile.intro,
+    metadataBase,
+    openGraph: { title, description: portfolio.profile.intro, type: "website" },
+  };
+}
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

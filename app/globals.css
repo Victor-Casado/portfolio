@@ -1,6 +1,5 @@
 :root {
   --canvas: #e9e0d3;
-  --canvas-deep: #dfd3c3;
   --paper: #f7f1e8;
   --paper-soft: #f0e8dc;
   --ink: #342f29;
@@ -13,7 +12,6 @@
   --line-strong: rgba(75, 63, 49, .23);
   --shadow-sm: 0 2px 4px rgba(76, 59, 40, .08), 0 8px 20px rgba(76, 59, 40, .06);
   --shadow-md: 0 2px 5px rgba(76, 59, 40, .08), 0 18px 45px rgba(76, 59, 40, .11);
-  --radius-sm: 12px;
   --radius: 20px;
   --radius-lg: 28px;
   --shell: min(1080px, calc(100vw - 56px));
@@ -163,7 +161,7 @@ button { color: inherit; }
 .system-map-heading { padding: 17px; display: grid; gap: 3px; border-bottom: 1px solid var(--line); }
 .system-map-heading span { color: var(--project-accent); font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; }
 .system-map-heading strong { font-family: var(--font-display), sans-serif; font-size: 15px; }
-.case-system-map ol { margin: 0; padding: 8px 17px; list-style: none; }
+.case-system-map ul { margin: 0; padding: 8px 17px; list-style: none; }
 .case-system-map li { min-height: 43px; display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
 .case-system-map li:last-child { border-bottom: 0; }
 .case-system-map li span { color: var(--project-accent); font-family: var(--font-display), sans-serif; font-size: 10px; font-weight: 800; }

@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import type { HydratedPresentation } from "@/lib/chat/presentation";
 import { formatProjectMeta } from "@/lib/portfolio/format";
-import type { Project } from "@/lib/portfolio/schema";
+import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
 import { ArrowRight, ArrowUpRight, Message, Send } from "./icons";
 
 const CHAT_STORAGE_KEY = "victor-portfolio-chat-v1";
+const MAX_PERSISTED_MESSAGES = 12;
 
 type ChatEntry = {
   id: string;
@@ -17,6 +18,64 @@ type ChatEntry = {
   blocks?: HydratedPresentation[];
   suggestions?: string[];
 };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function restoreProjects(value: unknown, portfolio: PortfolioDocument) {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!isRecord(item) || typeof item.id !== "string") return [];
+    const project = portfolio.projects.find((candidate) => candidate.id === item.id);
+    return project ? [project] : [];
+  });
+}
+
+function restoreBlock(value: unknown, portfolio: PortfolioDocument): HydratedPresentation | null {
+  if (!isRecord(value) || typeof value.type !== "string") return null;
+  switch (value.type) {
+    case "projectGrid": {
+      const projects = restoreProjects(value.projects, portfolio);
+      return projects.length ? { type: "projectGrid", projects } : null;
+    }
+    case "projectComparison": {
+      const projects = restoreProjects(value.projects, portfolio);
+      return projects.length > 1 ? { type: "projectComparison", projects } : null;
+    }
+    case "projectDetail": {
+      if (!isRecord(value.project) || typeof value.project.id !== "string") return null;
+      const projectId = value.project.id;
+      const project = portfolio.projects.find((candidate) => candidate.id === projectId);
+      return project ? { type: "projectDetail", project } : null;
+    }
+    case "profileSummary":
+      return { type: "profileSummary", profile: portfolio.profile };
+    case "contactActions":
+      return { type: "contactActions", profile: portfolio.profile };
+    case "roleFitForm":
+      return { type: "roleFitForm" };
+    default:
+      return null;
+  }
+}
+
+function restoreEntry(value: unknown, portfolio: PortfolioDocument): ChatEntry | null {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    (value.role !== "user" && value.role !== "assistant") ||
+    typeof value.content !== "string"
+  ) return null;
+
+  const blocks = Array.isArray(value.blocks)
+    ? value.blocks.map((block) => restoreBlock(block, portfolio)).filter((block): block is HydratedPresentation => block !== null)
+    : undefined;
+  const suggestions = Array.isArray(value.suggestions) && value.suggestions.every((suggestion) => typeof suggestion === "string")
+    ? value.suggestions.slice(0, 6) as string[]
+    : undefined;
+  return { id: value.id, role: value.role, content: value.content, blocks, suggestions };
+}
 
 function presentedProjectIds(blocks: HydratedPresentation[] | undefined) {
   return (blocks ?? []).flatMap((block) => {
@@ -95,9 +154,7 @@ function RoleFitForm({ ownerName, onSubmit }: { ownerName: string; onSubmit: (pr
 }
 
 type PortfolioChatProps = {
-  ownerName: string;
-  welcome: string;
-  prompts: string[];
+  portfolio: PortfolioDocument;
   starterProjects: Project[];
 };
 
@@ -112,11 +169,12 @@ function initialMessages(welcome: string, prompts: string[], starterProjects: Pr
 }
 
 export function PortfolioChat({
-  ownerName,
-  welcome,
-  prompts,
+  portfolio,
   starterProjects,
 }: PortfolioChatProps) {
+  const ownerName = portfolio.profile.name;
+  const { welcome, prompts } = portfolio.chat;
+  const contentSignature = useMemo(() => JSON.stringify(portfolio), [portfolio]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome, prompts, starterProjects));
@@ -130,9 +188,13 @@ export function PortfolioChat({
       try {
         const saved = sessionStorage.getItem(CHAT_STORAGE_KEY);
         if (saved) {
-          const parsed = JSON.parse(saved) as ChatEntry[];
-          if (Array.isArray(parsed) && parsed.length) {
-            setMessages(parsed.slice(-12));
+          const parsed = JSON.parse(saved) as unknown;
+          if (isRecord(parsed) && parsed.contentSignature === contentSignature && Array.isArray(parsed.messages)) {
+            const restored = parsed.messages
+              .map((entry) => restoreEntry(entry, portfolio))
+              .filter((entry): entry is ChatEntry => entry !== null)
+              .slice(-MAX_PERSISTED_MESSAGES);
+            if (restored.length) setMessages(restored);
           }
         }
       } catch {
@@ -141,12 +203,15 @@ export function PortfolioChat({
       setStorageReady(true);
     });
     return () => { cancelled = true; };
-  }, []);
+  }, [contentSignature, portfolio]);
 
   useEffect(() => {
     if (!storageReady) return;
-    sessionStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages.slice(-12)));
-  }, [messages, storageReady]);
+    sessionStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify({
+      contentSignature,
+      messages: messages.slice(-MAX_PERSISTED_MESSAGES),
+    }));
+  }, [contentSignature, messages, storageReady]);
 
   useEffect(() => {
     if (!storageReady || (messages.length === 1 && !loading)) return;
