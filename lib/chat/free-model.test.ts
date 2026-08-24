@@ -5,8 +5,11 @@ import {
 } from "./free-model";
 
 describe("resolveFreeOpenRouterModel", () => {
-  it("uses the free router when no model is configured", () => {
+  it("uses Inkling Small when no model is configured", () => {
     expect(resolveFreeOpenRouterModel()).toBe(DEFAULT_FREE_OPENROUTER_MODEL);
+    expect(DEFAULT_FREE_OPENROUTER_MODEL).toBe(
+      "thinkingmachines/inkling-small:free",
+    );
   });
 
   it("allows a pinned free model", () => {

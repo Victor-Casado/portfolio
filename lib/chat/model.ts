@@ -41,5 +41,6 @@ export interface ModelAdapter {
     messages: ModelMessage[];
     tools: ModelTool[];
     toolChoice?: ModelToolChoice;
+    signal?: AbortSignal;
   }): Promise<ModelCompletion>;
 }

@@ -133,7 +133,8 @@ button { color: inherit; }
 .role-fit-form label { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
 .role-fit-form select { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--paper-soft); }
 .role-fit-form button { min-height: 38px; padding: 8px 12px; display: flex; align-items: center; gap: 6px; border: 0; border-radius: 9px; color: #fff; background: var(--clay); font-size: 10px; font-weight: 750; cursor: pointer; }
-.chat-thinking { display: flex; align-items: center; gap: 4px; }
+.chat-thinking { display: flex; align-items: center; gap: 9px; }
+.chat-thinking-dots { display: inline-flex; align-items: center; gap: 4px; }
 .chat-thinking i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); animation: pulse 1s infinite ease-in-out; }
 .chat-thinking i:nth-child(2) { animation-delay: .15s; }
 .chat-thinking i:nth-child(3) { animation-delay: .3s; }
@@ -143,6 +144,7 @@ button { color: inherit; }
 .chat-composer textarea::placeholder { color: #948a7d; }
 .chat-composer button { width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 12px; color: #fff; background: var(--clay); box-shadow: 0 5px 12px rgba(116, 69, 46, .2); cursor: pointer; }
 .chat-composer button:disabled { opacity: .32; box-shadow: none; cursor: default; }
+.chat-data-disclosure { margin: 0; padding: 0 14px 11px; color: var(--muted); background: var(--paper); font-size: 8.5px; line-height: 1.45; }
 
 .hero-context { max-width: 760px; padding: 3px 0 3px 17px; display: grid; gap: 7px; border-left: 2px solid rgba(150, 93, 60, .28); }
 .hero-context strong { font-family: var(--font-display), sans-serif; font-size: 17px; letter-spacing: -.02em; }

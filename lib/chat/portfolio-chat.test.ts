@@ -1,9 +1,153 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { testPortfolio } from "@/lib/portfolio/test-fixture";
 import { PortfolioChatEngine } from "./portfolio-chat";
+import type { ModelAdapter } from "./model";
 import { ScriptedModelAdapter } from "./scripted-model";
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("PortfolioChat", () => {
+  it("returns the grounded fallback when a provider never resolves", async () => {
+    vi.useFakeTimers();
+    const model: ModelAdapter = {
+      complete: () => new Promise(() => undefined),
+    };
+    const responsePromise = new PortfolioChatEngine(model, {
+      responseBudgetMs: 1_000,
+    }).respond(
+      { message: "Show me the strongest AI systems work", history: [] },
+      testPortfolio,
+    );
+
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    await expect(responsePromise).resolves.toMatchObject({
+      source: "fallback",
+      blocks: [
+        {
+          type: "projectGrid",
+          projects: expect.arrayContaining([
+            expect.objectContaining({ id: "alpha-ai-system" }),
+          ]),
+        },
+      ],
+    });
+  });
+
+  it("cancels a slow provider when the response budget expires", async () => {
+    vi.useFakeTimers();
+    let providerWasCancelled = false;
+    const model: ModelAdapter = {
+      complete: ({ signal }) =>
+        new Promise((resolve, reject) => {
+          const timer = setTimeout(
+            () => resolve({ content: null, toolCalls: [] }),
+            5_000,
+          );
+          signal?.addEventListener(
+            "abort",
+            () => {
+              providerWasCancelled = true;
+              clearTimeout(timer);
+              reject(signal.reason);
+            },
+            { once: true },
+          );
+        }),
+    };
+    const responsePromise = new PortfolioChatEngine(model, {
+      responseBudgetMs: 1_000,
+    }).respond(
+      { message: "What is Victor's background?", history: [] },
+      testPortfolio,
+    );
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    const response = await responsePromise;
+
+    expect(providerWasCancelled).toBe(true);
+    expect(response.source).toBe("fallback");
+    expect(response.blocks).toEqual([
+      { type: "profileSummary", profile: testPortfolio.profile },
+    ]);
+  });
+
+  it("uses the same response budget for follow-up suggestion generation", async () => {
+    vi.useFakeTimers();
+    let callCount = 0;
+    const model: ModelAdapter = {
+      complete: ({ signal }) => {
+        callCount += 1;
+        if (callCount === 1) {
+          return Promise.resolve({ content: null, toolCalls: [] });
+        }
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(
+            () => resolve({ content: null, toolCalls: [] }),
+            5_000,
+          );
+          signal?.addEventListener(
+            "abort",
+            () => {
+              clearTimeout(timer);
+              reject(signal.reason);
+            },
+            { once: true },
+          );
+        });
+      },
+    };
+    const responsePromise = new PortfolioChatEngine(model, {
+      responseBudgetMs: 1_000,
+    }).respond(
+      { message: "Show me the strongest AI systems work", history: [] },
+      testPortfolio,
+    );
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    const response = await responsePromise;
+
+    expect(callCount).toBe(2);
+    expect(response.source).toBe("fallback");
+  });
+
+  it("keeps a normal provider response inside the response budget", async () => {
+    const model = new ScriptedModelAdapter([
+      {
+        content: null,
+        toolCalls: [
+          {
+            id: "call-normal",
+            name: "show_profile",
+            arguments: "{}",
+          },
+          {
+            id: "call-normal-questions",
+            name: "suggest_questions",
+            arguments: JSON.stringify({
+              questions: ["What did Victor build?", "How can I contact Victor?"],
+            }),
+          },
+        ],
+      },
+      { content: null, toolCalls: [] },
+    ]);
+
+    const response = await new PortfolioChatEngine(model, {
+      responseBudgetMs: 1_000,
+    }).respond(
+      { message: "What is Victor's background?", history: [] },
+      testPortfolio,
+    );
+
+    expect(response.source).toBe("openrouter");
+    expect(response.blocks).toEqual([
+      { type: "profileSummary", profile: testPortfolio.profile },
+    ]);
+  });
+
   it("lets the model select a presentation while hydrating facts from portfolio content", async () => {
     const model = new ScriptedModelAdapter([
       {

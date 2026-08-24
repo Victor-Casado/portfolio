@@ -316,7 +316,7 @@ export function PortfolioChat({
   }
 
   return <>
-    <section id="portfolio-chat" className="portfolio-chat-panel" aria-labelledby="chat-title">
+    <section id="portfolio-chat" className="portfolio-chat-panel" aria-labelledby="chat-title" aria-busy={loading}>
       <header>
         <div>
           <span className="chat-agent-mark"><Message /></span>
@@ -341,13 +341,14 @@ export function PortfolioChat({
             )}
           </div>
         ))}
-        {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking"><i /><i /><i /><span className="sr-only">{copy.thinkingLabel}</span></div></div>}
+        {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
       </div>
       <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(input); }}>
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
-        <textarea id="portfolio-question" value={input} onChange={(event) => setInput(event.target.value)} placeholder={copy.placeholder} rows={1} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
+        <textarea id="portfolio-question" value={input} onChange={(event) => setInput(event.target.value)} placeholder={copy.placeholder} rows={1} disabled={loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
         <button type="submit" disabled={loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
+      <p className="chat-data-disclosure">{copy.dataDisclosure}</p>
     </section>
     {activeProject ? (
       <ProjectCaseStudyDialog
