@@ -1,4 +1,5 @@
 import "server-only";
+import { resolveFreeOpenRouterModel } from "./free-model";
 import { ChatInputSchema } from "./input";
 import type { ModelAdapter } from "./model";
 import { OpenRouterModelAdapter } from "./openrouter-model";
@@ -12,7 +13,7 @@ export function createPortfolioModelAdapter(appName: string): ModelAdapter {
   }
   return new OpenRouterModelAdapter({
     apiKey,
-    model: process.env.OPENROUTER_MODEL ?? "openrouter/free",
+    model: resolveFreeOpenRouterModel(process.env.OPENROUTER_MODEL),
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
     appName,
   });
