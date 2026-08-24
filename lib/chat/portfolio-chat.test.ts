@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import portfolioFile from "@/content/portfolio.json";
+import { PortfolioDocumentSchema } from "@/lib/portfolio/schema";
 import { testPortfolio } from "@/lib/portfolio/test-fixture";
 import { PortfolioChatEngine } from "./portfolio-chat";
 import { ScriptedModelAdapter } from "./scripted-model";
@@ -512,5 +514,117 @@ describe("PortfolioChat", () => {
       ],
     }]);
     expect(response.suggestions).toEqual(["Compare the projects", "Show the strongest evidence"]);
+  });
+
+  it("removes an irrelevant project selected by the provider from a role assessment", async () => {
+    const portfolio = PortfolioDocumentSchema.parse(portfolioFile);
+    const model = new ScriptedModelAdapter([
+      {
+        content: "",
+        toolCalls: [{
+          id: "show",
+          name: "show_projects",
+          arguments: JSON.stringify({
+            project_ids: [
+              "saaf-ai-knowledge-platform",
+              "enes100-autonomous-vehicle",
+            ],
+          }),
+        }],
+      },
+      { content: "", toolCalls: [] },
+      {
+        content: "",
+        toolCalls: [{
+          id: "questions",
+          name: "suggest_questions",
+          arguments: JSON.stringify({
+            questions: [
+              "How did Victor build the knowledge platform?",
+              "What developer workflow did Victor automate?",
+            ],
+          }),
+        }],
+      },
+    ]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      {
+        message: "Assess Victor Casado's fit for the AI engineering intern role, with an emphasis on developer tooling. Cite the case studies that support the assessment.",
+        history: [],
+      },
+      portfolio,
+    );
+
+    expect(response.blocks).toEqual([{
+      type: "roleAssessment",
+      role: "AI engineering intern",
+      priority: "developer tooling",
+      projects: [
+        expect.objectContaining({ id: "saaf-ai-knowledge-platform" }),
+      ],
+    }]);
+    expect(response.message).toContain("Saaf AI Knowledge Platform");
+    expect(response.message).not.toContain("ENES100 Autonomous Vehicle");
+  });
+
+  it("uses the same relevance filter for a deterministic role assessment", async () => {
+    const portfolio = PortfolioDocumentSchema.parse(portfolioFile);
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      {
+        message: "Assess Victor Casado's fit for the AI engineering intern role, with an emphasis on developer tooling. Cite the case studies that support the assessment.",
+        history: [],
+      },
+      portfolio,
+    );
+
+    expect(response.source).toBe("fallback");
+    expect(response.blocks[0]).toEqual({
+      type: "roleAssessment",
+      role: "AI engineering intern",
+      priority: "developer tooling",
+      projects: [
+        expect.objectContaining({ id: "saaf-ai-knowledge-platform" }),
+        expect.objectContaining({ id: "saaf-loan-document-ai" }),
+      ],
+    });
+    expect(response.blocks[0]).not.toEqual(expect.objectContaining({
+      projects: expect.arrayContaining([
+        expect.objectContaining({ id: "enes100-autonomous-vehicle" }),
+      ]),
+    }));
+  });
+
+  it("does not substitute unrelated evidence when nothing matches", async () => {
+    const portfolio = {
+      ...testPortfolio,
+      projects: testPortfolio.projects.map((project) => ({
+        ...project,
+        title: "Unrelated cooking project",
+        kicker: "Recipe planning",
+        summary: "A project about planning meals.",
+        problem: "Choose a recipe.",
+        solution: "Write a shopping list.",
+        architecture: "Recipes are grouped by meal.",
+        outcomes: ["Documented a recipe"],
+        tech: ["Kitchen tools"],
+      })),
+    };
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      {
+        message: "Assess Test Person's fit for a AI engineer role focused on reliable systems.",
+        history: [],
+      },
+      portfolio,
+    );
+
+    expect(response.blocks).toEqual([]);
+    expect(response.message).toBe(
+      "No project in this repository directly supports Test Portfolio Owner's AI engineer assessment for reliable systems.",
+    );
   });
 });

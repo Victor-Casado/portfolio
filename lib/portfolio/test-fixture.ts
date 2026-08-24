@@ -140,6 +140,8 @@ export const testPortfolio: PortfolioDocument = {
         roleFit: "Choose a role and priority.",
         roleFitSuggestions: ["Show AI systems work"],
         roleAssessment: "{name} has evidence relevant to {role}, especially {priority}, in {projects}.",
+        roleAssessmentLimited: "{name}'s {role} assessment cites one project for {priority}: {projects}.",
+        roleAssessmentUnavailable: "No project in this repository directly supports {name}'s {role} assessment for {priority}.",
         comparison: "Here is a grounded comparison.",
         comparisonSuggestions: ["Tell me more about the first project"],
         matches: "These projects are the closest match.",

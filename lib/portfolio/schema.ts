@@ -128,6 +128,8 @@ export const SiteCopySchema = z.object({
       roleFit: RequiredCopySchema,
       roleFitSuggestions: CopyListSchema,
       roleAssessment: templateCopy("name", "role", "priority", "projects"),
+      roleAssessmentLimited: templateCopy("name", "role", "priority", "projects"),
+      roleAssessmentUnavailable: templateCopy("name", "role", "priority"),
       comparison: RequiredCopySchema,
       comparisonSuggestions: CopyListSchema,
       matches: RequiredCopySchema,
