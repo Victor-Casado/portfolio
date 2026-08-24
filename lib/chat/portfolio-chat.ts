@@ -321,6 +321,18 @@ function executeTool(
   }
 }
 
+function projectGridFallback(
+  projectIds: string[],
+  portfolio: PortfolioDocument,
+): ChatResponse {
+  return {
+    message: portfolio.copy.chat.responses.matches,
+    blocks: hydratePresentation([{ type: "projectGrid", projectIds }], portfolio),
+    suggestions: portfolio.copy.chat.responses.matchSuggestions,
+    source: "fallback",
+  };
+}
+
 function fallbackResponse(
   message: string,
   portfolio: PortfolioDocument,
@@ -377,12 +389,7 @@ function fallbackResponse(
     const primaryMatches = matches.filter((project) => featuredIds.has(project.id));
     const projectIds = (primaryMatches.length ? primaryMatches : matches)
       .map((project) => project.id);
-    return {
-      message: copy.responses.matches,
-      blocks: hydratePresentation([{ type: "projectGrid", projectIds }], portfolio),
-      suggestions: copy.responses.matchSuggestions,
-      source: "fallback",
-    };
+    return projectGridFallback(projectIds, portfolio);
   }
 
   if (/compare|difference|versus|\bvs\b/.test(lower)) {
@@ -425,24 +432,14 @@ function fallbackResponse(
       .filter((project) => !project.featured)
       .slice(0, 3)
       .map((project) => project.id);
-    return {
-      message: copy.responses.matches,
-      blocks: hydratePresentation([{ type: "projectGrid", projectIds }], portfolio),
-      suggestions: copy.responses.matchSuggestions,
-      source: "fallback",
-    };
+    return projectGridFallback(projectIds, portfolio);
   }
 
   const matches = projectSearch(message, portfolio.projects);
   const projectIds = matches.length
     ? matches.map((project) => project.id)
     : portfolio.projects.filter((project) => project.featured).slice(0, 2).map((project) => project.id);
-  return {
-    message: copy.responses.matches,
-    blocks: hydratePresentation([{ type: "projectGrid", projectIds }], portfolio),
-    suggestions: copy.responses.matchSuggestions,
-    source: "fallback",
-  };
+  return projectGridFallback(projectIds, portfolio);
 }
 
 function groundedMessage(blocks: HydratedPresentation[], portfolio: PortfolioDocument) {

@@ -59,6 +59,28 @@
       "accent": "#59664a"
     },
     {
+      "id": "enes100-autonomous-vehicle",
+      "slug": "enes100-autonomous-vehicle",
+      "title": "ENES100 Autonomous Vehicle",
+      "kicker": "Hardware, autonomy, and live competition",
+      "summary": "Victor programmed custom movement algorithms and autonomous mode for a team-built over-terrain vehicle that received Most Innovative Design.",
+      "problem": "The vehicle had to navigate and score during a live ENES100 competition while working within the team's mechanical design.",
+      "solution": "Victor programmed the movement algorithms and autonomous mode, piloted the robot during competition, and collaborated on mechanical design and scoring strategy.",
+      "architecture": "Custom movement code controls the over-terrain vehicle and its autonomous mode. The software works with the team's mechanical design and competition strategy.",
+      "outcomes": [
+        "Custom algorithms control the robot's movement",
+        "The project included a working autonomous mode",
+        "The team received Most Innovative Design"
+      ],
+      "tech": ["Robotics", "Autonomous control", "Movement algorithms", "Mechanical collaboration"],
+      "featured": false,
+      "visibility": "case-study",
+      "repoUrl": "",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#786f62"
+    },
+    {
       "id": "rasterization-graphics-engine",
       "slug": "rasterization-graphics-engine",
       "title": "Rasterization-Based Graphics Engine",
@@ -101,28 +123,6 @@
       "liveUrl": "",
       "imageUrl": "",
       "accent": "#9a6644"
-    },
-    {
-      "id": "enes100-autonomous-vehicle",
-      "slug": "enes100-autonomous-vehicle",
-      "title": "ENES100 Autonomous Vehicle",
-      "kicker": "Hardware, autonomy, and live competition",
-      "summary": "Victor programmed custom movement algorithms and autonomous mode for a team-built over-terrain vehicle that received Most Innovative Design.",
-      "problem": "The vehicle had to navigate and score during a live ENES100 competition while working within the team's mechanical design.",
-      "solution": "Victor programmed the movement algorithms and autonomous mode, piloted the robot during competition, and collaborated on mechanical design and scoring strategy.",
-      "architecture": "Custom movement code controls the over-terrain vehicle and its autonomous mode. The software works with the team's mechanical design and competition strategy.",
-      "outcomes": [
-        "Custom algorithms control the robot's movement",
-        "The project included a working autonomous mode",
-        "The team received Most Innovative Design"
-      ],
-      "tech": ["Robotics", "Autonomous control", "Movement algorithms", "Mechanical collaboration"],
-      "featured": false,
-      "visibility": "case-study",
-      "repoUrl": "",
-      "liveUrl": "",
-      "imageUrl": "",
-      "accent": "#786f62"
     }
   ],
   "chat": {
