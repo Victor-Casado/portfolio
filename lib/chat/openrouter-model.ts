@@ -58,7 +58,14 @@ export class OpenRouterModelAdapter implements ModelAdapter {
     messages: ModelMessage[];
     tools: ModelTool[];
     toolChoice?: ModelToolChoice;
+    signal?: AbortSignal;
   }): Promise<ModelCompletion> {
+    const providerTimeout = AbortSignal.timeout(
+      this.options.timeoutMs ?? 20_000,
+    );
+    const signal = input.signal
+      ? AbortSignal.any([input.signal, providerTimeout])
+      : providerTimeout;
     const response = await fetch(
       "https://openrouter.ai/api/v1/chat/completions",
       {
@@ -78,7 +85,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           temperature: 0.2,
           max_completion_tokens: 700,
         }),
-        signal: AbortSignal.timeout(this.options.timeoutMs ?? 20_000),
+        signal,
       },
     );
 
