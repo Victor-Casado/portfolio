@@ -262,7 +262,6 @@
       }
     },
     "caseStudy": {
-      "backLabel": "Return to conversation",
       "closeLabel": "Close case study",
       "visibility": {
         "public": "Public repository",

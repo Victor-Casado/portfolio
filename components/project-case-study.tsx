@@ -1,13 +1,6 @@
-import Link from "next/link";
 import { formatCopy } from "@/lib/portfolio/copy";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowUpRight } from "./icons";
-
-type ProjectCaseStudyProps = {
-  project: Project;
-  copy: SiteCopy;
-  backHref: string;
-};
 
 type ProjectCaseStudyContentProps = {
   project: Project;
@@ -50,16 +43,5 @@ export function ProjectCaseStudyContent({ project, copy, titleId }: ProjectCaseS
           </aside>
         </div>
     </>
-  );
-}
-
-export function ProjectCaseStudy({ project, copy, backHref }: ProjectCaseStudyProps) {
-  const labels = copy.caseStudy;
-  return (
-    <main className="case-study shell" style={{ "--project-accent": project.accent } as React.CSSProperties}>
-        <Link className="back-link" href={backHref}>← {labels.backLabel}</Link>
-        <ProjectCaseStudyContent project={project} copy={copy} />
-        <section className="case-conversation"><span className="soft-label">{labels.ctaLabel}</span><h2>{labels.ctaHeading}</h2><p>{labels.ctaBody}</p><Link className="soft-button primary" href={backHref}>{labels.ctaAction} <ArrowUpRight /></Link></section>
-    </main>
   );
 }

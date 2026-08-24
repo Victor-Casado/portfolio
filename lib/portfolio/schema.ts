@@ -160,7 +160,6 @@ export const SiteCopySchema = z.object({
     }),
   }),
   caseStudy: z.object({
-    backLabel: RequiredCopySchema,
     closeLabel: RequiredCopySchema,
     visibility: z.object({
       public: RequiredCopySchema,

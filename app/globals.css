@@ -137,8 +137,6 @@ button { color: inherit; }
 .soft-button.primary { color: #fffaf3; border-color: var(--clay); background: var(--clay); }
 
 .case-study { padding: 48px 0 110px; }
-.back-link { display: inline-flex; padding: 7px 0; color: var(--muted); font-size: 12px; font-weight: 650; }
-.back-link:hover { color: var(--clay-dark); }
 .case-hero { margin-top: 44px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, .7fr); gap: 64px; align-items: center; }
 .case-hero h1 { max-width: 780px; margin: 14px 0 16px; font-size: clamp(48px, 7vw, 86px); line-height: .94; letter-spacing: -.058em; font-weight: 620; text-wrap: balance; }
 .case-hero-copy > p { max-width: 700px; margin: 0; color: var(--ink-soft); font-size: 18px; line-height: 1.58; }

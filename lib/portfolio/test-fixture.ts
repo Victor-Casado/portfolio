@@ -172,7 +172,6 @@ export const testPortfolio: PortfolioDocument = {
       },
     },
     caseStudy: {
-      backLabel: "Return to conversation",
       closeLabel: "Close case study",
       visibility: { public: "Public repository", private: "Private repository", caseStudy: "Documented case study" },
       outcomesLabel: "{count} documented outcomes",

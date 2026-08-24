@@ -80,14 +80,13 @@ test("the conversation survives a case-study popup", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("every documented case-study route opens", async ({ page }) => {
+test("case studies are not published as direct routes", async ({ page }) => {
   test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
 
   for (const project of portfolio.projects) {
     const response = await page.goto(`/work/${project.slug}`);
-    expect(response?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1, name: project.title })).toBeVisible();
-    await expect(page.getByRole("banner")).toHaveCount(0);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1, name: portfolio.copy.states.notFound.title })).toBeVisible();
   }
 });
 
