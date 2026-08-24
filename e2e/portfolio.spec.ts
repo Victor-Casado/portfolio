@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import portfolioFile from "../content/portfolio.json" with { type: "json" };
 import {
   isCompletePortfolio,
@@ -8,8 +8,8 @@ import {
 const portfolio = PortfolioSourceSchema.parse(portfolioFile);
 
 async function swipeVertically(
-  page: Parameters<typeof test>[0]["page"],
-  target: ReturnType<Parameters<typeof test>[0]["page"]["locator"]>,
+  page: Page,
+  target: Locator,
   distance: number,
 ) {
   const box = await target.boundingBox();
