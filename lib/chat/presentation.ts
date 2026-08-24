@@ -6,6 +6,7 @@ export type PresentationIntent =
   | { type: "profileSummary" }
   | { type: "contactActions" }
   | { type: "roleFitForm" }
+  | { type: "roleAssessment"; role: string; priority: string; projectIds: string[] }
   | { type: "projectComparison"; projectIds: string[] };
 
 export type HydratedPresentation =
@@ -14,6 +15,7 @@ export type HydratedPresentation =
   | { type: "profileSummary"; profile: PortfolioDocument["profile"] }
   | { type: "contactActions"; profile: PortfolioDocument["profile"] }
   | { type: "roleFitForm" }
+  | { type: "roleAssessment"; role: string; priority: string; projects: Project[] }
   | { type: "projectComparison"; projects: Project[] };
 
 const unique = <T extends { id: string }>(items: T[]) =>
@@ -45,6 +47,16 @@ export function hydratePresentation(
         return [{ type: "contactActions", profile: portfolio.profile }];
       case "roleFitForm":
         return [{ type: "roleFitForm" }];
+      case "roleAssessment": {
+        const projects = unique(
+          intent.projectIds
+            .map((id) => portfolio.projects.find((project) => project.id === id))
+            .filter((project): project is Project => Boolean(project)),
+        );
+        return projects.length
+          ? [{ type: "roleAssessment", role: intent.role, priority: intent.priority, projects }]
+          : [];
+      }
       case "projectComparison": {
         const projects = unique(
           intent.projectIds

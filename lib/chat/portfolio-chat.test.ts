@@ -446,7 +446,7 @@ describe("PortfolioChat", () => {
     expect(response.blocks).toEqual([{ type: "roleFitForm" }]);
   });
 
-  it("prioritizes featured evidence after the role-fit form is submitted", async () => {
+  it("returns a grounded assessment with featured evidence after the role-fit form is submitted", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
     const portfolio = {
       ...testPortfolio,
@@ -458,17 +458,51 @@ describe("PortfolioChat", () => {
 
     const response = await new PortfolioChatEngine(model).respond(
       {
-        message: "Assess Victor's fit for the AI engineering intern role, with an emphasis on developer tooling.",
+        message: "Assess Test Person's fit for a AI engineer role focused on reliable systems.",
         history: [],
       },
       portfolio,
     );
 
-    expect(response.blocks).toEqual([
+    expect(response.message).toContain("AI engineer");
+    expect(response.message).toContain("reliable systems");
+    expect(response.message).toContain("Alpha AI System");
+    expect(response.blocks).toEqual([{
+      type: "roleAssessment",
+      role: "AI engineer",
+      priority: "reliable systems",
+      projects: [expect.objectContaining({ id: "alpha-ai-system" })],
+    }]);
+  });
+
+  it("turns model-selected evidence into a grounded role assessment", async () => {
+    const model = new ScriptedModelAdapter([
       {
-        type: "projectGrid",
-        projects: [expect.objectContaining({ id: "alpha-ai-system" })],
+        content: "",
+        toolCalls: [{ id: "show", name: "show_projects", arguments: JSON.stringify({ project_ids: ["alpha-ai-system", "beta-product"] }) }],
       },
+      { content: "Model prose is not used as evidence.", toolCalls: [] },
+      { content: "", toolCalls: [{ id: "questions", name: "suggest_questions", arguments: JSON.stringify({ questions: ["Compare the projects", "Show the strongest evidence"] }) }] },
     ]);
+    const portfolio = {
+      ...testPortfolio,
+      projects: testPortfolio.projects.map((project) => ({
+        ...project,
+        featured: project.id === "alpha-ai-system",
+      })),
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Assess Test Person's fit for a AI engineer role focused on reliable systems.", history: [] },
+      portfolio,
+    );
+
+    expect(response.source).toBe("openrouter");
+    expect(response.blocks).toEqual([{
+      type: "roleAssessment",
+      role: "AI engineer",
+      priority: "reliable systems",
+      projects: [expect.objectContaining({ id: "alpha-ai-system" })],
+    }]);
   });
 });

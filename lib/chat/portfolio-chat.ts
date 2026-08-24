@@ -333,6 +333,47 @@ function projectGridFallback(
   };
 }
 
+function parseRoleAssessment(
+  message: string,
+  copy: SiteCopy["chat"],
+) {
+  const lower = message.toLowerCase();
+  if (!/^assess\b.*\bfit for\b/.test(lower)) return null;
+  const role = copy.roleFit.roles.find((option) =>
+    lower.includes(option.toLowerCase()),
+  );
+  const priority = copy.roleFit.priorities.find((option) =>
+    lower.includes(option.toLowerCase()),
+  );
+  return role && priority ? { role, priority } : null;
+}
+
+function roleAssessmentResponse(
+  assessment: { role: string; priority: string },
+  projectIds: string[],
+  portfolio: PortfolioDocument,
+  source: ChatResponse["source"],
+): ChatResponse {
+  const projects = projectIds.flatMap((id) => {
+    const project = portfolio.projects.find((candidate) => candidate.id === id);
+    return project ? [project] : [];
+  });
+  return {
+    message: formatCopy(portfolio.copy.chat.responses.roleAssessment, {
+      name: portfolio.profile.name,
+      role: assessment.role,
+      priority: assessment.priority,
+      projects: projects.map((project) => project.title).join(" and "),
+    }),
+    blocks: hydratePresentation(
+      [{ type: "roleAssessment", ...assessment, projectIds }],
+      portfolio,
+    ),
+    suggestions: portfolio.copy.chat.responses.roleFitSuggestions,
+    source,
+  };
+}
+
 function fallbackResponse(
   message: string,
   portfolio: PortfolioDocument,
@@ -365,9 +406,9 @@ function fallbackResponse(
     };
   }
 
-  const isSubmittedRoleAssessment = /^assess\b.*\bfit for\b/.test(lower);
+  const assessment = parseRoleAssessment(message, copy);
   if (
-    !isSubmittedRoleAssessment &&
+    !assessment &&
     (/\b(role fit|fit for|hiring|hire|internship|candidate|recruit)\b/.test(lower) ||
       /\bassess\b.*\brole\b/.test(lower))
   ) {
@@ -379,7 +420,7 @@ function fallbackResponse(
     };
   }
 
-  if (isSubmittedRoleAssessment) {
+  if (assessment) {
     const matches = projectSearch(message, portfolio.projects);
     const featuredIds = new Set(
       portfolio.projects
@@ -389,7 +430,7 @@ function fallbackResponse(
     const primaryMatches = matches.filter((project) => featuredIds.has(project.id));
     const projectIds = (primaryMatches.length ? primaryMatches : matches)
       .map((project) => project.id);
-    return projectGridFallback(projectIds, portfolio);
+    return roleAssessmentResponse(assessment, projectIds, portfolio, "fallback");
   }
 
   if (/compare|difference|versus|\bvs\b/.test(lower)) {
@@ -474,6 +515,7 @@ export class PortfolioChatEngine {
     portfolio: PortfolioDocument,
   ): Promise<ChatResponse> {
     const input = ChatInputSchema.parse(rawInput);
+    const requestedAssessment = parseRoleAssessment(input.message, portfolio.copy.chat);
     const agentCopy = portfolio.copy.agent;
     const system = [
       formatCopy(agentCopy.system.role, { name: portfolio.profile.name }),
@@ -552,6 +594,30 @@ export class PortfolioChatEngine {
         intents.length ? intents : [{ type: "profileSummary" }],
         portfolio,
       );
+      if (requestedAssessment) {
+        const selectedIds = blocks.flatMap((block) => {
+          if (block.type === "projectGrid" || block.type === "projectComparison") {
+            return block.projects.map((project) => project.id);
+          }
+          return block.type === "projectDetail" ? [block.project.id] : [];
+        });
+        const featuredIds = new Set(
+          portfolio.projects
+            .filter((project) => project.featured)
+            .map((project) => project.id),
+        );
+        const primaryIds = selectedIds.filter((id) => featuredIds.has(id));
+        const projectIds = [...new Set(primaryIds.length ? primaryIds : selectedIds)];
+        const fallbackIds = projectSearch(input.message, portfolio.projects)
+          .filter((project) => featuredIds.has(project.id))
+          .map((project) => project.id);
+        return roleAssessmentResponse(
+          requestedAssessment,
+          projectIds.length ? projectIds : fallbackIds,
+          portfolio,
+          "openrouter",
+        );
+      }
       return {
         message: groundedMessage(blocks, portfolio),
         blocks,

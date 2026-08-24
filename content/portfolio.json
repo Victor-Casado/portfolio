@@ -186,7 +186,11 @@
         "submitLabel": "Assess role fit",
         "promptTemplate": "Assess {name}'s fit for the {role} role, with an emphasis on {priority}. Cite the case studies that support the assessment.",
         "roles": ["AI engineering intern", "Software engineering intern", "Backend engineering intern", "Developer infrastructure intern"],
-        "priorities": ["AI infrastructure and RAG", "developer tooling", "backend and data systems", "first-principles engineering"]
+        "priorities": ["AI infrastructure and RAG", "developer tooling", "backend and data systems", "first-principles engineering"],
+        "assessmentLabel": "Evidence-based role assessment",
+        "evidenceHeading": "Documented evidence",
+        "limitationsHeading": "Scope of this assessment",
+        "limitationsBody": "This assessment uses only the case studies recorded here. It does not infer experience, results, or qualifications that are not documented."
       },
       "errorMessage": "The chat could not answer that question. Try again or contact {name}.",
       "errorSuggestions": ["What did Victor build at Saaf?", "How can I contact Victor Casado?"],
@@ -197,6 +201,7 @@
         "contactSuggestions": ["What did Victor build at Saaf?", "What is Victor's background?"],
         "roleFit": "Select a role and priority. The response will cite the case studies that support the assessment.",
         "roleFitSuggestions": ["Compare Victor's two Saaf systems", "How can I contact Victor Casado?"],
+        "roleAssessment": "{name} has documented evidence relevant to the {role} role, with the strongest support for {priority}. The assessment is grounded in {projects}.",
         "comparison": "The comparison uses each case study's problem, architecture, outcomes, and stack.",
         "comparisonSuggestions": ["Open the first case study", "Assess Victor for an AI engineering internship"],
         "matches": "These case studies are the closest match for that question.",

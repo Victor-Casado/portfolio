@@ -149,7 +149,12 @@ test("the chat supports comparisons, role fit, profile, contact, and reset", asy
     } else if (message === portfolio.chat.prompts[3]) {
       blocks = [{ type: "roleFitForm" }];
     } else if (message.startsWith("Assess ")) {
-      blocks = [{ type: "projectGrid", projects: portfolio.projects.slice(0, 2) }];
+      blocks = [{
+        type: "roleAssessment",
+        role: portfolio.copy.chat.roleFit.roles[0],
+        priority: portfolio.copy.chat.roleFit.priorities[1],
+        projects: portfolio.projects.slice(0, 2),
+      }];
     } else if (message.includes("background")) {
       blocks = [{ type: "profileSummary", profile: portfolio.profile }];
     } else {
@@ -165,6 +170,8 @@ test("the chat supports comparisons, role fit, profile, contact, and reset", asy
 
   await chat.getByRole("button", { name: portfolio.chat.prompts[2] }).click();
   await expect(chat.locator(".chat-comparison > button")).toHaveCount(2);
+  await expect(chat.locator(".chat-comparison")).toContainText(portfolio.projects[0].problem);
+  await expect(chat.locator(".chat-comparison")).toContainText(portfolio.projects[0].architecture);
 
   await chat.getByRole("button", { name: portfolio.copy.chat.resetLabel }).click();
   await chat.getByRole("button", { name: portfolio.chat.prompts[3] }).click();
@@ -173,6 +180,8 @@ test("the chat supports comparisons, role fit, profile, contact, and reset", asy
   await roleFit.getByLabel(portfolio.copy.chat.roleFit.priorityLabel).selectOption({ label: portfolio.copy.chat.roleFit.priorities[1] });
   await roleFit.getByRole("button", { name: portfolio.copy.chat.roleFit.submitLabel }).click();
   await expect(chat.getByText(new RegExp(portfolio.copy.chat.roleFit.priorities[1], "i")).last()).toBeVisible();
+  await expect(chat.locator(".role-assessment")).toContainText(portfolio.copy.chat.roleFit.limitationsBody);
+  await expect(chat.locator(".role-assessment-evidence button")).toHaveCount(2);
   await expect(chat.locator(".chat-entry-assistant")).toHaveCount(3);
 
   const composer = chat.getByRole("textbox", { name: portfolio.copy.chat.inputLabel });

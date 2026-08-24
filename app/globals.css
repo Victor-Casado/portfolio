@@ -103,11 +103,29 @@ button { color: inherit; }
 .chat-detail-facts p { display: grid; gap: 2px; }
 .chat-detail-facts b { color: var(--ink); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
 .chat-comparison { margin-top: 10px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.chat-comparison > button { padding: 13px; display: block; border: 1px solid var(--line); border-radius: 13px; color: inherit; background: var(--paper); text-align: left; cursor: pointer; transition: border-color .16s, box-shadow .16s, transform .16s; }
-.chat-comparison > button:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
-.chat-comparison span { color: var(--clay); font-size: 9px; }
-.chat-comparison p { color: var(--muted); font-size: 10px; line-height: 1.45; }
-.chat-comparison strong { color: var(--ink-soft); font-size: 9px; }
+.chat-comparison-card { padding: 15px; display: flex; flex-direction: column; gap: 9px; border: 1px solid var(--line); border-radius: 13px; color: inherit; background: var(--paper); text-align: left; cursor: pointer; transition: border-color .16s, box-shadow .16s, transform .16s; }
+.chat-comparison-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.chat-comparison-card > span { color: var(--clay); font-size: 9px; font-weight: 750; }
+.chat-comparison-card .chat-comparison-kicker { min-height: 30px; color: var(--ink); font-size: 11px; font-weight: 700; line-height: 1.45; }
+.chat-comparison-card dl { margin: 0; display: grid; gap: 9px; }
+.chat-comparison-card dl > div { padding-top: 8px; border-top: 1px solid var(--line); }
+.chat-comparison-card dt { margin-bottom: 3px; color: var(--muted); font-size: 8px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.chat-comparison-card dd { margin: 0; color: var(--ink-soft); font-size: 9px; line-height: 1.5; }
+.chat-comparison-card > strong { margin-top: auto; display: flex; align-items: center; gap: 5px; color: var(--clay-dark); font-size: 9px; }
+.role-assessment { margin-top: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.role-assessment > span { color: var(--clay); font-size: 8px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+.role-assessment h4 { margin-top: 5px; font-family: var(--font-display); font-size: 20px; }
+.role-assessment-priority { margin-top: 4px; color: var(--muted); font-size: 10px; }
+.role-assessment-priority strong { color: var(--ink-soft); }
+.role-assessment h5 { margin: 14px 0 7px; color: var(--muted); font-size: 8px; letter-spacing: .09em; text-transform: uppercase; }
+.role-assessment-evidence { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.role-assessment-evidence button { padding: 11px; display: grid; gap: 5px; border: 1px solid var(--line); border-radius: 10px; color: inherit; background: var(--paper-soft); text-align: left; cursor: pointer; transition: border-color .16s, transform .16s; }
+.role-assessment-evidence button:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.role-assessment-evidence strong { color: var(--ink); font-size: 10px; }
+.role-assessment-evidence span { color: var(--muted); font-size: 9px; line-height: 1.45; }
+.role-assessment-evidence small { color: var(--clay-dark); font-size: 8px; line-height: 1.4; }
+.role-assessment-scope { margin-top: 13px; padding-top: 1px; border-top: 1px solid var(--line); }
+.role-assessment-scope p { color: var(--muted); font-size: 9px; line-height: 1.5; }
 .chat-contact-actions { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 7px; }
 .chat-contact-actions a { padding: 9px 11px; display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 10px; color: var(--clay-dark); background: var(--paper); font-size: 10px; font-weight: 750; }
 .role-fit-form { margin-top: 10px; padding: 15px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
@@ -228,7 +246,7 @@ body:has(.case-study-modal[open]) { overflow: hidden; }
   .chat-card-heading > strong { font-size: 7.5px; }
   .chat-entry:first-child .chat-suggestions { grid-template-columns: 1fr 1fr; }
   .chat-entry:first-child .chat-suggestions button { min-height: 48px; }
-  .chat-comparison, .role-fit-form { grid-template-columns: 1fr; }
+  .chat-comparison, .role-fit-form, .role-assessment-evidence { grid-template-columns: 1fr; }
   .chat-composer { padding: 10px; }
   .hero-context { padding-left: 13px; }
   .social-links-section { margin-top: 56px; }

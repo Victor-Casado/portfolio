@@ -32,4 +32,18 @@ describe("ChatPresentation", () => {
 
     expect(result).toEqual([]);
   });
+
+  it("hydrates a role assessment only from repository projects", () => {
+    const result = hydratePresentation(
+      [{ type: "roleAssessment", role: "AI engineer", priority: "reliable systems", projectIds: ["alpha-ai-system", "invented-project"] }],
+      testPortfolio,
+    );
+
+    expect(result).toEqual([{
+      type: "roleAssessment",
+      role: "AI engineer",
+      priority: "reliable systems",
+      projects: [expect.objectContaining({ id: "alpha-ai-system" })],
+    }]);
+  });
 });

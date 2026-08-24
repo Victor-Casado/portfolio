@@ -56,6 +56,11 @@ function restoreBlock(value: unknown, portfolio: PortfolioDocument): HydratedPre
       return { type: "contactActions", profile: portfolio.profile };
     case "roleFitForm":
       return { type: "roleFitForm" };
+    case "roleAssessment": {
+      if (typeof value.role !== "string" || typeof value.priority !== "string") return null;
+      const projects = restoreProjects(value.projects, portfolio);
+      return projects.length ? { type: "roleAssessment", role: value.role, priority: value.priority, projects } : null;
+    }
     default:
       return null;
   }
@@ -80,7 +85,7 @@ function restoreEntry(value: unknown, portfolio: PortfolioDocument): ChatEntry |
 
 function presentedProjectIds(blocks: HydratedPresentation[] | undefined) {
   return (blocks ?? []).flatMap((block) => {
-    if (block.type === "projectGrid" || block.type === "projectComparison") {
+    if (block.type === "projectGrid" || block.type === "projectComparison" || block.type === "roleAssessment") {
       return block.projects.map((project) => project.id);
     }
     return block.type === "projectDetail" ? [block.project.id] : [];
@@ -129,7 +134,17 @@ function ChatBlock({ block, onOpenProject, onPrompt, ownerName, copy }: { block:
       return <ChatProjectCard project={block.project} copy={copy} openLabel={copy.openFullCaseStudyLabel} onOpen={onOpenProject} showExternalLinks selectedByModel />;
     case "projectComparison":
       return <div className="chat-comparison">{block.projects.map((project) => (
-        <button type="button" onClick={() => onOpenProject(project)} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`} key={project.id}><span>{formatProjectMeta(project.title, project.year)}</span><p>{project.kicker}</p><strong>{project.tech.slice(0, 3).join(" · ")}</strong></button>
+        <button className="chat-comparison-card" type="button" onClick={() => onOpenProject(project)} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`} key={project.id}>
+          <span>{formatProjectMeta(project.title, project.year)}</span>
+          <p className="chat-comparison-kicker">{project.kicker}</p>
+          <dl>
+            <div><dt>{copy.problemLabel}</dt><dd>{project.problem}</dd></div>
+            <div><dt>{copy.architectureLabel}</dt><dd>{project.architecture}</dd></div>
+            <div><dt>{formatCopy(copy.documentedOutcomesLabel, { count: project.outcomes.length })}</dt><dd>{project.outcomes.join(" · ")}</dd></div>
+            <div><dt>{formatCopy(copy.technologiesLabel, { project: project.title })}</dt><dd>{project.tech.join(" · ")}</dd></div>
+          </dl>
+          <strong>{copy.openCaseStudyLabel} <ArrowRight /></strong>
+        </button>
       ))}</div>;
     case "profileSummary":
       return <article className="chat-detail-card chat-profile-card">
@@ -147,6 +162,21 @@ function ChatBlock({ block, onOpenProject, onPrompt, ownerName, copy }: { block:
       </div>;
     case "roleFitForm":
       return <RoleFitForm ownerName={ownerName} copy={copy.roleFit} onSubmit={onPrompt} />;
+    case "roleAssessment":
+      return <article className="role-assessment">
+        <span>{copy.roleFit.assessmentLabel}</span>
+        <h4>{block.role}</h4>
+        <p className="role-assessment-priority">{copy.roleFit.priorityLabel}: <strong>{block.priority}</strong></p>
+        <h5>{copy.roleFit.evidenceHeading}</h5>
+        <div className="role-assessment-evidence">{block.projects.map((project) => (
+          <button type="button" onClick={() => onOpenProject(project)} key={project.id}>
+            <strong>{project.title}</strong>
+            <span>{project.summary}</span>
+            <small>{project.outcomes[0]}</small>
+          </button>
+        ))}</div>
+        <div className="role-assessment-scope"><h5>{copy.roleFit.limitationsHeading}</h5><p>{copy.roleFit.limitationsBody}</p></div>
+      </article>;
   }
 }
 
