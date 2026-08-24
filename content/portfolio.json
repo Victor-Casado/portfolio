@@ -158,7 +158,7 @@
     "metadata": {
       "title": "Victor Casado | AI and Software Engineer",
       "pageTitleTemplate": "%s · Victor Casado",
-      "description": "Victor Casado builds AI models, optimization tools, authentication systems, graphics software, multiplayer games, and robots."
+      "description": "Victor Casado's projects include AI modeling, optimization tools, authentication systems, graphics software, multiplayer games, and robots."
     },
     "home": {
       "eyebrow": "AI & software engineering",
@@ -208,7 +208,7 @@
         "roles": ["AI engineer", "Full-stack engineer", "Backend engineer", "Software engineering intern"],
         "priorities": ["AI system reliability", "shipped product experience", "backend and data systems", "low-level engineering"]
       },
-      "errorMessage": "That question did not match the available project data. Try another question or contact {name}.",
+      "errorMessage": "The chat could not answer that question. Try again or contact {name}.",
       "errorSuggestions": ["Show Victor's projects", "How can I contact Victor Casado?"],
       "responses": {
         "contactSingle": "Available contact: {methods}.",
