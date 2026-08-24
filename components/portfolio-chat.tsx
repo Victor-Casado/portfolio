@@ -122,7 +122,6 @@ export function PortfolioChat({
   const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome, prompts, starterProjects));
   const [storageReady, setStorageReady] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
-  const shouldScrollRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -134,7 +133,6 @@ export function PortfolioChat({
           const parsed = JSON.parse(saved) as ChatEntry[];
           if (Array.isArray(parsed) && parsed.length) {
             setMessages(parsed.slice(-12));
-            shouldScrollRef.current = true;
           }
         }
       } catch {
@@ -151,11 +149,10 @@ export function PortfolioChat({
   }, [messages, storageReady]);
 
   useEffect(() => {
-    if (!shouldScrollRef.current) return;
+    if (!storageReady || (messages.length === 1 && !loading)) return;
     const container = messagesRef.current;
     if (container) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
-    shouldScrollRef.current = false;
-  }, [messages, loading]);
+  }, [messages, loading, storageReady]);
 
   async function sendMessage(rawMessage: string) {
     const message = rawMessage.trim();
@@ -166,7 +163,6 @@ export function PortfolioChat({
       content,
       presentedProjectIds: presentedProjectIds(blocks),
     }));
-    shouldScrollRef.current = true;
     setMessages((current) => [...current, userEntry]);
     setInput("");
     setLoading(true);
@@ -202,7 +198,6 @@ export function PortfolioChat({
     sessionStorage.removeItem(CHAT_STORAGE_KEY);
     setMessages(initialMessages(welcome, prompts, starterProjects));
     setInput("");
-    shouldScrollRef.current = false;
     messagesRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   }
 

@@ -276,7 +276,8 @@ function fallbackResponse(
   const isSubmittedRoleAssessment = lower.startsWith(`assess ${ownerNameLower}'s fit for `);
   if (
     !isSubmittedRoleAssessment &&
-    /\b(role fit|fit for|hiring|hire|internship|candidate|recruit)\b/.test(lower)
+    (/\b(role fit|fit for|hiring|hire|internship|candidate|recruit)\b/.test(lower) ||
+      /\bassess\b.*\brole\b/.test(lower))
   ) {
     return {
       message: `Choose the role and engineering priority you want to evaluate against ${ownerName}'s portfolio.`,

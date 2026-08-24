@@ -258,7 +258,7 @@ describe("PortfolioChat", () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
 
     const response = await new PortfolioChatEngine(model).respond(
-      { message: "Is the portfolio owner a fit for an AI engineering role?", history: [] },
+      { message: "Assess Victor for a role", history: [] },
       testPortfolio,
     );
 
