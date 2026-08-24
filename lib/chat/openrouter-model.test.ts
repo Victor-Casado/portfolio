@@ -8,9 +8,8 @@ afterEach(() => {
 describe("OpenRouterModelAdapter", () => {
   it("cancels the provider fetch when the caller aborts", async () => {
     let providerSignal: AbortSignal | null = null;
-    vi.stubGlobal(
-      "fetch",
-      vi.fn((_url: string | URL | Request, init?: RequestInit) => {
+    const fetchMock = vi.fn(
+      (_url: string | URL | Request, init?: RequestInit) => {
         providerSignal = init?.signal as AbortSignal;
         return new Promise<Response>((_resolve, reject) => {
           providerSignal?.addEventListener(
@@ -19,8 +18,9 @@ describe("OpenRouterModelAdapter", () => {
             { once: true },
           );
         });
-      }),
+      },
     );
+    vi.stubGlobal("fetch", fetchMock);
     const controller = new AbortController();
     const model = new OpenRouterModelAdapter({
       apiKey: "test-key",
@@ -38,5 +38,12 @@ describe("OpenRouterModelAdapter", () => {
 
     await expect(completion).rejects.toThrow("response budget expired");
     expect((providerSignal as AbortSignal | null)?.aborted).toBe(true);
+    expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toMatchObject({
+      model: "thinkingmachines/inkling-small:free",
+      provider: {
+        data_collection: "allow",
+        sort: "latency",
+      },
+    });
   });
 });

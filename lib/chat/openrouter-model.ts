@@ -84,6 +84,10 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           parallel_tool_calls: true,
           temperature: 0.2,
           max_completion_tokens: 700,
+          provider: {
+            data_collection: "allow",
+            sort: "latency",
+          },
         }),
         signal,
       },
