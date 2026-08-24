@@ -80,6 +80,59 @@ test("the conversation survives a case-study popup", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("the chat explains pending work and restores the composer", async ({
+  page,
+}) => {
+  test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
+
+  let releaseResponse: (() => void) | undefined;
+  await page.route("**/api/chat", async (route) => {
+    await new Promise<void>((resolve) => {
+      releaseResponse = resolve;
+    });
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        message: portfolio.copy.chat.responses.profile,
+        blocks: [{ type: "profileSummary", profile: portfolio.profile }],
+        suggestions: portfolio.copy.chat.responses.defaultSuggestions,
+        source: "fallback",
+      }),
+    });
+  });
+  await page.goto("/");
+  const chat = page.getByRole("region", { name: portfolio.copy.chat.title });
+  const composer = chat.getByRole("textbox", {
+    name: portfolio.copy.chat.inputLabel,
+  });
+  await expect(chat.getByText(portfolio.copy.chat.dataDisclosure)).toBeVisible();
+  await composer.fill("What is Victor's background?");
+  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+
+  await expect(chat.getByRole("status")).toHaveText(
+    portfolio.copy.chat.thinkingLabel,
+  );
+  await expect(composer).toBeDisabled();
+  await expect.poll(() => Boolean(releaseResponse)).toBe(true);
+  releaseResponse?.();
+
+  await expect(chat.getByRole("status")).toHaveCount(0);
+  await expect(composer).toBeEnabled();
+  await expect(chat.locator(".chat-profile-card")).toBeVisible();
+
+  await page.unrouteAll({ behavior: "wait" });
+  await page.route("**/api/chat", (route) => route.abort("failed"));
+  await composer.fill("Try a failed request");
+  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+
+  const errorMessage = portfolio.copy.chat.errorMessage.replace(
+    "{name}",
+    portfolio.profile.name,
+  );
+  await expect(chat.getByText(errorMessage, { exact: true })).toBeVisible();
+  await expect(composer).toBeEnabled();
+});
+
 test("case studies are not published as direct routes", async ({ page }) => {
   test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
 

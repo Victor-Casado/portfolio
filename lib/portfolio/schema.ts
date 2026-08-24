@@ -85,6 +85,7 @@ export const SiteCopySchema = z.object({
     resetLabel: RequiredCopySchema,
     suggestedQuestionsLabel: RequiredCopySchema,
     thinkingLabel: RequiredCopySchema,
+    dataDisclosure: RequiredCopySchema,
     inputLabel: RequiredCopySchema,
     placeholder: RequiredCopySchema,
     sendLabel: RequiredCopySchema,

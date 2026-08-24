@@ -102,6 +102,7 @@ export const testPortfolio: PortfolioDocument = {
       resetLabel: "Start over",
       suggestedQuestionsLabel: "Suggested questions",
       thinkingLabel: "Thinking",
+      dataDisclosure: "Test provider data disclosure.",
       inputLabel: "Ask about test work",
       placeholder: "Ask about systems or role fit…",
       sendLabel: "Send question",
