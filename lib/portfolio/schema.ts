@@ -40,6 +40,133 @@ export const ProjectSchema = z.object({
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
 });
 
+const RequiredCopySchema = z.string().min(1);
+const CopyListSchema = z.array(RequiredCopySchema).min(1);
+
+export const ExperienceSchema = z.object({
+  metadata: z.object({
+    title: RequiredCopySchema,
+    description: RequiredCopySchema,
+  }),
+  header: z.object({
+    homeLabel: RequiredCopySchema,
+    subtitle: RequiredCopySchema,
+    note: RequiredCopySchema,
+  }),
+  home: z.object({
+    eyebrow: RequiredCopySchema,
+    title: RequiredCopySchema,
+    summaryLabel: RequiredCopySchema,
+    projectCountLabel: RequiredCopySchema,
+    featuredCountLabel: RequiredCopySchema,
+    locationLabel: RequiredCopySchema,
+    aboutLabel: RequiredCopySchema,
+    resumeLabel: RequiredCopySchema,
+    socialLinksLabel: RequiredCopySchema,
+    linkedinLabel: RequiredCopySchema,
+    githubLabel: RequiredCopySchema,
+  }),
+  chat: z.object({
+    title: RequiredCopySchema,
+    status: RequiredCopySchema,
+    resetLabel: RequiredCopySchema,
+    suggestedQuestionsLabel: RequiredCopySchema,
+    thinkingLabel: RequiredCopySchema,
+    inputLabel: RequiredCopySchema,
+    placeholder: RequiredCopySchema,
+    sendLabel: RequiredCopySchema,
+    documentedOutcomesLabel: RequiredCopySchema,
+    technologiesLabel: RequiredCopySchema,
+    projectPreviewLabel: RequiredCopySchema,
+    openCaseStudyLabel: RequiredCopySchema,
+    openFullCaseStudyLabel: RequiredCopySchema,
+    askAboutLabel: RequiredCopySchema,
+    askAboutPrompt: RequiredCopySchema,
+    problemLabel: RequiredCopySchema,
+    solutionLabel: RequiredCopySchema,
+    architectureLabel: RequiredCopySchema,
+    repositoryLabel: RequiredCopySchema,
+    liveProductLabel: RequiredCopySchema,
+    contact: z.object({
+      emailLabel: RequiredCopySchema,
+      linkedinLabel: RequiredCopySchema,
+      githubLabel: RequiredCopySchema,
+    }),
+    roleFit: z.object({
+      roleLabel: RequiredCopySchema,
+      priorityLabel: RequiredCopySchema,
+      submitLabel: RequiredCopySchema,
+      promptTemplate: RequiredCopySchema,
+      roles: CopyListSchema,
+      priorities: CopyListSchema,
+    }),
+    errorMessage: RequiredCopySchema,
+    errorSuggestions: CopyListSchema,
+    responses: z.object({
+      contactSingle: RequiredCopySchema,
+      contactMultiple: RequiredCopySchema,
+      noContact: RequiredCopySchema,
+      contactSuggestions: CopyListSchema,
+      roleFit: RequiredCopySchema,
+      roleFitSuggestions: CopyListSchema,
+      comparison: RequiredCopySchema,
+      comparisonSuggestions: CopyListSchema,
+      matches: RequiredCopySchema,
+      matchSuggestions: CopyListSchema,
+      evidence: RequiredCopySchema,
+      contactOptions: RequiredCopySchema,
+      roleFitReady: RequiredCopySchema,
+      overview: RequiredCopySchema,
+      defaultSuggestions: CopyListSchema,
+    }),
+  }),
+  caseStudy: z.object({
+    backLabel: RequiredCopySchema,
+    visibility: z.object({
+      public: RequiredCopySchema,
+      private: RequiredCopySchema,
+      caseStudy: RequiredCopySchema,
+    }),
+    outcomesLabel: RequiredCopySchema,
+    overviewLabel: RequiredCopySchema,
+    stackLabel: RequiredCopySchema,
+    stackHeading: RequiredCopySchema,
+    challengeLabel: RequiredCopySchema,
+    challengeHeading: RequiredCopySchema,
+    buildLabel: RequiredCopySchema,
+    buildHeading: RequiredCopySchema,
+    systemLabel: RequiredCopySchema,
+    systemHeading: RequiredCopySchema,
+    evidenceLabel: RequiredCopySchema,
+    evidenceHeading: RequiredCopySchema,
+    repositoryLabel: RequiredCopySchema,
+    liveProductLabel: RequiredCopySchema,
+    ctaLabel: RequiredCopySchema,
+    ctaHeading: RequiredCopySchema,
+    ctaBody: RequiredCopySchema,
+    ctaAction: RequiredCopySchema,
+  }),
+  states: z.object({
+    unpublished: z.object({
+      label: RequiredCopySchema,
+      title: RequiredCopySchema,
+      description: RequiredCopySchema,
+    }),
+    notFound: z.object({
+      label: RequiredCopySchema,
+      title: RequiredCopySchema,
+      description: RequiredCopySchema,
+      actionLabel: RequiredCopySchema,
+    }),
+  }),
+  api: z.object({
+    rateLimited: RequiredCopySchema,
+    invalidRequest: RequiredCopySchema,
+    incompleteContent: RequiredCopySchema,
+  }),
+  provider: z.object({ appName: RequiredCopySchema }),
+});
+
 export const PortfolioDocumentSchema = z.object({
   profile: ProfileSchema,
   projects: z.array(ProjectSchema).min(1),
@@ -47,6 +174,7 @@ export const PortfolioDocumentSchema = z.object({
     welcome: z.string().min(1),
     prompts: z.array(z.string().min(1)).min(1),
   }),
+  experience: ExperienceSchema,
 }).superRefine((document, context) => {
   const unique = (
     values: string[],
@@ -99,6 +227,7 @@ export const PortfolioSourceSchema = PortfolioDocumentSchema.safeExtend({
     welcome: z.string(),
     prompts: z.array(z.string()),
   }),
+  experience: ExperienceSchema,
 });
 
 export function isCompletePortfolio(
@@ -109,5 +238,6 @@ export function isCompletePortfolio(
 
 export type Profile = z.infer<typeof ProfileSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
+export type Experience = z.infer<typeof ExperienceSchema>;
 export type PortfolioDocument = z.infer<typeof PortfolioDocumentSchema>;
 export type PortfolioSource = z.infer<typeof PortfolioSourceSchema>;

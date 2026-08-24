@@ -35,4 +35,11 @@ describe("PortfolioDocumentSchema", () => {
 
     expect(PortfolioDocumentSchema.safeParse(document).success).toBe(true);
   });
+
+  it("requires the visitor experience copy to come from repository content", () => {
+    const document = structuredClone(testPortfolio);
+    delete (document.experience.chat as Partial<typeof document.experience.chat>).inputLabel;
+
+    expect(PortfolioDocumentSchema.safeParse(document).success).toBe(false);
+  });
 });

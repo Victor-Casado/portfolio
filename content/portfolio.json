@@ -3,7 +3,7 @@
     "name": "Victor Casado",
     "headline": "Building practical systems from first principles.",
     "roleLine": "University of Maryland student · Current at Saaf Finance",
-    "intro": "Victor Casado is based in New York, studies at the University of Maryland, and is current at Saaf Finance. His LinkedIn project portfolio spans AI modeling, numerical optimization, computer graphics, authentication, multiplayer systems, and robotics.",
+    "intro": "Victor Casado is based in New York, studies at the University of Maryland, and is current at Saaf Finance. His documented work spans AI modeling, numerical optimization, computer graphics, authentication, multiplayer systems, and robotics.",
     "location": "New York, New York, United States",
     "availability": "",
     "email": "",
@@ -153,5 +153,130 @@
       "Compare two backend systems",
       "Assess Victor for a role"
     ]
+  },
+  "experience": {
+    "metadata": {
+      "title": "Victor Casado — AI & Software Engineer",
+      "description": "Victor Casado builds practical systems across AI, optimization, security, graphics, realtime software, and robotics."
+    },
+    "header": {
+      "homeLabel": "Victor Casado, home",
+      "subtitle": "AI & software engineering",
+      "note": "Projects · systems · outcomes"
+    },
+    "home": {
+      "eyebrow": "AI & software engineering",
+      "title": "Engineering intelligent systems from first principles.",
+      "summaryLabel": "Professional summary",
+      "projectCountLabel": "documented projects",
+      "featuredCountLabel": "featured systems",
+      "locationLabel": "location",
+      "aboutLabel": "About Victor",
+      "resumeLabel": "Résumé",
+      "socialLinksLabel": "Professional links",
+      "linkedinLabel": "LinkedIn",
+      "githubLabel": "GitHub"
+    },
+    "chat": {
+      "title": "Explore Victor’s work",
+      "status": "Grounded in documented projects",
+      "resetLabel": "Start over",
+      "suggestedQuestionsLabel": "Suggested questions",
+      "thinkingLabel": "Thinking",
+      "inputLabel": "Ask about Victor’s work",
+      "placeholder": "Ask about systems, projects, or role fit…",
+      "sendLabel": "Send question",
+      "documentedOutcomesLabel": "{count} documented outcomes",
+      "technologiesLabel": "Technologies used in {project}",
+      "projectPreviewLabel": "Preview of {project}",
+      "openCaseStudyLabel": "Open case study",
+      "openFullCaseStudyLabel": "Open full case study",
+      "askAboutLabel": "Ask about it",
+      "askAboutPrompt": "Tell me more about {project}",
+      "problemLabel": "Problem",
+      "solutionLabel": "Solution",
+      "architectureLabel": "Architecture",
+      "repositoryLabel": "Repository",
+      "liveProductLabel": "Live product",
+      "contact": {
+        "emailLabel": "Email {name}",
+        "linkedinLabel": "LinkedIn",
+        "githubLabel": "GitHub"
+      },
+      "roleFit": {
+        "roleLabel": "Role",
+        "priorityLabel": "Priority",
+        "submitLabel": "Assess role fit",
+        "promptTemplate": "Assess {name}’s fit for a {role} role focused on {priority}. Show supporting projects.",
+        "roles": ["AI engineer", "Full-stack engineer", "Backend engineer", "Software engineering intern"],
+        "priorities": ["reliable AI systems", "production product work", "data and backend systems", "low-level engineering"]
+      },
+      "errorMessage": "The project guide could not answer that question. Try another prompt or contact {name} directly.",
+      "errorSuggestions": ["Show Victor’s projects", "How can I contact Victor Casado?"],
+      "responses": {
+        "contactSingle": "The available contact method is {methods}.",
+        "contactMultiple": "The available contact methods are {methods}.",
+        "noContact": "No direct contact method is listed for {name}.",
+        "contactSuggestions": ["Show the strongest AI project", "What is Victor building?"],
+        "roleFit": "Choose the role and engineering priority to evaluate against Victor’s documented work.",
+        "roleFitSuggestions": ["Show Victor’s strongest AI systems work", "How can I contact Victor Casado?"],
+        "comparison": "Here is a grounded comparison of the projects in view.",
+        "comparisonSuggestions": ["Tell me more about the first project", "How can I contact Victor Casado?"],
+        "matches": "These projects are the closest match based on their documented engineering focus and outcomes.",
+        "matchSuggestions": ["Compare these projects", "How is model output evaluated?"],
+        "evidence": "The most relevant documented evidence is: {projects}.",
+        "contactOptions": "Here are {name}’s available contact options.",
+        "roleFitReady": "Choose a role and priority to assess fit against the documented work.",
+        "overview": "Explore {name}’s projects and available contact information.",
+        "defaultSuggestions": ["Show Victor’s strongest AI systems work", "Compare the featured projects", "How can I contact Victor Casado?"]
+      }
+    },
+    "caseStudy": {
+      "backLabel": "Return to conversation",
+      "visibility": {
+        "public": "Public repository",
+        "private": "Private repository",
+        "caseStudy": "Documented case study"
+      },
+      "outcomesLabel": "{count} documented outcomes",
+      "overviewLabel": "{project} system overview",
+      "stackLabel": "Documented stack",
+      "stackHeading": "What the system uses",
+      "challengeLabel": "The challenge",
+      "challengeHeading": "What the system needed to solve",
+      "buildLabel": "The build",
+      "buildHeading": "How Victor approached it",
+      "systemLabel": "System design",
+      "systemHeading": "How the pieces work together",
+      "evidenceLabel": "Documented evidence",
+      "evidenceHeading": "What the project demonstrates",
+      "repositoryLabel": "Repository",
+      "liveProductLabel": "Live product",
+      "ctaLabel": "Keep exploring",
+      "ctaHeading": "Put this project in context.",
+      "ctaBody": "Return to the conversation to compare this system with Victor’s other work or assess its alignment with a role.",
+      "ctaAction": "Continue in chat"
+    },
+    "states": {
+      "unpublished": {
+        "label": "Profile",
+        "title": "Verified information is not available yet.",
+        "description": "Published information will appear here once it has been supplied and verified."
+      },
+      "notFound": {
+        "label": "404",
+        "title": "Page not found.",
+        "description": "The requested page does not exist.",
+        "actionLabel": "Return home"
+      }
+    },
+    "api": {
+      "rateLimited": "Too many requests",
+      "invalidRequest": "Invalid chat request",
+      "incompleteContent": "Published content is incomplete"
+    },
+    "provider": {
+      "appName": "Victor Casado — Engineering Work"
+    }
   }
 }
