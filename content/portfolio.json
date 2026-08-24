@@ -235,7 +235,8 @@
         "showProjectDetail": "Render a focused case-study card for one project.",
         "compareProjects": "Render a side-by-side comparison for two or three projects.",
         "showContact": "Render the contact actions listed in the profile.",
-        "showRoleFit": "Render the predefined interactive role-fit form when the visitor wants to assess fit for a role."
+        "showRoleFit": "Render the predefined interactive role-fit form when the visitor wants to assess fit for a role.",
+        "suggestQuestions": "Write two to four short follow-up questions based on the current question and the project cards shown."
       },
       "system": {
         "role": "You answer questions about {name}'s work.",
@@ -243,6 +244,7 @@
           "Answer briefly. Use only the project index below.",
           "For broad questions, prefer projects marked featured. For specific questions, choose the closest match.",
           "Use tools whenever a project card, comparison, contact action, or role-fit form would help.",
+          "After choosing what to show, call suggest_questions with useful next questions tied to that response.",
           "Your freeform prose is not shown to visitors. Always call at least one presentation tool that supports the answer.",
           "Never invent facts, record IDs, links, metrics, employers, or credentials.",
           "Search first when the relevant project is not obvious."
@@ -254,11 +256,13 @@
         "invalidSearch": "Invalid search query",
         "invalidSelection": "Invalid project selection",
         "chooseTwoProjects": "Choose at least two projects",
+        "invalidSuggestions": "Invalid follow-up questions",
         "unknownTool": "Unknown tool"
       }
     },
     "caseStudy": {
       "backLabel": "Return to conversation",
+      "closeLabel": "Close case study",
       "visibility": {
         "public": "Public repository",
         "private": "Private repository",

@@ -38,6 +38,48 @@ describe("PortfolioChat", () => {
     ]);
   });
 
+  it("accepts model-written follow-up questions with a project detail", async () => {
+    const model = new ScriptedModelAdapter([
+      {
+        content: null,
+        toolCalls: [
+          {
+            id: "call-detail",
+            name: "show_project_detail",
+            arguments: JSON.stringify({ project_id: "alpha-ai-system" }),
+          },
+          {
+            id: "call-questions",
+            name: "suggest_questions",
+            arguments: JSON.stringify({
+              questions: [
+                "How does the Alpha architecture work?",
+                "Which project is closest to Alpha?",
+              ],
+            }),
+          },
+        ],
+      },
+      { content: null, toolCalls: [] },
+    ]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Open the Alpha case study", history: [] },
+      testPortfolio,
+    );
+
+    expect(response.blocks).toEqual([
+      {
+        type: "projectDetail",
+        project: expect.objectContaining({ id: "alpha-ai-system" }),
+      },
+    ]);
+    expect(response.suggestions).toEqual([
+      "How does the Alpha architecture work?",
+      "Which project is closest to Alpha?",
+    ]);
+  });
+
   it("returns a grounded deterministic result when the model provider fails", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
     const chat = new PortfolioChatEngine(model);

@@ -17,6 +17,9 @@ const ProjectComparisonSchema = z.object({
 });
 const ProjectIdSchema = z.object({ project_id: z.string() });
 const SearchSchema = z.object({ query: z.string().min(1).max(200) });
+const SuggestedQuestionsSchema = z.object({
+  questions: z.array(z.string().trim().min(1).max(120)).min(2).max(4),
+});
 const aiQueryTerms = new Set(["ai", "agent", "agents", "llm", "model", "models"]);
 const aiEvidenceTerms = new Set([
   ...aiQueryTerms,
@@ -124,6 +127,26 @@ function modelTools(copy: SiteCopy["agent"]["tools"]): ModelTool[] {
       parameters: { type: "object", properties: {}, additionalProperties: false },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "suggest_questions",
+      description: copy.suggestQuestions,
+      parameters: {
+        type: "object",
+        properties: {
+          questions: {
+            type: "array",
+            items: { type: "string", maxLength: 120 },
+            minItems: 2,
+            maxItems: 4,
+          },
+        },
+        required: ["questions"],
+        additionalProperties: false,
+      },
+    },
+  },
   ];
 }
 
@@ -210,6 +233,7 @@ function executeTool(
   call: ToolCall,
   portfolio: PortfolioDocument,
   intents: PresentationIntent[],
+  suggestions: string[],
 ) {
   const args = parseArguments(call);
   const errors = portfolio.copy.agent.errors;
@@ -246,6 +270,12 @@ function executeTool(
     case "show_role_fit_form":
       intents.push({ type: "roleFitForm" });
       return { accepted: true };
+    case "suggest_questions": {
+      const parsed = SuggestedQuestionsSchema.safeParse(args);
+      if (!parsed.success) return { error: errors.invalidSuggestions };
+      suggestions.push(...parsed.data.questions);
+      return { accepted_questions: parsed.data.questions };
+    }
     default:
       return { error: errors.unknownTool };
   }
@@ -371,6 +401,7 @@ export class PortfolioChatEngine {
       { role: "user", content: input.message },
     ];
     const intents: PresentationIntent[] = [];
+    const suggestedQuestions: string[] = [];
 
     try {
       for (let turn = 0; turn < 4; turn += 1) {
@@ -386,7 +417,7 @@ export class PortfolioChatEngine {
         }
 
         for (const call of completion.toolCalls) {
-          const result = executeTool(call, portfolio, intents);
+          const result = executeTool(call, portfolio, intents, suggestedQuestions);
           messages.push({
             role: "tool",
             toolCallId: call.id,
@@ -403,7 +434,9 @@ export class PortfolioChatEngine {
       return {
         message: groundedMessage(blocks, portfolio),
         blocks,
-        suggestions: portfolio.copy.chat.responses.defaultSuggestions,
+        suggestions: suggestedQuestions.length
+          ? [...new Set(suggestedQuestions)].slice(0, 4)
+          : portfolio.copy.chat.responses.defaultSuggestions,
         source: "openrouter",
       };
     } catch {

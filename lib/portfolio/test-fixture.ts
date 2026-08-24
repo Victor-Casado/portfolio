@@ -154,6 +154,7 @@ export const testPortfolio: PortfolioDocument = {
         compareProjects: "Render a project comparison.",
         showContact: "Render contact actions.",
         showRoleFit: "Render a role-fit form.",
+        suggestQuestions: "Write follow-up questions.",
       },
       system: {
         role: "You are the professional work guide for {name}.",
@@ -165,11 +166,13 @@ export const testPortfolio: PortfolioDocument = {
         invalidSearch: "Invalid search query",
         invalidSelection: "Invalid project selection",
         chooseTwoProjects: "Choose at least two projects",
+        invalidSuggestions: "Invalid follow-up questions",
         unknownTool: "Unknown tool",
       },
     },
     caseStudy: {
       backLabel: "Return to conversation",
+      closeLabel: "Close case study",
       visibility: { public: "Public repository", private: "Private repository", caseStudy: "Documented case study" },
       outcomesLabel: "{count} documented outcomes",
       overviewLabel: "{project} system overview",

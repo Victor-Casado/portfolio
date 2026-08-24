@@ -142,6 +142,7 @@ export const SiteCopySchema = z.object({
       compareProjects: RequiredCopySchema,
       showContact: RequiredCopySchema,
       showRoleFit: RequiredCopySchema,
+      suggestQuestions: RequiredCopySchema,
     }),
     system: z.object({
       role: templateCopy("name"),
@@ -153,11 +154,13 @@ export const SiteCopySchema = z.object({
       invalidSearch: RequiredCopySchema,
       invalidSelection: RequiredCopySchema,
       chooseTwoProjects: RequiredCopySchema,
+      invalidSuggestions: RequiredCopySchema,
       unknownTool: RequiredCopySchema,
     }),
   }),
   caseStudy: z.object({
     backLabel: RequiredCopySchema,
+    closeLabel: RequiredCopySchema,
     visibility: z.object({
       public: RequiredCopySchema,
       private: RequiredCopySchema,
