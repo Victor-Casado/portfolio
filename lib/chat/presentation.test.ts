@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import portfolioFile from "@/content/portfolio.json";
-import { PortfolioDocumentSchema } from "@/lib/portfolio/schema";
-import { testPortfolio } from "@/lib/portfolio/test-fixture";
+import { roleFitTestPortfolio, testPortfolio } from "@/lib/portfolio/test-fixture";
 import { hydratePresentation, presentedProjectIds, restorePresentationBlock } from "./presentation";
 
 describe("ChatPresentation", () => {
@@ -67,18 +65,17 @@ describe("ChatPresentation", () => {
   });
 
   it("drops repository projects that do not support the assessment", () => {
-    const portfolio = PortfolioDocumentSchema.parse(portfolioFile);
     const result = hydratePresentation(
       [{
         type: "roleAssessment",
         role: "AI engineering intern",
         priority: "developer tooling",
         projectIds: [
-          "saaf-ai-knowledge-platform",
-          "enes100-autonomous-vehicle",
+          "delta-developer-tool",
+          "alpha-ai-system",
         ],
       }],
-      portfolio,
+      roleFitTestPortfolio,
     );
 
     expect(result).toEqual([{
@@ -86,7 +83,7 @@ describe("ChatPresentation", () => {
       role: "AI engineering intern",
       priority: "developer tooling",
       projects: [
-        expect.objectContaining({ id: "saaf-ai-knowledge-platform" }),
+        expect.objectContaining({ id: "delta-developer-tool" }),
       ],
     }]);
   });

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import portfolioFile from "../content/portfolio.json" with { type: "json" };
 import {
   isCompletePortfolio,
@@ -6,6 +6,36 @@ import {
 } from "../lib/portfolio/schema";
 
 const portfolio = PortfolioSourceSchema.parse(portfolioFile);
+
+async function swipeVertically(
+  page: Page,
+  target: Locator,
+  distance: number,
+) {
+  const box = await target.boundingBox();
+  if (!box) throw new Error("Swipe target is not visible");
+
+  const session = await page.context().newCDPSession(page);
+  const x = box.x + box.width / 2;
+  const startY = box.y + box.height / 2;
+  const steps = 6;
+
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y: startY }],
+  });
+  for (let step = 1; step <= steps; step += 1) {
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x, y: startY + (distance * step) / steps }],
+    });
+  }
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await session.detach();
+}
 
 test("the public site reflects the checked-in repository content", async ({
   page,
@@ -78,6 +108,59 @@ test("the conversation survives a case-study popup", async ({ page }) => {
       name: portfolio.copy.chat.title,
     }).getByText(question, { exact: true }),
   ).toBeVisible();
+});
+
+test("the chat explains pending work and restores the composer", async ({
+  page,
+}) => {
+  test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
+
+  let releaseResponse: (() => void) | undefined;
+  await page.route("**/api/chat", async (route) => {
+    await new Promise<void>((resolve) => {
+      releaseResponse = resolve;
+    });
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        message: portfolio.copy.chat.responses.profile,
+        blocks: [{ type: "profileSummary", profile: portfolio.profile }],
+        suggestions: portfolio.copy.chat.responses.defaultSuggestions,
+        source: "fallback",
+      }),
+    });
+  });
+  await page.goto("/");
+  const chat = page.getByRole("region", { name: portfolio.copy.chat.title });
+  const composer = chat.getByRole("textbox", {
+    name: portfolio.copy.chat.inputLabel,
+  });
+  await expect(chat.getByText(portfolio.copy.chat.dataDisclosure)).toBeVisible();
+  await composer.fill("What is Victor's background?");
+  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+
+  await expect(chat.getByRole("status")).toHaveText(
+    portfolio.copy.chat.thinkingLabel,
+  );
+  await expect(composer).toBeDisabled();
+  await expect.poll(() => Boolean(releaseResponse)).toBe(true);
+  releaseResponse?.();
+
+  await expect(chat.getByRole("status")).toHaveCount(0);
+  await expect(composer).toBeEnabled();
+  await expect(chat.locator(".chat-profile-card")).toBeVisible();
+
+  await page.unrouteAll({ behavior: "wait" });
+  await page.route("**/api/chat", (route) => route.abort("failed"));
+  await composer.fill("Try a failed request");
+  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+
+  const errorMessage = portfolio.copy.chat.errorMessage.replace(
+    "{name}",
+    portfolio.profile.name,
+  );
+  await expect(chat.getByText(errorMessage, { exact: true })).toBeVisible();
+  await expect(composer).toBeEnabled();
 });
 
 test("case studies are not published as direct routes", async ({ page }) => {
@@ -229,7 +312,7 @@ test("the case-study action returns a comparison to chat", async ({ page }) => {
   await expect(chat.locator(".chat-comparison")).toBeVisible();
 });
 
-test("chat scrolling hands off to the page at its boundary", async ({ page }, testInfo) => {
+test("desktop wheel scrolling hands off at both chat boundaries", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Wheel scroll chaining is covered in the desktop browser");
   test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
 
@@ -242,6 +325,42 @@ test("chat scrolling hands off to the page at its boundary", async ({ page }, te
   await page.mouse.wheel(0, 120);
 
   await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(pageScrollBefore);
+
+  await messages.evaluate((element) => { element.scrollTop = 0; });
+  const pageScrollBeforeTopHandoff = await page.evaluate(() => window.scrollY);
+
+  await page.mouse.wheel(0, -120);
+
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeLessThan(pageScrollBeforeTopHandoff);
+});
+
+test("mobile touch scrolling stays in chat until handing off at both boundaries", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-chromium", "Touch handoff is covered in the mobile browser");
+  test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const messages = page.locator(".chat-messages");
+  await messages.scrollIntoViewIfNeeded();
+
+  await messages.evaluate((element) => { element.scrollTop = 0; });
+  const pageScrollBeforeInnerGesture = await page.evaluate(() => window.scrollY);
+  await swipeVertically(page, messages, -120);
+  await expect.poll(async () => messages.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(pageScrollBeforeInnerGesture);
+
+  await messages.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  const pageScrollBeforeBottomHandoff = await page.evaluate(() => window.scrollY);
+  await swipeVertically(page, messages, -120);
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(pageScrollBeforeBottomHandoff);
+
+  await messages.evaluate((element) => { element.scrollTop = 0; });
+  await page.evaluate(() => window.scrollBy(0, 120));
+  const pageScrollBeforeTopHandoff = await page.evaluate(() => window.scrollY);
+  await swipeVertically(page, messages, 120);
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeLessThan(pageScrollBeforeTopHandoff);
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
 test("the site does not publish a favicon", async ({ page }) => {

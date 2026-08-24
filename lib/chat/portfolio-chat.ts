@@ -49,6 +49,41 @@ export type ChatResponse = {
   source: "openrouter" | "fallback";
 };
 
+export const DEFAULT_CHAT_RESPONSE_BUDGET_MS = 8_000;
+
+class ChatResponseDeadlineError extends Error {
+  constructor() {
+    super("The chat response budget expired");
+    this.name = "ChatResponseDeadlineError";
+  }
+}
+
+function createResponseDeadline(responseBudgetMs: number) {
+  const controller = new AbortController();
+  let expired = false;
+  let rejectDeadline: (error: ChatResponseDeadlineError) => void = () => undefined;
+  const expiredPromise = new Promise<never>((_resolve, reject) => {
+    rejectDeadline = reject;
+  });
+  const timer = setTimeout(() => {
+    expired = true;
+    const error = new ChatResponseDeadlineError();
+    controller.abort(error);
+    rejectDeadline(error);
+  }, responseBudgetMs);
+
+  return {
+    signal: controller.signal,
+    expiredPromise,
+    get expired() {
+      return expired;
+    },
+    clear() {
+      clearTimeout(timer);
+    },
+  };
+}
+
 function modelTools(copy: SiteCopy["agent"]["tools"]): ModelTool[] {
   return [
   {
@@ -518,7 +553,15 @@ function groundedMessage(blocks: HydratedPresentation[], portfolio: PortfolioDoc
 }
 
 export class PortfolioChatEngine {
-  constructor(private readonly model: ModelAdapter) {}
+  private readonly responseBudgetMs: number;
+
+  constructor(
+    private readonly model: ModelAdapter,
+    options: { responseBudgetMs?: number } = {},
+  ) {
+    this.responseBudgetMs =
+      options.responseBudgetMs ?? DEFAULT_CHAT_RESPONSE_BUDGET_MS;
+  }
 
   async respond(
     rawInput: ChatInput,
@@ -549,10 +592,17 @@ export class PortfolioChatEngine {
     const intents: PresentationIntent[] = [];
     const suggestedQuestions: string[] = [];
     const tools = modelTools(agentCopy.tools);
+    const deadline = createResponseDeadline(this.responseBudgetMs);
+    const completeWithinDeadline = (
+      modelInput: Parameters<ModelAdapter["complete"]>[0],
+    ) => Promise.race([
+      this.model.complete({ ...modelInput, signal: deadline.signal }),
+      deadline.expiredPromise,
+    ]);
 
     try {
       for (let turn = 0; turn < 4; turn += 1) {
-        const completion = await this.model.complete({ messages, tools });
+        const completion = await completeWithinDeadline({ messages, tools });
         messages.push({
           role: "assistant",
           content: completion.content,
@@ -580,7 +630,7 @@ export class PortfolioChatEngine {
         );
         if (suggestionTool) {
           try {
-            const completion = await this.model.complete({
+            const completion = await completeWithinDeadline({
               messages: [
                 ...messages,
                 { role: "system", content: agentCopy.system.suggestionInstruction },
@@ -594,7 +644,8 @@ export class PortfolioChatEngine {
             for (const call of completion.toolCalls) {
               executeTool(call, portfolio, intents, suggestedQuestions);
             }
-          } catch {
+          } catch (error) {
+            if (deadline.expired) throw error;
             // Static repository questions remain available if the provider fails.
           }
         }
@@ -645,6 +696,8 @@ export class PortfolioChatEngine {
       };
     } catch {
       return fallbackResponse(input.message, portfolio, input.history);
+    } finally {
+      deadline.clear();
     }
   }
 }

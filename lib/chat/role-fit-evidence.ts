@@ -26,15 +26,17 @@ function projectEvidence(project: Project) {
   ].join(" "));
 }
 
-function assessmentEvidenceTerms(
-  assessment: RoleAssessment,
+function configuredEvidenceTerms(
+  selection: string,
   portfolio: PortfolioDocument,
 ) {
   const evidenceTerms = portfolio.copy.chat.roleFit.evidenceTerms;
-  return [...new Set([
-    ...(evidenceTerms[assessment.role] ?? []),
-    ...(evidenceTerms[assessment.priority] ?? []),
-  ])];
+  return [...new Set(evidenceTerms[selection] ?? [])];
+}
+
+function projectMatchesTerms(project: Project, terms: string[]) {
+  const evidence = projectEvidence(project);
+  return terms.some((term) => containsTerm(evidence, term));
 }
 
 export function projectSupportsRoleAssessment(
@@ -42,9 +44,9 @@ export function projectSupportsRoleAssessment(
   assessment: RoleAssessment,
   portfolio: PortfolioDocument,
 ) {
-  const evidence = projectEvidence(project);
-  return assessmentEvidenceTerms(assessment, portfolio).some((term) =>
-    containsTerm(evidence, term),
+  return projectMatchesTerms(
+    project,
+    configuredEvidenceTerms(assessment.priority, portfolio),
   );
 }
 
@@ -57,10 +59,18 @@ export function selectRoleEvidence(
     portfolio.projects.map((project) => [project.id, project]),
   );
 
-  return [...new Set(projectIds)].flatMap((projectId) => {
-    const project = projectsById.get(projectId);
-    return project && projectSupportsRoleAssessment(project, assessment, portfolio)
-      ? [project]
-      : [];
-  });
+  const roleTerms = configuredEvidenceTerms(assessment.role, portfolio);
+  return [...new Set(projectIds)]
+    .flatMap((projectId, index) => {
+      const project = projectsById.get(projectId);
+      return project && projectSupportsRoleAssessment(project, assessment, portfolio)
+        ? [{ project, index, supportsRole: projectMatchesTerms(project, roleTerms) }]
+        : [];
+    })
+    .sort((left, right) =>
+      Number(right.supportsRole) - Number(left.supportsRole) ||
+      Number(right.project.featured) - Number(left.project.featured) ||
+      left.index - right.index,
+    )
+    .map(({ project }) => project);
 }

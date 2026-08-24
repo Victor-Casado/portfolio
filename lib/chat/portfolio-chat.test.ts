@@ -1,11 +1,153 @@
-import { describe, expect, it } from "vitest";
-import portfolioFile from "@/content/portfolio.json";
-import { PortfolioDocumentSchema } from "@/lib/portfolio/schema";
-import { testPortfolio } from "@/lib/portfolio/test-fixture";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { roleFitTestPortfolio, testPortfolio } from "@/lib/portfolio/test-fixture";
 import { PortfolioChatEngine } from "./portfolio-chat";
+import type { ModelAdapter } from "./model";
 import { ScriptedModelAdapter } from "./scripted-model";
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("PortfolioChat", () => {
+  it("returns the grounded fallback when a provider never resolves", async () => {
+    vi.useFakeTimers();
+    const model: ModelAdapter = {
+      complete: () => new Promise(() => undefined),
+    };
+    const responsePromise = new PortfolioChatEngine(model, {
+      responseBudgetMs: 1_000,
+    }).respond(
+      { message: "Show me the strongest AI systems work", history: [] },
+      testPortfolio,
+    );
+
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    await expect(responsePromise).resolves.toMatchObject({
+      source: "fallback",
+      blocks: [
+        {
+          type: "projectGrid",
+          projects: expect.arrayContaining([
+            expect.objectContaining({ id: "alpha-ai-system" }),
+          ]),
+        },
+      ],
+    });
+  });
+
+  it("cancels a slow provider when the response budget expires", async () => {
+    vi.useFakeTimers();
+    let providerWasCancelled = false;
+    const model: ModelAdapter = {
+      complete: ({ signal }) =>
+        new Promise((resolve, reject) => {
+          const timer = setTimeout(
+            () => resolve({ content: null, toolCalls: [] }),
+            5_000,
+          );
+          signal?.addEventListener(
+            "abort",
+            () => {
+              providerWasCancelled = true;
+              clearTimeout(timer);
+              reject(signal.reason);
+            },
+            { once: true },
+          );
+        }),
+    };
+    const responsePromise = new PortfolioChatEngine(model, {
+      responseBudgetMs: 1_000,
+    }).respond(
+      { message: "What is Victor's background?", history: [] },
+      testPortfolio,
+    );
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    const response = await responsePromise;
+
+    expect(providerWasCancelled).toBe(true);
+    expect(response.source).toBe("fallback");
+    expect(response.blocks).toEqual([
+      { type: "profileSummary", profile: testPortfolio.profile },
+    ]);
+  });
+
+  it("uses the same response budget for follow-up suggestion generation", async () => {
+    vi.useFakeTimers();
+    let callCount = 0;
+    const model: ModelAdapter = {
+      complete: ({ signal }) => {
+        callCount += 1;
+        if (callCount === 1) {
+          return Promise.resolve({ content: null, toolCalls: [] });
+        }
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(
+            () => resolve({ content: null, toolCalls: [] }),
+            5_000,
+          );
+          signal?.addEventListener(
+            "abort",
+            () => {
+              clearTimeout(timer);
+              reject(signal.reason);
+            },
+            { once: true },
+          );
+        });
+      },
+    };
+    const responsePromise = new PortfolioChatEngine(model, {
+      responseBudgetMs: 1_000,
+    }).respond(
+      { message: "Show me the strongest AI systems work", history: [] },
+      testPortfolio,
+    );
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    const response = await responsePromise;
+
+    expect(callCount).toBe(2);
+    expect(response.source).toBe("fallback");
+  });
+
+  it("keeps a normal provider response inside the response budget", async () => {
+    const model = new ScriptedModelAdapter([
+      {
+        content: null,
+        toolCalls: [
+          {
+            id: "call-normal",
+            name: "show_profile",
+            arguments: "{}",
+          },
+          {
+            id: "call-normal-questions",
+            name: "suggest_questions",
+            arguments: JSON.stringify({
+              questions: ["What did Victor build?", "How can I contact Victor?"],
+            }),
+          },
+        ],
+      },
+      { content: null, toolCalls: [] },
+    ]);
+
+    const response = await new PortfolioChatEngine(model, {
+      responseBudgetMs: 1_000,
+    }).respond(
+      { message: "What is Victor's background?", history: [] },
+      testPortfolio,
+    );
+
+    expect(response.source).toBe("openrouter");
+    expect(response.blocks).toEqual([
+      { type: "profileSummary", profile: testPortfolio.profile },
+    ]);
+  });
+
   it("lets the model select a presentation while hydrating facts from portfolio content", async () => {
     const model = new ScriptedModelAdapter([
       {
@@ -475,7 +617,6 @@ describe("PortfolioChat", () => {
       priority: "reliable systems",
       projects: [
         expect.objectContaining({ id: "alpha-ai-system" }),
-        expect.objectContaining({ id: "beta-product" }),
         expect.objectContaining({ id: "gamma-security" }),
       ],
     }]);
@@ -510,14 +651,12 @@ describe("PortfolioChat", () => {
       priority: "reliable systems",
       projects: [
         expect.objectContaining({ id: "alpha-ai-system" }),
-        expect.objectContaining({ id: "beta-product" }),
       ],
     }]);
     expect(response.suggestions).toEqual(["Compare the projects", "Show the strongest evidence"]);
   });
 
   it("removes an irrelevant project selected by the provider from a role assessment", async () => {
-    const portfolio = PortfolioDocumentSchema.parse(portfolioFile);
     const model = new ScriptedModelAdapter([
       {
         content: "",
@@ -526,8 +665,8 @@ describe("PortfolioChat", () => {
           name: "show_projects",
           arguments: JSON.stringify({
             project_ids: [
-              "saaf-ai-knowledge-platform",
-              "enes100-autonomous-vehicle",
+              "delta-developer-tool",
+              "alpha-ai-system",
             ],
           }),
         }],
@@ -540,8 +679,8 @@ describe("PortfolioChat", () => {
           name: "suggest_questions",
           arguments: JSON.stringify({
             questions: [
-              "How did Victor build the knowledge platform?",
-              "What developer workflow did Victor automate?",
+              "How does the fictional developer tool work?",
+              "What test workflow does it automate?",
             ],
           }),
         }],
@@ -550,10 +689,10 @@ describe("PortfolioChat", () => {
 
     const response = await new PortfolioChatEngine(model).respond(
       {
-        message: "Assess Victor Casado's fit for the AI engineering intern role, with an emphasis on developer tooling. Cite the case studies that support the assessment.",
+        message: "Assess Test Portfolio Owner's fit for the AI engineering intern role, with an emphasis on developer tooling. Cite the case studies that support the assessment.",
         history: [],
       },
-      portfolio,
+      roleFitTestPortfolio,
     );
 
     expect(response.blocks).toEqual([{
@@ -561,23 +700,22 @@ describe("PortfolioChat", () => {
       role: "AI engineering intern",
       priority: "developer tooling",
       projects: [
-        expect.objectContaining({ id: "saaf-ai-knowledge-platform" }),
+        expect.objectContaining({ id: "delta-developer-tool" }),
       ],
     }]);
-    expect(response.message).toContain("Saaf AI Knowledge Platform");
-    expect(response.message).not.toContain("ENES100 Autonomous Vehicle");
+    expect(response.message).toContain("Delta Developer Tool");
+    expect(response.message).not.toContain("Alpha AI System");
   });
 
   it("uses the same relevance filter for a deterministic role assessment", async () => {
-    const portfolio = PortfolioDocumentSchema.parse(portfolioFile);
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
 
     const response = await new PortfolioChatEngine(model).respond(
       {
-        message: "Assess Victor Casado's fit for the AI engineering intern role, with an emphasis on developer tooling. Cite the case studies that support the assessment.",
+        message: "Assess Test Portfolio Owner's fit for the AI engineering intern role, with an emphasis on developer tooling. Cite the case studies that support the assessment.",
         history: [],
       },
-      portfolio,
+      roleFitTestPortfolio,
     );
 
     expect(response.source).toBe("fallback");
@@ -586,13 +724,12 @@ describe("PortfolioChat", () => {
       role: "AI engineering intern",
       priority: "developer tooling",
       projects: [
-        expect.objectContaining({ id: "saaf-ai-knowledge-platform" }),
-        expect.objectContaining({ id: "saaf-loan-document-ai" }),
+        expect.objectContaining({ id: "delta-developer-tool" }),
       ],
     });
     expect(response.blocks[0]).not.toEqual(expect.objectContaining({
       projects: expect.arrayContaining([
-        expect.objectContaining({ id: "enes100-autonomous-vehicle" }),
+        expect.objectContaining({ id: "alpha-ai-system" }),
       ]),
     }));
   });
