@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { testPortfolio } from "@/lib/portfolio/test-fixture";
+import { roleFitTestPortfolio, testPortfolio } from "@/lib/portfolio/test-fixture";
 import { PortfolioChatEngine } from "./portfolio-chat";
 import type { ModelAdapter } from "./model";
 import { ScriptedModelAdapter } from "./scripted-model";
@@ -617,7 +617,6 @@ describe("PortfolioChat", () => {
       priority: "reliable systems",
       projects: [
         expect.objectContaining({ id: "alpha-ai-system" }),
-        expect.objectContaining({ id: "beta-product" }),
         expect.objectContaining({ id: "gamma-security" }),
       ],
     }]);
@@ -652,9 +651,117 @@ describe("PortfolioChat", () => {
       priority: "reliable systems",
       projects: [
         expect.objectContaining({ id: "alpha-ai-system" }),
-        expect.objectContaining({ id: "beta-product" }),
       ],
     }]);
     expect(response.suggestions).toEqual(["Compare the projects", "Show the strongest evidence"]);
+  });
+
+  it("removes an irrelevant project selected by the provider from a role assessment", async () => {
+    const model = new ScriptedModelAdapter([
+      {
+        content: "",
+        toolCalls: [{
+          id: "show",
+          name: "show_projects",
+          arguments: JSON.stringify({
+            project_ids: [
+              "delta-developer-tool",
+              "alpha-ai-system",
+            ],
+          }),
+        }],
+      },
+      { content: "", toolCalls: [] },
+      {
+        content: "",
+        toolCalls: [{
+          id: "questions",
+          name: "suggest_questions",
+          arguments: JSON.stringify({
+            questions: [
+              "How does the fictional developer tool work?",
+              "What test workflow does it automate?",
+            ],
+          }),
+        }],
+      },
+    ]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      {
+        message: "Assess Test Portfolio Owner's fit for the AI engineering intern role, with an emphasis on developer tooling. Cite the case studies that support the assessment.",
+        history: [],
+      },
+      roleFitTestPortfolio,
+    );
+
+    expect(response.blocks).toEqual([{
+      type: "roleAssessment",
+      role: "AI engineering intern",
+      priority: "developer tooling",
+      projects: [
+        expect.objectContaining({ id: "delta-developer-tool" }),
+      ],
+    }]);
+    expect(response.message).toContain("Delta Developer Tool");
+    expect(response.message).not.toContain("Alpha AI System");
+  });
+
+  it("uses the same relevance filter for a deterministic role assessment", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      {
+        message: "Assess Test Portfolio Owner's fit for the AI engineering intern role, with an emphasis on developer tooling. Cite the case studies that support the assessment.",
+        history: [],
+      },
+      roleFitTestPortfolio,
+    );
+
+    expect(response.source).toBe("fallback");
+    expect(response.blocks[0]).toEqual({
+      type: "roleAssessment",
+      role: "AI engineering intern",
+      priority: "developer tooling",
+      projects: [
+        expect.objectContaining({ id: "delta-developer-tool" }),
+      ],
+    });
+    expect(response.blocks[0]).not.toEqual(expect.objectContaining({
+      projects: expect.arrayContaining([
+        expect.objectContaining({ id: "alpha-ai-system" }),
+      ]),
+    }));
+  });
+
+  it("does not substitute unrelated evidence when nothing matches", async () => {
+    const portfolio = {
+      ...testPortfolio,
+      projects: testPortfolio.projects.map((project) => ({
+        ...project,
+        title: "Unrelated cooking project",
+        kicker: "Recipe planning",
+        summary: "A project about planning meals.",
+        problem: "Choose a recipe.",
+        solution: "Write a shopping list.",
+        architecture: "Recipes are grouped by meal.",
+        outcomes: ["Documented a recipe"],
+        tech: ["Kitchen tools"],
+      })),
+    };
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      {
+        message: "Assess Test Person's fit for a AI engineer role focused on reliable systems.",
+        history: [],
+      },
+      portfolio,
+    );
+
+    expect(response.blocks).toEqual([]);
+    expect(response.message).toBe(
+      "No project in this repository directly supports Test Portfolio Owner's AI engineer assessment for reliable systems.",
+    );
   });
 });

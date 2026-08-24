@@ -8,6 +8,7 @@ import {
   type HydratedPresentation,
   type PresentationIntent,
 } from "./presentation";
+import { selectRoleEvidence } from "./role-fit-evidence";
 
 const ProjectIdsSchema = z.object({
   project_ids: z.array(z.string()).min(1).max(4),
@@ -390,24 +391,40 @@ function roleAssessmentResponse(
   source: ChatResponse["source"],
   suggestions = portfolio.copy.chat.responses.roleFitSuggestions,
 ): ChatResponse {
-  const projects = projectIds.flatMap((id) => {
-    const project = portfolio.projects.find((candidate) => candidate.id === id);
-    return project ? [project] : [];
-  });
+  const projects = selectRoleEvidence(assessment, projectIds, portfolio).slice(0, 4);
+  const responseTemplate = projects.length === 0
+    ? portfolio.copy.chat.responses.roleAssessmentUnavailable
+    : projects.length === 1
+      ? portfolio.copy.chat.responses.roleAssessmentLimited
+      : portfolio.copy.chat.responses.roleAssessment;
   return {
-    message: formatCopy(portfolio.copy.chat.responses.roleAssessment, {
+    message: formatCopy(responseTemplate, {
       name: portfolio.profile.name,
       role: assessment.role,
       priority: assessment.priority,
       projects: projects.map((project) => project.title).join(" and "),
     }),
     blocks: hydratePresentation(
-      [{ type: "roleAssessment", ...assessment, projectIds }],
+      [{
+        type: "roleAssessment",
+        ...assessment,
+        projectIds: projects.map((project) => project.id),
+      }],
       portfolio,
     ),
     suggestions,
     source,
   };
+}
+
+function featuredFirstProjectIds(portfolio: PortfolioDocument) {
+  return portfolio.projects
+    .map((project, index) => ({ project, index }))
+    .sort((left, right) =>
+      Number(right.project.featured) - Number(left.project.featured) ||
+      left.index - right.index,
+    )
+    .map(({ project }) => project.id);
 }
 
 function fallbackResponse(
@@ -457,17 +474,7 @@ function fallbackResponse(
   }
 
   if (assessment) {
-    const matches = projectSearch(message, portfolio.projects);
-    const featuredIds = new Set(
-      portfolio.projects
-        .filter((project) => project.featured)
-        .map((project) => project.id),
-    );
-    const primaryMatches = matches.filter((project) => featuredIds.has(project.id));
-    const secondaryMatches = matches.filter((project) => !featuredIds.has(project.id));
-    const projectIds = [...primaryMatches, ...secondaryMatches]
-      .map((project) => project.id)
-      .slice(0, 3);
+    const projectIds = featuredFirstProjectIds(portfolio);
     return roleAssessmentResponse(assessment, projectIds, portfolio, "fallback");
   }
 
@@ -663,12 +670,15 @@ export class PortfolioChatEngine {
         const primaryIds = selectedIds.filter((id) => featuredIds.has(id));
         const secondaryIds = selectedIds.filter((id) => !featuredIds.has(id));
         const projectIds = [...new Set([...primaryIds, ...secondaryIds])].slice(0, 4);
-        const fallbackIds = projectSearch(input.message, portfolio.projects)
-          .filter((project) => featuredIds.has(project.id))
-          .map((project) => project.id);
+        const relevantSelectedIds = selectRoleEvidence(
+          requestedAssessment,
+          projectIds,
+          portfolio,
+        ).map((project) => project.id);
+        const fallbackIds = featuredFirstProjectIds(portfolio);
         return roleAssessmentResponse(
           requestedAssessment,
-          projectIds.length ? projectIds : fallbackIds,
+          relevantSelectedIds.length ? relevantSelectedIds : fallbackIds,
           portfolio,
           "openrouter",
           suggestedQuestions.length
