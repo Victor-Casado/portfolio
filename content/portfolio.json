@@ -200,6 +200,7 @@
       "liveProductLabel": "Live product",
       "contact": {
         "emailLabel": "Email {name}",
+        "emailMethodLabel": "email",
         "linkedinLabel": "LinkedIn",
         "githubLabel": "GitHub"
       },

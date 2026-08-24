@@ -1,12 +1,14 @@
 import { PortfolioEmptyState } from "@/components/unpublished-portfolio";
+import { getPortfolioContent } from "@/lib/portfolio/repo-content";
 
 export default function NotFoundPage() {
+  const { notFound } = getPortfolioContent().experience.states;
   return (
     <PortfolioEmptyState
-      label="404"
-      title="Page not found."
-      description="The requested page is not part of this portfolio."
-      action={{ href: "/", label: "Return to portfolio" }}
+      label={notFound.label}
+      title={notFound.title}
+      description={notFound.description}
+      action={{ href: "/", label: notFound.actionLabel }}
     />
   );
 }

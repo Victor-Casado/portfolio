@@ -23,12 +23,12 @@ export function PortfolioEmptyState({
   );
 }
 
-export function UnpublishedPortfolio() {
+export function UnpublishedPortfolio({ copy }: { copy: PortfolioEmptyStateProps }) {
   return (
     <PortfolioEmptyState
-      label="Portfolio"
-      title="Portfolio content has not been added yet."
-      description="This site stays empty until its owner supplies portfolio information for the repository."
+      label={copy.label}
+      title={copy.title}
+      description={copy.description}
     />
   );
 }

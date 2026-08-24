@@ -16,16 +16,17 @@ const body = Hanken_Grotesk({
 export function generateMetadata(): Metadata {
   const portfolio = getPortfolioContent();
   const metadataBase = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000");
+  const { metadata } = portfolio.experience;
   if (!isCompletePortfolio(portfolio)) {
-    return { title: "Portfolio", description: "Portfolio content has not been published yet.", metadataBase };
+    return { title: metadata.title, description: metadata.description, metadataBase };
   }
 
-  const title = `${portfolio.profile.name} — AI & Software Engineering Portfolio`;
+  const title = metadata.title;
   return {
     title: { default: title, template: `%s · ${portfolio.profile.name}` },
-    description: portfolio.profile.intro,
+    description: metadata.description,
     metadataBase,
-    openGraph: { title, description: portfolio.profile.intro, type: "website" },
+    openGraph: { title, description: metadata.description, type: "website" },
   };
 }
 

@@ -48,7 +48,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
       apiKey: string;
       model: string;
       siteUrl: string;
-      appName?: string;
+      appName: string;
       timeoutMs?: number;
     },
   ) {}
@@ -65,7 +65,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           Authorization: `Bearer ${this.options.apiKey}`,
           "Content-Type": "application/json",
           "HTTP-Referer": this.options.siteUrl,
-          "X-OpenRouter-Title": this.options.appName ?? "Interactive AI Portfolio",
+          "X-OpenRouter-Title": this.options.appName,
         },
         body: JSON.stringify({
           model: this.options.model,

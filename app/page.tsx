@@ -5,7 +5,8 @@ import { isCompletePortfolio } from "@/lib/portfolio/schema";
 
 export default function HomePage() {
   const portfolio = getPortfolioContent();
-  if (!isCompletePortfolio(portfolio)) return <UnpublishedPortfolio />;
+  const unpublishedCopy = portfolio.experience.states.unpublished;
+  if (!isCompletePortfolio(portfolio)) return <UnpublishedPortfolio copy={unpublishedCopy} />;
 
   return <PortfolioHome portfolio={portfolio} />;
 }

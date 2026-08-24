@@ -4,8 +4,9 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import type { HydratedPresentation } from "@/lib/chat/presentation";
+import { formatCopy } from "@/lib/portfolio/copy";
 import { formatProjectMeta } from "@/lib/portfolio/format";
-import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import type { Experience, PortfolioDocument, Project } from "@/lib/portfolio/schema";
 import { ArrowRight, ArrowUpRight, Message, Send } from "./icons";
 
 const CHAT_STORAGE_KEY = "victor-portfolio-chat-v1";
@@ -86,17 +87,17 @@ function presentedProjectIds(blocks: HydratedPresentation[] | undefined) {
   }).slice(0, 4);
 }
 
-function ChatBlock({ block, onPrompt, ownerName }: { block: HydratedPresentation; onPrompt: (prompt: string) => void; ownerName: string }) {
+function ChatBlock({ block, onPrompt, ownerName, copy }: { block: HydratedPresentation; onPrompt: (prompt: string) => void; ownerName: string; copy: Experience["chat"] }) {
   switch (block.type) {
     case "projectGrid":
       return <div className="chat-project-grid">{block.projects.map((project) => (
         <article className="chat-project-card" style={{ "--project-accent": project.accent } as React.CSSProperties} key={project.id}>
-          <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span><strong>{project.outcomes.length} documented outcomes</strong></div>
+          <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span><strong>{formatCopy(copy.documentedOutcomesLabel, { count: project.outcomes.length })}</strong></div>
           <h4>{project.title}</h4><p>{project.summary}</p>
-          <ul className="chat-card-tech" aria-label={`${project.title} technologies`}>{project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
+          <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: project.title })}>{project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
           <div className="chat-card-actions">
-            <Link href={`/work/${project.slug}`} aria-label={`Open ${project.title} case study`}>Open case study <ArrowRight /></Link>
-            <button onClick={() => onPrompt(`Tell me more about ${project.title}`)}>Ask about it</button>
+            <Link href={`/work/${project.slug}`} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`}>{copy.openCaseStudyLabel} <ArrowRight /></Link>
+            <button onClick={() => onPrompt(formatCopy(copy.askAboutPrompt, { project: project.title }))}>{copy.askAboutLabel}</button>
           </div>
         </article>
       ))}</div>;
@@ -107,20 +108,20 @@ function ChatBlock({ block, onPrompt, ownerName }: { block: HydratedPresentation
           <div
             className="chat-detail-image"
             role="img"
-            aria-label={`${block.project.title} project preview`}
+            aria-label={formatCopy(copy.projectPreviewLabel, { project: block.project.title })}
             style={{ backgroundImage: `url(${JSON.stringify(block.project.imageUrl)})` }}
           />
         ) : null}
         <div className="chat-detail-facts">
-          <p><b>Problem</b>{block.project.problem}</p>
-          <p><b>Solution</b>{block.project.solution}</p>
-          <p><b>Architecture</b>{block.project.architecture}</p>
+          <p><b>{copy.problemLabel}</b>{block.project.problem}</p>
+          <p><b>{copy.solutionLabel}</b>{block.project.solution}</p>
+          <p><b>{copy.architectureLabel}</b>{block.project.architecture}</p>
         </div>
         <ul>{block.project.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
         <div className="chat-card-actions">
-          <Link href={`/work/${block.project.slug}`} aria-label={`Open ${block.project.title} case study`}>Open full case study <ArrowRight /></Link>
-          {block.project.repoUrl ? <a href={block.project.repoUrl} target="_blank" rel="noreferrer">Repository <ArrowUpRight /></a> : null}
-          {block.project.liveUrl ? <a href={block.project.liveUrl} target="_blank" rel="noreferrer">Live product <ArrowUpRight /></a> : null}
+          <Link href={`/work/${block.project.slug}`} aria-label={`${copy.openFullCaseStudyLabel}: ${block.project.title}`}>{copy.openFullCaseStudyLabel} <ArrowRight /></Link>
+          {block.project.repoUrl ? <a href={block.project.repoUrl} target="_blank" rel="noreferrer">{copy.repositoryLabel} <ArrowUpRight /></a> : null}
+          {block.project.liveUrl ? <a href={block.project.liveUrl} target="_blank" rel="noreferrer">{copy.liveProductLabel} <ArrowUpRight /></a> : null}
         </div>
       </article>;
     case "projectComparison":
@@ -131,25 +132,25 @@ function ChatBlock({ block, onPrompt, ownerName }: { block: HydratedPresentation
       return <article className="chat-detail-card"><span>{block.profile.location}</span><h4>{block.profile.name}</h4><p>{block.profile.intro}</p></article>;
     case "contactActions":
       return <div className="chat-contact-actions">
-        {block.profile.email ? <a href={`mailto:${block.profile.email}`}>Email {block.profile.name} <ArrowUpRight /></a> : null}
-        {block.profile.linkedinUrl ? <a href={block.profile.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a> : null}
-        {block.profile.githubUrl ? <a href={block.profile.githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a> : null}
+        {block.profile.email ? <a href={`mailto:${block.profile.email}`}>{formatCopy(copy.contact.emailLabel, { name: block.profile.name })} <ArrowUpRight /></a> : null}
+        {block.profile.linkedinUrl ? <a href={block.profile.linkedinUrl} target="_blank" rel="noreferrer">{copy.contact.linkedinLabel} <ArrowUpRight /></a> : null}
+        {block.profile.githubUrl ? <a href={block.profile.githubUrl} target="_blank" rel="noreferrer">{copy.contact.githubLabel} <ArrowUpRight /></a> : null}
       </div>;
     case "roleFitForm":
-      return <RoleFitForm ownerName={ownerName} onSubmit={onPrompt} />;
+      return <RoleFitForm ownerName={ownerName} copy={copy.roleFit} onSubmit={onPrompt} />;
   }
 }
 
-function RoleFitForm({ ownerName, onSubmit }: { ownerName: string; onSubmit: (prompt: string) => void }) {
-  const [role, setRole] = useState("AI engineer");
-  const [priority, setPriority] = useState("reliable AI systems");
+function RoleFitForm({ ownerName, copy, onSubmit }: { ownerName: string; copy: Experience["chat"]["roleFit"]; onSubmit: (prompt: string) => void }) {
+  const [role, setRole] = useState(copy.roles[0]);
+  const [priority, setPriority] = useState(copy.priorities[0]);
   const id = useId();
   const roleId = `${id}-role`;
   const priorityId = `${id}-priority`;
-  return <form className="role-fit-form" onSubmit={(event) => { event.preventDefault(); onSubmit(`Assess ${ownerName}'s fit for a ${role} role focused on ${priority}. Show supporting projects.`); }}>
-    <div><label htmlFor={roleId}>Role</label><select id={roleId} value={role} onChange={(event) => setRole(event.target.value)}><option>AI engineer</option><option>Full-stack engineer</option><option>Backend engineer</option><option>Software engineering intern</option></select></div>
-    <div><label htmlFor={priorityId}>Priority</label><select id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)}><option>reliable AI systems</option><option>production product work</option><option>data and backend systems</option><option>low-level engineering</option></select></div>
-    <button type="submit">Assess role fit <ArrowRight /></button>
+  return <form className="role-fit-form" onSubmit={(event) => { event.preventDefault(); onSubmit(formatCopy(copy.promptTemplate, { name: ownerName, role, priority })); }}>
+    <div><label htmlFor={roleId}>{copy.roleLabel}</label><select id={roleId} value={role} onChange={(event) => setRole(event.target.value)}>{copy.roles.map((option) => <option key={option}>{option}</option>)}</select></div>
+    <div><label htmlFor={priorityId}>{copy.priorityLabel}</label><select id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)}>{copy.priorities.map((option) => <option key={option}>{option}</option>)}</select></div>
+    <button type="submit">{copy.submitLabel} <ArrowRight /></button>
   </form>;
 }
 
@@ -189,6 +190,7 @@ export function PortfolioChat({
 }: PortfolioChatProps) {
   const ownerName = portfolio.profile.name;
   const { welcome, prompts } = portfolio.chat;
+  const copy = portfolio.experience.chat;
   const contentSignature = useMemo(() => JSON.stringify(portfolio), [portfolio]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -274,8 +276,8 @@ export function PortfolioChat({
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
         role: "assistant",
-        content: `The portfolio guide couldn’t answer that question. Try another question or contact ${ownerName} directly.`,
-        suggestions: ["Show me portfolio projects", `How can I contact ${ownerName}?`],
+        content: formatCopy(copy.errorMessage, { name: ownerName }),
+        suggestions: copy.errorSuggestions,
       }]);
     } finally {
       setLoading(false);
@@ -295,19 +297,19 @@ export function PortfolioChat({
         <div>
           <span className="chat-agent-mark"><Message /></span>
           <div>
-            <h2 id="chat-title">Ask {ownerName}&apos;s portfolio</h2>
-            <p><span className="status-dot" /> Verified project evidence</p>
+            <h2 id="chat-title">{copy.title}</h2>
+            <p><span className="status-dot" /> {copy.status}</p>
           </div>
         </div>
-        {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}>Start over</button> : null}
+        {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}>{copy.resetLabel}</button> : null}
       </header>
       <div ref={messagesRef} className="chat-messages" aria-live="polite">
         {messages.map((entry) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
-            {entry.blocks?.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onPrompt={sendMessage} ownerName={ownerName} />)}
+            {entry.blocks?.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onPrompt={sendMessage} ownerName={ownerName} copy={copy} />)}
             {entry.suggestions && (
-              <div className="chat-suggestions" aria-label="Suggested questions">
+              <div className="chat-suggestions" aria-label={copy.suggestedQuestionsLabel}>
                 {entry.suggestions.map((suggestion) => (
                   <button onClick={() => sendMessage(suggestion)} key={suggestion}>{suggestion}</button>
                 ))}
@@ -315,12 +317,12 @@ export function PortfolioChat({
             )}
           </div>
         ))}
-        {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking"><i /><i /><i /><span className="sr-only">Thinking</span></div></div>}
+        {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking"><i /><i /><i /><span className="sr-only">{copy.thinkingLabel}</span></div></div>}
       </div>
       <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(input); }}>
-        <label className="sr-only" htmlFor="portfolio-question">Ask about the portfolio</label>
-        <textarea id="portfolio-question" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask about AI systems, projects, or role fit…" rows={1} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
-        <button type="submit" disabled={loading || !input.trim()} aria-label="Send question"><Send /></button>
+        <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
+        <textarea id="portfolio-question" value={input} onChange={(event) => setInput(event.target.value)} placeholder={copy.placeholder} rows={1} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
+        <button type="submit" disabled={loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
     </section>
   );

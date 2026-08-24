@@ -89,6 +89,7 @@ export const ExperienceSchema = z.object({
     liveProductLabel: RequiredCopySchema,
     contact: z.object({
       emailLabel: RequiredCopySchema,
+      emailMethodLabel: RequiredCopySchema,
       linkedinLabel: RequiredCopySchema,
       githubLabel: RequiredCopySchema,
     }),

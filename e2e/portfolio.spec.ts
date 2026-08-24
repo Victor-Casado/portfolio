@@ -11,30 +11,33 @@ test("the public site reflects the checked-in repository content", async ({
   page,
 }) => {
   await page.goto("/");
+  const experience = portfolio.experience;
 
   if (isCompletePortfolio(portfolio)) {
     await expect(
-      page.getByRole("heading", { level: 1, name: portfolio.profile.name }),
+      page.getByRole("heading", { level: 1, name: portfolio.experience.home.title }),
     ).toBeVisible();
     const chat = page.getByRole("region", {
-      name: `Ask ${portfolio.profile.name}'s portfolio`,
+      name: portfolio.experience.chat.title,
     });
-    await expect(chat.getByText("Verified project evidence")).toBeVisible();
+    await expect(chat.getByText(portfolio.experience.chat.status)).toBeVisible();
     await expect(chat.locator(".chat-project-card")).toHaveCount(2);
+    await expect(page).toHaveTitle(portfolio.experience.metadata.title);
+    await expect(page.locator("body")).not.toContainText(/\bportfolio\b/i);
     await expect(page.locator("footer")).toHaveCount(0);
     if (portfolio.profile.linkedinUrl) {
-      await expect(page.getByRole("region", { name: "Social links" }).getByRole("link", { name: "LinkedIn" })).toBeVisible();
+      await expect(page.getByRole("region", { name: portfolio.experience.home.socialLinksLabel }).getByRole("link", { name: portfolio.experience.home.linkedinLabel })).toBeVisible();
     }
     await chat
-      .getByRole("textbox", { name: "Ask about the portfolio" })
+      .getByRole("textbox", { name: portfolio.experience.chat.inputLabel })
       .fill(`Show the ${portfolio.projects[0].title} project`);
-    await chat.getByRole("button", { name: "Send question" }).click();
+    await chat.getByRole("button", { name: portfolio.experience.chat.sendLabel }).click();
     await expect(page.locator(".chat-project-card").first()).toBeVisible();
   } else {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Portfolio content has not been added yet.",
+        name: experience.states.unpublished.title,
       }),
     ).toBeVisible();
     await expect(page.getByRole("region", { name: /portfolio/i })).toHaveCount(0);
@@ -44,7 +47,7 @@ test("the public site reflects the checked-in repository content", async ({
     });
     expect(chat.status()).toBe(503);
     await expect(chat.json()).resolves.toEqual({
-      error: "Portfolio content is incomplete",
+      error: experience.api.incompleteContent,
     });
   }
 });
@@ -54,21 +57,21 @@ test("the conversation survives a case-study visit", async ({ page }) => {
 
   await page.goto("/");
   const chat = page.getByRole("region", {
-    name: `Ask ${portfolio.profile.name}'s portfolio`,
+    name: portfolio.experience.chat.title,
   });
   const question = `Tell me about ${portfolio.projects[0].title}`;
-  await chat.getByRole("textbox", { name: "Ask about the portfolio" }).fill(question);
-  await chat.getByRole("button", { name: "Send question" }).click();
+  await chat.getByRole("textbox", { name: portfolio.experience.chat.inputLabel }).fill(question);
+  await chat.getByRole("button", { name: portfolio.experience.chat.sendLabel }).click();
   await expect(chat.getByText(question, { exact: true })).toBeVisible();
 
-  await chat.getByRole("link", { name: `Open ${portfolio.projects[0].title} case study` }).first().click();
+  await chat.getByRole("link", { name: `${portfolio.experience.chat.openCaseStudyLabel}: ${portfolio.projects[0].title}` }).first().click();
   await expect(page).toHaveURL(new RegExp(`/work/${portfolio.projects[0].slug}$`));
-  await page.getByRole("link", { name: "Return to conversation" }).click();
+  await page.getByRole("link", { name: portfolio.experience.caseStudy.backLabel }).click();
 
   await expect(page).toHaveURL(/\/#portfolio-chat$/);
   await expect(
     page.getByRole("region", {
-      name: `Ask ${portfolio.profile.name}'s portfolio`,
+      name: portfolio.experience.chat.title,
     }).getByText(question, { exact: true }),
   ).toBeVisible();
 });

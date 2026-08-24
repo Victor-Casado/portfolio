@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatCopy } from "@/lib/portfolio/copy";
 import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
 import { ChatInputSchema, type ChatInput } from "./input";
 import type { ModelAdapter, ModelMessage, ModelTool, ToolCall } from "./model";
@@ -256,33 +257,33 @@ function fallbackResponse(
 ): ChatResponse {
   const lower = message.toLowerCase();
   const ownerName = portfolio.profile.name;
-  const ownerNameLower = ownerName.toLowerCase();
+  const copy = portfolio.experience.chat;
   if (/contact|email|linkedin|reach/.test(lower)) {
     const contactMethods = [
-      portfolio.profile.email ? "email" : null,
-      portfolio.profile.linkedinUrl ? "LinkedIn" : null,
-      portfolio.profile.githubUrl ? "GitHub" : null,
+      portfolio.profile.email ? copy.contact.emailMethodLabel : null,
+      portfolio.profile.linkedinUrl ? copy.contact.linkedinLabel : null,
+      portfolio.profile.githubUrl ? copy.contact.githubLabel : null,
     ].filter(Boolean);
     return {
       message: contactMethods.length
-        ? `The available contact ${contactMethods.length === 1 ? "method is" : "methods are"} ${contactMethods.join(", ")}.`
-        : `No direct contact method is listed for ${portfolio.profile.name}.`,
+        ? formatCopy(contactMethods.length === 1 ? copy.responses.contactSingle : copy.responses.contactMultiple, { methods: contactMethods.join(", ") })
+        : formatCopy(copy.responses.noContact, { name: ownerName }),
       blocks: hydratePresentation([{ type: "contactActions" }], portfolio),
-      suggestions: ["Show me the strongest AI project", `What is ${ownerName} building?`],
+      suggestions: copy.responses.contactSuggestions,
       source: "fallback",
     };
   }
 
-  const isSubmittedRoleAssessment = lower.startsWith(`assess ${ownerNameLower}'s fit for `);
+  const isSubmittedRoleAssessment = /^assess\b.*\bfit for\b/.test(lower);
   if (
     !isSubmittedRoleAssessment &&
     (/\b(role fit|fit for|hiring|hire|internship|candidate|recruit)\b/.test(lower) ||
       /\bassess\b.*\brole\b/.test(lower))
   ) {
     return {
-      message: `Choose the role and engineering priority you want to evaluate against ${ownerName}'s portfolio.`,
+      message: copy.responses.roleFit,
       blocks: hydratePresentation([{ type: "roleFitForm" }], portfolio),
-      suggestions: ["Show me the strongest AI systems work", `How can I contact ${ownerName}?`],
+      suggestions: copy.responses.roleFitSuggestions,
       source: "fallback",
     };
   }
@@ -296,12 +297,12 @@ function fallbackResponse(
       .slice(0, 3);
     if (projectIds && projectIds.length >= 2) {
       return {
-        message: "Here is a grounded comparison of the projects you were viewing.",
+        message: copy.responses.comparison,
         blocks: hydratePresentation(
           [{ type: "projectComparison", projectIds }],
           portfolio,
         ),
-        suggestions: ["Tell me more about the first project", `How can I contact ${ownerName}?`],
+        suggestions: copy.responses.comparisonSuggestions,
         source: "fallback",
       };
     }
@@ -312,14 +313,16 @@ function fallbackResponse(
     ? matches.map((project) => project.id)
     : portfolio.projects.filter((project) => project.featured).slice(0, 2).map((project) => project.id);
   return {
-    message: "These projects are the closest match, based on their documented engineering focus and outcomes.",
+    message: copy.responses.matches,
     blocks: hydratePresentation([{ type: "projectGrid", projectIds }], portfolio),
-    suggestions: ["Compare these projects", "How is model output evaluated?"],
+    suggestions: copy.responses.matchSuggestions,
     source: "fallback",
   };
 }
 
-function groundedMessage(blocks: HydratedPresentation[], ownerName: string) {
+function groundedMessage(blocks: HydratedPresentation[], portfolio: PortfolioDocument) {
+  const ownerName = portfolio.profile.name;
+  const copy = portfolio.experience.chat.responses;
   const projectNames = blocks.flatMap((block) => {
     if (block.type === "projectGrid" || block.type === "projectComparison") {
       return block.projects.map((project) => project.title);
@@ -327,15 +330,15 @@ function groundedMessage(blocks: HydratedPresentation[], ownerName: string) {
     return block.type === "projectDetail" ? [block.project.title] : [];
   });
   if (projectNames.length) {
-    return `The portfolio guide found the most relevant evidence: ${[...new Set(projectNames)].join(", ")}.`;
+    return formatCopy(copy.evidence, { projects: [...new Set(projectNames)].join(", ") });
   }
   if (blocks.some((block) => block.type === "contactActions")) {
-    return `Here are ${ownerName}'s contact options.`;
+    return formatCopy(copy.contactOptions, { name: ownerName });
   }
   if (blocks.some((block) => block.type === "roleFitForm")) {
-    return "Choose a role and priority to assess fit against the portfolio evidence.";
+    return copy.roleFitReady;
   }
-  return `The portfolio guide can help visitors explore ${ownerName}'s projects and contact information.`;
+  return formatCopy(copy.overview, { name: ownerName });
 }
 
 export class PortfolioChatEngine {
@@ -401,13 +404,9 @@ export class PortfolioChatEngine {
         portfolio,
       );
       return {
-        message: groundedMessage(blocks, portfolio.profile.name),
+        message: groundedMessage(blocks, portfolio),
         blocks,
-        suggestions: [
-          "Show me the strongest AI systems work",
-          "Compare the featured projects",
-          `How can I contact ${portfolio.profile.name}?`,
-        ],
+        suggestions: portfolio.experience.chat.responses.defaultSuggestions,
         source: "openrouter",
       };
     } catch {

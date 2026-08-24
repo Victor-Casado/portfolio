@@ -118,7 +118,7 @@ export const testPortfolio: PortfolioDocument = {
       architectureLabel: "Architecture",
       repositoryLabel: "Repository",
       liveProductLabel: "Live product",
-      contact: { emailLabel: "Email {name}", linkedinLabel: "LinkedIn", githubLabel: "GitHub" },
+      contact: { emailLabel: "Email {name}", emailMethodLabel: "email", linkedinLabel: "LinkedIn", githubLabel: "GitHub" },
       roleFit: {
         roleLabel: "Role",
         priorityLabel: "Priority",
