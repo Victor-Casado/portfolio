@@ -132,7 +132,13 @@ function ChatBlock({ block, onOpenProject, onPrompt, ownerName, copy }: { block:
         <button type="button" onClick={() => onOpenProject(project)} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`} key={project.id}><span>{formatProjectMeta(project.title, project.year)}</span><p>{project.kicker}</p><strong>{project.tech.slice(0, 3).join(" · ")}</strong></button>
       ))}</div>;
     case "profileSummary":
-      return <article className="chat-detail-card"><span>{block.profile.location}</span><h4>{block.profile.name}</h4><p>{block.profile.intro}</p></article>;
+      return <article className="chat-detail-card chat-profile-card">
+        <span>{block.profile.location}</span>
+        <h4>{block.profile.name}</h4>
+        <strong>{block.profile.roleLine}</strong>
+        <p>{block.profile.intro}</p>
+        {block.profile.availability ? <p className="chat-profile-availability">{block.profile.availability}</p> : null}
+      </article>;
     case "contactActions":
       return <div className="chat-contact-actions">
         {block.profile.email ? <a href={`mailto:${block.profile.email}`}>{formatCopy(copy.contact.emailLabel, { name: block.profile.name })} <ArrowUpRight /></a> : null}

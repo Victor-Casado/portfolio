@@ -38,6 +38,31 @@ describe("PortfolioChat", () => {
     ]);
   });
 
+  it("lets the model present the verified profile", async () => {
+    const model = new ScriptedModelAdapter([
+      {
+        content: null,
+        toolCalls: [
+          {
+            id: "call-profile",
+            name: "show_profile",
+            arguments: "{}",
+          },
+        ],
+      },
+      { content: null, toolCalls: [] },
+    ]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "What is Victor's background?", history: [] },
+      testPortfolio,
+    );
+
+    expect(response.blocks).toEqual([
+      { type: "profileSummary", profile: testPortfolio.profile },
+    ]);
+  });
+
   it("accepts model-written follow-up questions with a project detail", async () => {
     const model = new ScriptedModelAdapter([
       {
@@ -139,6 +164,20 @@ describe("PortfolioChat", () => {
     });
   });
 
+  it("returns the verified profile for background questions when the provider fails", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "What is Victor's UMD background and graduation date?", history: [] },
+      testPortfolio,
+    );
+
+    expect(response.source).toBe("fallback");
+    expect(response.blocks).toEqual([
+      { type: "profileSummary", profile: testPortfolio.profile },
+    ]);
+  });
+
   it("opens one project detail for an explicit fallback case-study request", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
 
@@ -192,6 +231,29 @@ describe("PortfolioChat", () => {
     expect(response.blocks[0]).toEqual({
       type: "projectGrid",
       projects: [expect.objectContaining({ id: "beta-product" })],
+    });
+  });
+
+  it("returns secondary proof when asked for independent projects", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+    const portfolio = {
+      ...testPortfolio,
+      projects: testPortfolio.projects.map((project) => ({
+        ...project,
+        featured: project.id === "alpha-ai-system",
+      })),
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Show Victor's other independent projects", history: [] },
+      portfolio,
+    );
+
+    expect(response.blocks[0]).toEqual({
+      type: "projectGrid",
+      projects: expect.arrayContaining([
+        expect.objectContaining({ id: "beta-product" }),
+      ]),
     });
   });
 
@@ -382,5 +444,31 @@ describe("PortfolioChat", () => {
 
     expect(response.source).toBe("fallback");
     expect(response.blocks).toEqual([{ type: "roleFitForm" }]);
+  });
+
+  it("prioritizes featured evidence after the role-fit form is submitted", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+    const portfolio = {
+      ...testPortfolio,
+      projects: testPortfolio.projects.map((project) => ({
+        ...project,
+        featured: project.id === "alpha-ai-system",
+      })),
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      {
+        message: "Assess Victor's fit for the AI engineering intern role, with an emphasis on developer tooling.",
+        history: [],
+      },
+      portfolio,
+    );
+
+    expect(response.blocks).toEqual([
+      {
+        type: "projectGrid",
+        projects: [expect.objectContaining({ id: "alpha-ai-system" })],
+      },
+    ]);
   });
 });

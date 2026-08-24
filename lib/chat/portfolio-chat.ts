@@ -114,6 +114,14 @@ function modelTools(copy: SiteCopy["agent"]["tools"]): ModelTool[] {
   {
     type: "function",
     function: {
+      name: "show_profile",
+      description: copy.showProfile,
+      parameters: { type: "object", properties: {}, additionalProperties: false },
+    },
+  },
+  {
+    type: "function",
+    function: {
       name: "show_contact",
       description: copy.showContact,
       parameters: { type: "object", properties: {}, additionalProperties: false },
@@ -160,9 +168,15 @@ function projectSearch(
     "architecture",
     "best",
     "case",
+    "build",
+    "built",
     "details",
+    "did",
+    "does",
     "give",
+    "he",
     "help",
+    "his",
     "most",
     "more",
     "overview",
@@ -178,6 +192,7 @@ function projectSearch(
     "the",
     "this",
     "uses",
+    "victor",
     "what",
     "which",
     "work",
@@ -286,6 +301,9 @@ function executeTool(
       intents.push({ type: "projectComparison", projectIds: parsed.data.project_ids });
       return { accepted_project_ids: parsed.data.project_ids };
     }
+    case "show_profile":
+      intents.push({ type: "profileSummary" });
+      return { accepted: true };
     case "show_contact":
       intents.push({ type: "contactActions" });
       return { accepted: true };
@@ -311,6 +329,14 @@ function fallbackResponse(
   const lower = message.toLowerCase();
   const ownerName = portfolio.profile.name;
   const copy = portfolio.copy.chat;
+  if (/background|education|school|university|\bumd\b|graduat|\bgpa\b|availability|work authorization/.test(lower)) {
+    return {
+      message: copy.responses.profile,
+      blocks: hydratePresentation([{ type: "profileSummary" }], portfolio),
+      suggestions: copy.responses.defaultSuggestions,
+      source: "fallback",
+    };
+  }
   if (/contact|email|linkedin|reach/.test(lower)) {
     const contactMethods = [
       portfolio.profile.email ? copy.contact.emailMethodLabel : null,
@@ -337,6 +363,24 @@ function fallbackResponse(
       message: copy.responses.roleFit,
       blocks: hydratePresentation([{ type: "roleFitForm" }], portfolio),
       suggestions: copy.responses.roleFitSuggestions,
+      source: "fallback",
+    };
+  }
+
+  if (isSubmittedRoleAssessment) {
+    const matches = projectSearch(message, portfolio.projects);
+    const featuredIds = new Set(
+      portfolio.projects
+        .filter((project) => project.featured)
+        .map((project) => project.id),
+    );
+    const primaryMatches = matches.filter((project) => featuredIds.has(project.id));
+    const projectIds = (primaryMatches.length ? primaryMatches : matches)
+      .map((project) => project.id);
+    return {
+      message: copy.responses.matches,
+      blocks: hydratePresentation([{ type: "projectGrid", projectIds }], portfolio),
+      suggestions: copy.responses.matchSuggestions,
       source: "fallback",
     };
   }
@@ -376,6 +420,19 @@ function fallbackResponse(
     }
   }
 
+  if (/\b(other|independent|school|student|personal)\b.*\b(projects?|work)\b|\b(projects?|work)\b.*\b(other|independent|school|student|personal)\b/.test(lower)) {
+    const projectIds = portfolio.projects
+      .filter((project) => !project.featured)
+      .slice(0, 3)
+      .map((project) => project.id);
+    return {
+      message: copy.responses.matches,
+      blocks: hydratePresentation([{ type: "projectGrid", projectIds }], portfolio),
+      suggestions: copy.responses.matchSuggestions,
+      source: "fallback",
+    };
+  }
+
   const matches = projectSearch(message, portfolio.projects);
   const projectIds = matches.length
     ? matches.map((project) => project.id)
@@ -402,6 +459,9 @@ function groundedMessage(blocks: HydratedPresentation[], portfolio: PortfolioDoc
   }
   if (blocks.some((block) => block.type === "contactActions")) {
     return formatCopy(copy.contactOptions, { name: ownerName });
+  }
+  if (blocks.some((block) => block.type === "profileSummary")) {
+    return copy.profile;
   }
   if (blocks.some((block) => block.type === "roleFitForm")) {
     return copy.roleFitReady;
