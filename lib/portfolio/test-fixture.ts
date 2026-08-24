@@ -82,7 +82,7 @@ export const testPortfolio: PortfolioDocument = {
     ],
   },
   experience: {
-    metadata: { title: "Test Engineer", description: "Test engineering work." },
+    metadata: { title: "Test Engineer", pageTitleTemplate: "%s · Test Engineer", description: "Test engineering work." },
     header: { homeLabel: "Test engineer, home", subtitle: "Test engineering", note: "Systems · outcomes" },
     home: {
       eyebrow: "Test engineering",

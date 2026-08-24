@@ -23,7 +23,7 @@ export function generateMetadata(): Metadata {
 
   const title = metadata.title;
   return {
-    title: { default: title, template: `%s · ${portfolio.profile.name}` },
+    title: { default: title, template: metadata.pageTitleTemplate },
     description: metadata.description,
     metadataBase,
     openGraph: { title, description: metadata.description, type: "website" },

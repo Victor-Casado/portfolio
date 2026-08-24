@@ -46,6 +46,7 @@ const CopyListSchema = z.array(RequiredCopySchema).min(1);
 export const ExperienceSchema = z.object({
   metadata: z.object({
     title: RequiredCopySchema,
+    pageTitleTemplate: RequiredCopySchema,
     description: RequiredCopySchema,
   }),
   header: z.object({

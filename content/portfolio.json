@@ -2,8 +2,8 @@
   "profile": {
     "name": "Victor Casado",
     "headline": "Building practical systems from first principles.",
-    "roleLine": "University of Maryland student · Current at Saaf Finance",
-    "intro": "Victor Casado is based in New York, studies at the University of Maryland, and is current at Saaf Finance. His documented work spans AI modeling, numerical optimization, computer graphics, authentication, multiplayer systems, and robotics.",
+    "roleLine": "University of Maryland student · Currently at Saaf Finance",
+    "intro": "Victor Casado is based in New York, studies at the University of Maryland, and currently works at Saaf Finance. His documented work spans AI modeling, numerical optimization, computer graphics, authentication, multiplayer systems, and robotics.",
     "location": "New York, New York, United States",
     "availability": "",
     "email": "",
@@ -157,6 +157,7 @@
   "experience": {
     "metadata": {
       "title": "Victor Casado — AI & Software Engineer",
+      "pageTitleTemplate": "%s · Victor Casado",
       "description": "Victor Casado builds practical systems across AI, optimization, security, graphics, realtime software, and robotics."
     },
     "header": {
@@ -208,7 +209,7 @@
         "roleLabel": "Role",
         "priorityLabel": "Priority",
         "submitLabel": "Assess role fit",
-        "promptTemplate": "Assess {name}’s fit for a {role} role focused on {priority}. Show supporting projects.",
+        "promptTemplate": "Assess {name}’s fit for the role of {role}, with an emphasis on {priority}. Show supporting projects.",
         "roles": ["AI engineer", "Full-stack engineer", "Backend engineer", "Software engineering intern"],
         "priorities": ["reliable AI systems", "production product work", "data and backend systems", "low-level engineering"]
       },
