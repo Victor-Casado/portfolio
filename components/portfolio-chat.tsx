@@ -214,6 +214,54 @@ export function PortfolioChat({
     if (container) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading, storageReady]);
 
+  useEffect(() => {
+    const container = messagesRef.current;
+    if (!container) return;
+    const messagesContainer = container;
+
+    let lastTouch: { x: number; y: number } | null = null;
+
+    function rememberTouch(event: TouchEvent) {
+      const touch = event.touches[0];
+      lastTouch = touch ? { x: touch.clientX, y: touch.clientY } : null;
+    }
+
+    function handOffBoundaryTouch(event: TouchEvent) {
+      const touch = event.touches[0];
+      if (!touch || !lastTouch) return;
+
+      const deltaX = lastTouch.x - touch.clientX;
+      const deltaY = lastTouch.y - touch.clientY;
+      lastTouch = { x: touch.clientX, y: touch.clientY };
+      if (Math.abs(deltaY) <= Math.abs(deltaX)) return;
+
+      const maxScrollTop = messagesContainer.scrollHeight - messagesContainer.clientHeight;
+      const atTop = messagesContainer.scrollTop <= 1;
+      const atBottom = messagesContainer.scrollTop >= maxScrollTop - 1;
+      const shouldHandOff = (deltaY < 0 && atTop) || (deltaY > 0 && atBottom);
+      if (!shouldHandOff) return;
+
+      event.preventDefault();
+      const pageScroller = document.scrollingElement ?? document.documentElement;
+      pageScroller.scrollTop += deltaY;
+    }
+
+    function forgetTouch() {
+      lastTouch = null;
+    }
+
+    messagesContainer.addEventListener("touchstart", rememberTouch, { passive: true });
+    messagesContainer.addEventListener("touchmove", handOffBoundaryTouch, { passive: false });
+    messagesContainer.addEventListener("touchend", forgetTouch, { passive: true });
+    messagesContainer.addEventListener("touchcancel", forgetTouch, { passive: true });
+    return () => {
+      messagesContainer.removeEventListener("touchstart", rememberTouch);
+      messagesContainer.removeEventListener("touchmove", handOffBoundaryTouch);
+      messagesContainer.removeEventListener("touchend", forgetTouch);
+      messagesContainer.removeEventListener("touchcancel", forgetTouch);
+    };
+  }, []);
+
   async function sendMessage(rawMessage: string, options: { openReturnedProject?: boolean } = {}) {
     const { openReturnedProject = true } = options;
     const message = rawMessage.trim();
