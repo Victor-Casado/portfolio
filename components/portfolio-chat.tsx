@@ -168,8 +168,7 @@ function initialMessages(welcome: string, prompts: string[], starterProjects: Pr
   }];
 }
 
-function handOffBoundaryScroll(event: React.WheelEvent<HTMLDivElement>) {
-  const container = event.currentTarget;
+function handOffBoundaryScroll(event: WheelEvent, container: HTMLDivElement) {
   const atTop = container.scrollTop <= 0;
   const atBottom = Math.ceil(container.scrollTop + container.clientHeight) >= container.scrollHeight;
   if ((event.deltaY < 0 && atTop) || (event.deltaY > 0 && atBottom)) {
@@ -179,7 +178,8 @@ function handOffBoundaryScroll(event: React.WheelEvent<HTMLDivElement>) {
       : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
         ? event.deltaY * window.innerHeight
         : event.deltaY;
-    window.scrollBy({ top: distance, behavior: "auto" });
+    const page = document.scrollingElement ?? document.documentElement;
+    page.scrollTop += distance;
   }
 }
 
@@ -233,6 +233,14 @@ export function PortfolioChat({
     const container = messagesRef.current;
     if (container) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading, storageReady]);
+
+  useEffect(() => {
+    const container = messagesRef.current;
+    if (!container) return;
+    const handleWheel = (event: WheelEvent) => handOffBoundaryScroll(event, container);
+    container.addEventListener("wheel", handleWheel, { passive: false });
+    return () => container.removeEventListener("wheel", handleWheel);
+  }, []);
 
   async function sendMessage(rawMessage: string) {
     const message = rawMessage.trim();
@@ -293,7 +301,7 @@ export function PortfolioChat({
         </div>
         {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}>Start over</button> : null}
       </header>
-      <div ref={messagesRef} className="chat-messages" aria-live="polite" onWheel={handOffBoundaryScroll}>
+      <div ref={messagesRef} className="chat-messages" aria-live="polite">
         {messages.map((entry) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>

@@ -44,7 +44,6 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
           {socialLinks.map((link) => <a href={link.href} target="_blank" rel="noreferrer" key={link.label}>{link.label} <ArrowUpRight /></a>)}
         </section> : null}
       </main>
-      <footer className="site-footer soft-page"><span>© {new Date().getFullYear()} {portfolio.profile.name}</span><span>Built as a conversation, supported by documented work.</span></footer>
     </>
   );
 }

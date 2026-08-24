@@ -21,6 +21,10 @@ test("the public site reflects the checked-in repository content", async ({
     });
     await expect(chat.getByText("Verified project evidence")).toBeVisible();
     await expect(chat.locator(".chat-project-card")).toHaveCount(2);
+    await expect(page.locator("footer")).toHaveCount(0);
+    if (portfolio.profile.linkedinUrl) {
+      await expect(page.getByRole("region", { name: "Social links" }).getByRole("link", { name: "LinkedIn" })).toBeVisible();
+    }
     await chat
       .getByRole("textbox", { name: "Ask about the portfolio" })
       .fill(`Show the ${portfolio.projects[0].title} project`);
@@ -79,9 +83,11 @@ test("chat scrolling hands off to the page at its boundary", async ({ page }, te
   await messages.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   const pageScrollBefore = await page.evaluate(() => window.scrollY);
 
-  await page.mouse.wheel(0, 500);
+  for (let index = 0; index < 5; index += 1) {
+    await page.mouse.wheel(0, 20);
+  }
 
-  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(pageScrollBefore);
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(pageScrollBefore + 50);
 });
 
 test("the admin surface has been removed", async ({ page }) => {
