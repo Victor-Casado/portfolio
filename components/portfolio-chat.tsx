@@ -2,7 +2,11 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
-import type { HydratedPresentation } from "@/lib/chat/presentation";
+import {
+  presentedProjectIds,
+  restorePresentationBlock,
+  type HydratedPresentation,
+} from "@/lib/chat/presentation";
 import { formatCopy } from "@/lib/portfolio/copy";
 import { formatProjectMeta } from "@/lib/portfolio/format";
 import type { PortfolioDocument, Project, SiteCopy } from "@/lib/portfolio/schema";
@@ -24,48 +28,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function restoreProjects(value: unknown, portfolio: PortfolioDocument) {
-  if (!Array.isArray(value)) return [];
-  return value.flatMap((item) => {
-    if (!isRecord(item) || typeof item.id !== "string") return [];
-    const project = portfolio.projects.find((candidate) => candidate.id === item.id);
-    return project ? [project] : [];
-  });
-}
-
-function restoreBlock(value: unknown, portfolio: PortfolioDocument): HydratedPresentation | null {
-  if (!isRecord(value) || typeof value.type !== "string") return null;
-  switch (value.type) {
-    case "projectGrid": {
-      const projects = restoreProjects(value.projects, portfolio);
-      return projects.length ? { type: "projectGrid", projects } : null;
-    }
-    case "projectComparison": {
-      const projects = restoreProjects(value.projects, portfolio);
-      return projects.length > 1 ? { type: "projectComparison", projects } : null;
-    }
-    case "projectDetail": {
-      if (!isRecord(value.project) || typeof value.project.id !== "string") return null;
-      const projectId = value.project.id;
-      const project = portfolio.projects.find((candidate) => candidate.id === projectId);
-      return project ? { type: "projectDetail", project } : null;
-    }
-    case "profileSummary":
-      return { type: "profileSummary", profile: portfolio.profile };
-    case "contactActions":
-      return { type: "contactActions", profile: portfolio.profile };
-    case "roleFitForm":
-      return { type: "roleFitForm" };
-    case "roleAssessment": {
-      if (typeof value.role !== "string" || typeof value.priority !== "string") return null;
-      const projects = restoreProjects(value.projects, portfolio);
-      return projects.length ? { type: "roleAssessment", role: value.role, priority: value.priority, projects } : null;
-    }
-    default:
-      return null;
-  }
-}
-
 function restoreEntry(value: unknown, portfolio: PortfolioDocument): ChatEntry | null {
   if (
     !isRecord(value) ||
@@ -75,21 +37,12 @@ function restoreEntry(value: unknown, portfolio: PortfolioDocument): ChatEntry |
   ) return null;
 
   const blocks = Array.isArray(value.blocks)
-    ? value.blocks.map((block) => restoreBlock(block, portfolio)).filter((block): block is HydratedPresentation => block !== null)
+    ? value.blocks.map((block) => restorePresentationBlock(block, portfolio)).filter((block): block is HydratedPresentation => block !== null)
     : undefined;
   const suggestions = Array.isArray(value.suggestions) && value.suggestions.every((suggestion) => typeof suggestion === "string")
     ? value.suggestions.slice(0, 6) as string[]
     : undefined;
   return { id: value.id, role: value.role, content: value.content, blocks, suggestions };
-}
-
-function presentedProjectIds(blocks: HydratedPresentation[] | undefined) {
-  return (blocks ?? []).flatMap((block) => {
-    if (block.type === "projectGrid" || block.type === "projectComparison" || block.type === "roleAssessment") {
-      return block.projects.map((project) => project.id);
-    }
-    return block.type === "projectDetail" ? [block.project.id] : [];
-  }).slice(0, 4);
 }
 
 type ChatProjectCardProps = {

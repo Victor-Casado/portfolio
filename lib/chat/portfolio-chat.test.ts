@@ -471,7 +471,11 @@ describe("PortfolioChat", () => {
       type: "roleAssessment",
       role: "AI engineer",
       priority: "reliable systems",
-      projects: [expect.objectContaining({ id: "alpha-ai-system" })],
+      projects: [
+        expect.objectContaining({ id: "alpha-ai-system" }),
+        expect.objectContaining({ id: "beta-product" }),
+        expect.objectContaining({ id: "gamma-security" }),
+      ],
     }]);
   });
 
@@ -502,7 +506,11 @@ describe("PortfolioChat", () => {
       type: "roleAssessment",
       role: "AI engineer",
       priority: "reliable systems",
-      projects: [expect.objectContaining({ id: "alpha-ai-system" })],
+      projects: [
+        expect.objectContaining({ id: "alpha-ai-system" }),
+        expect.objectContaining({ id: "beta-product" }),
+      ],
     }]);
+    expect(response.suggestions).toEqual(["Compare the projects", "Show the strongest evidence"]);
   });
 });

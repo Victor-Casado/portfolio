@@ -353,6 +353,7 @@ function roleAssessmentResponse(
   projectIds: string[],
   portfolio: PortfolioDocument,
   source: ChatResponse["source"],
+  suggestions = portfolio.copy.chat.responses.roleFitSuggestions,
 ): ChatResponse {
   const projects = projectIds.flatMap((id) => {
     const project = portfolio.projects.find((candidate) => candidate.id === id);
@@ -369,7 +370,7 @@ function roleAssessmentResponse(
       [{ type: "roleAssessment", ...assessment, projectIds }],
       portfolio,
     ),
-    suggestions: portfolio.copy.chat.responses.roleFitSuggestions,
+    suggestions,
     source,
   };
 }
@@ -428,8 +429,10 @@ function fallbackResponse(
         .map((project) => project.id),
     );
     const primaryMatches = matches.filter((project) => featuredIds.has(project.id));
-    const projectIds = (primaryMatches.length ? primaryMatches : matches)
-      .map((project) => project.id);
+    const secondaryMatches = matches.filter((project) => !featuredIds.has(project.id));
+    const projectIds = [...primaryMatches, ...secondaryMatches]
+      .map((project) => project.id)
+      .slice(0, 3);
     return roleAssessmentResponse(assessment, projectIds, portfolio, "fallback");
   }
 
@@ -607,7 +610,8 @@ export class PortfolioChatEngine {
             .map((project) => project.id),
         );
         const primaryIds = selectedIds.filter((id) => featuredIds.has(id));
-        const projectIds = [...new Set(primaryIds.length ? primaryIds : selectedIds)];
+        const secondaryIds = selectedIds.filter((id) => !featuredIds.has(id));
+        const projectIds = [...new Set([...primaryIds, ...secondaryIds])].slice(0, 4);
         const fallbackIds = projectSearch(input.message, portfolio.projects)
           .filter((project) => featuredIds.has(project.id))
           .map((project) => project.id);
@@ -616,6 +620,9 @@ export class PortfolioChatEngine {
           projectIds.length ? projectIds : fallbackIds,
           portfolio,
           "openrouter",
+          suggestedQuestions.length
+            ? [...new Set(suggestedQuestions)].slice(0, 4)
+            : portfolio.copy.chat.responses.roleFitSuggestions,
         );
       }
       return {

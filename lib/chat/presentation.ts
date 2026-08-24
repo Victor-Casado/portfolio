@@ -21,6 +21,64 @@ export type HydratedPresentation =
 const unique = <T extends { id: string }>(items: T[]) =>
   Array.from(new Map(items.map((item) => [item.id, item])).values());
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function restoreProjects(value: unknown, portfolio: PortfolioDocument) {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!isRecord(item) || typeof item.id !== "string") return [];
+    const project = portfolio.projects.find((candidate) => candidate.id === item.id);
+    return project ? [project] : [];
+  });
+}
+
+export function restorePresentationBlock(
+  value: unknown,
+  portfolio: PortfolioDocument,
+): HydratedPresentation | null {
+  if (!isRecord(value) || typeof value.type !== "string") return null;
+  switch (value.type) {
+    case "projectGrid": {
+      const projects = restoreProjects(value.projects, portfolio);
+      return projects.length ? { type: "projectGrid", projects } : null;
+    }
+    case "projectComparison": {
+      const projects = restoreProjects(value.projects, portfolio);
+      return projects.length > 1 ? { type: "projectComparison", projects } : null;
+    }
+    case "projectDetail": {
+      if (!isRecord(value.project) || typeof value.project.id !== "string") return null;
+      const projectId = value.project.id;
+      const project = portfolio.projects.find((candidate) => candidate.id === projectId);
+      return project ? { type: "projectDetail", project } : null;
+    }
+    case "profileSummary":
+      return { type: "profileSummary", profile: portfolio.profile };
+    case "contactActions":
+      return { type: "contactActions", profile: portfolio.profile };
+    case "roleFitForm":
+      return { type: "roleFitForm" };
+    case "roleAssessment": {
+      if (typeof value.role !== "string" || typeof value.priority !== "string") return null;
+      const projects = restoreProjects(value.projects, portfolio);
+      return projects.length ? { type: "roleAssessment", role: value.role, priority: value.priority, projects } : null;
+    }
+    default:
+      return null;
+  }
+}
+
+export function presentedProjectIds(blocks: HydratedPresentation[] | undefined) {
+  return (blocks ?? []).flatMap((block) => {
+    if (block.type === "projectGrid" || block.type === "projectComparison" || block.type === "roleAssessment") {
+      return block.projects.map((project) => project.id);
+    }
+    return block.type === "projectDetail" ? [block.project.id] : [];
+  }).slice(0, 4);
+}
+
 export function hydratePresentation(
   intents: PresentationIntent[],
   portfolio: PortfolioDocument,
