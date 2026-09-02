@@ -1,5 +1,5 @@
 import "server-only";
-import { resolveFreeOpenRouterModel } from "./free-model";
+import { resolveOpenRouterModel } from "./model-config";
 import { ChatInputSchema } from "./input";
 import type { ModelAdapter } from "./model";
 import { OpenRouterModelAdapter } from "./openrouter-model";
@@ -9,7 +9,7 @@ export const ChatRequestSchema = ChatInputSchema;
 
 export function createPortfolioModelAdapter(appName: string): ModelAdapter {
   const apiKey = process.env.OPENROUTER_API_KEY;
-  const model = resolveFreeOpenRouterModel(process.env.OPENROUTER_MODEL);
+  const model = resolveOpenRouterModel(process.env.OPENROUTER_MODEL);
   const adapter = apiKey ? new OpenRouterModelAdapter({
     apiKey,
     model,

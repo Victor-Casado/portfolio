@@ -25,22 +25,30 @@ Copy `.env.example` to `.env.local` and set:
 - `OPENROUTER_API_KEY`
 - optionally `OPENROUTER_MODEL` and `NEXT_PUBLIC_SITE_URL`
 
-The default model is `thinkingmachines/inkling-small:free`. The server also
-accepts OpenRouter's `openrouter/free` router or another model ID ending in
-`:free`; it ignores model overrides that could incur usage charges. OpenRouter
-routes eligible Inkling requests by latency. The agent gets one eight-second
+The default model is `qwen/qwen3-30b-a3b-instruct-2507`, a paid, non-reasoning
+model with 30.5B total parameters and 3.3B active parameters. `OPENROUTER_MODEL`
+overrides this default, including paid model IDs. Requests use the lowest-latency
+eligible provider, require support for the requested tools, and cap provider
+prices at $0.15 per million input tokens and $0.60 per million output tokens,
+with no per-request fee. These are unit-price limits, not a monthly spending cap;
+set a credit limit on the OpenRouter API key for a total spending limit.
+
+The agent gets one eight-second
 provider budget for its full response, including follow-up question generation.
 When that budget expires, the server cancels the active provider request and
 returns the repository-grounded fallback.
 
-Inkling Small's free endpoint logs prompts and outputs and uses them to improve
-Thinking Machines Lab's models, products, and services. OpenRouter says it
-disassociates logged session data from the account and other persistent
-identifiers before use. The deployment's OpenRouter account must allow free
-endpoints that train on request data. Do not send confidential information or
-personal data through this endpoint. Review the current policy on the
-[OpenRouter model page](https://openrouter.ai/thinkingmachines/inkling-small%3Afree)
-before deployment.
+Provider routing uses `data_collection: "deny"`. The public disclosure remains
+in the JSON content. OpenRouter account-level logging preferences are separate.
+Do not send confidential information or personal data through this endpoint.
+See [OpenRouter provider routing](https://openrouter.ai/docs/guides/routing/provider-selection).
+
+Provider failures emit `[chat.provider_failure]` in server logs with the model,
+a fixed reason code, and an HTTP status when available. Keys, prompts, provider
+response bodies, and stack traces are not logged or returned to visitors.
+An HTTP 200 from `/api/chat` can still be a fallback; deployment smoke checks
+must assert `source === "openrouter"` to verify the real provider path.
+Sensitive Vercel variables cannot be verified by reading an exported env file.
 
 No personal profile or project data is included in runtime defaults. Automated
 unit tests use isolated fictional fixtures that are never imported by the

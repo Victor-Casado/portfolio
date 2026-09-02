@@ -159,7 +159,7 @@
       "resetLabel": "Start over",
       "suggestedQuestionsLabel": "Suggested questions",
       "thinkingLabel": "Preparing a repository-grounded response",
-      "dataDisclosure": "AI responses use a free model that logs prompts and outputs for training. Do not share confidential or personal information.",
+      "dataDisclosure": "Questions are sent to OpenRouter to select case studies and follow-up questions. Do not share confidential or personal information.",
       "inputLabel": "Ask about Victor's work",
       "placeholder": "Ask about Saaf, systems, projects, or role fit",
       "sendLabel": "Send question",
