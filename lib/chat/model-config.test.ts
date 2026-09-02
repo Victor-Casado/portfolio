@@ -5,10 +5,10 @@ import {
 } from "./model-config";
 
 describe("resolveOpenRouterModel", () => {
-  it("uses the low-cost Qwen 30B instruct model by default", () => {
+  it("uses the requested GPT OSS Safeguard 20B model by default", () => {
     expect(resolveOpenRouterModel()).toBe(DEFAULT_OPENROUTER_MODEL);
     expect(DEFAULT_OPENROUTER_MODEL).toBe(
-      "qwen/qwen3-30b-a3b-instruct-2507",
+      "openai/gpt-oss-safeguard-20b",
     );
   });
 

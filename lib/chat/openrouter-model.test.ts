@@ -24,7 +24,7 @@ describe("OpenRouterModelAdapter", () => {
     const controller = new AbortController();
     const model = new OpenRouterModelAdapter({
       apiKey: "test-key",
-      model: "qwen/qwen3-30b-a3b-instruct-2507",
+      model: "openai/gpt-oss-safeguard-20b",
       siteUrl: "https://example.com",
       appName: "Test portfolio",
     });
@@ -39,7 +39,7 @@ describe("OpenRouterModelAdapter", () => {
     await expect(completion).rejects.toThrow("response budget expired");
     expect((providerSignal as AbortSignal | null)?.aborted).toBe(true);
     expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toMatchObject({
-      model: "qwen/qwen3-30b-a3b-instruct-2507",
+      model: "openai/gpt-oss-safeguard-20b",
       max_tokens: 700,
       provider: {
         data_collection: "deny",
