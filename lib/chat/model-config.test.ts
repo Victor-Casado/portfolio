@@ -5,10 +5,10 @@ import {
 } from "./model-config";
 
 describe("resolveOpenRouterModel", () => {
-  it("uses the requested GPT OSS Safeguard 20B model by default", () => {
+  it("uses the requested Laguna XS 2.1 model by default", () => {
     expect(resolveOpenRouterModel()).toBe(DEFAULT_OPENROUTER_MODEL);
     expect(DEFAULT_OPENROUTER_MODEL).toBe(
-      "openai/gpt-oss-safeguard-20b",
+      "poolside/laguna-xs-2.1",
     );
   });
 

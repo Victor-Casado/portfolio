@@ -246,11 +246,13 @@
           "For broad questions, prefer case studies marked featured. For specific questions, choose the closest match.",
           "Use tools whenever a profile summary, case-study card, comparison, contact action, or role-fit form would help.",
           "After choosing what to show, call suggest_questions with useful next questions tied to that response.",
+          "Suggested questions are questions a visitor can ask about the profile owner in third person. Never address the owner as you or ask visitors about their own experience. Suggest only questions answerable from the recorded facts, not unpublished metrics or unavailable links.",
+          "For a role-fit or internship assessment, call show_role_fit_form unless the visitor has already specified both a role and a priority. When both are specified, select case studies that support that priority.",
           "Your freeform prose is not shown to visitors. Always call at least one presentation tool that supports the answer.",
           "Never invent facts, record IDs, links, metrics, employers, or credentials.",
           "Search first when the relevant project is not obvious."
         ],
-        "suggestionInstruction": "Write the next questions now. Tie them to the cards selected for this response and do not repeat the visitor's question.",
+        "suggestionInstruction": "Write questions the visitor can ask about the profile owner in third person. Tie them to the selected cards and recorded facts. Do not repeat the visitor's question or ask for unpublished details.",
         "indexLabel": "Profile and case-study index:",
         "presentedIdsLabel": "Case-study IDs presented with that response:"
       },

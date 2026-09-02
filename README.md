@@ -25,9 +25,9 @@ Copy `.env.example` to `.env.local` and set:
 - `OPENROUTER_API_KEY`
 - optionally `OPENROUTER_MODEL` and `NEXT_PUBLIC_SITE_URL`
 
-The default model is `openai/gpt-oss-safeguard-20b`, the requested paid model.
-It is a 21B-parameter safety reasoning model with tool-call support on OpenRouter;
-deployments must verify its behavior on the site's chat flows. `OPENROUTER_MODEL`
+The default model is `poolside/laguna-xs-2.1`, the requested paid model.
+It has 33B total parameters, 3B active parameters, and tool-call support on OpenRouter.
+Deployments must verify its behavior on the site's chat flows. `OPENROUTER_MODEL`
 overrides this default, including paid model IDs. Requests use the lowest-latency
 eligible provider, require support for the requested tools, and cap provider
 prices at $0.15 per million input tokens and $0.60 per million output tokens,
