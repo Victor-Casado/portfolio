@@ -24,7 +24,7 @@ describe("OpenRouterModelAdapter", () => {
     const controller = new AbortController();
     const model = new OpenRouterModelAdapter({
       apiKey: "test-key",
-      model: "thinkingmachines/inkling-small:free",
+      model: "poolside/laguna-xs-2.1",
       siteUrl: "https://example.com",
       appName: "Test portfolio",
     });
@@ -39,10 +39,13 @@ describe("OpenRouterModelAdapter", () => {
     await expect(completion).rejects.toThrow("response budget expired");
     expect((providerSignal as AbortSignal | null)?.aborted).toBe(true);
     expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toMatchObject({
-      model: "thinkingmachines/inkling-small:free",
+      model: "poolside/laguna-xs-2.1",
+      max_tokens: 700,
       provider: {
-        data_collection: "allow",
+        data_collection: "deny",
         sort: "latency",
+        require_parameters: true,
+        max_price: { prompt: 0.15, completion: 0.6, request: 0 },
       },
     });
   });

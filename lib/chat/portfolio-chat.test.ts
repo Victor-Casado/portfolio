@@ -290,6 +290,37 @@ describe("PortfolioChat", () => {
     ]);
   });
 
+  it("gets follow-up questions from providers that support auto tool choice only", async () => {
+    const questions = ["What does Alpha evaluate?", "How does Alpha limit model output?"];
+    let calls = 0;
+    const model: ModelAdapter = {
+      complete: async ({ tools, toolChoice }) => {
+        calls += 1;
+        if (calls === 1) {
+          return {
+            content: null,
+            toolCalls: [{ id: "profile", name: "show_profile", arguments: "{}" }],
+          };
+        }
+        if (calls === 2) return { content: null, toolCalls: [] };
+        if (toolChoice !== "auto") throw new Error("Unsupported forced tool choice");
+        expect(tools.map((tool) => tool.function.name)).toEqual(["suggest_questions"]);
+        return {
+          content: null,
+          toolCalls: [{ id: "questions", name: "suggest_questions", arguments: JSON.stringify({ questions }) }],
+        };
+      },
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Show the background", history: [] },
+      testPortfolio,
+    );
+
+    expect(response.source).toBe("openrouter");
+    expect(response.suggestions).toEqual(questions);
+  });
+
   it("returns a grounded deterministic result when the model provider fails", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
     const chat = new PortfolioChatEngine(model);

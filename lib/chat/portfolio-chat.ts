@@ -636,10 +636,7 @@ export class PortfolioChatEngine {
                 { role: "system", content: agentCopy.system.suggestionInstruction },
               ],
               tools: [suggestionTool],
-              toolChoice: {
-                type: "function",
-                function: { name: "suggest_questions" },
-              },
+              toolChoice: "auto",
             });
             for (const call of completion.toolCalls) {
               executeTool(call, portfolio, intents, suggestedQuestions);

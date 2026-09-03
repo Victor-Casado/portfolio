@@ -5,6 +5,7 @@ import type {
   ModelTool,
   ModelToolChoice,
 } from "./model";
+import { ProviderError } from "./provider-error";
 
 type OpenRouterMessage = {
   role: "system" | "user" | "assistant" | "tool";
@@ -81,12 +82,13 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           messages: input.messages.map(toOpenRouterMessage),
           tools: input.tools,
           tool_choice: input.toolChoice ?? "auto",
-          parallel_tool_calls: true,
           temperature: 0.2,
-          max_completion_tokens: 700,
+          max_tokens: 700,
           provider: {
-            data_collection: "allow",
+            data_collection: "deny",
             sort: "latency",
+            require_parameters: true,
+            max_price: { prompt: 0.15, completion: 0.6, request: 0 },
           },
         }),
         signal,
@@ -94,10 +96,8 @@ export class OpenRouterModelAdapter implements ModelAdapter {
     );
 
     if (!response.ok) {
-      const errorBody = await response.text();
-      throw new Error(
-        `OpenRouter request failed (${response.status}): ${errorBody.slice(0, 240)}`,
-      );
+      await response.body?.cancel();
+      throw new ProviderError("http_error", response.status);
     }
 
     const payload = (await response.json()) as {
@@ -115,7 +115,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
     };
     const choice = payload.choices?.[0];
     if (!choice?.message || choice.finish_reason === "error") {
-      throw new Error(choice?.error?.message ?? "OpenRouter returned no message");
+      throw new ProviderError("invalid_response");
     }
 
     return {
