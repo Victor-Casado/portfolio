@@ -15,18 +15,11 @@ export function ProjectCaseStudyContent({ project, copy, titleId }: ProjectCaseS
     private: labels.visibility.private,
     "case-study": labels.visibility.caseStudy,
   };
-  const outcomesLabel = formatCopy(labels.outcomesLabel, { count: project.outcomes.length });
   return (
     <>
         <header className="case-hero">
-          <div className="case-hero-copy"><span className="eyebrow">{project.kicker}</span><h1 id={titleId}>{project.title}</h1><p>{project.summary}</p><div className="case-meta">{project.year ? <span>{project.year}</span> : null}<span>{visibilityLabels[project.visibility]}</span><span>{outcomesLabel}</span></div></div>
-          <div className="case-system-map" aria-label={formatCopy(labels.overviewLabel, { project: project.title })}>
-            <div className="system-map-heading"><span>{labels.stackLabel}</span><strong>{labels.stackHeading}</strong></div>
-            <ul>{project.tech.slice(0, 4).map((technology) => <li key={technology}><span aria-hidden="true">•</span><strong>{technology}</strong></li>)}</ul>
-            <p>{outcomesLabel}</p>
-          </div>
+          <div className="case-hero-copy"><span className="eyebrow">{project.kicker}</span><h1 id={titleId}>{project.title}</h1><p>{project.summary}</p><div className="case-meta">{project.year ? <span>{project.year}</span> : null}<span>{visibilityLabels[project.visibility]}</span></div></div>
         </header>
-        <ul className="tech-list">{project.tech.map((tech) => <li key={tech}>{tech}</li>)}</ul>
         <div className="case-grid">
           <div className="case-main">
             <section><span className="case-section-number">01</span><div><span className="eyebrow">{labels.challengeLabel}</span><h2>{labels.challengeHeading}</h2><p>{project.problem}</p></div></section>
@@ -42,6 +35,7 @@ export function ProjectCaseStudyContent({ project, copy, titleId }: ProjectCaseS
             </div>}
           </aside>
         </div>
+        <ul className="tech-list" aria-label={formatCopy(copy.chat.technologiesLabel, { project: project.title })}>{project.tech.map((tech) => <li key={tech}>{tech}</li>)}</ul>
     </>
   );
 }

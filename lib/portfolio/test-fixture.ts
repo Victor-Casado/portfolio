@@ -108,6 +108,8 @@ export const testPortfolio: PortfolioDocument = {
       sendLabel: "Send question",
       inputTooLong: "Keep questions under {limit} characters.",
       retryAfter: "Try again in {seconds} seconds.",
+      previousEvidence: "Earlier evidence",
+      newAnswer: "Read new answer",
       documentedOutcomesLabel: "{count} documented outcomes",
       technologiesLabel: "Technologies used in {project}",
       projectPreviewLabel: "Preview of {project}",

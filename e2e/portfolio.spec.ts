@@ -63,7 +63,7 @@ test("the public site reflects the checked-in repository content", async ({
       .getByRole("textbox", { name: portfolio.copy.chat.inputLabel })
       .fill(`Show the ${portfolio.projects[0].title} project`);
     await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
-    await expect(page.locator(".chat-project-card").first()).toBeVisible();
+    await expect(chat.locator(".chat-entry").last().locator(".chat-project-card").first()).toBeVisible();
   } else {
     await expect(
       page.getByRole("heading", {
@@ -95,7 +95,7 @@ test("the conversation survives a case-study popup", async ({ page }) => {
   await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
   await expect(chat.getByText(question, { exact: true })).toBeVisible();
 
-  await chat.getByRole("button", { name: `${portfolio.copy.chat.openCaseStudyLabel}: ${portfolio.projects[0].title}` }).first().click();
+  await chat.getByRole("button", { name: `${portfolio.copy.chat.openCaseStudyLabel}: ${portfolio.projects[0].title}` }).last().click();
   const dialog = page.getByRole("dialog", { name: portfolio.projects[0].title });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("heading", { level: 1, name: portfolio.projects[0].title })).toBeVisible();
@@ -107,7 +107,7 @@ test("the conversation survives a case-study popup", async ({ page }) => {
     page.getByRole("region", {
       name: portfolio.copy.chat.title,
     }).getByText(question, { exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(1);
 });
 
 test("the chat explains pending work and restores the composer", async ({
@@ -209,8 +209,8 @@ test("an agent-selected project detail opens its popup", async ({ page }) => {
   });
   await page.goto("/");
   const chat = page.getByRole("region", { name: portfolio.copy.chat.title });
-  const card = chat.locator(".chat-project-card").filter({ hasText: project.title });
-  await card.getByRole("button", { name: portfolio.copy.chat.askAboutLabel }).click();
+  await chat.getByRole("textbox", { name: portfolio.copy.chat.inputLabel }).fill(`Open the ${project.title} case study`);
+  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
 
   const dialog = page.getByRole("dialog", { name: project.title });
   await expect(dialog).toBeVisible();
@@ -253,8 +253,8 @@ test("the chat supports comparisons, role fit, profile, contact, and reset", asy
 
   await chat.getByRole("button", { name: portfolio.chat.prompts[2] }).click();
   await expect(chat.locator(".chat-comparison > button")).toHaveCount(2);
-  await expect(chat.locator(".chat-comparison")).toContainText(portfolio.projects[0].problem);
-  await expect(chat.locator(".chat-comparison")).toContainText(portfolio.projects[0].architecture);
+  await expect(chat.locator(".chat-comparison")).toContainText(portfolio.projects[0].summary);
+  await expect(chat.locator(".chat-comparison")).toContainText(portfolio.projects[0].outcomes[0]);
 
   await chat.getByRole("button", { name: portfolio.copy.chat.resetLabel }).click();
   await chat.getByRole("button", { name: portfolio.chat.prompts[3] }).click();
@@ -339,7 +339,13 @@ test("mobile touch scrolling stays in chat until handing off at both boundaries"
   test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/chat", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({ message: "Compare the documented systems.", blocks: [{ type: "projectComparison", projects: portfolio.projects.slice(0, 2) }], suggestions: [], source: "openrouter" }),
+  }));
   await page.goto("/");
+  await page.getByRole("button", { name: portfolio.chat.prompts[2], exact: true }).click();
+  await expect(page.locator(".chat-comparison")).toBeVisible();
   const messages = page.locator(".chat-messages");
   await messages.scrollIntoViewIfNeeded();
 

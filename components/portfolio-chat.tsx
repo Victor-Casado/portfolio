@@ -98,9 +98,8 @@ function ChatBlock({ block, onOpenProject, onPrompt, ownerName, copy, compact = 
           <span>{formatProjectMeta(project.title, project.year)}</span>
           <p className="chat-comparison-kicker">{project.kicker}</p>
           <dl>
-            <div><dt>{copy.problemLabel}</dt><dd>{project.problem}</dd></div>
-            <div><dt>{copy.architectureLabel}</dt><dd>{project.architecture}</dd></div>
-            <div><dt>{formatCopy(copy.documentedOutcomesLabel, { count: project.outcomes.length })}</dt><dd>{project.outcomes.join(" · ")}</dd></div>
+            <div><dt>{copy.solutionLabel}</dt><dd>{project.summary}</dd></div>
+            <div><dt>{copy.roleFit.evidenceHeading}</dt><dd>{project.outcomes[0]}</dd></div>
             <div><dt>{formatCopy(copy.technologiesLabel, { project: project.title })}</dt><dd>{project.tech.join(" · ")}</dd></div>
           </dl>
           <strong>{copy.openCaseStudyLabel} <ArrowRight /></strong>
@@ -182,7 +181,9 @@ export function PortfolioChat({
   const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome, prompts, starterProjects));
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [storageReady, setStorageReady] = useState(false);
+  const [hasUnreadAnswer, setHasUnreadAnswer] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
+  const followAnswerRef = useRef(true);
   const requestRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => requestRef.current?.abort(), []);
@@ -222,7 +223,10 @@ export function PortfolioChat({
   useEffect(() => {
     if (!storageReady || (messages.length === 1 && !loading)) return;
     const container = messagesRef.current;
-    if (container) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+    if (container && followAnswerRef.current) {
+      const entry = container.querySelector<HTMLElement>(".chat-entry:last-child");
+      if (entry) container.scrollTo({ top: container.scrollTop + entry.getBoundingClientRect().top - container.getBoundingClientRect().top - 16, behavior: "instant" });
+    }
   }, [messages, loading, storageReady]);
 
   useEffect(() => {
@@ -245,6 +249,7 @@ export function PortfolioChat({
       const deltaY = lastTouch.y - touch.clientY;
       lastTouch = { x: touch.clientX, y: touch.clientY };
       if (Math.abs(deltaY) <= Math.abs(deltaX)) return;
+      if (deltaY < -3 && requestRef.current) followAnswerRef.current = false;
 
       const maxScrollTop = messagesContainer.scrollHeight - messagesContainer.clientHeight;
       const atTop = messagesContainer.scrollTop <= 1;
@@ -282,6 +287,8 @@ export function PortfolioChat({
       return;
     }
     setInputError("");
+    followAnswerRef.current = true;
+    setHasUnreadAnswer(false);
     const controller = new AbortController();
     requestRef.current = controller;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: message };
@@ -314,9 +321,11 @@ export function PortfolioChat({
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current !== controller) return;
       const selectedDetail = result.blocks.find((block) => block.type === "projectDetail");
-      if (openReturnedProject && selectedDetail?.type === "projectDetail") {
+      const explicitlyOpened = /\b(open|view|read|show)\b/i.test(message) && !/\b(no|not|don.t|without)\b.*\b(open|popup|pop.up|dialog|case study)\b/i.test(message);
+      if (openReturnedProject && explicitlyOpened && selectedDetail?.type === "projectDetail") {
         setActiveProject(selectedDetail.project);
       }
+      setHasUnreadAnswer(!followAnswerRef.current);
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
         role: "assistant",
@@ -344,6 +353,8 @@ export function PortfolioChat({
     requestRef.current?.abort();
     requestRef.current = null;
     setLoading(false);
+    followAnswerRef.current = true;
+    setHasUnreadAnswer(false);
     sessionStorage.removeItem(CHAT_STORAGE_KEY);
     setMessages(initialMessages(welcome, prompts, starterProjects));
     setActiveProject(null);
@@ -364,22 +375,36 @@ export function PortfolioChat({
         </div>
         {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}>{copy.resetLabel}</button> : null}
       </header>
-      <div ref={messagesRef} className="chat-messages" aria-live="polite">
-        {messages.map((entry) => (
+      <div ref={messagesRef} className="chat-messages" aria-live="polite" onWheel={(event) => { if (event.deltaY < 0 && requestRef.current) followAnswerRef.current = false; }} onKeyDown={(event) => { if (["PageUp", "Home", "ArrowUp"].includes(event.key) && requestRef.current) followAnswerRef.current = false; }}>
+        {messages.map((entry, entryIndex) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
-            {entry.suggestions && (
-              <div className="chat-suggestions" aria-label={copy.suggestedQuestionsLabel}>
+            {entry.id === "welcome" && entryIndex === messages.length - 1 && entry.suggestions && !loading && (
+              <div className="chat-suggestions" role="group" aria-label={copy.suggestedQuestionsLabel}>
                 {entry.suggestions.map((suggestion) => (
                   <button onClick={() => sendMessage(suggestion)} key={suggestion}>{suggestion}</button>
                 ))}
               </div>
             )}
-            {entry.blocks?.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onOpenProject={setActiveProject} onPrompt={sendMessage} ownerName={ownerName} copy={copy} compact={entry.id === "welcome"} />)}
+            {entry.blocks?.length ? entryIndex < messages.length - 1 ? (
+              <details className="chat-earlier-evidence"><summary>{copy.previousEvidence}</summary>
+                {entry.blocks.map((block, index) => block.type === "roleFitForm" ? null : <ChatBlock key={`${entry.id}-${index}`} block={block} onOpenProject={setActiveProject} onPrompt={sendMessage} ownerName={ownerName} copy={copy} compact />)}
+              </details>
+            ) : entry.blocks.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onOpenProject={setActiveProject} onPrompt={sendMessage} ownerName={ownerName} copy={copy} compact={entry.id === "welcome"} />) : null}
+            {entry.id !== "welcome" && entryIndex === messages.length - 1 && entry.suggestions?.length && !loading ? <div className="chat-suggestions" role="group" aria-label={copy.suggestedQuestionsLabel}>
+              {entry.suggestions.slice(0, 3).map((suggestion) => <button onClick={() => sendMessage(suggestion)} key={suggestion}>{suggestion}</button>)}
+            </div> : null}
           </div>
         ))}
         {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
       </div>
+      {hasUnreadAnswer ? <button className="chat-new-answer" type="button" onClick={() => {
+        followAnswerRef.current = true;
+        setHasUnreadAnswer(false);
+        const container = messagesRef.current;
+        const entry = container?.querySelector<HTMLElement>(".chat-entry:last-child");
+        if (container && entry) container.scrollTo({ top: container.scrollTop + entry.getBoundingClientRect().top - container.getBoundingClientRect().top - 16, behavior: "smooth" });
+      }}>{copy.newAnswer}</button> : null}
       <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(input); }}>
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
         <textarea id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />

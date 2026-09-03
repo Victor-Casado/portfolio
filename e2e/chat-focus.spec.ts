@@ -12,3 +12,48 @@ test("the first screen makes asking a question immediately discoverable", async 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
   }
 });
+
+test("a long answer starts at its beginning and older suggestions do not accumulate", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/chat", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({ message: "Start reading the comparison here.", blocks: [{ type: "projectComparison", projects: portfolio.projects.slice(0, 2) }], suggestions: ["How does the loan assistant work?", "What did Victor build himself?"], source: "openrouter" }),
+  }));
+  await page.goto("/");
+  await page.getByRole("button", { name: portfolio.chat.prompts[2], exact: true }).click();
+  await expect(page.getByText("Start reading the comparison here.", { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("group", { name: portfolio.copy.chat.suggestedQuestionsLabel })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: portfolio.chat.prompts[0], exact: true })).toHaveCount(0);
+});
+
+test("reading earlier messages is not interrupted by a new answer", async ({ page }) => {
+  let release: (() => void) | undefined;
+  let requestCount = 0;
+  await page.route("**/api/chat", async (route) => {
+    requestCount += 1;
+    if (requestCount === 4) await new Promise<void>((resolve) => { release = resolve; });
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({
+      message: `Answer ${requestCount}. ${"Documented experience and contributions. ".repeat(18)}`,
+      blocks: [], suggestions: [], source: "openrouter",
+    }) });
+  });
+  await page.goto("/");
+  const composer = page.getByRole("textbox", { name: portfolio.copy.chat.inputLabel });
+  for (let turn = 0; turn < 3; turn += 1) {
+    await composer.fill(`Question ${turn}`);
+    await page.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+    await expect(page.getByRole("status")).toHaveCount(0);
+  }
+  await composer.fill("Final question");
+  await page.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await expect.poll(() => Boolean(release)).toBe(true);
+  const messages = page.locator(".chat-messages");
+  await messages.hover();
+  await page.mouse.wheel(0, -2_000);
+  await expect.poll(() => messages.evaluate((element) => element.scrollTop)).toBe(0);
+  release?.();
+  await expect(page.getByRole("button", { name: portfolio.copy.chat.newAnswer })).toBeVisible();
+  expect(await messages.evaluate((element) => element.scrollTop)).toBe(0);
+  await page.getByRole("button", { name: portfolio.copy.chat.newAnswer }).click();
+  await expect(page.getByText(/^Answer 4\./)).toBeInViewport();
+});
