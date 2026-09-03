@@ -556,6 +556,35 @@ describe("PortfolioChat", () => {
     });
   });
 
+  it("falls back to relevant work when the model skips presentation tools", async () => {
+    const model = new ScriptedModelAdapter([
+      { content: "Here is how the system works.", toolCalls: [] },
+      {
+        content: null,
+        toolCalls: [{
+          id: "questions",
+          name: "suggest_questions",
+          arguments: JSON.stringify({ questions: ["How does Alpha work?", "What does Alpha evaluate?"] }),
+        }],
+      },
+    ]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      {
+        message: "How does Alpha work?",
+        history: [{ role: "assistant", content: "Alpha AI System", presentedProjectIds: ["alpha-ai-system"] }],
+      },
+      testPortfolio,
+    );
+
+    expect(response.source).toBe("fallback");
+    expect(response.blocks).toEqual([{
+      type: "projectGrid",
+      projects: [expect.objectContaining({ id: "alpha-ai-system" })],
+    }]);
+    expect(response.message).not.toContain("Here is how the system works");
+  });
+
   it("never exposes unverified model prose as a portfolio fact", async () => {
     const model = new ScriptedModelAdapter([
       {
