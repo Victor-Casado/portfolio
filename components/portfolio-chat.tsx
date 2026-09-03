@@ -54,6 +54,7 @@ type ChatProjectCardProps = {
   onPrompt?: (prompt: string) => void;
   showExternalLinks?: boolean;
   selectedByModel?: boolean;
+  compact?: boolean;
 };
 
 function ChatProjectCard({
@@ -64,9 +65,14 @@ function ChatProjectCard({
   onPrompt,
   showExternalLinks = false,
   selectedByModel = false,
+  compact = false,
 }: ChatProjectCardProps) {
+  if (compact) return <article className="chat-project-card chat-project-compact" style={{ "--project-accent": project.accent } as React.CSSProperties}>
+    <span>{project.kicker}</span>
+    <button type="button" className="chat-card-primary-link" onClick={() => onOpen(project)} aria-label={`${openLabel}: ${project.title}`}>{project.title} <ArrowUpRight /></button>
+  </article>;
   return <article className={`chat-project-card${selectedByModel ? " chat-model-selected-card" : ""}`} style={{ "--project-accent": project.accent } as React.CSSProperties}>
-    <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span><strong>{formatCopy(copy.documentedOutcomesLabel, { count: project.outcomes.length })}</strong></div>
+    <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span></div>
     <h4>{project.title}</h4><p>{project.summary}</p>
     <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: project.title })}>{project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
     <div className="chat-card-actions">
@@ -78,11 +84,11 @@ function ChatProjectCard({
   </article>;
 }
 
-function ChatBlock({ block, onOpenProject, onPrompt, ownerName, copy }: { block: HydratedPresentation; onOpenProject: (project: Project) => void; onPrompt: (prompt: string) => void; ownerName: string; copy: SiteCopy["chat"] }) {
+function ChatBlock({ block, onOpenProject, onPrompt, ownerName, copy, compact = false }: { block: HydratedPresentation; onOpenProject: (project: Project) => void; onPrompt: (prompt: string) => void; ownerName: string; copy: SiteCopy["chat"]; compact?: boolean }) {
   switch (block.type) {
     case "projectGrid":
       return <div className="chat-project-grid">{block.projects.map((project) => (
-        <ChatProjectCard key={project.id} project={project} copy={copy} openLabel={copy.openCaseStudyLabel} onOpen={onOpenProject} onPrompt={onPrompt} />
+        <ChatProjectCard key={project.id} project={project} copy={copy} openLabel={copy.openCaseStudyLabel} onOpen={onOpenProject} onPrompt={onPrompt} compact={compact} />
       ))}</div>;
     case "projectDetail":
       return <ChatProjectCard project={block.project} copy={copy} openLabel={copy.openFullCaseStudyLabel} onOpen={onOpenProject} showExternalLinks selectedByModel />;
@@ -362,7 +368,6 @@ export function PortfolioChat({
         {messages.map((entry) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
-            {entry.blocks?.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onOpenProject={setActiveProject} onPrompt={sendMessage} ownerName={ownerName} copy={copy} />)}
             {entry.suggestions && (
               <div className="chat-suggestions" aria-label={copy.suggestedQuestionsLabel}>
                 {entry.suggestions.map((suggestion) => (
@@ -370,6 +375,7 @@ export function PortfolioChat({
                 ))}
               </div>
             )}
+            {entry.blocks?.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onOpenProject={setActiveProject} onPrompt={sendMessage} ownerName={ownerName} copy={copy} compact={entry.id === "welcome"} />)}
           </div>
         ))}
         {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
