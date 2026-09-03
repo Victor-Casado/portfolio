@@ -252,7 +252,7 @@
           "Never invent facts, record IDs, links, metrics, employers, or credentials.",
           "Search first when the relevant project is not obvious."
         ],
-        "suggestionInstruction": "Write questions the visitor can ask about the profile owner in third person. Tie them to the selected cards and recorded facts. Do not repeat the visitor's question or ask for unpublished details.",
+        "suggestionInstruction": "Call suggest_questions now with two to four questions the visitor can ask about the profile owner in third person. Return the questions through that tool, not as plain text. Tie them to the selected cards and recorded facts. Do not repeat the visitor's question or ask for unpublished details.",
         "indexLabel": "Profile and case-study index:",
         "presentedIdsLabel": "Case-study IDs presented with that response:"
       },
