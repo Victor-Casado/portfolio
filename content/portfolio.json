@@ -163,6 +163,8 @@
       "inputLabel": "Ask about Victor's work",
       "placeholder": "Ask about Saaf, systems, projects, or role fit",
       "sendLabel": "Send question",
+      "inputTooLong": "Keep each question under {limit} characters. Shorten the draft and try again.",
+      "retryAfter": "Too many questions at once. Try again in {seconds} seconds. Your draft is saved below.",
       "documentedOutcomesLabel": "{count} outcomes",
       "technologiesLabel": "Technologies in {project}",
       "projectPreviewLabel": "Preview of {project}",

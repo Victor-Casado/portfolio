@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
+import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat/input";
 import {
   presentedProjectIds,
   restorePresentationBlock,
@@ -33,7 +34,7 @@ function restoreEntry(value: unknown, portfolio: PortfolioDocument): ChatEntry |
     !isRecord(value) ||
     typeof value.id !== "string" ||
     (value.role !== "user" && value.role !== "assistant") ||
-    typeof value.content !== "string"
+    typeof value.content !== "string" || value.content.length > MAX_CHAT_MESSAGE_LENGTH
   ) return null;
 
   const blocks = Array.isArray(value.blocks)
@@ -170,6 +171,7 @@ export function PortfolioChat({
   const copy = portfolio.copy.chat;
   const contentSignature = useMemo(() => JSON.stringify(portfolio), [portfolio]);
   const [input, setInput] = useState("");
+  const [inputError, setInputError] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome, prompts, starterProjects));
   const [activeProject, setActiveProject] = useState<Project | null>(null);
@@ -269,6 +271,11 @@ export function PortfolioChat({
     const { openReturnedProject = true } = options;
     const message = rawMessage.trim();
     if (!message || requestRef.current) return;
+    if (message.length > MAX_CHAT_MESSAGE_LENGTH) {
+      setInputError(formatCopy(copy.inputTooLong, { limit: MAX_CHAT_MESSAGE_LENGTH.toLocaleString("en-US") }));
+      return;
+    }
+    setInputError("");
     const controller = new AbortController();
     requestRef.current = controller;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: message };
@@ -288,7 +295,16 @@ export function PortfolioChat({
         body: JSON.stringify({ message, history }),
         signal: controller.signal,
       });
-      if (!response.ok) throw new Error("Chat request failed");
+      if (!response.ok) {
+        if (requestRef.current !== controller) return;
+        setMessages((current) => current.filter((entry) => entry.id !== userEntry.id));
+        setInput(message);
+        const retryAfter = Number(response.headers.get("Retry-After"));
+        setInputError(response.status === 429
+          ? formatCopy(copy.retryAfter, { seconds: Number.isFinite(retryAfter) && retryAfter > 0 ? Math.ceil(retryAfter) : 60 })
+          : formatCopy(copy.errorMessage, { name: ownerName }));
+        return;
+      }
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current !== controller) return;
       const selectedDetail = result.blocks.find((block) => block.type === "projectDetail");
@@ -326,6 +342,7 @@ export function PortfolioChat({
     setMessages(initialMessages(welcome, prompts, starterProjects));
     setActiveProject(null);
     setInput("");
+    setInputError("");
     messagesRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -359,9 +376,10 @@ export function PortfolioChat({
       </div>
       <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(input); }}>
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
-        <textarea id="portfolio-question" value={input} onChange={(event) => setInput(event.target.value)} placeholder={copy.placeholder} rows={1} disabled={loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
+        <textarea id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
         <button type="submit" disabled={loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
+      {inputError ? <p id="chat-input-error" className="chat-input-error" role="alert">{inputError}</p> : null}
       <p className="chat-data-disclosure">{copy.dataDisclosure}</p>
     </section>
     {activeProject ? (

@@ -113,6 +113,8 @@ export const SiteCopySchema = z.object({
     inputLabel: RequiredCopySchema,
     placeholder: RequiredCopySchema,
     sendLabel: RequiredCopySchema,
+    inputTooLong: templateCopy("limit"),
+    retryAfter: templateCopy("seconds"),
     documentedOutcomesLabel: templateCopy("count"),
     technologiesLabel: templateCopy("project"),
     projectPreviewLabel: templateCopy("project"),

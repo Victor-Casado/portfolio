@@ -106,6 +106,8 @@ export const testPortfolio: PortfolioDocument = {
       inputLabel: "Ask about test work",
       placeholder: "Ask about systems or role fit…",
       sendLabel: "Send question",
+      inputTooLong: "Keep questions under {limit} characters.",
+      retryAfter: "Try again in {seconds} seconds.",
       documentedOutcomesLabel: "{count} documented outcomes",
       technologiesLabel: "Technologies used in {project}",
       projectPreviewLabel: "Preview of {project}",

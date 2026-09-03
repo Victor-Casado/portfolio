@@ -1,6 +1,21 @@
 import { expect, test } from "@playwright/test";
 import portfolio from "../content/portfolio.json" with { type: "json" };
 
+test("an oversized draft is explained without poisoning the next question", async ({ page }) => {
+  await page.goto("/");
+  const composer = page.getByRole("textbox", { name: portfolio.copy.chat.inputLabel });
+  await composer.fill("Test job description. ".repeat(110));
+  await page.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "2,000" })).toBeVisible();
+  await expect(composer).not.toBeEmpty();
+  await expect(page.locator(".chat-entry-user")).toHaveCount(0);
+  await composer.fill("What did Victor build at Saaf?");
+  await page.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(page.locator(".chat-entry-assistant").last()).not.toContainText("couldn't");
+  await expect(page.locator(".chat-entry-assistant").last().locator(".chat-project-card").first()).toBeVisible();
+});
+
 test("starting over cancels a pending answer and restores the composer", async ({ page }) => {
   let releaseResponse: (() => void) | undefined;
   await page.route("**/api/chat", async (route) => {
