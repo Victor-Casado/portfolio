@@ -556,6 +556,30 @@ describe("PortfolioChat", () => {
     });
   });
 
+  it("renders a repeated model-selected detail only once", async () => {
+    const model = new ScriptedModelAdapter([
+      {
+        content: null,
+        toolCalls: ["first", "second"].map((id) => ({
+          id,
+          name: "show_project_detail",
+          arguments: JSON.stringify({ project_id: "alpha-ai-system" }),
+        })),
+      },
+      { content: null, toolCalls: [] },
+    ]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Open Alpha", history: [] },
+      testPortfolio,
+    );
+
+    expect(response.blocks).toEqual([{
+      type: "projectDetail",
+      project: expect.objectContaining({ id: "alpha-ai-system" }),
+    }]);
+  });
+
   it("falls back to relevant work when the model skips presentation tools", async () => {
     const model = new ScriptedModelAdapter([
       { content: "Here is how the system works.", toolCalls: [] },

@@ -648,7 +648,10 @@ export class PortfolioChatEngine {
         }
       }
 
-      const blocks = hydratePresentation(intents, portfolio);
+      const uniqueIntents = [...new Map(
+        intents.map((intent) => [JSON.stringify(intent), intent]),
+      ).values()];
+      const blocks = hydratePresentation(uniqueIntents, portfolio);
       if (!blocks.length) {
         return fallbackResponse(input.message, portfolio, input.history);
       }
