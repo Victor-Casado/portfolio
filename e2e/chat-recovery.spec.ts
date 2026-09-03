@@ -1,0 +1,36 @@
+import { expect, test } from "@playwright/test";
+import portfolio from "../content/portfolio.json" with { type: "json" };
+
+test("starting over cancels a pending answer and restores the composer", async ({ page }) => {
+  let releaseResponse: (() => void) | undefined;
+  await page.route("**/api/chat", async (route) => {
+    await new Promise<void>((resolve) => { releaseResponse = resolve; });
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        message: "Old answer that must not return after reset.",
+        blocks: [{ type: "projectDetail", project: portfolio.projects[0] }],
+        suggestions: [],
+        source: "openrouter",
+      }),
+    }).catch(() => undefined);
+  });
+  await page.goto("/");
+  const composer = page.getByRole("textbox", { name: portfolio.copy.chat.inputLabel });
+  await composer.fill("Open the AI knowledge platform case study");
+  await page.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await expect.poll(() => Boolean(releaseResponse)).toBe(true);
+
+  try {
+    await page.getByRole("button", { name: portfolio.copy.chat.resetLabel }).click();
+    await expect(composer).toBeEnabled({ timeout: 1_000 });
+    await expect(page.getByRole("status")).toHaveCount(0);
+  } finally {
+    releaseResponse?.();
+    await page.unrouteAll({ behavior: "wait" });
+  }
+
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("Old answer that must not return after reset.")).toHaveCount(0);
+  await expect(page.locator(".chat-entry")).toHaveCount(1);
+});

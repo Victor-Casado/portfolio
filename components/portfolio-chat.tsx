@@ -175,6 +175,9 @@ export function PortfolioChat({
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [storageReady, setStorageReady] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
+  const requestRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => requestRef.current?.abort(), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -265,7 +268,9 @@ export function PortfolioChat({
   async function sendMessage(rawMessage: string, options: { openReturnedProject?: boolean } = {}) {
     const { openReturnedProject = true } = options;
     const message = rawMessage.trim();
-    if (!message || loading) return;
+    if (!message || requestRef.current) return;
+    const controller = new AbortController();
+    requestRef.current = controller;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: message };
     const history = messages.slice(-10).map(({ role, content, blocks }) => ({
       role,
@@ -281,9 +286,11 @@ export function PortfolioChat({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message, history }),
+        signal: controller.signal,
       });
       if (!response.ok) throw new Error("Chat request failed");
       const result = (await response.json()) as ChatResponse;
+      if (requestRef.current !== controller) return;
       const selectedDetail = result.blocks.find((block) => block.type === "projectDetail");
       if (openReturnedProject && selectedDetail?.type === "projectDetail") {
         setActiveProject(selectedDetail.project);
@@ -296,6 +303,7 @@ export function PortfolioChat({
         suggestions: result.suggestions,
       }]);
     } catch {
+      if (controller.signal.aborted || requestRef.current !== controller) return;
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
         role: "assistant",
@@ -303,11 +311,17 @@ export function PortfolioChat({
         suggestions: copy.errorSuggestions,
       }]);
     } finally {
-      setLoading(false);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setLoading(false);
+      }
     }
   }
 
   function resetConversation() {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setLoading(false);
     sessionStorage.removeItem(CHAT_STORAGE_KEY);
     setMessages(initialMessages(welcome, prompts, starterProjects));
     setActiveProject(null);
