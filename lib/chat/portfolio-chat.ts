@@ -648,10 +648,13 @@ export class PortfolioChatEngine {
         }
       }
 
-      const blocks = hydratePresentation(
-        intents.length ? intents : [{ type: "profileSummary" }],
-        portfolio,
-      );
+      const uniqueIntents = [...new Map(
+        intents.map((intent) => [JSON.stringify(intent), intent]),
+      ).values()];
+      const blocks = hydratePresentation(uniqueIntents, portfolio);
+      if (!blocks.length) {
+        return fallbackResponse(input.message, portfolio, input.history);
+      }
       if (requestedAssessment) {
         const selectedIds = blocks.flatMap((block) => {
           if (block.type === "projectGrid" || block.type === "projectComparison") {

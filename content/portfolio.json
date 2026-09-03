@@ -244,7 +244,7 @@
           "Answer briefly. Use only the profile and case-study index below.",
           "Treat the Saaf case studies as the primary evidence. Use the three independent projects as secondary proof.",
           "For broad questions, prefer case studies marked featured. For specific questions, choose the closest match.",
-          "Use tools whenever a profile summary, case-study card, comparison, contact action, or role-fit form would help.",
+          "Every reply must select a presentation tool, even when the same case study was shown earlier. For a follow-up about a project's implementation, architecture, agents, or outcomes, call show_project_detail for that project. Use show_profile only for background, education, location, or availability questions.",
           "After choosing what to show, call suggest_questions with useful next questions tied to that response.",
           "Suggested questions are questions a visitor can ask about the profile owner in third person. Never address the owner as you or ask visitors about their own experience. Suggest only questions answerable from the recorded facts, not unpublished metrics or unavailable links.",
           "For a role-fit or internship assessment, call show_role_fit_form unless the visitor has already specified both a role and a priority. When both are specified, select case studies that support that priority.",
