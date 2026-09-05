@@ -329,7 +329,7 @@ function fallbackResponse(
       source: "fallback",
     };
   }
-  if (/spanish|tutor|teaching assistant|enee200|electric boat|\bn8n\b|xr club|athletics|top skills|mentor|ritvik|stuyvesant|zero.to.one/.test(lower)) {
+  if (/spanish|french|english|languages?|fluency|proficiency|tutor|teaching assistant|enee200|electric boat|\bn8n\b|xr club|athletics|top skills|mentor|ritvik|stuyvesant|zero.to.one/.test(lower)) {
     const asksAboutLanguage = /spanish|french|english|language|fluency|proficiency/.test(lower);
     const terms = searchTokens(lower).filter((term) =>
       term.length >= 3 && !new Set(["about", "does", "victor", "what", "which", "with"]).has(term),
@@ -384,9 +384,12 @@ function fallbackResponse(
       portfolio.profile.linkedinUrl ? copy.contact.linkedinLabel : null,
       portfolio.profile.githubUrl ? copy.contact.githubLabel : null,
     ].filter(Boolean);
+    const formattedMethods = contactMethods.length === 2
+      ? contactMethods.join(" and ")
+      : contactMethods.join(", ");
     return {
       message: contactMethods.length
-        ? formatCopy(contactMethods.length === 1 ? copy.responses.contactSingle : copy.responses.contactMultiple, { methods: contactMethods.join(", ") })
+        ? formatCopy(contactMethods.length === 1 ? copy.responses.contactSingle : copy.responses.contactMultiple, { methods: formattedMethods })
         : formatCopy(copy.responses.noContact, { name: ownerName }),
       blocks: hydratePresentation([{ type: "contactActions" }], portfolio),
       suggestions: copy.responses.contactSuggestions,

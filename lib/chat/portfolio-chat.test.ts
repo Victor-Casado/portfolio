@@ -304,6 +304,21 @@ describe("PortfolioChat", () => {
     expect(response.blocks).toEqual([]);
   });
 
+  it("recognizes a generic language question without requiring a language name", async () => {
+    const portfolio = structuredClone(testPortfolio);
+    portfolio.profile.facts = [
+      "The profile lists English and Spanish as native or bilingual and French as professional working proficiency.",
+    ];
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "What languages does the owner speak, and at what level?", history: [] },
+      portfolio,
+    );
+
+    expect(response.message).toBe(portfolio.profile.facts[0]);
+  });
+
   it("states that unrecorded implementation vendors are unavailable", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
 
