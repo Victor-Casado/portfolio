@@ -661,6 +661,24 @@ describe("PortfolioChat", () => {
     expect(response.blocks).toEqual([{ type: "roleFitForm" }]);
   });
 
+  it("opens the role-fit form without waiting for the model", async () => {
+    let modelCalls = 0;
+    const model: ModelAdapter = {
+      complete: async () => {
+        modelCalls += 1;
+        throw new Error("The role-fit starter should not call the model");
+      },
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Assess the owner for an AI engineering internship", history: [] },
+      testPortfolio,
+    );
+
+    expect(modelCalls).toBe(0);
+    expect(response.blocks).toEqual([{ type: "roleFitForm" }]);
+  });
+
   it("returns a grounded assessment with featured evidence after the role-fit form is submitted", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
     const portfolio = {

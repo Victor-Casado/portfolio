@@ -247,6 +247,11 @@ function parseRoleAssessment(
   return role && priority ? { role, priority } : null;
 }
 
+function asksForRoleFit(message: string) {
+  const lower = message.toLowerCase();
+  return /\b(role fit|fit for|hiring|hire|candidate|recruit)\b|\bassess\b.*\b(?:role|internship?)\b/.test(lower);
+}
+
 function roleAssessmentResponse(
   assessment: { role: string; priority: string },
   projectIds: string[],
@@ -391,8 +396,7 @@ function fallbackResponse(
   const assessment = parseRoleAssessment(message, copy);
   if (
     !assessment &&
-    (/\b(role fit|fit for|hiring|hire|internship|candidate|recruit)\b/.test(lower) ||
-      /\bassess\b.*\brole\b/.test(lower))
+    asksForRoleFit(message)
   ) {
     return {
       message: copy.responses.roleFit,
@@ -498,6 +502,9 @@ export class PortfolioChatEngine {
   ): Promise<ChatResponse> {
     const input = ChatInputSchema.parse(rawInput);
     const requestedAssessment = parseRoleAssessment(input.message, portfolio.copy.chat);
+    if (!requestedAssessment && asksForRoleFit(input.message)) {
+      return fallbackResponse(input.message, portfolio, input.history);
+    }
     const agentCopy = portfolio.copy.agent;
     const system = [
       formatCopy(agentCopy.system.role, { name: portfolio.profile.name }),
