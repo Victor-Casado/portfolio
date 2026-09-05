@@ -212,8 +212,16 @@ function projectGridFallback(
   projectIds: string[],
   portfolio: PortfolioDocument,
 ): ChatResponse {
+  const selected = projectIds.flatMap((id) => {
+    const project = portfolio.projects.find((candidate) => candidate.id === id);
+    return project ? [project] : [];
+  });
   return {
-    message: portfolio.copy.chat.responses.matches,
+    message: selected.length
+      ? formatCopy(portfolio.copy.chat.responses.projectSummary, {
+          projects: selected.map((project) => project.summary).join(" "),
+        })
+      : portfolio.copy.chat.responses.matches,
     blocks: hydratePresentation([{ type: "projectGrid", projectIds }], portfolio),
     suggestions: portfolio.copy.chat.responses.matchSuggestions,
     source: "fallback",
@@ -303,6 +311,38 @@ function fallbackResponse(
       suggestions: copy.responses.defaultSuggestions,
       source: "fallback",
     };
+  }
+  if (/vector database|which .*language model|specific .*\b(?:model|vendor)\b|\b(?:salary|revenue)\b|numeric .*metric/.test(lower)) {
+    return {
+      message: copy.responses.unrecordedDetails,
+      blocks: [],
+      suggestions: copy.responses.defaultSuggestions,
+      source: "fallback",
+    };
+  }
+  if (/spanish|tutor|teaching assistant|enee200|electric boat|\bn8n\b|xr club|athletics|top skills|mentor|ritvik|stuyvesant|zero.to.one/.test(lower)) {
+    const terms = searchTokens(lower).filter((term) =>
+      term.length >= 3 && !new Set(["about", "does", "victor", "what", "which", "with"]).has(term),
+    );
+    const [match] = portfolio.profile.facts
+      .map((fact, index) => ({
+        fact,
+        index,
+        score: terms.reduce(
+          (score, term) => score + Number(fact.toLowerCase().includes(term)),
+          0,
+        ),
+      }))
+      .filter(({ score }) => score > 0)
+      .sort((left, right) => right.score - left.score || left.index - right.index);
+    if (match) {
+      return {
+        message: match.fact,
+        blocks: [],
+        suggestions: copy.responses.defaultSuggestions,
+        source: "fallback",
+      };
+    }
   }
   if (/background|education|school|university|\bumd\b|graduat|\bgpa\b|availability|work authorization/.test(lower)) {
     return {

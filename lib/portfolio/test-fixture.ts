@@ -163,6 +163,8 @@ export const testPortfolio: PortfolioDocument = {
         overview: "Explore {name}'s projects and contact information.",
         scope: "This chat only answers questions about the recorded test profile.",
         unspecifiedWorkStatus: "Current employment status and remote preference are not recorded.",
+        unrecordedDetails: "Those details are not recorded in the test profile.",
+        projectSummary: "{projects}",
         defaultSuggestions: ["Show AI systems work"],
       },
     },

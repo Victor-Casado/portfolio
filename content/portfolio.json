@@ -228,8 +228,8 @@
       "errorMessage": "The chat could not answer that question. Try again or contact {name}.",
       "errorSuggestions": ["What did Victor build at Saaf?", "How can I contact Victor Casado?"],
       "responses": {
-        "contactSingle": "Available contact: {methods}.",
-        "contactMultiple": "Available contacts: {methods}.",
+        "contactSingle": "Victor can be reached through {methods}. His profile does not publish an email address or résumé.",
+        "contactMultiple": "Victor can be reached through {methods}. His profile does not publish an email address or résumé.",
         "noContact": "The profile lists no direct contact method for {name}.",
         "contactSuggestions": ["What did Victor build at Saaf?", "What is Victor's background?"],
         "roleFit": "Select a role and priority. The response will cite the case studies that support the assessment.",
@@ -248,6 +248,8 @@
         "overview": "Review {name}'s background, case studies, or contact links.",
         "scope": "This chat answers questions about Victor's recorded work, education, and availability.",
         "unspecifiedWorkStatus": "Victor's current employment status and remote-work preference are not recorded. His profile states that he is seeking Summer 2027 software engineering opportunities.",
+        "unrecordedDetails": "Those details are not recorded in Victor's published profile or case studies.",
+        "projectSummary": "{projects}",
         "defaultSuggestions": ["What did Victor build at Saaf?", "Compare Victor's two Saaf systems", "How can I contact Victor Casado?"]
       }
     },

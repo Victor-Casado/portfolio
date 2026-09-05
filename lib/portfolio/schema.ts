@@ -160,6 +160,8 @@ export const SiteCopySchema = z.object({
       overview: templateCopy("name"),
       scope: RequiredCopySchema,
       unspecifiedWorkStatus: RequiredCopySchema,
+      unrecordedDetails: RequiredCopySchema,
+      projectSummary: templateCopy("projects"),
       defaultSuggestions: CopyListSchema,
     }),
   }),

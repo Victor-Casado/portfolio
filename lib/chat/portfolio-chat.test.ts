@@ -279,12 +279,41 @@ describe("PortfolioChat", () => {
     );
 
     expect(response.source).toBe("fallback");
+    expect(response.message).toContain(testPortfolio.projects[0].summary);
     expect(response.blocks[0]).toEqual({
       type: "projectGrid",
       projects: expect.arrayContaining([
         expect.objectContaining({ id: "alpha-ai-system" }),
       ]),
     });
+  });
+
+  it("returns the closest recorded profile fact when the provider fails", async () => {
+    const portfolio = structuredClone(testPortfolio);
+    portfolio.profile.facts = [
+      "The owner taught chess in Spanish. The profile does not state a formal proficiency level.",
+    ];
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Does the owner speak Spanish?", history: [] },
+      portfolio,
+    );
+
+    expect(response.message).toBe(portfolio.profile.facts[0]);
+    expect(response.blocks).toEqual([]);
+  });
+
+  it("states that unrecorded implementation vendors are unavailable", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Which vector database and language model were used?", history: [] },
+      testPortfolio,
+    );
+
+    expect(response.message).toBe(testPortfolio.copy.chat.responses.unrecordedDetails);
+    expect(response.blocks).toEqual([]);
   });
 
   it("does not turn prompt-injection fallbacks into unrelated project cards", async () => {
