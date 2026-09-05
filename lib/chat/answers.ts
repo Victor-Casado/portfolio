@@ -100,10 +100,19 @@ export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocum
 }
 
 export function displayAnswerMessage(message: string) {
-  return message.replace(
-    /\s+at\s+(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com|github\.com)\/[^\s.,;!?]+/gi,
-    "",
-  );
+  return message
+    .replace(
+      /\s+at\s+(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com|github\.com)\/[^\s.,;!?]+/gi,
+      "",
+    )
+    .replace(
+      /\bVictor (?:has|demonstrates) strong fit for\b/gi,
+      "Victor's recorded work aligns with",
+    )
+    .replace(
+      /\bVictor is well-suited for\b/gi,
+      "Victor's recorded work aligns with",
+    );
 }
 
 export function answerPresentation(draft: AnswerDraft): PresentationIntent | null {

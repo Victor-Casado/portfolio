@@ -147,6 +147,28 @@ describe("visitor answers", () => {
     }]);
   });
 
+  it("keeps role-fit prose evidence-led instead of promotional", async () => {
+    const model = new ScriptedModelAdapter([
+      { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
+        message: "Victor has strong fit for the test role because Alpha uses deterministic validation.",
+        source_refs: ["alpha-ai-system"],
+        evidence: [{ source_ref: "alpha-ai-system", quote: "deterministic validation" }],
+        questions: [],
+        presentation: "project_grid",
+        presentation_ids: ["alpha-ai-system"],
+      }) }] },
+    ]);
+
+    const result = await new PortfolioChatEngine(model).respond(
+      { message: "Assess the documented fit", history: [] },
+      testPortfolio,
+    );
+
+    expect(result.message).toBe(
+      "Victor's recorded work aligns with the test role because Alpha uses deterministic validation.",
+    );
+  });
+
   it("never publishes a positive draft without recorded evidence", async () => {
     const model = new ScriptedModelAdapter([
       { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
