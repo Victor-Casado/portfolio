@@ -121,6 +121,32 @@ describe("visitor answers", () => {
     expect(result.blocks).toEqual([]);
   });
 
+  it("keeps contact URLs in the action card instead of repeating them in prose", async () => {
+    const model = new ScriptedModelAdapter([
+      { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
+        message: "The owner can be contacted through LinkedIn at linkedin.com/example or GitHub at github.com/example. An email is not published.",
+        source_refs: ["profile"],
+        evidence: [{ source_ref: "profile", quote: "https://example.com/linkedin" }],
+        questions: [],
+        presentation: "contact",
+        presentation_ids: [],
+      }) }] },
+    ]);
+
+    const result = await new PortfolioChatEngine(model).respond(
+      { message: "How can I contact the owner?", history: [] },
+      testPortfolio,
+    );
+
+    expect(result.message).toBe(
+      "The owner can be contacted through LinkedIn or GitHub. An email is not published.",
+    );
+    expect(result.blocks).toEqual([{
+      type: "contactActions",
+      profile: testPortfolio.profile,
+    }]);
+  });
+
   it("never publishes a positive draft without recorded evidence", async () => {
     const model = new ScriptedModelAdapter([
       { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({

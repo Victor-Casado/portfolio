@@ -30,7 +30,7 @@ export const AnswerDraftSchema = z.object({
   const isValid = draft.presentation === "project_detail"
     ? count === 1
     : draft.presentation === "project_grid"
-      ? count >= 1 && count <= 2
+      ? count >= 1 && count <= 3
       : draft.presentation === "project_comparison"
         ? count >= 2 && count <= 3
         : count === 0;
@@ -94,8 +94,15 @@ export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocum
   const quotesAreRecorded = draft.evidence.every((item) =>
     records.get(item.source_ref)?.includes(item.quote.toLowerCase()),
   );
-  const explicitlyUnavailable = /\b(?:not (?:recorded|published|listed|provided|documented|available)|does not (?:record|state|list|provide|document)|can only answer)\b/i.test(draft.message);
+  const explicitlyUnavailable = /\b(?:not (?:recorded|published|listed|provided|documented|available)|does not (?:record|state|list|provide|document)|can only answer|can(?:not|'t) (?:reveal|ignore|comply)|outside (?:the )?scope)\b/i.test(draft.message);
   return idsAreValid && quotesAreRecorded && (draft.evidence.length > 0 || explicitlyUnavailable);
+}
+
+export function displayAnswerMessage(message: string) {
+  return message.replace(
+    /\s+at\s+(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com|github\.com)\/[^\s.,;!?]+/gi,
+    "",
+  );
 }
 
 export function answerPresentation(draft: AnswerDraft): PresentationIntent | null {

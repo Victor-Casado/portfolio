@@ -12,6 +12,7 @@ import {
   AnswerDraftSchema,
   answerPresentation,
   answerTool,
+  displayAnswerMessage,
   freshQuestions,
   hasRecordedSources,
   parseModelJson,
@@ -482,7 +483,7 @@ export class PortfolioChatEngine {
       if (!blocks.length) {
         if (draft) {
           return {
-            message: draft.message,
+            message: displayAnswerMessage(draft.message),
             blocks: [],
             suggestions,
             source: "openrouter",
@@ -518,11 +519,16 @@ export class PortfolioChatEngine {
           "openrouter",
           suggestions,
         );
-        return { ...assessmentResponse, message: draft?.message ?? assessmentResponse.message };
+        return {
+          ...assessmentResponse,
+          message: draft
+            ? displayAnswerMessage(draft.message)
+            : assessmentResponse.message,
+        };
       }
       if (draft) {
         return {
-          message: draft.message,
+          message: displayAnswerMessage(draft.message),
           blocks: blocks.slice(0, 2),
           suggestions,
           source: "openrouter",
