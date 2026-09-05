@@ -513,7 +513,10 @@ export class PortfolioChatEngine {
       const completion = await completeWithinDeadline({
         messages,
         tools,
-        toolChoice: "auto",
+        toolChoice: {
+          type: "function",
+          function: { name: "answer_question" },
+        },
       });
       for (const call of completion.toolCalls) {
         executeTool(call, portfolio, intents, answers);

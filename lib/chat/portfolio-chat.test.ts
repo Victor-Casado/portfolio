@@ -241,13 +241,16 @@ describe("PortfolioChat", () => {
     ]);
   });
 
-  it("gets follow-up questions from providers that support auto tool choice only", async () => {
+  it("forces the single grounded answer contract", async () => {
     const questions = ["What does Alpha evaluate?", "How does Alpha limit model output?"];
     let calls = 0;
     const model: ModelAdapter = {
       complete: async ({ tools, toolChoice }) => {
         calls += 1;
-        if (toolChoice !== "auto") throw new Error("Unsupported forced tool choice");
+        expect(toolChoice).toEqual({
+          type: "function",
+          function: { name: "answer_question" },
+        });
         expect(tools.map((tool) => tool.function.name)).toEqual(["answer_question"]);
         return answerCall({
           message: "The test profile contains a recorded fact.",
