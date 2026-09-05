@@ -46,7 +46,7 @@ export type ChatResponse = {
   source: "openrouter" | "fallback";
 };
 
-export const DEFAULT_CHAT_RESPONSE_BUDGET_MS = 8_000;
+export const DEFAULT_CHAT_RESPONSE_BUDGET_MS = 12_000;
 
 class ChatResponseDeadlineError extends Error {
   constructor() {
