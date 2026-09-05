@@ -83,7 +83,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           tools: input.tools,
           tool_choice: input.toolChoice ?? "auto",
           temperature: 0.2,
-          max_tokens: 700,
+          max_tokens: 450,
           reasoning: { enabled: false },
           provider: {
             data_collection: "deny",

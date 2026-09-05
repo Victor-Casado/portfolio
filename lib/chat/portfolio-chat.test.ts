@@ -21,7 +21,10 @@ function answerCall({
         source_refs: sourceRefs,
         evidence,
         questions: questions.map((question) => ({ question, source_refs: sourceRefs })),
-        presentation,
+        presentation: presentation.type,
+        presentation_ids: presentation.project_ids ?? (
+          presentation.project_id ? [presentation.project_id] : []
+        ),
       }),
     }],
   };

@@ -5,23 +5,14 @@ import type { ModelTool } from "./model";
 import type { PresentationIntent } from "./presentation";
 
 const SourceRefs = z.array(z.string().min(1)).min(1).max(8);
-const PresentationSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("none") }),
-  z.object({
-    type: z.literal("project_grid"),
-    project_ids: z.array(z.string().min(1)).min(1).max(2),
-  }),
-  z.object({
-    type: z.literal("project_detail"),
-    project_id: z.string().min(1),
-  }),
-  z.object({
-    type: z.literal("project_comparison"),
-    project_ids: z.array(z.string().min(1)).min(2).max(3),
-  }),
-  z.object({ type: z.literal("profile") }),
-  z.object({ type: z.literal("contact") }),
-  z.object({ type: z.literal("role_fit_form") }),
+const PresentationSchema = z.enum([
+  "none",
+  "project_grid",
+  "project_detail",
+  "project_comparison",
+  "profile",
+  "contact",
+  "role_fit_form",
 ]);
 
 export const AnswerDraftSchema = z.object({
@@ -32,7 +23,18 @@ export const AnswerDraftSchema = z.object({
     quote: z.string().trim().min(8).max(300),
   })).max(4).default([]),
   questions: z.array(z.object({ question: z.string().trim().min(1).max(120), source_refs: SourceRefs })).max(3),
-  presentation: PresentationSchema.default({ type: "none" }),
+  presentation: PresentationSchema.default("none"),
+  presentation_ids: z.array(z.string().min(1)).max(3).default([]),
+}).superRefine((draft, context) => {
+  const count = draft.presentation_ids.length;
+  const isValid = draft.presentation === "project_detail"
+    ? count === 1
+    : draft.presentation === "project_grid"
+      ? count >= 1 && count <= 2
+      : draft.presentation === "project_comparison"
+        ? count >= 2 && count <= 3
+        : count === 0;
+  if (!isValid) context.addIssue({ code: "custom", path: ["presentation_ids"], message: "Presentation IDs do not match the selected presentation." });
 });
 export type AnswerDraft = z.infer<typeof AnswerDraftSchema>;
 
@@ -68,40 +70,10 @@ export function answerTool(description: string): ModelTool {
           properties: { question: { type: "string", maxLength: 120 }, source_refs: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 8 } },
           required: ["question", "source_refs"],
         } },
-        presentation: {
-          oneOf: [
-            { type: "object", additionalProperties: false, properties: { type: { const: "none" } }, required: ["type"] },
-            {
-              type: "object",
-              additionalProperties: false,
-              properties: {
-                type: { const: "project_grid" },
-                project_ids: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 2 },
-              },
-              required: ["type", "project_ids"],
-            },
-            {
-              type: "object",
-              additionalProperties: false,
-              properties: { type: { const: "project_detail" }, project_id: { type: "string" } },
-              required: ["type", "project_id"],
-            },
-            {
-              type: "object",
-              additionalProperties: false,
-              properties: {
-                type: { const: "project_comparison" },
-                project_ids: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 3 },
-              },
-              required: ["type", "project_ids"],
-            },
-            { type: "object", additionalProperties: false, properties: { type: { const: "profile" } }, required: ["type"] },
-            { type: "object", additionalProperties: false, properties: { type: { const: "contact" } }, required: ["type"] },
-            { type: "object", additionalProperties: false, properties: { type: { const: "role_fit_form" } }, required: ["type"] },
-          ],
-        },
+        presentation: { type: "string", enum: PresentationSchema.options },
+        presentation_ids: { type: "array", items: { type: "string" }, maxItems: 3 },
       },
-      required: ["message", "source_refs", "evidence", "questions", "presentation"],
+      required: ["message", "source_refs", "evidence", "questions", "presentation", "presentation_ids"],
     },
   } };
 }
@@ -112,11 +84,7 @@ export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocum
     ...portfolio.projects.map((project) => [project.id, JSON.stringify(project).toLowerCase()] as const),
   ]);
   const ids = new Set(records.keys());
-  const presentedIds = draft.presentation.type === "project_grid" || draft.presentation.type === "project_comparison"
-    ? draft.presentation.project_ids
-    : draft.presentation.type === "project_detail"
-      ? [draft.presentation.project_id]
-      : [];
+  const presentedIds = draft.presentation_ids;
   const idsAreValid = [
     ...draft.source_refs,
     ...draft.questions.flatMap((question) => question.source_refs),
@@ -131,13 +99,13 @@ export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocum
 }
 
 export function answerPresentation(draft: AnswerDraft): PresentationIntent | null {
-  switch (draft.presentation.type) {
+  switch (draft.presentation) {
     case "project_grid":
-      return { type: "projectGrid", projectIds: draft.presentation.project_ids };
+      return { type: "projectGrid", projectIds: draft.presentation_ids };
     case "project_detail":
-      return { type: "projectDetail", projectId: draft.presentation.project_id };
+      return { type: "projectDetail", projectId: draft.presentation_ids[0] };
     case "project_comparison":
-      return { type: "projectComparison", projectIds: draft.presentation.project_ids };
+      return { type: "projectComparison", projectIds: draft.presentation_ids };
     case "profile":
       return { type: "profileSummary" };
     case "contact":

@@ -251,7 +251,7 @@
     },
     "agent": {
       "tools": {
-        "answerQuestion": "Return one direct, concise third-person answer. Cite source_refs using 'profile' or exact project IDs. For each positive factual answer, include short evidence quotes copied exactly from those records; evidence is checked before display. For missing information, say precisely what is not recorded. Include up to three answerable next questions with source_refs. Choose one presentation: none, project_grid, project_detail, project_comparison, profile, contact, or role_fit_form."
+        "answerQuestion": "Return one direct, concise third-person answer. Cite source_refs using 'profile' or exact project IDs. For each positive factual answer, include short evidence quotes copied exactly from those records; evidence is checked before display. For missing information, say precisely what is not recorded. Include up to three answerable next questions with source_refs. Choose one presentation and put any project IDs in presentation_ids; otherwise use an empty presentation_ids array."
       },
       "system": {
         "role": "You answer questions about {name}'s experience, education, and work.",

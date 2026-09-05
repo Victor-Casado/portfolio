@@ -40,7 +40,7 @@ describe("OpenRouterModelAdapter", () => {
     expect((providerSignal as AbortSignal | null)?.aborted).toBe(true);
     expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toMatchObject({
       model: "poolside/laguna-xs-2.1",
-      max_tokens: 700,
+      max_tokens: 450,
       reasoning: { enabled: false },
       provider: {
         data_collection: "deny",

@@ -26,10 +26,8 @@ describe("visitor answers", () => {
                 question: "What does Alpha evaluate?",
                 source_refs: ["alpha-ai-system"],
               }],
-              presentation: {
-                type: "project_grid",
-                project_ids: ["alpha-ai-system"],
-              },
+              presentation: "project_grid",
+              presentation_ids: ["alpha-ai-system"],
             }),
           }],
         };
@@ -57,7 +55,8 @@ describe("visitor answers", () => {
         source_refs: ["alpha-ai-system"],
         evidence: [{ source_ref: "alpha-ai-system", quote: "deterministic validation" }],
         questions: [],
-        presentation: { type: "none" },
+        presentation: "none",
+        presentation_ids: [],
       }), toolCalls: [] },
     ]);
     const result = await new PortfolioChatEngine(model).respond({ message: "How does Alpha validate results?", history: [] }, testPortfolio);
@@ -79,7 +78,8 @@ describe("visitor answers", () => {
         source_refs: ["alpha-ai-system"],
         evidence: [{ source_ref: "alpha-ai-system", quote: "deterministic validation" }],
         questions: [{ question: "What does Alpha evaluate?", source_refs: ["alpha-ai-system"] }],
-        presentation: { type: "none" },
+        presentation: "none",
+        presentation_ids: [],
       }) }] },
     ]);
     const result = await new PortfolioChatEngine(model).respond({ message: "How does Alpha keep model output bounded? Answer briefly, without cards.", history: [] }, testPortfolio);
@@ -98,7 +98,8 @@ describe("visitor answers", () => {
           { question: "Which Spanish clients did the owner work with?", source_refs: ["profile"] },
           { question: "How does Alpha validate model output?", source_refs: ["alpha-ai-system"] },
         ],
-        presentation: { type: "none" },
+        presentation: "none",
+        presentation_ids: [],
       }) }] },
     ]);
     const result = await new PortfolioChatEngine(model).respond({ message: "Does the owner speak Spanish?", history: [] }, testPortfolio);
@@ -111,7 +112,8 @@ describe("visitor answers", () => {
       { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
         message: "A résumé is not published in the recorded profile.", source_refs: ["profile"], questions: [],
         evidence: [],
-        presentation: { type: "none" },
+        presentation: "none",
+        presentation_ids: [],
       }) }] },
     ]);
     const result = await new PortfolioChatEngine(model).respond({ message: "Download the résumé", history: [] }, testPortfolio);
@@ -124,7 +126,8 @@ describe("visitor answers", () => {
       { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
         message: "Unreviewed response.", source_refs: ["profile"], questions: [],
         evidence: [],
-        presentation: { type: "none" },
+        presentation: "none",
+        presentation_ids: [],
       }) }] },
     ]);
     const result = await new PortfolioChatEngine(model).respond({ message: "Tell me about the owner", history: [] }, testPortfolio);
@@ -156,7 +159,8 @@ describe("visitor answers", () => {
                   quote: "Victor taught chess in Spanish",
                 }],
                 questions: [],
-                presentation: { type: "none" },
+                presentation: "none",
+                presentation_ids: [],
               }),
             }],
           };
