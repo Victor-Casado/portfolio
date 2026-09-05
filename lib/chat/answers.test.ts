@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import { PortfolioChatEngine } from "./portfolio-chat";
+import { ScriptedModelAdapter } from "./scripted-model";
+import type { ModelAdapter } from "./model";
+import { testPortfolio } from "@/lib/portfolio/test-fixture";
+
+describe("visitor answers", () => {
+  it("reads a structured answer returned as JSON text without exposing its source IDs", async () => {
+    const model = new ScriptedModelAdapter([
+      { content: JSON.stringify({ message: "Alpha uses deterministic validation.", source_refs: ["alpha-ai-system"], questions: [] }), toolCalls: [] },
+      { content: JSON.stringify({ supported: true, supported_question_indexes: [] }), toolCalls: [] },
+    ]);
+    const result = await new PortfolioChatEngine(model).respond({ message: "How does Alpha validate results?", history: [] }, testPortfolio);
+    expect(result.message).toBe("Alpha uses deterministic validation.");
+    expect(result.message).not.toContain("source_refs");
+  });
+  it("checks a provider's plain-text answer before displaying it", async () => {
+    const model = new ScriptedModelAdapter([
+      { content: "Alpha uses deterministic validation.", toolCalls: [] },
+      { content: null, toolCalls: [{ id: "checked", name: "check_answer", arguments: JSON.stringify({ supported: true, supported_question_indexes: [] }) }] },
+    ]);
+    const result = await new PortfolioChatEngine(model).respond({ message: "How does Alpha validate results?", history: [] }, testPortfolio);
+    expect(result.message).toBe("Alpha uses deterministic validation.");
+    expect(result.blocks).toEqual([]);
+  });
+  it("answers a narrow question directly after checking it against recorded facts", async () => {
+    const model = new ScriptedModelAdapter([
+      { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
+        message: "Alpha uses deterministic validation and bounded model output.",
+        source_refs: ["alpha-ai-system"],
+        questions: [{ question: "What does Alpha evaluate?", source_refs: ["alpha-ai-system"] }],
+      }) }] },
+      { content: null, toolCalls: [{ id: "checked", name: "check_answer", arguments: JSON.stringify({ supported: true, supported_question_indexes: [0] }) }] },
+    ]);
+    const result = await new PortfolioChatEngine(model).respond({ message: "How does Alpha keep model output bounded? Answer briefly, without cards.", history: [] }, testPortfolio);
+    expect(result.message).toBe("Alpha uses deterministic validation and bounded model output.");
+    expect(result.blocks).toEqual([]);
+    expect(result.suggestions).toEqual(["What does Alpha evaluate?"]);
+    expect(result.source).toBe("openrouter");
+  });
+
+  it("withholds an unsupported answer and drops suggestions that promise missing facts", async () => {
+    const model = new ScriptedModelAdapter([
+      { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
+        message: "The owner speaks Spanish and earned $1 million with Alpha.", source_refs: ["profile"],
+        questions: [
+          { question: "Which Spanish clients did the owner work with?", source_refs: ["profile"] },
+          { question: "How does Alpha validate model output?", source_refs: ["alpha-ai-system"] },
+        ],
+      }) }] },
+      { content: null, toolCalls: [{ id: "checked", name: "check_answer", arguments: JSON.stringify({ supported: false, supported_question_indexes: [1] }) }] },
+    ]);
+    const result = await new PortfolioChatEngine(model).respond({ message: "Does the owner speak Spanish?", history: [] }, testPortfolio);
+    expect(result.message).not.toMatch(/speaks Spanish|million/);
+    expect(result.message).toBe(testPortfolio.copy.chat.responses.unverifiedAnswer);
+    expect(result.suggestions).toEqual(["How does Alpha validate model output?"]);
+  });
+
+  it("states missing information directly without opening unrelated cards", async () => {
+    const model = new ScriptedModelAdapter([
+      { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
+        message: "A résumé is not published in the recorded profile.", source_refs: ["profile"], questions: [],
+      }) }] },
+      { content: null, toolCalls: [{ id: "checked", name: "check_answer", arguments: JSON.stringify({ supported: true, supported_question_indexes: [] }) }] },
+    ]);
+    const result = await new PortfolioChatEngine(model).respond({ message: "Download the résumé", history: [] }, testPortfolio);
+    expect(result.message).toBe("A résumé is not published in the recorded profile.");
+    expect(result.blocks).toEqual([]);
+  });
+
+  it("never publishes the draft if its independent check fails", async () => {
+    const model = new ScriptedModelAdapter([
+      { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
+        message: "Unreviewed response.", source_refs: ["profile"], questions: [],
+      }) }] },
+      new Error("checker unavailable"),
+    ]);
+    const result = await new PortfolioChatEngine(model).respond({ message: "Tell me about the owner", history: [] }, testPortfolio);
+    expect(result.message).not.toContain("Unreviewed");
+    expect(result.source).toBe("fallback");
+  });
+
+  it("grounds language answers in the profile facts without upgrading use to fluency", async () => {
+    const portfolio = structuredClone(testPortfolio);
+    portfolio.profile.facts = [
+      "Victor taught chess in Spanish. The profile does not state a formal Spanish proficiency level.",
+    ];
+    let callCount = 0;
+    const model: ModelAdapter = {
+      complete: async ({ messages }) => {
+        callCount += 1;
+        if (callCount === 1) {
+          expect(messages[0]?.content).toContain(portfolio.profile.facts[0]);
+          return {
+            content: null,
+            toolCalls: [{
+              id: "answer",
+              name: "answer_question",
+              arguments: JSON.stringify({
+                message: "Victor has taught chess in Spanish, but his profile does not state a formal proficiency level.",
+                source_refs: ["profile"],
+                questions: [],
+              }),
+            }],
+          };
+        }
+        return {
+          content: null,
+          toolCalls: [{
+            id: "checked",
+            name: "check_answer",
+            arguments: JSON.stringify({
+              supported: true,
+              supported_question_indexes: [],
+            }),
+          }],
+        };
+      },
+    };
+
+    const result = await new PortfolioChatEngine(model).respond(
+      { message: "Does Victor speak Spanish?", history: [] },
+      portfolio,
+    );
+
+    expect(result.message).toBe(
+      "Victor has taught chess in Spanish, but his profile does not state a formal proficiency level.",
+    );
+  });
+});

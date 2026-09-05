@@ -12,6 +12,7 @@ export const testPortfolio: PortfolioDocument = {
     githubUrl: "https://example.com/github",
     linkedinUrl: "https://example.com/linkedin",
     resumeUrl: "",
+    facts: ["Test profile fact."],
   },
   projects: [
     {
@@ -161,6 +162,7 @@ export const testPortfolio: PortfolioDocument = {
         roleFitReady: "Choose a role and priority to assess fit.",
         overview: "Explore {name}'s projects and contact information.",
         defaultSuggestions: ["Show AI systems work"],
+        unverifiedAnswer: "The answer could not be verified against the recorded information.",
       },
     },
     agent: {
@@ -173,11 +175,14 @@ export const testPortfolio: PortfolioDocument = {
         showContact: "Render contact actions.",
         showRoleFit: "Render a role-fit form.",
         suggestQuestions: "Write follow-up questions.",
+        answerQuestion: "Answer briefly with recorded source IDs and supported follow-up questions.",
+        checkAnswer: "Check factual support and follow-up answerability.",
       },
       system: {
         role: "You are the professional work guide for {name}.",
         instructions: ["Answer only from verified project data."],
         suggestionInstruction: "Write the next questions now.",
+        verificationInstruction: "Check the answer and question candidates against recorded facts using check_answer.",
         indexLabel: "Verified project index:",
         presentedIdsLabel: "Project IDs presented with that response:",
       },

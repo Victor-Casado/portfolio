@@ -4,6 +4,8 @@ import { PortfolioChatEngine } from "./portfolio-chat";
 import type { ModelAdapter } from "./model";
 import { ScriptedModelAdapter } from "./scripted-model";
 
+const checkedQuestions = { content: null, toolCalls: [{ id: "checked", name: "check_answer", arguments: JSON.stringify({ supported: false, supported_question_indexes: [0, 1] }) }] };
+
 afterEach(() => {
   vi.useRealTimers();
 });
@@ -222,7 +224,7 @@ describe("PortfolioChat", () => {
             name: "suggest_questions",
             arguments: JSON.stringify({
               questions: [
-                "How does the Alpha architecture work?",
+              "How does the Alpha architecture work?",
                 "Which project is closest to Alpha?",
               ],
             }),
@@ -230,6 +232,7 @@ describe("PortfolioChat", () => {
         ],
       },
       { content: null, toolCalls: [] },
+      checkedQuestions,
     ]);
 
     const response = await new PortfolioChatEngine(model).respond(
@@ -277,6 +280,7 @@ describe("PortfolioChat", () => {
           },
         ],
       },
+      checkedQuestions,
     ]);
 
     const response = await new PortfolioChatEngine(model).respond(
@@ -303,6 +307,7 @@ describe("PortfolioChat", () => {
           };
         }
         if (calls === 2) return { content: null, toolCalls: [] };
+        if (tools.some((tool) => tool.function.name === "check_answer")) return checkedQuestions;
         if (toolChoice !== "auto") throw new Error("Unsupported forced tool choice");
         expect(tools.map((tool) => tool.function.name)).toEqual(["suggest_questions"]);
         return {
@@ -580,7 +585,7 @@ describe("PortfolioChat", () => {
     }]);
   });
 
-  it("falls back to relevant work when the model skips presentation tools", async () => {
+  it("withholds prose when the provider does not return a valid factual check", async () => {
     const model = new ScriptedModelAdapter([
       { content: "Here is how the system works.", toolCalls: [] },
       {
@@ -602,10 +607,8 @@ describe("PortfolioChat", () => {
     );
 
     expect(response.source).toBe("fallback");
-    expect(response.blocks).toEqual([{
-      type: "projectGrid",
-      projects: [expect.objectContaining({ id: "alpha-ai-system" })],
-    }]);
+    expect(response.blocks).toEqual([]);
+    expect(response.message).toBe(testPortfolio.copy.chat.responses.unverifiedAnswer);
     expect(response.message).not.toContain("Here is how the system works");
   });
 
@@ -710,10 +713,13 @@ describe("PortfolioChat", () => {
     const model = new ScriptedModelAdapter([
       {
         content: "",
-        toolCalls: [{ id: "show", name: "show_projects", arguments: JSON.stringify({ project_ids: ["alpha-ai-system", "beta-product"] }) }],
+        toolCalls: [
+          { id: "show", name: "show_projects", arguments: JSON.stringify({ project_ids: ["alpha-ai-system", "beta-product"] }) },
+          { id: "questions", name: "suggest_questions", arguments: JSON.stringify({ questions: ["Compare the projects", "Show the strongest evidence"] }) },
+        ],
       },
       { content: "Model prose is not used as evidence.", toolCalls: [] },
-      { content: "", toolCalls: [{ id: "questions", name: "suggest_questions", arguments: JSON.stringify({ questions: ["Compare the projects", "Show the strongest evidence"] }) }] },
+      checkedQuestions,
     ]);
     const portfolio = {
       ...testPortfolio,

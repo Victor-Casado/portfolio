@@ -41,6 +41,7 @@ describe("OpenRouterModelAdapter", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toMatchObject({
       model: "poolside/laguna-xs-2.1",
       max_tokens: 700,
+      reasoning: { enabled: false },
       provider: {
         data_collection: "deny",
         sort: "latency",

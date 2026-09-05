@@ -18,6 +18,7 @@ export const ProfileSchema = z.object({
   githubUrl: OptionalHttpUrlSchema,
   linkedinUrl: OptionalHttpUrlSchema,
   resumeUrl: OptionalHttpUrlSchema.default(""),
+  facts: z.array(z.string().min(1)).min(1),
 });
 
 export const ProjectSchema = z.object({
@@ -158,6 +159,7 @@ export const SiteCopySchema = z.object({
       roleFitReady: RequiredCopySchema,
       overview: templateCopy("name"),
       defaultSuggestions: CopyListSchema,
+      unverifiedAnswer: RequiredCopySchema,
     }),
   }),
   agent: z.object({
@@ -170,11 +172,14 @@ export const SiteCopySchema = z.object({
       showContact: RequiredCopySchema,
       showRoleFit: RequiredCopySchema,
       suggestQuestions: RequiredCopySchema,
+      answerQuestion: RequiredCopySchema,
+      checkAnswer: RequiredCopySchema,
     }),
     system: z.object({
       role: templateCopy("name"),
       instructions: CopyListSchema,
       suggestionInstruction: RequiredCopySchema,
+      verificationInstruction: RequiredCopySchema,
       indexLabel: RequiredCopySchema,
       presentedIdsLabel: RequiredCopySchema,
     }),
@@ -278,6 +283,7 @@ export const PortfolioSourceSchema = PortfolioDocumentSchema.safeExtend({
     githubUrl: DraftUrlSchema,
     linkedinUrl: DraftUrlSchema,
     resumeUrl: DraftUrlSchema,
+    facts: z.array(z.string()),
   }),
   projects: z.array(ProjectSchema.extend({
     title: z.string(),

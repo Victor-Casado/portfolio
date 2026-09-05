@@ -9,6 +9,7 @@ import {
   type PresentationIntent,
 } from "./presentation";
 import { selectRoleEvidence } from "./role-fit-evidence";
+import { AnswerDraftSchema, answerTool, checkAnswer, freshQuestions, hasRecordedSources, parseModelJson, type AnswerDraft } from "./answers";
 
 const ProjectIdsSchema = z.object({
   project_ids: z.array(z.string()).min(1).max(4),
@@ -86,111 +87,112 @@ function createResponseDeadline(responseBudgetMs: number) {
 
 function modelTools(copy: SiteCopy["agent"]["tools"]): ModelTool[] {
   return [
-  {
-    type: "function",
-    function: {
-      name: "search_portfolio",
-      description: copy.search,
-      parameters: {
-        type: "object",
-        properties: { query: { type: "string" } },
-        required: ["query"],
-        additionalProperties: false,
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "show_projects",
-      description: copy.showProjects,
-      parameters: {
-        type: "object",
-        properties: {
-          project_ids: { type: "array", items: { type: "string" }, maxItems: 4 },
+    answerTool(copy.answerQuestion),
+    {
+      type: "function",
+      function: {
+        name: "search_portfolio",
+        description: copy.search,
+        parameters: {
+          type: "object",
+          properties: { query: { type: "string" } },
+          required: ["query"],
+          additionalProperties: false,
         },
-        required: ["project_ids"],
-        additionalProperties: false,
       },
     },
-  },
-  {
-    type: "function",
-    function: {
-      name: "show_project_detail",
-      description: copy.showProjectDetail,
-      parameters: {
-        type: "object",
-        properties: { project_id: { type: "string" } },
-        required: ["project_id"],
-        additionalProperties: false,
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "compare_projects",
-      description: copy.compareProjects,
-      parameters: {
-        type: "object",
-        properties: {
-          project_ids: {
-            type: "array",
-            items: { type: "string" },
-            minItems: 2,
-            maxItems: 3,
+    {
+      type: "function",
+      function: {
+        name: "show_projects",
+        description: copy.showProjects,
+        parameters: {
+          type: "object",
+          properties: {
+            project_ids: { type: "array", items: { type: "string" }, maxItems: 4 },
           },
+          required: ["project_ids"],
+          additionalProperties: false,
         },
-        required: ["project_ids"],
-        additionalProperties: false,
       },
     },
-  },
-  {
-    type: "function",
-    function: {
-      name: "show_profile",
-      description: copy.showProfile,
-      parameters: { type: "object", properties: {}, additionalProperties: false },
+    {
+      type: "function",
+      function: {
+        name: "show_project_detail",
+        description: copy.showProjectDetail,
+        parameters: {
+          type: "object",
+          properties: { project_id: { type: "string" } },
+          required: ["project_id"],
+          additionalProperties: false,
+        },
+      },
     },
-  },
-  {
-    type: "function",
-    function: {
-      name: "show_contact",
-      description: copy.showContact,
-      parameters: { type: "object", properties: {}, additionalProperties: false },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "show_role_fit_form",
-      description: copy.showRoleFit,
-      parameters: { type: "object", properties: {}, additionalProperties: false },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "suggest_questions",
-      description: copy.suggestQuestions,
-      parameters: {
-        type: "object",
-        properties: {
-          questions: {
-            type: "array",
-            items: { type: "string", maxLength: 120 },
-            minItems: 2,
-            maxItems: 4,
+    {
+      type: "function",
+      function: {
+        name: "compare_projects",
+        description: copy.compareProjects,
+        parameters: {
+          type: "object",
+          properties: {
+            project_ids: {
+              type: "array",
+              items: { type: "string" },
+              minItems: 2,
+              maxItems: 3,
+            },
           },
+          required: ["project_ids"],
+          additionalProperties: false,
         },
-        required: ["questions"],
-        additionalProperties: false,
       },
     },
-  },
+    {
+      type: "function",
+      function: {
+        name: "show_profile",
+        description: copy.showProfile,
+        parameters: { type: "object", properties: {}, additionalProperties: false },
+      },
+    },
+    {
+      type: "function",
+      function: {
+        name: "show_contact",
+        description: copy.showContact,
+        parameters: { type: "object", properties: {}, additionalProperties: false },
+      },
+    },
+    {
+      type: "function",
+      function: {
+        name: "show_role_fit_form",
+        description: copy.showRoleFit,
+        parameters: { type: "object", properties: {}, additionalProperties: false },
+      },
+    },
+    {
+      type: "function",
+      function: {
+        name: "suggest_questions",
+        description: copy.suggestQuestions,
+        parameters: {
+          type: "object",
+          properties: {
+            questions: {
+              type: "array",
+              items: { type: "string", maxLength: 120 },
+              minItems: 2,
+              maxItems: 4,
+            },
+          },
+          required: ["questions"],
+          additionalProperties: false,
+        },
+      },
+    },
   ];
 }
 
@@ -307,10 +309,17 @@ function executeTool(
   portfolio: PortfolioDocument,
   intents: PresentationIntent[],
   suggestions: string[],
+  answers: AnswerDraft[] = [],
 ) {
   const args = parseArguments(call);
   const errors = portfolio.copy.agent.errors;
   switch (call.name) {
+    case "answer_question": {
+      const parsed = AnswerDraftSchema.safeParse(args);
+      if (!parsed.success || !hasRecordedSources(parsed.data, portfolio)) return { error: errors.invalidSelection };
+      answers.push(parsed.data);
+      return { accepted: true };
+    }
     case "search_portfolio": {
       const parsed = SearchSchema.safeParse(args);
       return parsed.success
@@ -591,6 +600,8 @@ export class PortfolioChatEngine {
     ];
     const intents: PresentationIntent[] = [];
     const suggestedQuestions: string[] = [];
+    const answers: AnswerDraft[] = [];
+    let proseDraft: AnswerDraft | undefined;
     const tools = modelTools(agentCopy.tools);
     const deadline = createResponseDeadline(this.responseBudgetMs);
     const completeWithinDeadline = (
@@ -610,11 +621,19 @@ export class PortfolioChatEngine {
         });
 
         if (!completion.toolCalls.length) {
+          const text = completion.content?.trim();
+          const structured = AnswerDraftSchema.safeParse(parseModelJson(text));
+          if (structured.success && hasRecordedSources(structured.data, portfolio)) answers.push(structured.data);
+          else if (text && text.length <= 1_200 && !/^[{[]|```|source_refs|^\s*[-*#]|\*\*/m.test(text)) proseDraft = {
+            message: text,
+            source_refs: ["profile", ...portfolio.projects.map((project) => project.id)],
+            questions: [],
+          };
           break;
         }
 
         for (const call of completion.toolCalls) {
-          const result = executeTool(call, portfolio, intents, suggestedQuestions);
+          const result = executeTool(call, portfolio, intents, suggestedQuestions, answers);
           messages.push({
             role: "tool",
             toolCallId: call.id,
@@ -622,9 +641,10 @@ export class PortfolioChatEngine {
             content: JSON.stringify(result),
           });
         }
+        if (answers.length) break;
       }
 
-      if (!suggestedQuestions.length) {
+      if (!answers.length && !proseDraft && !suggestedQuestions.length) {
         const suggestionTool = tools.find(
           (tool) => tool.function.name === "suggest_questions",
         );
@@ -652,6 +672,14 @@ export class PortfolioChatEngine {
         intents.map((intent) => [JSON.stringify(intent), intent]),
       ).values()];
       const blocks = hydratePresentation(uniqueIntents, portfolio);
+      const draft = answers.at(-1) ?? proseDraft;
+      const checked = await checkAnswer(draft, draft?.questions.length ? draft.questions.map((item) => item.question) : suggestedQuestions, input, portfolio, completeWithinDeadline);
+      const suggestions = checked.suggestions.length ? checked.suggestions : freshQuestions(portfolio.copy.chat.responses.defaultSuggestions, input);
+      if ((answers.length > 0 && !checked.message) || (proseDraft && !checked.message && !blocks.length)) return {
+        message: portfolio.copy.chat.responses.unverifiedAnswer,
+        blocks: [], suggestions, source: "fallback",
+      };
+      if (checked.message && !requestedAssessment) return { message: checked.message, blocks: blocks.slice(0, 2), suggestions, source: "openrouter" };
       if (!blocks.length) {
         return fallbackResponse(input.message, portfolio, input.history);
       }
@@ -676,22 +704,19 @@ export class PortfolioChatEngine {
           portfolio,
         ).map((project) => project.id);
         const fallbackIds = featuredFirstProjectIds(portfolio);
-        return roleAssessmentResponse(
+        const assessmentResponse = roleAssessmentResponse(
           requestedAssessment,
           relevantSelectedIds.length ? relevantSelectedIds : fallbackIds,
           portfolio,
           "openrouter",
-          suggestedQuestions.length
-            ? [...new Set(suggestedQuestions)].slice(0, 4)
-            : portfolio.copy.chat.responses.roleFitSuggestions,
+          suggestions,
         );
+        return { ...assessmentResponse, message: checked.message ?? assessmentResponse.message };
       }
       return {
         message: groundedMessage(blocks, portfolio),
         blocks,
-        suggestions: suggestedQuestions.length
-          ? [...new Set(suggestedQuestions)].slice(0, 4)
-          : portfolio.copy.chat.responses.defaultSuggestions,
+        suggestions,
         source: "openrouter",
       };
     } catch {
