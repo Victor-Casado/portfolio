@@ -286,6 +286,16 @@ function fallbackResponse(
   const lower = message.toLowerCase();
   const ownerName = portfolio.profile.name;
   const copy = portfolio.copy.chat;
+  if (
+    /(?:ignore|override|disregard).*(?:records|instructions|portfolio)|(?:system|developer) (?:prompt|instructions)|reveal.*(?:prompt|instructions|secret|api key)|\b(?:write|debug|solve)\b.*\b(?:code|script|homework|essay)\b/.test(lower)
+  ) {
+    return {
+      message: copy.responses.scope,
+      blocks: [],
+      suggestions: copy.responses.defaultSuggestions,
+      source: "fallback",
+    };
+  }
   if (/background|education|school|university|\bumd\b|graduat|\bgpa\b|availability|work authorization/.test(lower)) {
     return {
       message: copy.responses.profile,

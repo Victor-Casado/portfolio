@@ -158,6 +158,7 @@ export const SiteCopySchema = z.object({
       profile: RequiredCopySchema,
       roleFitReady: RequiredCopySchema,
       overview: templateCopy("name"),
+      scope: RequiredCopySchema,
       defaultSuggestions: CopyListSchema,
     }),
   }),

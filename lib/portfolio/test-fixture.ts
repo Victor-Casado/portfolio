@@ -161,6 +161,7 @@ export const testPortfolio: PortfolioDocument = {
         profile: "The verified profile is below.",
         roleFitReady: "Choose a role and priority to assess fit.",
         overview: "Explore {name}'s projects and contact information.",
+        scope: "This chat only answers questions about the recorded test profile.",
         defaultSuggestions: ["Show AI systems work"],
       },
     },

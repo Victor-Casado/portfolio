@@ -246,6 +246,7 @@
         "profile": "Victor's verified background and availability are below.",
         "roleFitReady": "Select a role and priority. The assessment will use the case-study data below.",
         "overview": "Review {name}'s background, case studies, or contact links.",
+        "scope": "This chat answers questions about Victor's recorded work, education, and availability.",
         "defaultSuggestions": ["What did Victor build at Saaf?", "Compare Victor's two Saaf systems", "How can I contact Victor Casado?"]
       }
     },
