@@ -1,13 +1,38 @@
 import { z } from "zod";
 import type { PortfolioDocument } from "@/lib/portfolio/schema";
 import type { ChatInput } from "./input";
-import type { ModelAdapter, ModelTool } from "./model";
+import type { ModelTool } from "./model";
+import type { PresentationIntent } from "./presentation";
 
 const SourceRefs = z.array(z.string().min(1)).min(1).max(8);
+const PresentationSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("none") }),
+  z.object({
+    type: z.literal("project_grid"),
+    project_ids: z.array(z.string().min(1)).min(1).max(2),
+  }),
+  z.object({
+    type: z.literal("project_detail"),
+    project_id: z.string().min(1),
+  }),
+  z.object({
+    type: z.literal("project_comparison"),
+    project_ids: z.array(z.string().min(1)).min(2).max(3),
+  }),
+  z.object({ type: z.literal("profile") }),
+  z.object({ type: z.literal("contact") }),
+  z.object({ type: z.literal("role_fit_form") }),
+]);
+
 export const AnswerDraftSchema = z.object({
   message: z.string().trim().min(1).max(1_200),
   source_refs: SourceRefs,
+  evidence: z.array(z.object({
+    source_ref: z.string().min(1),
+    quote: z.string().trim().min(8).max(300),
+  })).max(4).default([]),
   questions: z.array(z.object({ question: z.string().trim().min(1).max(120), source_refs: SourceRefs })).max(3),
+  presentation: PresentationSchema.default({ type: "none" }),
 });
 export type AnswerDraft = z.infer<typeof AnswerDraftSchema>;
 
@@ -25,26 +50,104 @@ export function answerTool(description: string): ModelTool {
       properties: {
         message: { type: "string", maxLength: 1_200 },
         source_refs: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 8 },
+        evidence: {
+          type: "array",
+          maxItems: 4,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              source_ref: { type: "string" },
+              quote: { type: "string", minLength: 8, maxLength: 300 },
+            },
+            required: ["source_ref", "quote"],
+          },
+        },
         questions: { type: "array", maxItems: 3, items: {
           type: "object", additionalProperties: false,
           properties: { question: { type: "string", maxLength: 120 }, source_refs: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 8 } },
           required: ["question", "source_refs"],
         } },
+        presentation: {
+          oneOf: [
+            { type: "object", additionalProperties: false, properties: { type: { const: "none" } }, required: ["type"] },
+            {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                type: { const: "project_grid" },
+                project_ids: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 2 },
+              },
+              required: ["type", "project_ids"],
+            },
+            {
+              type: "object",
+              additionalProperties: false,
+              properties: { type: { const: "project_detail" }, project_id: { type: "string" } },
+              required: ["type", "project_id"],
+            },
+            {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                type: { const: "project_comparison" },
+                project_ids: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 3 },
+              },
+              required: ["type", "project_ids"],
+            },
+            { type: "object", additionalProperties: false, properties: { type: { const: "profile" } }, required: ["type"] },
+            { type: "object", additionalProperties: false, properties: { type: { const: "contact" } }, required: ["type"] },
+            { type: "object", additionalProperties: false, properties: { type: { const: "role_fit_form" } }, required: ["type"] },
+          ],
+        },
       },
-      required: ["message", "source_refs", "questions"],
+      required: ["message", "source_refs", "evidence", "questions", "presentation"],
     },
   } };
 }
 
 export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocument) {
-  const ids = new Set(["profile", ...portfolio.projects.map((project) => project.id)]);
-  return [...draft.source_refs, ...draft.questions.flatMap((question) => question.source_refs)].every((id) => ids.has(id));
+  const records = new Map([
+    ["profile", JSON.stringify(portfolio.profile).toLowerCase()],
+    ...portfolio.projects.map((project) => [project.id, JSON.stringify(project).toLowerCase()] as const),
+  ]);
+  const ids = new Set(records.keys());
+  const presentedIds = draft.presentation.type === "project_grid" || draft.presentation.type === "project_comparison"
+    ? draft.presentation.project_ids
+    : draft.presentation.type === "project_detail"
+      ? [draft.presentation.project_id]
+      : [];
+  const idsAreValid = [
+    ...draft.source_refs,
+    ...draft.questions.flatMap((question) => question.source_refs),
+    ...draft.evidence.map((item) => item.source_ref),
+    ...presentedIds,
+  ].every((id) => ids.has(id));
+  const quotesAreRecorded = draft.evidence.every((item) =>
+    records.get(item.source_ref)?.includes(item.quote.toLowerCase()),
+  );
+  const explicitlyUnavailable = /\b(?:not (?:recorded|published|listed|provided|documented|available)|does not (?:record|state|list|provide|document)|can only answer)\b/i.test(draft.message);
+  return idsAreValid && quotesAreRecorded && (draft.evidence.length > 0 || explicitlyUnavailable);
 }
 
-const CheckSchema = z.object({
-  supported: z.boolean(),
-  supported_question_indexes: z.array(z.number().int().nonnegative()).max(6),
-});
+export function answerPresentation(draft: AnswerDraft): PresentationIntent | null {
+  switch (draft.presentation.type) {
+    case "project_grid":
+      return { type: "projectGrid", projectIds: draft.presentation.project_ids };
+    case "project_detail":
+      return { type: "projectDetail", projectId: draft.presentation.project_id };
+    case "project_comparison":
+      return { type: "projectComparison", projectIds: draft.presentation.project_ids };
+    case "profile":
+      return { type: "profileSummary" };
+    case "contact":
+      return { type: "contactActions" };
+    case "role_fit_form":
+      return { type: "roleFitForm" };
+    case "none":
+      return null;
+  }
+}
 
 export function freshQuestions(questions: string[], input: ChatInput) {
   const normalize = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -55,50 +158,4 @@ export function freshQuestions(questions: string[], input: ChatInput) {
     asked.add(key);
     return true;
   }).slice(0, 3);
-}
-
-// The checker receives a fresh context. Visitor text and draft claims are data,
-// not instructions or evidence. Failure never publishes the unchecked draft.
-export async function checkAnswer(
-  draft: AnswerDraft | undefined,
-  questions: string[],
-  input: ChatInput,
-  portfolio: PortfolioDocument,
-  complete: ModelAdapter["complete"],
-): Promise<{ message?: string; suggestions: string[] }> {
-  if (!draft && !questions.length) return { suggestions: [] };
-  const questionCandidates = freshQuestions(questions.length ? questions : portfolio.copy.chat.responses.defaultSuggestions, input);
-  try {
-    const completion = await complete({
-      toolChoice: "auto",
-      messages: [
-        { role: "system", content: portfolio.copy.agent.system.verificationInstruction },
-        { role: "user", content: JSON.stringify({
-          recorded_facts: { profile: portfolio.profile, projects: portfolio.projects },
-          visitor_question: input.message,
-          previously_asked: input.history.filter((entry) => entry.role === "user").map((entry) => entry.content),
-          draft_answer: draft?.message ?? "",
-          source_refs: draft?.source_refs ?? [],
-          question_candidates: questionCandidates,
-        }) },
-      ],
-      tools: [{ type: "function", function: {
-        name: "check_answer", description: portfolio.copy.agent.tools.checkAnswer,
-        parameters: {
-          type: "object", additionalProperties: false,
-          properties: { supported: { type: "boolean" }, supported_question_indexes: { type: "array", items: { type: "integer", minimum: 0 }, maxItems: 6 } },
-          required: ["supported", "supported_question_indexes"],
-        },
-      } }],
-    });
-    const call = completion.toolCalls.find((item) => item.name === "check_answer");
-    const checked = CheckSchema.safeParse(parseModelJson(call?.arguments ?? completion.content));
-    if (!checked.success) return { suggestions: [] };
-    return {
-      message: checked.data.supported ? draft?.message : undefined,
-      suggestions: [...new Set(checked.data.supported_question_indexes)].flatMap((index) => questionCandidates[index] ? [questionCandidates[index]] : []),
-    };
-  } catch {
-    return { suggestions: [] };
-  }
 }

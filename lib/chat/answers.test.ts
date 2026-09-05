@@ -5,32 +5,82 @@ import type { ModelAdapter } from "./model";
 import { testPortfolio } from "@/lib/portfolio/test-fixture";
 
 describe("visitor answers", () => {
+  it("returns the answer, checked follow-ups, and selected evidence from one model call", async () => {
+    let callCount = 0;
+    const model: ModelAdapter = {
+      complete: async () => {
+        callCount += 1;
+        return {
+          content: null,
+          toolCalls: [{
+            id: "answer",
+            name: "answer_question",
+            arguments: JSON.stringify({
+              message: "Alpha uses deterministic validation.",
+              source_refs: ["alpha-ai-system"],
+              evidence: [{
+                source_ref: "alpha-ai-system",
+                quote: "deterministic validation",
+              }],
+              questions: [{
+                question: "What does Alpha evaluate?",
+                source_refs: ["alpha-ai-system"],
+              }],
+              presentation: {
+                type: "project_grid",
+                project_ids: ["alpha-ai-system"],
+              },
+            }),
+          }],
+        };
+      },
+    };
+
+    const result = await new PortfolioChatEngine(model).respond(
+      { message: "What is Alpha?", history: [] },
+      testPortfolio,
+    );
+
+    expect(callCount).toBe(1);
+    expect(result.message).toBe("Alpha uses deterministic validation.");
+    expect(result.suggestions).toEqual(["What does Alpha evaluate?"]);
+    expect(result.blocks).toEqual([{
+      type: "projectGrid",
+      projects: [expect.objectContaining({ id: "alpha-ai-system" })],
+    }]);
+  });
+
   it("reads a structured answer returned as JSON text without exposing its source IDs", async () => {
     const model = new ScriptedModelAdapter([
-      { content: JSON.stringify({ message: "Alpha uses deterministic validation.", source_refs: ["alpha-ai-system"], questions: [] }), toolCalls: [] },
-      { content: JSON.stringify({ supported: true, supported_question_indexes: [] }), toolCalls: [] },
+      { content: JSON.stringify({
+        message: "Alpha uses deterministic validation.",
+        source_refs: ["alpha-ai-system"],
+        evidence: [{ source_ref: "alpha-ai-system", quote: "deterministic validation" }],
+        questions: [],
+        presentation: { type: "none" },
+      }), toolCalls: [] },
     ]);
     const result = await new PortfolioChatEngine(model).respond({ message: "How does Alpha validate results?", history: [] }, testPortfolio);
     expect(result.message).toBe("Alpha uses deterministic validation.");
     expect(result.message).not.toContain("source_refs");
   });
-  it("checks a provider's plain-text answer before displaying it", async () => {
+  it("does not display provider prose that bypasses the grounded response schema", async () => {
     const model = new ScriptedModelAdapter([
       { content: "Alpha uses deterministic validation.", toolCalls: [] },
-      { content: null, toolCalls: [{ id: "checked", name: "check_answer", arguments: JSON.stringify({ supported: true, supported_question_indexes: [] }) }] },
     ]);
     const result = await new PortfolioChatEngine(model).respond({ message: "How does Alpha validate results?", history: [] }, testPortfolio);
-    expect(result.message).toBe("Alpha uses deterministic validation.");
-    expect(result.blocks).toEqual([]);
+    expect(result.message).not.toBe("Alpha uses deterministic validation.");
+    expect(result.source).toBe("fallback");
   });
   it("answers a narrow question directly after checking it against recorded facts", async () => {
     const model = new ScriptedModelAdapter([
       { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
         message: "Alpha uses deterministic validation and bounded model output.",
         source_refs: ["alpha-ai-system"],
+        evidence: [{ source_ref: "alpha-ai-system", quote: "deterministic validation" }],
         questions: [{ question: "What does Alpha evaluate?", source_refs: ["alpha-ai-system"] }],
+        presentation: { type: "none" },
       }) }] },
-      { content: null, toolCalls: [{ id: "checked", name: "check_answer", arguments: JSON.stringify({ supported: true, supported_question_indexes: [0] }) }] },
     ]);
     const result = await new PortfolioChatEngine(model).respond({ message: "How does Alpha keep model output bounded? Answer briefly, without cards.", history: [] }, testPortfolio);
     expect(result.message).toBe("Alpha uses deterministic validation and bounded model output.");
@@ -39,41 +89,43 @@ describe("visitor answers", () => {
     expect(result.source).toBe("openrouter");
   });
 
-  it("withholds an unsupported answer and drops suggestions that promise missing facts", async () => {
+  it("withholds an answer whose evidence quote is not present in the cited record", async () => {
     const model = new ScriptedModelAdapter([
       { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
         message: "The owner speaks Spanish and earned $1 million with Alpha.", source_refs: ["profile"],
+        evidence: [{ source_ref: "profile", quote: "earned $1 million" }],
         questions: [
           { question: "Which Spanish clients did the owner work with?", source_refs: ["profile"] },
           { question: "How does Alpha validate model output?", source_refs: ["alpha-ai-system"] },
         ],
+        presentation: { type: "none" },
       }) }] },
-      { content: null, toolCalls: [{ id: "checked", name: "check_answer", arguments: JSON.stringify({ supported: false, supported_question_indexes: [1] }) }] },
     ]);
     const result = await new PortfolioChatEngine(model).respond({ message: "Does the owner speak Spanish?", history: [] }, testPortfolio);
     expect(result.message).not.toMatch(/speaks Spanish|million/);
-    expect(result.message).toBe(testPortfolio.copy.chat.responses.unverifiedAnswer);
-    expect(result.suggestions).toEqual(["How does Alpha validate model output?"]);
+    expect(result.source).toBe("fallback");
   });
 
   it("states missing information directly without opening unrelated cards", async () => {
     const model = new ScriptedModelAdapter([
       { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
         message: "A résumé is not published in the recorded profile.", source_refs: ["profile"], questions: [],
+        evidence: [],
+        presentation: { type: "none" },
       }) }] },
-      { content: null, toolCalls: [{ id: "checked", name: "check_answer", arguments: JSON.stringify({ supported: true, supported_question_indexes: [] }) }] },
     ]);
     const result = await new PortfolioChatEngine(model).respond({ message: "Download the résumé", history: [] }, testPortfolio);
     expect(result.message).toBe("A résumé is not published in the recorded profile.");
     expect(result.blocks).toEqual([]);
   });
 
-  it("never publishes the draft if its independent check fails", async () => {
+  it("never publishes a positive draft without recorded evidence", async () => {
     const model = new ScriptedModelAdapter([
       { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
         message: "Unreviewed response.", source_refs: ["profile"], questions: [],
+        evidence: [],
+        presentation: { type: "none" },
       }) }] },
-      new Error("checker unavailable"),
     ]);
     const result = await new PortfolioChatEngine(model).respond({ message: "Tell me about the owner", history: [] }, testPortfolio);
     expect(result.message).not.toContain("Unreviewed");
@@ -99,22 +151,17 @@ describe("visitor answers", () => {
               arguments: JSON.stringify({
                 message: "Victor has taught chess in Spanish, but his profile does not state a formal proficiency level.",
                 source_refs: ["profile"],
+                evidence: [{
+                  source_ref: "profile",
+                  quote: "Victor taught chess in Spanish",
+                }],
                 questions: [],
+                presentation: { type: "none" },
               }),
             }],
           };
         }
-        return {
-          content: null,
-          toolCalls: [{
-            id: "checked",
-            name: "check_answer",
-            arguments: JSON.stringify({
-              supported: true,
-              supported_question_indexes: [],
-            }),
-          }],
-        };
+        throw new Error("The engine made an unexpected second model call");
       },
     };
 

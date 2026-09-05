@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { formatCopy } from "@/lib/portfolio/copy";
 import type { PortfolioDocument, Project, SiteCopy } from "@/lib/portfolio/schema";
 import { ChatInputSchema, type ChatInput } from "./input";
@@ -9,19 +8,16 @@ import {
   type PresentationIntent,
 } from "./presentation";
 import { selectRoleEvidence } from "./role-fit-evidence";
-import { AnswerDraftSchema, answerTool, checkAnswer, freshQuestions, hasRecordedSources, parseModelJson, type AnswerDraft } from "./answers";
+import {
+  AnswerDraftSchema,
+  answerPresentation,
+  answerTool,
+  freshQuestions,
+  hasRecordedSources,
+  parseModelJson,
+  type AnswerDraft,
+} from "./answers";
 
-const ProjectIdsSchema = z.object({
-  project_ids: z.array(z.string()).min(1).max(4),
-});
-const ProjectComparisonSchema = z.object({
-  project_ids: z.array(z.string()).min(2).max(3),
-});
-const ProjectIdSchema = z.object({ project_id: z.string() });
-const SearchSchema = z.object({ query: z.string().min(1).max(200) });
-const SuggestedQuestionsSchema = z.object({
-  questions: z.array(z.string().trim().min(1).max(120)).min(2).max(4),
-});
 const aiQueryTerms = new Set(["ai", "agent", "agents", "llm", "model", "models"]);
 const aiEvidenceTerms = new Set([
   ...aiQueryTerms,
@@ -86,114 +82,7 @@ function createResponseDeadline(responseBudgetMs: number) {
 }
 
 function modelTools(copy: SiteCopy["agent"]["tools"]): ModelTool[] {
-  return [
-    answerTool(copy.answerQuestion),
-    {
-      type: "function",
-      function: {
-        name: "search_portfolio",
-        description: copy.search,
-        parameters: {
-          type: "object",
-          properties: { query: { type: "string" } },
-          required: ["query"],
-          additionalProperties: false,
-        },
-      },
-    },
-    {
-      type: "function",
-      function: {
-        name: "show_projects",
-        description: copy.showProjects,
-        parameters: {
-          type: "object",
-          properties: {
-            project_ids: { type: "array", items: { type: "string" }, maxItems: 4 },
-          },
-          required: ["project_ids"],
-          additionalProperties: false,
-        },
-      },
-    },
-    {
-      type: "function",
-      function: {
-        name: "show_project_detail",
-        description: copy.showProjectDetail,
-        parameters: {
-          type: "object",
-          properties: { project_id: { type: "string" } },
-          required: ["project_id"],
-          additionalProperties: false,
-        },
-      },
-    },
-    {
-      type: "function",
-      function: {
-        name: "compare_projects",
-        description: copy.compareProjects,
-        parameters: {
-          type: "object",
-          properties: {
-            project_ids: {
-              type: "array",
-              items: { type: "string" },
-              minItems: 2,
-              maxItems: 3,
-            },
-          },
-          required: ["project_ids"],
-          additionalProperties: false,
-        },
-      },
-    },
-    {
-      type: "function",
-      function: {
-        name: "show_profile",
-        description: copy.showProfile,
-        parameters: { type: "object", properties: {}, additionalProperties: false },
-      },
-    },
-    {
-      type: "function",
-      function: {
-        name: "show_contact",
-        description: copy.showContact,
-        parameters: { type: "object", properties: {}, additionalProperties: false },
-      },
-    },
-    {
-      type: "function",
-      function: {
-        name: "show_role_fit_form",
-        description: copy.showRoleFit,
-        parameters: { type: "object", properties: {}, additionalProperties: false },
-      },
-    },
-    {
-      type: "function",
-      function: {
-        name: "suggest_questions",
-        description: copy.suggestQuestions,
-        parameters: {
-          type: "object",
-          properties: {
-            questions: {
-              type: "array",
-              items: { type: "string", maxLength: 120 },
-              minItems: 2,
-              maxItems: 4,
-            },
-          },
-          required: ["questions"],
-          additionalProperties: false,
-        },
-      },
-    },
-  ];
+  return [answerTool(copy.answerQuestion)];
 }
 
 function projectSearch(
@@ -308,62 +197,14 @@ function executeTool(
   call: ToolCall,
   portfolio: PortfolioDocument,
   intents: PresentationIntent[],
-  suggestions: string[],
   answers: AnswerDraft[] = [],
 ) {
-  const args = parseArguments(call);
-  const errors = portfolio.copy.agent.errors;
-  switch (call.name) {
-    case "answer_question": {
-      const parsed = AnswerDraftSchema.safeParse(args);
-      if (!parsed.success || !hasRecordedSources(parsed.data, portfolio)) return { error: errors.invalidSelection };
-      answers.push(parsed.data);
-      return { accepted: true };
-    }
-    case "search_portfolio": {
-      const parsed = SearchSchema.safeParse(args);
-      return parsed.success
-        ? { matches: projectSearch(parsed.data.query, portfolio.projects) }
-        : { error: errors.invalidSearch };
-    }
-    case "show_projects": {
-      const parsed = ProjectIdsSchema.safeParse(args);
-      if (!parsed.success) return { error: errors.invalidSelection };
-      intents.push({ type: "projectGrid", projectIds: parsed.data.project_ids });
-      return { accepted_project_ids: parsed.data.project_ids };
-    }
-    case "show_project_detail": {
-      const parsed = ProjectIdSchema.safeParse(args);
-      if (!parsed.success) return { error: errors.invalidSelection };
-      intents.push({ type: "projectDetail", projectId: parsed.data.project_id });
-      return { accepted_project_id: parsed.data.project_id };
-    }
-    case "compare_projects": {
-      const parsed = ProjectComparisonSchema.safeParse(args);
-      if (!parsed.success) {
-        return { error: errors.chooseTwoProjects };
-      }
-      intents.push({ type: "projectComparison", projectIds: parsed.data.project_ids });
-      return { accepted_project_ids: parsed.data.project_ids };
-    }
-    case "show_profile":
-      intents.push({ type: "profileSummary" });
-      return { accepted: true };
-    case "show_contact":
-      intents.push({ type: "contactActions" });
-      return { accepted: true };
-    case "show_role_fit_form":
-      intents.push({ type: "roleFitForm" });
-      return { accepted: true };
-    case "suggest_questions": {
-      const parsed = SuggestedQuestionsSchema.safeParse(args);
-      if (!parsed.success) return { error: errors.invalidSuggestions };
-      suggestions.push(...parsed.data.questions);
-      return { accepted_questions: parsed.data.questions };
-    }
-    default:
-      return { error: errors.unknownTool };
-  }
+  if (call.name !== "answer_question") return;
+  const parsed = AnswerDraftSchema.safeParse(parseArguments(call));
+  if (!parsed.success || !hasRecordedSources(parsed.data, portfolio)) return;
+  answers.push(parsed.data);
+  const presentation = answerPresentation(parsed.data);
+  if (presentation) intents.push(presentation);
 }
 
 function projectGridFallback(
@@ -599,9 +440,7 @@ export class PortfolioChatEngine {
       { role: "user", content: input.message },
     ];
     const intents: PresentationIntent[] = [];
-    const suggestedQuestions: string[] = [];
     const answers: AnswerDraft[] = [];
-    let proseDraft: AnswerDraft | undefined;
     const tools = modelTools(agentCopy.tools);
     const deadline = createResponseDeadline(this.responseBudgetMs);
     const completeWithinDeadline = (
@@ -612,59 +451,22 @@ export class PortfolioChatEngine {
     ]);
 
     try {
-      for (let turn = 0; turn < 4; turn += 1) {
-        const completion = await completeWithinDeadline({ messages, tools });
-        messages.push({
-          role: "assistant",
-          content: completion.content,
-          toolCalls: completion.toolCalls,
-        });
-
-        if (!completion.toolCalls.length) {
-          const text = completion.content?.trim();
-          const structured = AnswerDraftSchema.safeParse(parseModelJson(text));
-          if (structured.success && hasRecordedSources(structured.data, portfolio)) answers.push(structured.data);
-          else if (text && text.length <= 1_200 && !/^[{[]|```|source_refs|^\s*[-*#]|\*\*/m.test(text)) proseDraft = {
-            message: text,
-            source_refs: ["profile", ...portfolio.projects.map((project) => project.id)],
-            questions: [],
-          };
-          break;
-        }
-
-        for (const call of completion.toolCalls) {
-          const result = executeTool(call, portfolio, intents, suggestedQuestions, answers);
-          messages.push({
-            role: "tool",
-            toolCallId: call.id,
-            name: call.name,
-            content: JSON.stringify(result),
-          });
-        }
-        if (answers.length) break;
+      const completion = await completeWithinDeadline({
+        messages,
+        tools,
+        toolChoice: "auto",
+      });
+      for (const call of completion.toolCalls) {
+        executeTool(call, portfolio, intents, answers);
       }
-
-      if (!answers.length && !proseDraft && !suggestedQuestions.length) {
-        const suggestionTool = tools.find(
-          (tool) => tool.function.name === "suggest_questions",
+      if (!answers.length) {
+        const structured = AnswerDraftSchema.safeParse(
+          parseModelJson(completion.content),
         );
-        if (suggestionTool) {
-          try {
-            const completion = await completeWithinDeadline({
-              messages: [
-                ...messages,
-                { role: "system", content: agentCopy.system.suggestionInstruction },
-              ],
-              tools: [suggestionTool],
-              toolChoice: "auto",
-            });
-            for (const call of completion.toolCalls) {
-              executeTool(call, portfolio, intents, suggestedQuestions);
-            }
-          } catch (error) {
-            if (deadline.expired) throw error;
-            // Static repository questions remain available if the provider fails.
-          }
+        if (structured.success && hasRecordedSources(structured.data, portfolio)) {
+          answers.push(structured.data);
+          const presentation = answerPresentation(structured.data);
+          if (presentation) intents.push(presentation);
         }
       }
 
@@ -672,15 +474,20 @@ export class PortfolioChatEngine {
         intents.map((intent) => [JSON.stringify(intent), intent]),
       ).values()];
       const blocks = hydratePresentation(uniqueIntents, portfolio);
-      const draft = answers.at(-1) ?? proseDraft;
-      const checked = await checkAnswer(draft, draft?.questions.length ? draft.questions.map((item) => item.question) : suggestedQuestions, input, portfolio, completeWithinDeadline);
-      const suggestions = checked.suggestions.length ? checked.suggestions : freshQuestions(portfolio.copy.chat.responses.defaultSuggestions, input);
-      if ((answers.length > 0 && !checked.message) || (proseDraft && !checked.message && !blocks.length)) return {
-        message: portfolio.copy.chat.responses.unverifiedAnswer,
-        blocks: [], suggestions, source: "fallback",
-      };
-      if (checked.message && !requestedAssessment) return { message: checked.message, blocks: blocks.slice(0, 2), suggestions, source: "openrouter" };
+      const draft = answers.at(-1);
+      const suggestions = freshQuestions(
+        draft ? draft.questions.map((item) => item.question) : [],
+        input,
+      );
       if (!blocks.length) {
+        if (draft) {
+          return {
+            message: draft.message,
+            blocks: [],
+            suggestions,
+            source: "openrouter",
+          };
+        }
         return fallbackResponse(input.message, portfolio, input.history);
       }
       if (requestedAssessment) {
@@ -711,7 +518,15 @@ export class PortfolioChatEngine {
           "openrouter",
           suggestions,
         );
-        return { ...assessmentResponse, message: checked.message ?? assessmentResponse.message };
+        return { ...assessmentResponse, message: draft?.message ?? assessmentResponse.message };
+      }
+      if (draft) {
+        return {
+          message: draft.message,
+          blocks: blocks.slice(0, 2),
+          suggestions,
+          source: "openrouter",
+        };
       }
       return {
         message: groundedMessage(blocks, portfolio),

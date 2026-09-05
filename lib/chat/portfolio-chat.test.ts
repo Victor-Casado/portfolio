@@ -4,7 +4,28 @@ import { PortfolioChatEngine } from "./portfolio-chat";
 import type { ModelAdapter } from "./model";
 import { ScriptedModelAdapter } from "./scripted-model";
 
-const checkedQuestions = { content: null, toolCalls: [{ id: "checked", name: "check_answer", arguments: JSON.stringify({ supported: false, supported_question_indexes: [0, 1] }) }] };
+function answerCall({
+  message = "Alpha is documented in the repository.",
+  sourceRefs = ["alpha-ai-system"],
+  evidence = [{ source_ref: "alpha-ai-system", quote: "fictional AI system" }],
+  questions = [] as string[],
+  presentation = { type: "none" } as Record<string, unknown>,
+} = {}) {
+  return {
+    content: null,
+    toolCalls: [{
+      id: "answer",
+      name: "answer_question",
+      arguments: JSON.stringify({
+        message,
+        source_refs: sourceRefs,
+        evidence,
+        questions: questions.map((question) => ({ question, source_refs: sourceRefs })),
+        presentation,
+      }),
+    }],
+  };
+}
 
 afterEach(() => {
   vi.useRealTimers();
@@ -76,29 +97,14 @@ describe("PortfolioChat", () => {
     ]);
   });
 
-  it("uses the same response budget for follow-up suggestion generation", async () => {
+  it("does not spend a second model request on follow-up suggestions", async () => {
     vi.useFakeTimers();
     let callCount = 0;
     const model: ModelAdapter = {
       complete: ({ signal }) => {
         callCount += 1;
-        if (callCount === 1) {
-          return Promise.resolve({ content: null, toolCalls: [] });
-        }
-        return new Promise((resolve, reject) => {
-          const timer = setTimeout(
-            () => resolve({ content: null, toolCalls: [] }),
-            5_000,
-          );
-          signal?.addEventListener(
-            "abort",
-            () => {
-              clearTimeout(timer);
-              reject(signal.reason);
-            },
-            { once: true },
-          );
-        });
+        expect(signal?.aborted).toBe(false);
+        return Promise.resolve({ content: null, toolCalls: [] });
       },
     };
     const responsePromise = new PortfolioChatEngine(model, {
@@ -111,30 +117,19 @@ describe("PortfolioChat", () => {
     await vi.advanceTimersByTimeAsync(1_000);
     const response = await responsePromise;
 
-    expect(callCount).toBe(2);
+    expect(callCount).toBe(1);
     expect(response.source).toBe("fallback");
   });
 
   it("keeps a normal provider response inside the response budget", async () => {
     const model = new ScriptedModelAdapter([
-      {
-        content: null,
-        toolCalls: [
-          {
-            id: "call-normal",
-            name: "show_profile",
-            arguments: "{}",
-          },
-          {
-            id: "call-normal-questions",
-            name: "suggest_questions",
-            arguments: JSON.stringify({
-              questions: ["What did Victor build?", "How can I contact Victor?"],
-            }),
-          },
-        ],
-      },
-      { content: null, toolCalls: [] },
+      answerCall({
+        message: "The test profile contains a recorded fact.",
+        sourceRefs: ["profile"],
+        evidence: [{ source_ref: "profile", quote: "Test profile fact." }],
+        questions: ["What did Victor build?", "How can I contact Victor?"],
+        presentation: { type: "profile" },
+      }),
     ]);
 
     const response = await new PortfolioChatEngine(model, {
@@ -152,21 +147,10 @@ describe("PortfolioChat", () => {
 
   it("lets the model select a presentation while hydrating facts from portfolio content", async () => {
     const model = new ScriptedModelAdapter([
-      {
-        content: null,
-        toolCalls: [
-          {
-            id: "call-1",
-            name: "show_projects",
-            arguments: JSON.stringify({ project_ids: ["alpha-ai-system"] }),
-          },
-        ],
-      },
-      {
-        content:
-          "Alpha is the strongest fictional AI example.",
-        toolCalls: [],
-      },
+      answerCall({
+        message: "Alpha is a fictional AI system used for automated tests.",
+        presentation: { type: "project_grid", project_ids: ["alpha-ai-system"] },
+      }),
     ]);
     const chat = new PortfolioChatEngine(model);
 
@@ -175,7 +159,7 @@ describe("PortfolioChat", () => {
       testPortfolio,
     );
 
-    expect(response.message).toContain("Alpha AI System");
+    expect(response.message).toContain("fictional AI system");
     expect(response.blocks).toEqual([
       {
         type: "projectGrid",
@@ -186,17 +170,12 @@ describe("PortfolioChat", () => {
 
   it("lets the model present the verified profile", async () => {
     const model = new ScriptedModelAdapter([
-      {
-        content: null,
-        toolCalls: [
-          {
-            id: "call-profile",
-            name: "show_profile",
-            arguments: "{}",
-          },
-        ],
-      },
-      { content: null, toolCalls: [] },
+      answerCall({
+        message: "The test profile contains a recorded fact.",
+        sourceRefs: ["profile"],
+        evidence: [{ source_ref: "profile", quote: "Test profile fact." }],
+        presentation: { type: "profile" },
+      }),
     ]);
 
     const response = await new PortfolioChatEngine(model).respond(
@@ -211,28 +190,13 @@ describe("PortfolioChat", () => {
 
   it("accepts model-written follow-up questions with a project detail", async () => {
     const model = new ScriptedModelAdapter([
-      {
-        content: null,
-        toolCalls: [
-          {
-            id: "call-detail",
-            name: "show_project_detail",
-            arguments: JSON.stringify({ project_id: "alpha-ai-system" }),
-          },
-          {
-            id: "call-questions",
-            name: "suggest_questions",
-            arguments: JSON.stringify({
-              questions: [
-              "How does the Alpha architecture work?",
-                "Which project is closest to Alpha?",
-              ],
-            }),
-          },
+      answerCall({
+        questions: [
+          "How does the Alpha architecture work?",
+          "Which project is closest to Alpha?",
         ],
-      },
-      { content: null, toolCalls: [] },
-      checkedQuestions,
+        presentation: { type: "project_detail", project_id: "alpha-ai-system" },
+      }),
     ]);
 
     const response = await new PortfolioChatEngine(model).respond(
@@ -252,35 +216,15 @@ describe("PortfolioChat", () => {
     ]);
   });
 
-  it("requests model-written questions after the presentation when needed", async () => {
+  it("returns model-written questions in the same response as the presentation", async () => {
     const model = new ScriptedModelAdapter([
-      {
-        content: null,
-        toolCalls: [
-          {
-            id: "call-projects",
-            name: "show_projects",
-            arguments: JSON.stringify({ project_ids: ["alpha-ai-system"] }),
-          },
+      answerCall({
+        questions: [
+          "What does Alpha evaluate?",
+          "How does Alpha limit model output?",
         ],
-      },
-      { content: null, toolCalls: [] },
-      {
-        content: null,
-        toolCalls: [
-          {
-            id: "call-required-questions",
-            name: "suggest_questions",
-            arguments: JSON.stringify({
-              questions: [
-                "What does Alpha evaluate?",
-                "How does Alpha limit model output?",
-              ],
-            }),
-          },
-        ],
-      },
-      checkedQuestions,
+        presentation: { type: "project_grid", project_ids: ["alpha-ai-system"] },
+      }),
     ]);
 
     const response = await new PortfolioChatEngine(model).respond(
@@ -300,20 +244,15 @@ describe("PortfolioChat", () => {
     const model: ModelAdapter = {
       complete: async ({ tools, toolChoice }) => {
         calls += 1;
-        if (calls === 1) {
-          return {
-            content: null,
-            toolCalls: [{ id: "profile", name: "show_profile", arguments: "{}" }],
-          };
-        }
-        if (calls === 2) return { content: null, toolCalls: [] };
-        if (tools.some((tool) => tool.function.name === "check_answer")) return checkedQuestions;
         if (toolChoice !== "auto") throw new Error("Unsupported forced tool choice");
-        expect(tools.map((tool) => tool.function.name)).toEqual(["suggest_questions"]);
-        return {
-          content: null,
-          toolCalls: [{ id: "questions", name: "suggest_questions", arguments: JSON.stringify({ questions }) }],
-        };
+        expect(tools.map((tool) => tool.function.name)).toEqual(["answer_question"]);
+        return answerCall({
+          message: "The test profile contains a recorded fact.",
+          sourceRefs: ["profile"],
+          evidence: [{ source_ref: "profile", quote: "Test profile fact." }],
+          questions,
+          presentation: { type: "profile" },
+        });
       },
     };
 
@@ -324,6 +263,7 @@ describe("PortfolioChat", () => {
 
     expect(response.source).toBe("openrouter");
     expect(response.suggestions).toEqual(questions);
+    expect(calls).toBe(1);
   });
 
   it("returns a grounded deterministic result when the model provider fails", async () => {
@@ -563,15 +503,9 @@ describe("PortfolioChat", () => {
 
   it("renders a repeated model-selected detail only once", async () => {
     const model = new ScriptedModelAdapter([
-      {
-        content: null,
-        toolCalls: ["first", "second"].map((id) => ({
-          id,
-          name: "show_project_detail",
-          arguments: JSON.stringify({ project_id: "alpha-ai-system" }),
-        })),
-      },
-      { content: null, toolCalls: [] },
+      answerCall({
+        presentation: { type: "project_detail", project_id: "alpha-ai-system" },
+      }),
     ]);
 
     const response = await new PortfolioChatEngine(model).respond(
@@ -585,17 +519,9 @@ describe("PortfolioChat", () => {
     }]);
   });
 
-  it("withholds prose when the provider does not return a valid factual check", async () => {
+  it("withholds prose when the provider bypasses the grounded response schema", async () => {
     const model = new ScriptedModelAdapter([
       { content: "Here is how the system works.", toolCalls: [] },
-      {
-        content: null,
-        toolCalls: [{
-          id: "questions",
-          name: "suggest_questions",
-          arguments: JSON.stringify({ questions: ["How does Alpha work?", "What does Alpha evaluate?"] }),
-        }],
-      },
     ]);
 
     const response = await new PortfolioChatEngine(model).respond(
@@ -607,27 +533,16 @@ describe("PortfolioChat", () => {
     );
 
     expect(response.source).toBe("fallback");
-    expect(response.blocks).toEqual([]);
-    expect(response.message).toBe(testPortfolio.copy.chat.responses.unverifiedAnswer);
     expect(response.message).not.toContain("Here is how the system works");
   });
 
   it("never exposes unverified model prose as a portfolio fact", async () => {
     const model = new ScriptedModelAdapter([
-      {
-        content: null,
-        toolCalls: [
-          {
-            id: "call-1",
-            name: "show_projects",
-            arguments: JSON.stringify({ project_ids: ["alpha-ai-system"] }),
-          },
-        ],
-      },
-      {
-        content: "The owner grew Alpha to one million paying users.",
-        toolCalls: [],
-      },
+      answerCall({
+        message: "The owner grew Alpha to one million paying users.",
+        evidence: [{ source_ref: "alpha-ai-system", quote: "one million paying users" }],
+        presentation: { type: "project_grid", project_ids: ["alpha-ai-system"] },
+      }),
     ]);
 
     const response = await new PortfolioChatEngine(model).respond(
@@ -636,7 +551,12 @@ describe("PortfolioChat", () => {
     );
 
     expect(response.message).not.toContain("one million");
-    expect(response.message).toContain("Alpha AI System");
+    expect(response.blocks).toEqual([{
+      type: "projectGrid",
+      projects: expect.arrayContaining([
+        expect.objectContaining({ id: "alpha-ai-system" }),
+      ]),
+    }]);
   });
 
   it("uses validated presentation context for deterministic follow-ups", async () => {
@@ -711,15 +631,14 @@ describe("PortfolioChat", () => {
 
   it("turns model-selected evidence into a grounded role assessment", async () => {
     const model = new ScriptedModelAdapter([
-      {
-        content: "",
-        toolCalls: [
-          { id: "show", name: "show_projects", arguments: JSON.stringify({ project_ids: ["alpha-ai-system", "beta-product"] }) },
-          { id: "questions", name: "suggest_questions", arguments: JSON.stringify({ questions: ["Compare the projects", "Show the strongest evidence"] }) },
-        ],
-      },
-      { content: "Model prose is not used as evidence.", toolCalls: [] },
-      checkedQuestions,
+      answerCall({
+        message: "Alpha is relevant to the requested role.",
+        questions: ["Compare the projects", "Show the strongest evidence"],
+        presentation: {
+          type: "project_grid",
+          project_ids: ["alpha-ai-system", "beta-product"],
+        },
+      }),
     ]);
     const portfolio = {
       ...testPortfolio,
@@ -748,33 +667,19 @@ describe("PortfolioChat", () => {
 
   it("removes an irrelevant project selected by the provider from a role assessment", async () => {
     const model = new ScriptedModelAdapter([
-      {
-        content: "",
-        toolCalls: [{
-          id: "show",
-          name: "show_projects",
-          arguments: JSON.stringify({
-            project_ids: [
-              "delta-developer-tool",
-              "alpha-ai-system",
-            ],
-          }),
-        }],
-      },
-      { content: "", toolCalls: [] },
-      {
-        content: "",
-        toolCalls: [{
-          id: "questions",
-          name: "suggest_questions",
-          arguments: JSON.stringify({
-            questions: [
-              "How does the fictional developer tool work?",
-              "What test workflow does it automate?",
-            ],
-          }),
-        }],
-      },
+      answerCall({
+        message: "Delta Developer Tool provides the closest developer-tooling evidence.",
+        sourceRefs: ["delta-developer-tool"],
+        evidence: [{ source_ref: "delta-developer-tool", quote: "fictional developer tool" }],
+        questions: [
+          "How does the fictional developer tool work?",
+          "What test workflow does it automate?",
+        ],
+        presentation: {
+          type: "project_grid",
+          project_ids: ["delta-developer-tool", "alpha-ai-system"],
+        },
+      }),
     ]);
 
     const response = await new PortfolioChatEngine(model).respond(
