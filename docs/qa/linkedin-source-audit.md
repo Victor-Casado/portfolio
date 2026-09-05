@@ -17,9 +17,12 @@ Read through browser controls on September 3, 2026. This audit covers profile se
 - Experience: Undergraduate Teaching Assistant for UMD ENEE200 since August 2026. Teaches lab sections about ethical questions in engineering decisions and professional responsibility, grades work and meets weekly with the teaching team.
 - Experience: Controls and Autonomy Subteam Lead for UMD's Terrapin Works Electric Boat Team since August 2026. Coordinates the subteam, helps manage the organization and works on electric boats for collegiate racing, including the ASNE Promoting Electric Propulsion competition.
 - Experience: Freelance Chess and Math Tutor, September 2022 to July 2025. Taught mathematics through precalculus, prepared students for Regents and AP exams and adapted instruction to each student's pace.
-- Volunteering: The Gift of Chess, Volunteer Chess Tutor, September 2022 to June 2024. Taught chess in Spanish to Venezuelan migrant children and supported their adjustment to life in the US through lessons and conversation. This is evidence of using Spanish; do not invent a formal fluency level without checking the Languages section.
+- Volunteering: The Gift of Chess, Volunteer Chess Tutor, September 2022 to June 2024. Taught chess in Spanish to Venezuelan migrant children and supported their adjustment to life in the US through lessons and conversation.
 - Honor: Most Innovative Design, University of Maryland ENES100, May 2026, awarded to the autonomous-vehicle team.
-- Top listed skills: Software Development, Python, Artificial Intelligence and Retrieval-Augmented Generation.
+- Languages: English and Spanish are listed as native or bilingual proficiency. French is listed as professional working proficiency.
+- Skills: SQLite, Express.js, WebSocket, Software Development, Python, Retrieval-Augmented Generation, AI Agents, C, Artificial Intelligence and Workflow Automation.
+- Licenses and certifications: none published.
+- Contact panel: LinkedIn, GitHub, the portfolio domain and an email address are present. The email address is sensitive and has deliberately not been copied into the repository or public site without an explicit request.
 
 ## Public posts read
 
@@ -28,6 +31,6 @@ Read through browser controls on September 3, 2026. This audit covers profile se
 - https://www.linkedin.com/feed/update/urn:li:activity:7458647574627971072/ : ENES100 team won Most Innovative Design for an autonomous OTV.
 - https://www.linkedin.com/feed/update/urn:li:activity:7405401471787151361/ : Victor says he worked on a collaboration between the UMD XR Club and UMD Athletics Department shown at Demo Day. Check the full experience entry before adding implementation details.
 
-## Remaining source checks
+## Scope boundary
 
-The public Languages section, any skills beyond the four surfaced at the top of the profile, other public sections and relevant earlier public posts still need review. Do not claim the LinkedIn import is complete yet.
+The profile's public professional sections are covered: headline, about, experience, education, projects, volunteering, honor, languages, skills, licenses and certifications, contact destinations and relevant authored project posts. Recruiter-only preferences, private analytics and messages are not site content. General feed activity, likes and unrelated posts are not treated as professional portfolio facts.

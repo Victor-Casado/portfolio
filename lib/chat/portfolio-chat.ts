@@ -330,6 +330,7 @@ function fallbackResponse(
     };
   }
   if (/spanish|tutor|teaching assistant|enee200|electric boat|\bn8n\b|xr club|athletics|top skills|mentor|ritvik|stuyvesant|zero.to.one/.test(lower)) {
+    const asksAboutLanguage = /spanish|french|english|language|fluency|proficiency/.test(lower);
     const terms = searchTokens(lower).filter((term) =>
       term.length >= 3 && !new Set(["about", "does", "victor", "what", "which", "with"]).has(term),
     );
@@ -339,7 +340,7 @@ function fallbackResponse(
         index,
         score: terms.reduce(
           (score, term) => score + Number(fact.toLowerCase().includes(term)),
-          0,
+          asksAboutLanguage && fact.toLowerCase().includes("proficiency") ? 4 : 0,
         ),
       }))
       .filter(({ score }) => score > 0)
