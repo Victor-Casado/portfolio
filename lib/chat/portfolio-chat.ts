@@ -211,6 +211,7 @@ function executeTool(
 function projectGridFallback(
   projectIds: string[],
   portfolio: PortfolioDocument,
+  input: ChatInput,
 ): ChatResponse {
   const selected = projectIds.flatMap((id) => {
     const project = portfolio.projects.find((candidate) => candidate.id === id);
@@ -223,7 +224,10 @@ function projectGridFallback(
         })
       : portfolio.copy.chat.responses.matches,
     blocks: hydratePresentation([{ type: "projectGrid", projectIds }], portfolio),
-    suggestions: portfolio.copy.chat.responses.matchSuggestions,
+    suggestions: freshQuestions(
+      portfolio.copy.chat.responses.matchSuggestions,
+      input,
+    ),
     source: "fallback",
   };
 }
@@ -344,6 +348,22 @@ function fallbackResponse(
       };
     }
   }
+  if (/pull.?request review|\bpr\b.*review|ticket.?to.?spec/.test(lower)) {
+    const project = portfolio.projects.find((candidate) =>
+      /pull.?request review|ticket.?to.?spec/.test(candidate.solution.toLowerCase()),
+    );
+    if (project) {
+      return {
+        message: project.solution,
+        blocks: [],
+        suggestions: freshQuestions(copy.responses.matchSuggestions, {
+          message,
+          history,
+        }),
+        source: "fallback",
+      };
+    }
+  }
   if (/background|education|school|university|\bumd\b|graduat|\bgpa\b|availability|work authorization/.test(lower)) {
     return {
       message: copy.responses.profile,
@@ -427,14 +447,14 @@ function fallbackResponse(
       .filter((project) => !project.featured)
       .slice(0, 3)
       .map((project) => project.id);
-    return projectGridFallback(projectIds, portfolio);
+    return projectGridFallback(projectIds, portfolio, { message, history });
   }
 
   const matches = projectSearch(message, portfolio.projects);
   const projectIds = matches.length
     ? matches.map((project) => project.id)
     : portfolio.projects.filter((project) => project.featured).slice(0, 2).map((project) => project.id);
-  return projectGridFallback(projectIds, portfolio);
+  return projectGridFallback(projectIds, portfolio, { message, history });
 }
 
 function groundedMessage(blocks: HydratedPresentation[], portfolio: PortfolioDocument) {
@@ -513,10 +533,7 @@ export class PortfolioChatEngine {
       const completion = await completeWithinDeadline({
         messages,
         tools,
-        toolChoice: {
-          type: "function",
-          function: { name: "answer_question" },
-        },
+        toolChoice: "auto",
       });
       for (const call of completion.toolCalls) {
         executeTool(call, portfolio, intents, answers);

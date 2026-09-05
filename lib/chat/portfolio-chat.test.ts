@@ -241,16 +241,13 @@ describe("PortfolioChat", () => {
     ]);
   });
 
-  it("forces the single grounded answer contract", async () => {
+  it("offers only the single grounded answer contract", async () => {
     const questions = ["What does Alpha evaluate?", "How does Alpha limit model output?"];
     let calls = 0;
     const model: ModelAdapter = {
       complete: async ({ tools, toolChoice }) => {
         calls += 1;
-        expect(toolChoice).toEqual({
-          type: "function",
-          function: { name: "answer_question" },
-        });
+        expect(toolChoice).toBe("auto");
         expect(tools.map((tool) => tool.function.name)).toEqual(["answer_question"]);
         return answerCall({
           message: "The test profile contains a recorded fact.",
@@ -316,6 +313,23 @@ describe("PortfolioChat", () => {
     );
 
     expect(response.message).toBe(testPortfolio.copy.chat.responses.unrecordedDetails);
+    expect(response.blocks).toEqual([]);
+  });
+
+  it("answers a narrow PR-review question from recorded project copy without cards", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+    const portfolio = structuredClone(testPortfolio);
+    portfolio.projects[0].solution = "The owner built a pull-request review agent with four checks.";
+
+    const response = await new PortfolioChatEngine(model).respond(
+      {
+        message: "Explain the PR review agent in two sentences. Do not open a card.",
+        history: [],
+      },
+      portfolio,
+    );
+
+    expect(response.message).toBe(portfolio.projects[0].solution);
     expect(response.blocks).toEqual([]);
   });
 
