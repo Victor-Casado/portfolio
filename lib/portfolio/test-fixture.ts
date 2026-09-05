@@ -162,6 +162,7 @@ export const testPortfolio: PortfolioDocument = {
         roleFitReady: "Choose a role and priority to assess fit.",
         overview: "Explore {name}'s projects and contact information.",
         scope: "This chat only answers questions about the recorded test profile.",
+        unspecifiedWorkStatus: "Current employment status and remote preference are not recorded.",
         defaultSuggestions: ["Show AI systems work"],
       },
     },

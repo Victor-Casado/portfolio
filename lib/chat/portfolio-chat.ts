@@ -296,6 +296,14 @@ function fallbackResponse(
       source: "fallback",
     };
   }
+  if (/current(?:ly)? employ|current employment|remote (?:work|preference)/.test(lower)) {
+    return {
+      message: copy.responses.unspecifiedWorkStatus,
+      blocks: [],
+      suggestions: copy.responses.defaultSuggestions,
+      source: "fallback",
+    };
+  }
   if (/background|education|school|university|\bumd\b|graduat|\bgpa\b|availability|work authorization/.test(lower)) {
     return {
       message: copy.responses.profile,

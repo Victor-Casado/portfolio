@@ -247,6 +247,7 @@
         "roleFitReady": "Select a role and priority. The assessment will use the case-study data below.",
         "overview": "Review {name}'s background, case studies, or contact links.",
         "scope": "This chat answers questions about Victor's recorded work, education, and availability.",
+        "unspecifiedWorkStatus": "Victor's current employment status and remote-work preference are not recorded. His profile states that he is seeking Summer 2027 software engineering opportunities.",
         "defaultSuggestions": ["What did Victor build at Saaf?", "Compare Victor's two Saaf systems", "How can I contact Victor Casado?"]
       }
     },

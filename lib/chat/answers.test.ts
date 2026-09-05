@@ -161,6 +161,26 @@ describe("visitor answers", () => {
     expect(result.source).toBe("fallback");
   });
 
+  it("rejects an inferred current-employment status", async () => {
+    const model = new ScriptedModelAdapter([
+      { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
+        message: "The owner is not currently employed and is seeking an internship.",
+        source_refs: ["profile"],
+        evidence: [{ source_ref: "profile", quote: "Test availability" }],
+        questions: [],
+        presentation: "none",
+        presentation_ids: [],
+      }) }] },
+    ]);
+
+    const result = await new PortfolioChatEngine(model).respond(
+      { message: "Is the owner currently employed or looking for remote work?", history: [] },
+      testPortfolio,
+    );
+
+    expect(result.message).toBe(testPortfolio.copy.chat.responses.unspecifiedWorkStatus);
+  });
+
   it("grounds language answers in the profile facts without upgrading use to fluency", async () => {
     const portfolio = structuredClone(testPortfolio);
     portfolio.profile.facts = [

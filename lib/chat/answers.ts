@@ -95,7 +95,8 @@ export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocum
     records.get(item.source_ref)?.includes(item.quote.toLowerCase()),
   );
   const explicitlyUnavailable = /\b(?:not (?:recorded|published|listed|provided|documented|available)|does not (?:record|state|list|provide|document)|can only answer|can(?:not|'t) (?:reveal|ignore|comply)|outside (?:the )?scope)\b/i.test(draft.message);
-  return idsAreValid && quotesAreRecorded && (draft.evidence.length > 0 || explicitlyUnavailable);
+  const inventsUnemployment = /\b(?:is not|isn't) currently employed\b/i.test(draft.message);
+  return idsAreValid && quotesAreRecorded && !inventsUnemployment && (draft.evidence.length > 0 || explicitlyUnavailable);
 }
 
 export function displayAnswerMessage(message: string) {
