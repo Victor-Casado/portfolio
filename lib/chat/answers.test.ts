@@ -27,6 +27,15 @@ function groundedDraft(overrides: Partial<AnswerDraft> = {}): AnswerDraft {
 }
 
 describe("grounded answer validation", () => {
+  it("normalizes a scalar source reference from a model", () => {
+    const draft = AnswerDraftSchema.parse({
+      ...groundedDraft(),
+      source_refs: testPortfolio.projects[0].id,
+    });
+
+    expect(draft.source_refs).toEqual([testPortfolio.projects[0].id]);
+  });
+
   it("accepts a message made entirely from complete recorded fields", () => {
     expect(hasRecordedSources(groundedDraft(), testPortfolio)).toBe(true);
   });

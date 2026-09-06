@@ -4,7 +4,10 @@ import type { ChatInput } from "./input";
 import type { ModelTool } from "./model";
 import type { PresentationIntent } from "./presentation";
 
-const SourceRefs = z.array(z.string().min(1)).min(1).max(8);
+const SourceRefs = z.union([
+  z.string().min(1).transform((value) => [value]),
+  z.array(z.string().min(1)).min(1),
+]);
 const PresentationSchema = z.enum([
   "none",
   "project_grid",
@@ -23,28 +26,14 @@ const EvidenceSchema = z.object({
 export const AnswerDraftSchema = z.object({
   message: z.string().trim().min(1).max(1_500),
   source_refs: SourceRefs,
-  evidence: z.array(EvidenceSchema).max(20).default([]),
+  evidence: z.array(EvidenceSchema).default([]),
   questions: z.array(z.object({
     question: z.string().trim().min(1).max(120),
     source_ref: z.string().min(1),
     evidence_quote: z.string().trim().min(1).max(500),
-  })).max(3),
+  })),
   presentation: PresentationSchema.default("none"),
-  presentation_ids: z.array(z.string().min(1)).max(3).default([]),
-}).superRefine((draft, context) => {
-  const count = draft.presentation_ids.length;
-  const isValid = draft.presentation === "project_detail"
-    ? count === 1
-    : draft.presentation === "project_grid"
-      ? count >= 1 && count <= 3
-      : draft.presentation === "project_comparison"
-        ? count >= 2 && count <= 3
-        : count <= 3;
-  if (!isValid) context.addIssue({
-    code: "custom",
-    path: ["presentation_ids"],
-    message: "Presentation IDs do not match the selected presentation.",
-  });
+  presentation_ids: z.array(z.string().min(1)).default([]),
 });
 export type AnswerDraft = z.infer<typeof AnswerDraftSchema>;
 
@@ -252,11 +241,13 @@ export function recordedQuestions(
 export function answerPresentation(draft: AnswerDraft): PresentationIntent | null {
   switch (draft.presentation) {
     case "project_grid":
-      return { type: "projectGrid", projectIds: draft.presentation_ids };
+      return { type: "projectGrid", projectIds: draft.presentation_ids.slice(0, 3) };
     case "project_detail":
-      return { type: "projectDetail", projectId: draft.presentation_ids[0] };
+      return draft.presentation_ids[0]
+        ? { type: "projectDetail", projectId: draft.presentation_ids[0] }
+        : null;
     case "project_comparison":
-      return { type: "projectComparison", projectIds: draft.presentation_ids };
+      return { type: "projectComparison", projectIds: draft.presentation_ids.slice(0, 3) };
     case "profile":
       return { type: "profileSummary" };
     case "contact":
