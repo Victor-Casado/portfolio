@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { roleFitTestPortfolio, testPortfolio } from "@/lib/portfolio/test-fixture";
-import { hydratePresentation, presentedProjectIds, restorePresentationBlock } from "./presentation";
+import { hydratePresentation, presentedProjectIds } from "./presentation";
 
 describe("ChatPresentation", () => {
   it("hydrates agent-selected project ids from repository content", () => {
@@ -47,21 +47,13 @@ describe("ChatPresentation", () => {
     }]);
   });
 
-  it("restores repository-backed assessment blocks and extracts their project ids", () => {
-    const restored = restorePresentationBlock({
-      type: "roleAssessment",
-      role: "AI engineer",
-      priority: "reliable systems",
-      projects: [{ id: "alpha-ai-system" }, { id: "invented-project" }],
-    }, testPortfolio);
+  it("extracts repository project ids from hydrated blocks", () => {
+    const blocks = hydratePresentation(
+      [{ type: "projectDetail", projectId: "alpha-ai-system" }],
+      testPortfolio,
+    );
 
-    expect(restored).toEqual({
-      type: "roleAssessment",
-      role: "AI engineer",
-      priority: "reliable systems",
-      projects: [expect.objectContaining({ id: "alpha-ai-system" })],
-    });
-    expect(presentedProjectIds(restored ? [restored] : [])).toEqual(["alpha-ai-system"]);
+    expect(presentedProjectIds(blocks)).toEqual(["alpha-ai-system"]);
   });
 
   it("drops repository projects that do not support the assessment", () => {

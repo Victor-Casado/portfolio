@@ -8,6 +8,7 @@ import { ProjectCaseStudyContent } from "./project-case-study";
 type ProjectCaseStudyDialogProps = {
   project: Project;
   copy: SiteCopy;
+  busy: boolean;
   onAsk: () => void;
   onClose: () => void;
 };
@@ -15,6 +16,7 @@ type ProjectCaseStudyDialogProps = {
 export function ProjectCaseStudyDialog({
   project,
   copy,
+  busy,
   onAsk,
   onClose,
 }: ProjectCaseStudyDialogProps) {
@@ -61,12 +63,13 @@ export function ProjectCaseStudyDialog({
             <button
               className="soft-button primary"
               type="button"
+              disabled={busy}
               onClick={() => {
                 closeDialog();
                 onAsk();
               }}
             >
-              {copy.caseStudy.ctaAction} <ArrowRight />
+              {busy ? copy.chat.thinkingLabel : copy.caseStudy.ctaAction} <ArrowRight />
             </button>
           </section>
         </article>

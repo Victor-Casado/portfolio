@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat/input";
 import {
   presentedProjectIds,
-  restorePresentationBlock,
   type HydratedPresentation,
 } from "@/lib/chat/presentation";
 import { formatCopy } from "@/lib/portfolio/copy";
@@ -14,9 +13,6 @@ import type { PortfolioDocument, Project, SiteCopy } from "@/lib/portfolio/schem
 import { ArrowRight, ArrowUpRight, Message, Send } from "./icons";
 import { ProjectCaseStudyDialog } from "./project-case-study-dialog";
 
-const CHAT_STORAGE_KEY = "victor-portfolio-chat-v1";
-const MAX_PERSISTED_MESSAGES = 12;
-
 type ChatEntry = {
   id: string;
   role: "user" | "assistant";
@@ -24,27 +20,6 @@ type ChatEntry = {
   blocks?: HydratedPresentation[];
   suggestions?: string[];
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function restoreEntry(value: unknown, portfolio: PortfolioDocument): ChatEntry | null {
-  if (
-    !isRecord(value) ||
-    typeof value.id !== "string" ||
-    (value.role !== "user" && value.role !== "assistant") ||
-    typeof value.content !== "string" || value.content.length > MAX_CHAT_MESSAGE_LENGTH
-  ) return null;
-
-  const blocks = Array.isArray(value.blocks)
-    ? value.blocks.map((block) => restorePresentationBlock(block, portfolio)).filter((block): block is HydratedPresentation => block !== null)
-    : undefined;
-  const suggestions = Array.isArray(value.suggestions) && value.suggestions.every((suggestion) => typeof suggestion === "string")
-    ? value.suggestions.slice(0, 6) as string[]
-    : undefined;
-  return { id: value.id, role: value.role, content: value.content, blocks, suggestions };
-}
 
 type ChatProjectCardProps = {
   project: Project;
@@ -174,60 +149,36 @@ export function PortfolioChat({
   const ownerName = portfolio.profile.name;
   const { welcome, prompts } = portfolio.chat;
   const copy = portfolio.copy.chat;
-  const contentSignature = useMemo(() => JSON.stringify(portfolio), [portfolio]);
   const [input, setInput] = useState("");
   const [inputError, setInputError] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome, prompts, starterProjects));
   const [activeProject, setActiveProject] = useState<Project | null>(null);
-  const [storageReady, setStorageReady] = useState(false);
   const [hasUnreadAnswer, setHasUnreadAnswer] = useState(false);
+  const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const followAnswerRef = useRef(true);
   const requestRef = useRef<AbortController | null>(null);
 
-  useEffect(() => () => requestRef.current?.abort(), []);
-
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
-      if (cancelled) return;
-      try {
-        const saved = sessionStorage.getItem(CHAT_STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved) as unknown;
-          if (isRecord(parsed) && parsed.contentSignature === contentSignature && Array.isArray(parsed.messages)) {
-            const restored = parsed.messages
-              .map((entry) => restoreEntry(entry, portfolio))
-              .filter((entry): entry is ChatEntry => entry !== null)
-              .slice(-MAX_PERSISTED_MESSAGES);
-            if (restored.length) setMessages(restored);
-          }
-        }
-      } catch {
-        sessionStorage.removeItem(CHAT_STORAGE_KEY);
-      }
-      setStorageReady(true);
+      if (!cancelled) setInteractive(true);
     });
-    return () => { cancelled = true; };
-  }, [contentSignature, portfolio]);
+    return () => {
+      cancelled = true;
+      requestRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
-    if (!storageReady) return;
-    sessionStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify({
-      contentSignature,
-      messages: messages.slice(-MAX_PERSISTED_MESSAGES),
-    }));
-  }, [contentSignature, messages, storageReady]);
-
-  useEffect(() => {
-    if (!storageReady || (messages.length === 1 && !loading)) return;
+    if (messages.length === 1 && !loading) return;
     const container = messagesRef.current;
     if (container && followAnswerRef.current) {
       const entry = container.querySelector<HTMLElement>(".chat-entry:last-child");
       if (entry) container.scrollTo({ top: container.scrollTop + entry.getBoundingClientRect().top - container.getBoundingClientRect().top - 16, behavior: "instant" });
     }
-  }, [messages, loading, storageReady]);
+  }, [messages, loading]);
 
   useEffect(() => {
     const container = messagesRef.current;
@@ -355,7 +306,6 @@ export function PortfolioChat({
     setLoading(false);
     followAnswerRef.current = true;
     setHasUnreadAnswer(false);
-    sessionStorage.removeItem(CHAT_STORAGE_KEY);
     setMessages(initialMessages(welcome, prompts, starterProjects));
     setActiveProject(null);
     setInput("");
@@ -375,7 +325,7 @@ export function PortfolioChat({
         </div>
         {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}>{copy.resetLabel}</button> : null}
       </header>
-      <div ref={messagesRef} className="chat-messages" aria-live="polite" onWheel={(event) => { if (event.deltaY < 0 && requestRef.current) followAnswerRef.current = false; }} onKeyDown={(event) => { if (["PageUp", "Home", "ArrowUp"].includes(event.key) && requestRef.current) followAnswerRef.current = false; }}>
+      <div ref={messagesRef} className="chat-messages" role="log" aria-label={copy.historyLabel} aria-live="polite" tabIndex={0} onWheel={(event) => { if (event.deltaY < 0 && requestRef.current) followAnswerRef.current = false; }} onKeyDown={(event) => { if (["PageUp", "Home", "ArrowUp"].includes(event.key) && requestRef.current) followAnswerRef.current = false; }}>
         {messages.map((entry, entryIndex) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
@@ -407,8 +357,8 @@ export function PortfolioChat({
       }}>{copy.newAnswer}</button> : null}
       <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(input); }}>
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
-        <textarea id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
-        <button type="submit" disabled={loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
+        <textarea id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={!interactive || loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
+        <button type="submit" disabled={!interactive || loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
       {inputError ? <p id="chat-input-error" className="chat-input-error" role="alert">{inputError}</p> : null}
       <p className="chat-data-disclosure">{copy.dataDisclosure}</p>
@@ -418,6 +368,7 @@ export function PortfolioChat({
         key={activeProject.id}
         project={activeProject}
         copy={portfolio.copy}
+        busy={loading}
         onClose={() => setActiveProject(null)}
         onAsk={() => sendMessage(formatCopy(portfolio.copy.caseStudy.ctaPrompt, { project: activeProject.title }), { openReturnedProject: false })}
       />
