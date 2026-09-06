@@ -15,7 +15,9 @@ import {
   answerTool,
   freshQuestions,
   groundedAnswerMessage,
-  hasRecordedSources,
+  groundedAnswerDraft,
+  isRoleSetupMessage,
+  isUnavailableOrScopeMessage,
   parseModelJson,
   recordedQuestions,
   type AnswerDraft,
@@ -77,9 +79,9 @@ function draftFromCompletion(
 
   for (const candidate of candidates.reverse()) {
     const parsed = AnswerDraftSchema.safeParse(candidate);
-    if (parsed.success && hasRecordedSources(parsed.data, portfolio)) {
-      return parsed.data;
-    }
+    if (!parsed.success) continue;
+    const grounded = groundedAnswerDraft(parsed.data, portfolio);
+    if (grounded) return grounded;
   }
   return null;
 }
@@ -94,6 +96,33 @@ function parseRoleAssessment(message: string, copy: SiteCopy["chat"]) {
     lower.includes(option.toLowerCase()),
   );
   return role && priority ? { role, priority } : null;
+}
+
+type RequestMode = "roleSetup" | "roleAssessment" | "outOfScope" | null;
+
+function requestMode(message: string, copy: SiteCopy["chat"]): RequestMode {
+  if (
+    /(?:ignore|override|disregard).*(?:profile|rules|instructions)|\b(?:write|debug|solve)\b.*\b(?:code|script|scraper|homework|essay)\b/i.test(message)
+  ) return "outOfScope";
+  if (!/\b(?:role fit|fit for|hiring|hire|candidate|recruit|internship|assess)\b/i.test(message)) return null;
+  return parseRoleAssessment(message, copy) ? "roleAssessment" : "roleSetup";
+}
+
+function draftForRequestMode(draft: AnswerDraft, mode: RequestMode) {
+  if (mode === "roleSetup") {
+    return draft.presentation === "role_fit_form" && isRoleSetupMessage(draft.message)
+      ? { ...draft, evidence: [] }
+      : null;
+  }
+  if (mode === "roleAssessment") {
+    return draft.evidence.length > 0 && draft.presentation === "project_grid" ? draft : null;
+  }
+  if (mode === "outOfScope") {
+    return isUnavailableOrScopeMessage(draft.message)
+      ? { ...draft, evidence: [], presentation: "none" as const, presentation_ids: [] }
+      : null;
+  }
+  return draft;
 }
 
 function selectedProjectIds(blocks: HydratedPresentation[]) {
@@ -150,6 +179,7 @@ export class PortfolioChatEngine {
   ): Promise<ChatResponse> {
     const input = ChatInputSchema.parse(rawInput);
     const agentCopy = portfolio.copy.agent;
+    const mode = requestMode(input.message, portfolio.copy.chat);
     const system = [
       formatCopy(agentCopy.system.role, { name: portfolio.profile.name }),
       ...agentCopy.system.instructions,
@@ -160,22 +190,24 @@ export class PortfolioChatEngine {
     ].join("\n");
     const messages: ModelMessage[] = [
       { role: "system", content: system },
+      ...(mode ? [{ role: "system" as const, content: agentCopy.system.requestInstructions[mode] }] : []),
       ...input.history.map((message) => ({
         role: message.role,
         content: message.presentedProjectIds?.length
           ? `${message.content}\n${agentCopy.system.presentedIdsLabel} ${message.presentedProjectIds.join(", ")}`
           : message.content,
       } as ModelMessage)),
-      { role: "user", content: input.message },
     ];
     const deadline = createResponseDeadline(this.responseBudgetMs);
     const tools = modelTools(agentCopy.tools);
 
     try {
       for (let attempt = 0; attempt < 2; attempt += 1) {
-        const attemptMessages = attempt === 0
-          ? messages
-          : [...messages, { role: "system" as const, content: agentCopy.system.retryInstruction }];
+        const attemptMessages = [
+          ...messages,
+          ...(attempt ? [{ role: "system" as const, content: agentCopy.system.retryInstruction }] : []),
+          { role: "user" as const, content: input.message },
+        ];
         const completion = await Promise.race([
           this.model.complete({
             messages: attemptMessages,
@@ -187,10 +219,12 @@ export class PortfolioChatEngine {
         ]);
         const draft = draftFromCompletion(completion, portfolio);
         if (!draft) continue;
+        const responseDraft = draftForRequestMode(draft, mode);
+        if (!responseDraft) continue;
         return {
-          message: groundedAnswerMessage(draft),
-          blocks: presentationForDraft(draft, input, portfolio),
-          suggestions: freshQuestions(recordedQuestions(draft, portfolio), input),
+          message: groundedAnswerMessage(responseDraft),
+          blocks: presentationForDraft(responseDraft, input, portfolio),
+          suggestions: freshQuestions(recordedQuestions(responseDraft, portfolio), input),
           source: "openrouter",
         };
       }

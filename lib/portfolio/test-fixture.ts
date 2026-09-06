@@ -152,6 +152,11 @@ export const testPortfolio: PortfolioDocument = {
         role: "You are the professional work guide for {name}.",
         instructions: ["Answer only from verified project data."],
         retryInstruction: "Retry with exact recorded fields.",
+        requestInstructions: {
+          roleSetup: "Return the test role form.",
+          roleAssessment: "Return test role evidence.",
+          outOfScope: "Decline the unrelated test request.",
+        },
         indexLabel: "Verified project index:",
         presentedIdsLabel: "Project IDs presented with that response:",
       },

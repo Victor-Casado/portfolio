@@ -3,6 +3,7 @@ import { testPortfolio } from "@/lib/portfolio/test-fixture";
 import {
   AnswerDraftSchema,
   groundedAnswerMessage,
+  groundedAnswerDraft,
   hasRecordedSources,
   recordedQuestions,
   type AnswerDraft,
@@ -47,6 +48,20 @@ describe("grounded answer validation", () => {
     });
 
     expect(hasRecordedSources(draft, testPortfolio)).toBe(false);
+  });
+
+  it("drops an invalid evidence item when recorded evidence remains", () => {
+    const project = testPortfolio.projects[0];
+    const draft = groundedDraft({
+      evidence: [
+        { source_ref: project.id, quote: project.architecture },
+        { source_ref: project.id, quote: "Invented revenue claim" },
+      ],
+    });
+
+    expect(groundedAnswerDraft(draft, testPortfolio)?.evidence).toEqual([
+      { source_ref: project.id, quote: project.architecture },
+    ]);
   });
 
   it("accepts a complete sentence from a multi-sentence recorded field", () => {

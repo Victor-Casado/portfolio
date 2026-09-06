@@ -23,7 +23,7 @@ const EvidenceSchema = z.object({
 export const AnswerDraftSchema = z.object({
   message: z.string().trim().min(1).max(1_500),
   source_refs: SourceRefs,
-  evidence: z.array(EvidenceSchema).max(10).default([]),
+  evidence: z.array(EvidenceSchema).max(20).default([]),
   questions: z.array(z.object({
     question: z.string().trim().min(1).max(120),
     source_ref: z.string().min(1),
@@ -160,7 +160,7 @@ export function answerTool(description: string): ModelTool {
         source_refs: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 8 },
         evidence: {
           type: "array",
-          maxItems: 10,
+          maxItems: 20,
           items: {
             type: "object",
             additionalProperties: false,
@@ -194,26 +194,37 @@ export function answerTool(description: string): ModelTool {
 }
 
 export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocument) {
+  return Boolean(groundedAnswerDraft(draft, portfolio));
+}
+
+export function isUnavailableOrScopeMessage(message: string) {
+  return /\b(?:not (?:recorded|published|listed|provided|documented|available)|does not (?:record|state|list|provide|document)|can only answer|can(?:not|'t) (?:reveal|ignore|comply)|outside (?:the )?scope)\b/i.test(message);
+}
+
+export function isRoleSetupMessage(message: string) {
+  return /\b(?:select|choose|specify|provide)\b.*\brole\b/i.test(message);
+}
+
+export function groundedAnswerDraft(
+  draft: AnswerDraft,
+  portfolio: PortfolioDocument,
+) {
   const records = sourceRecords(portfolio);
-  const ids = new Set(records.keys());
-  const idsAreValid = [
-    ...draft.source_refs,
-    ...draft.evidence.map((item) => item.source_ref),
-    ...draft.presentation_ids,
-  ].every((id) => ids.has(id));
-  const evidenceIsRecorded = draft.evidence.every((item) =>
+  const evidence = draft.evidence.filter((item) =>
     exactRecordedSegment(records.get(item.source_ref), item.quote),
   );
-  const explicitlyUnavailable = /\b(?:not (?:recorded|published|listed|provided|documented|available)|does not (?:record|state|list|provide|document)|can only answer|can(?:not|'t) (?:reveal|ignore|comply)|outside (?:the )?scope)\b/i.test(draft.message);
-  const safeUiPrompt = draft.presentation === "role_fit_form" && /\b(?:select|choose)\b.*\brole\b/i.test(draft.message);
-  const messageIsGrounded = draft.evidence.length > 0 || explicitlyUnavailable || safeUiPrompt;
+  const explicitlyUnavailable = isUnavailableOrScopeMessage(draft.message);
+  const safeUiPrompt = draft.presentation === "role_fit_form" && isRoleSetupMessage(draft.message);
+  const messageIsGrounded = evidence.length > 0 || explicitlyUnavailable || safeUiPrompt;
   const inventsUnemployment = /\b(?:is not|isn't) currently employed\b/i.test(draft.message);
-  return idsAreValid && evidenceIsRecorded && messageIsGrounded && !inventsUnemployment;
+  return messageIsGrounded && !inventsUnemployment
+    ? { ...draft, evidence }
+    : null;
 }
 
 export function groundedAnswerMessage(draft: AnswerDraft) {
   return draft.evidence.length
-    ? normalize(draft.evidence.slice(0, 4).map((item) => item.quote).join(" "))
+    ? draft.evidence.slice(0, 4).map((item) => normalize(item.quote)).join("\n\n")
     : draft.message;
 }
 
