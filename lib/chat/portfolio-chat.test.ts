@@ -30,8 +30,10 @@ function answerCompletion(overrides: Record<string, unknown> = {}): ModelComplet
 }
 
 describe("PortfolioChat", () => {
-  it("returns only a freshly model-generated grounded answer", async () => {
-    const model = new ScriptedModelAdapter([answerCompletion()]);
+  it("returns only fresh model-selected recorded evidence", async () => {
+    const model = new ScriptedModelAdapter([answerCompletion({
+      message: "An unsupported paraphrase that must not reach the visitor.",
+    })]);
     const response = await new PortfolioChatEngine(model).respond(
       { message: "What is Alpha?", history: [] },
       testPortfolio,

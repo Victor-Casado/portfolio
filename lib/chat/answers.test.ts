@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { testPortfolio } from "@/lib/portfolio/test-fixture";
 import {
   AnswerDraftSchema,
+  groundedAnswerMessage,
   hasRecordedSources,
   recordedQuestions,
   type AnswerDraft,
@@ -29,12 +30,13 @@ describe("grounded answer validation", () => {
     expect(hasRecordedSources(groundedDraft(), testPortfolio)).toBe(true);
   });
 
-  it("rejects a fabricated claim paired with unrelated real evidence", () => {
+  it("displays recorded evidence instead of an unsupported model paraphrase", () => {
     const draft = groundedDraft({
       message: "Test Portfolio Owner generated one million dollars in revenue.",
     });
 
-    expect(hasRecordedSources(draft, testPortfolio)).toBe(false);
+    expect(hasRecordedSources(draft, testPortfolio)).toBe(true);
+    expect(groundedAnswerMessage(draft)).toBe(testPortfolio.projects[0].architecture);
   });
 
   it("rejects partial evidence snippets", () => {
@@ -45,6 +47,19 @@ describe("grounded answer validation", () => {
     });
 
     expect(hasRecordedSources(draft, testPortfolio)).toBe(false);
+  });
+
+  it("accepts a complete sentence from a multi-sentence recorded field", () => {
+    const portfolio = structuredClone(testPortfolio);
+    const project = portfolio.projects[0];
+    project.architecture = "Alpha indexes recorded facts. It validates every selected record.";
+    const sentence = "Alpha indexes recorded facts.";
+    const draft = groundedDraft({
+      message: sentence,
+      evidence: [{ source_ref: project.id, quote: sentence }],
+    });
+
+    expect(hasRecordedSources(draft, portfolio)).toBe(true);
   });
 
   it("accepts a precise unavailable-information answer without evidence", () => {
@@ -65,10 +80,23 @@ describe("grounded answer validation", () => {
       source_refs: ["profile"],
       evidence: [],
       presentation: "role_fit_form",
-      presentation_ids: [],
+      presentation_ids: [testPortfolio.projects[0].id],
     });
 
     expect(hasRecordedSources(draft, testPortfolio)).toBe(true);
+  });
+
+  it("ignores an invalid optional question source without rejecting the answer", () => {
+    const draft = groundedDraft({
+      questions: [{
+        question: "What salary did the owner earn?",
+        source_ref: "projects",
+        evidence_quote: "No recorded answer",
+      }],
+    });
+
+    expect(hasRecordedSources(draft, testPortfolio)).toBe(true);
+    expect(recordedQuestions(draft, testPortfolio)).toEqual([]);
   });
 
   it("rejects an inferred current-employment status", () => {

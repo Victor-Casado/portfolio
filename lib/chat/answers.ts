@@ -17,17 +17,17 @@ const PresentationSchema = z.enum([
 
 const EvidenceSchema = z.object({
   source_ref: z.string().min(1),
-  quote: z.string().trim().min(8).max(500),
+  quote: z.string().trim().min(1).max(500),
 });
 
 export const AnswerDraftSchema = z.object({
   message: z.string().trim().min(1).max(1_500),
   source_refs: SourceRefs,
-  evidence: z.array(EvidenceSchema).max(4).default([]),
+  evidence: z.array(EvidenceSchema).max(10).default([]),
   questions: z.array(z.object({
     question: z.string().trim().min(1).max(120),
     source_ref: z.string().min(1),
-    evidence_quote: z.string().trim().min(8).max(500),
+    evidence_quote: z.string().trim().min(1).max(500),
   })).max(3),
   presentation: PresentationSchema.default("none"),
   presentation_ids: z.array(z.string().min(1)).max(3).default([]),
@@ -39,7 +39,7 @@ export const AnswerDraftSchema = z.object({
       ? count >= 1 && count <= 3
       : draft.presentation === "project_comparison"
         ? count >= 2 && count <= 3
-        : count === 0;
+        : count <= 3;
   if (!isValid) context.addIssue({
     code: "custom",
     path: ["presentation_ids"],
@@ -49,7 +49,7 @@ export const AnswerDraftSchema = z.object({
 export type AnswerDraft = z.infer<typeof AnswerDraftSchema>;
 
 type RecordedSource = {
-  searchText: string;
+  label: string;
   segments: string[];
 };
 
@@ -66,8 +66,15 @@ function normalize(text: string) {
   return text.replace(/\s+/g, " ").trim();
 }
 
+function recordedSegments(values: Array<string | undefined>) {
+  return [...new Set(values.filter((value): value is string => Boolean(value)).flatMap((value) => {
+    const complete = normalize(value);
+    return [complete, ...complete.split(/(?<=[.!?])\s+/)];
+  }))];
+}
+
 function sourceRecords(portfolio: PortfolioDocument) {
-  const profileSegments = [
+  const profileSegments = recordedSegments([
     portfolio.profile.name,
     portfolio.profile.headline,
     portfolio.profile.roleLine,
@@ -79,13 +86,13 @@ function sourceRecords(portfolio: PortfolioDocument) {
     portfolio.profile.linkedinUrl,
     portfolio.profile.resumeUrl,
     ...portfolio.profile.facts,
-  ].filter((segment): segment is string => Boolean(segment));
+  ]);
   const records = new Map<string, RecordedSource>([["profile", {
-    searchText: profileSegments.join(" ").toLowerCase(),
+    label: portfolio.profile.name,
     segments: profileSegments,
   }]]);
   for (const project of portfolio.projects) {
-    const segments = [
+    const segments = recordedSegments([
       project.title,
       project.kicker,
       project.summary,
@@ -98,9 +105,10 @@ function sourceRecords(portfolio: PortfolioDocument) {
       project.imageUrl,
       ...project.outcomes,
       ...project.tech,
-    ].filter((segment): segment is string => Boolean(segment));
+      project.tech.join(", "),
+    ]);
     records.set(project.id, {
-      searchText: segments.join(" ").toLowerCase(),
+      label: project.title,
       segments,
     });
   }
@@ -152,13 +160,13 @@ export function answerTool(description: string): ModelTool {
         source_refs: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 8 },
         evidence: {
           type: "array",
-          maxItems: 4,
+          maxItems: 10,
           items: {
             type: "object",
             additionalProperties: false,
             properties: {
               source_ref: { type: "string" },
-              quote: { type: "string", minLength: 8, maxLength: 500 },
+              quote: { type: "string", minLength: 1, maxLength: 500 },
             },
             required: ["source_ref", "quote"],
           },
@@ -172,7 +180,7 @@ export function answerTool(description: string): ModelTool {
             properties: {
               question: { type: "string", maxLength: 120 },
               source_ref: { type: "string" },
-              evidence_quote: { type: "string", minLength: 8, maxLength: 500 },
+              evidence_quote: { type: "string", minLength: 1, maxLength: 500 },
             },
             required: ["question", "source_ref", "evidence_quote"],
           },
@@ -190,21 +198,23 @@ export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocum
   const ids = new Set(records.keys());
   const idsAreValid = [
     ...draft.source_refs,
-    ...draft.questions.map((question) => question.source_ref),
     ...draft.evidence.map((item) => item.source_ref),
     ...draft.presentation_ids,
   ].every((id) => ids.has(id));
   const evidenceIsRecorded = draft.evidence.every((item) =>
     exactRecordedSegment(records.get(item.source_ref), item.quote),
   );
-  const expectedMessage = normalize(draft.evidence.map((item) => item.quote).join(" "));
   const explicitlyUnavailable = /\b(?:not (?:recorded|published|listed|provided|documented|available)|does not (?:record|state|list|provide|document)|can only answer|can(?:not|'t) (?:reveal|ignore|comply)|outside (?:the )?scope)\b/i.test(draft.message);
   const safeUiPrompt = draft.presentation === "role_fit_form" && /\b(?:select|choose)\b.*\brole\b/i.test(draft.message);
-  const messageIsGrounded = draft.evidence.length > 0
-    ? normalize(draft.message) === expectedMessage
-    : explicitlyUnavailable || safeUiPrompt;
+  const messageIsGrounded = draft.evidence.length > 0 || explicitlyUnavailable || safeUiPrompt;
   const inventsUnemployment = /\b(?:is not|isn't) currently employed\b/i.test(draft.message);
   return idsAreValid && evidenceIsRecorded && messageIsGrounded && !inventsUnemployment;
+}
+
+export function groundedAnswerMessage(draft: AnswerDraft) {
+  return draft.evidence.length
+    ? normalize(draft.evidence.slice(0, 4).map((item) => item.quote).join(" "))
+    : draft.message;
 }
 
 export function recordedQuestions(
@@ -217,7 +227,10 @@ export function recordedQuestions(
     if (!exactRecordedSegment(record, item.evidence_quote)) return [];
     const roots = contentRoots(item.question, portfolio.profile.name);
     if (!roots.length) return [];
-    const sourceRoots = new Set(contentRoots(record?.searchText ?? "", portfolio.profile.name));
+    const sourceRoots = new Set(contentRoots(
+      `${record?.label ?? ""} ${item.evidence_quote}`,
+      portfolio.profile.name,
+    ));
     const supported = roots.filter((root) => sourceRoots.has(root)).length;
     return supported >= Math.max(1, Math.ceil(roots.length / 2))
       ? [item.question]

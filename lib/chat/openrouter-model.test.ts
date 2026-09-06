@@ -40,7 +40,7 @@ describe("OpenRouterModelAdapter", () => {
     expect((providerSignal as AbortSignal | null)?.aborted).toBe(true);
     expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toMatchObject({
       model: "poolside/laguna-xs-2.1",
-      max_tokens: 450,
+      max_tokens: 800,
       reasoning: { enabled: false },
       provider: {
         data_collection: "deny",
@@ -48,6 +48,9 @@ describe("OpenRouterModelAdapter", () => {
         require_parameters: true,
         max_price: { prompt: 0.15, completion: 0.6, request: 0 },
       },
+    });
+    expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({
+      "X-OpenRouter-Cache": "false",
     });
   });
 });

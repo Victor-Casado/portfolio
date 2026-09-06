@@ -76,6 +76,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           "Content-Type": "application/json",
           "HTTP-Referer": this.options.siteUrl,
           "X-OpenRouter-Title": this.options.appName,
+          "X-OpenRouter-Cache": "false",
         },
         body: JSON.stringify({
           model: this.options.model,
@@ -83,7 +84,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           tools: input.tools,
           tool_choice: input.toolChoice ?? "auto",
           temperature: 0.2,
-          max_tokens: 450,
+          max_tokens: 800,
           reasoning: { enabled: false },
           provider: {
             data_collection: "deny",

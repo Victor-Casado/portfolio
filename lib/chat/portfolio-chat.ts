@@ -14,6 +14,7 @@ import {
   answerPresentation,
   answerTool,
   freshQuestions,
+  groundedAnswerMessage,
   hasRecordedSources,
   parseModelJson,
   recordedQuestions,
@@ -187,7 +188,7 @@ export class PortfolioChatEngine {
         const draft = draftFromCompletion(completion, portfolio);
         if (!draft) continue;
         return {
-          message: draft.message,
+          message: groundedAnswerMessage(draft),
           blocks: presentationForDraft(draft, input, portfolio),
           suggestions: freshQuestions(recordedQuestions(draft, portfolio), input),
           source: "openrouter",
