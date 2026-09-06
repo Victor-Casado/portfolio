@@ -92,13 +92,16 @@ function projectSearch(
   options: { requireMatch?: boolean } = {},
 ) {
   const stopWords = new Set([
+    "and",
     "about",
     "architecture",
     "best",
     "case",
+    "compare",
     "build",
     "built",
     "details",
+    "difference",
     "did",
     "does",
     "give",
@@ -119,6 +122,7 @@ function projectSearch(
     "that",
     "the",
     "this",
+    "versus",
     "uses",
     "victor",
     "what",
@@ -417,7 +421,12 @@ function fallbackResponse(
 
   if (/compare|difference|versus|\bvs\b/.test(lower)) {
     const validIds = new Set(portfolio.projects.map((project) => project.id));
-    const projectIds = [...history]
+    const namedProjectIds = projectSearch(message, portfolio.projects, {
+      requireMatch: true,
+    }).map((project) => project.id);
+    const projectIds = namedProjectIds.length >= 2
+      ? namedProjectIds
+      : [...history]
       .reverse()
       .find((entry) => (entry.presentedProjectIds?.length ?? 0) >= 2)
       ?.presentedProjectIds?.filter((id) => validIds.has(id))

@@ -664,6 +664,27 @@ describe("PortfolioChat", () => {
     });
   });
 
+  it("compares only the projects named by the visitor when the provider is unavailable", async () => {
+    const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      {
+        message: "Compare Alpha AI System and Gamma Security.",
+        history: [],
+      },
+      testPortfolio,
+    );
+
+    expect(response.source).toBe("fallback");
+    expect(response.blocks).toEqual([{
+      type: "projectComparison",
+      projects: [
+        expect.objectContaining({ id: "alpha-ai-system" }),
+        expect.objectContaining({ id: "gamma-security" }),
+      ],
+    }]);
+  });
+
   it("renders the predefined role-fit form when the provider is unavailable", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
 
