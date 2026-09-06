@@ -258,6 +258,7 @@
           "roleSetup": "The visitor asked for a role assessment but did not provide both a configured role and priority. Use role_fit_form, no evidence, no presentation IDs, and a short message asking the visitor to choose a role and priority.",
           "roleAssessment": "The visitor supplied both a configured role and priority. Use project_grid with the most relevant recorded case studies and no more than four strong evidence fields.",
           "unavailableInformation": "The visitor asked for information the profile explicitly does not establish. Use no evidence and no presentation. Say precisely that the requested information is not recorded. Do not substitute related facts.",
+          "ownership": "The visitor asked who built specific work. Include complete evidence fields that distinguish Victor's contributions from later work by other engineers. Answer every part of the ownership question.",
           "outOfScope": "The visitor asked for work outside this profile. Use no evidence, no presentation, and briefly state that this chat can only answer questions about Victor's recorded experience."
         },
         "indexLabel": "Profile and case-study index:",

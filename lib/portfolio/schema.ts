@@ -153,6 +153,7 @@ export const SiteCopySchema = z.object({
         roleSetup: RequiredCopySchema,
         roleAssessment: RequiredCopySchema,
         unavailableInformation: RequiredCopySchema,
+        ownership: RequiredCopySchema,
         outOfScope: RequiredCopySchema,
       }),
       indexLabel: RequiredCopySchema,

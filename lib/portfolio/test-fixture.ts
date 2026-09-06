@@ -156,6 +156,7 @@ export const testPortfolio: PortfolioDocument = {
           roleSetup: "Return the test role form.",
           roleAssessment: "Return test role evidence.",
           unavailableInformation: "State that the unavailable test fact is not recorded.",
+          ownership: "Include exact evidence about later work by other engineers.",
           outOfScope: "Decline the unrelated test request.",
         },
         indexLabel: "Verified project index:",

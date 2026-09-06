@@ -220,6 +220,31 @@ describe("PortfolioChat", () => {
     expect(response.message).toBe("Victor's current employment status is not recorded.");
   });
 
+  it("requires teammate evidence when an ownership question asks about later work", async () => {
+    const portfolio = structuredClone(testPortfolio);
+    const project = portfolio.projects[0];
+    project.architecture = "Other engineers later added a test client to the shared system.";
+    const model = new ScriptedModelAdapter([
+      answerCompletion({
+        message: project.solution,
+        evidence: [{ source_ref: project.id, quote: project.solution }],
+        questions: [],
+      }),
+      answerCompletion({
+        message: project.architecture,
+        evidence: [{ source_ref: project.id, quote: project.architecture }],
+        questions: [],
+      }),
+    ]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "What did the owner build, and what did teammates add later?", history: [] },
+      portfolio,
+    );
+
+    expect(response.message).toBe(project.architecture);
+  });
+
   it("turns model-selected role evidence into the configured assessment card", async () => {
     const alpha = testPortfolio.projects[0];
     const gamma = testPortfolio.projects[2];

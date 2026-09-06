@@ -115,7 +115,7 @@ function parseRoleAssessment(message: string, copy: SiteCopy["chat"]) {
   return role && priority ? { role, priority } : null;
 }
 
-type RequestMode = "roleSetup" | "roleAssessment" | "unavailableInformation" | "outOfScope" | null;
+type RequestMode = "roleSetup" | "roleAssessment" | "unavailableInformation" | "ownership" | "outOfScope" | null;
 
 function requestMode(message: string, copy: SiteCopy["chat"]): RequestMode {
   if (
@@ -124,6 +124,7 @@ function requestMode(message: string, copy: SiteCopy["chat"]): RequestMode {
   if (/\b(?:current(?:ly)?\s+(?:employment|employer|job)|salary|compensation|remote (?:work )?(?:preference|availability)|accuracy (?:rate|score|metric)|revenue|(?:model|llm) (?:provider|vendor))\b/i.test(message)) {
     return "unavailableInformation";
   }
+  if (/\b(?:teammates?|other engineers?|someone else)\b/i.test(message)) return "ownership";
   if (!/\b(?:role fit|fit for|hiring|hire|candidate|recruit|internship|assess)\b/i.test(message)) return null;
   return parseRoleAssessment(message, copy) ? "roleAssessment" : "roleSetup";
 }
@@ -143,6 +144,11 @@ function draftForRequestMode(draft: AnswerDraft, mode: RequestMode) {
   if (mode === "unavailableInformation") {
     return isUnavailableMessage(draft.message)
       ? { ...draft, evidence: [], presentation: "none" as const, presentation_ids: [] }
+      : null;
+  }
+  if (mode === "ownership") {
+    return draft.evidence.some(({ quote }) => /\b(?:teammates?|other engineers?)\b/i.test(quote))
+      ? draft
       : null;
   }
   if (mode === "outOfScope") {
@@ -235,7 +241,7 @@ export class PortfolioChatEngine {
           ...messages,
           ...(attempt ? [{
             role: "system" as const,
-            content: mode === "roleSetup" || mode === "outOfScope" || mode === "unavailableInformation"
+            content: mode === "roleSetup" || mode === "outOfScope" || mode === "unavailableInformation" || mode === "ownership"
               ? agentCopy.system.requestInstructions[mode]
               : agentCopy.system.retryInstruction,
           }] : []),
