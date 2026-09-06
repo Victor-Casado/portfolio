@@ -19,6 +19,27 @@ test("the first screen makes asking a question immediately discoverable", async 
   }
 });
 
+test("the static welcome is not sent to the model as conversation history", async ({ page }) => {
+  let submittedHistory: unknown;
+  await page.route("**/api/chat", (route) => {
+    submittedHistory = route.request().postDataJSON().history;
+    return route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        message: "Select a role and priority.",
+        blocks: [{ type: "roleFitForm" }],
+        suggestions: [],
+        source: "openrouter",
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: portfolio.chat.prompts[3], exact: true }).click();
+  await expect(page.getByText("Select a role and priority.", { exact: true })).toBeVisible();
+
+  expect(submittedHistory).toEqual([]);
+});
+
 test("a long answer starts at its beginning and older suggestions do not accumulate", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/api/chat", (route) => route.fulfill({

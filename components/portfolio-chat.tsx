@@ -243,7 +243,7 @@ export function PortfolioChat({
     const controller = new AbortController();
     requestRef.current = controller;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: message };
-    const history = messages.slice(-10).map(({ role, content, blocks }) => ({
+    const history = messages.filter(({ id }) => id !== "welcome").slice(-10).map(({ role, content, blocks }) => ({
       role,
       content,
       presentedProjectIds: presentedProjectIds(blocks),
