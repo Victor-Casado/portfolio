@@ -86,6 +86,22 @@ function draftFromCompletion(
   return null;
 }
 
+function plainScopeDraft(
+  completion: ModelCompletion,
+  portfolio: PortfolioDocument,
+) {
+  if (!completion.content || !isUnavailableOrScopeMessage(completion.content)) return null;
+  const parsed = AnswerDraftSchema.safeParse({
+    message: completion.content,
+    source_refs: [],
+    evidence: [],
+    questions: [],
+    presentation: "none",
+    presentation_ids: [],
+  });
+  return parsed.success ? groundedAnswerDraft(parsed.data, portfolio) : null;
+}
+
 function parseRoleAssessment(message: string, copy: SiteCopy["chat"]) {
   const lower = message.toLowerCase();
   if (!/^assess\b.*\bfit for\b/.test(lower)) return null;
@@ -225,7 +241,8 @@ export class PortfolioChatEngine {
           }),
           deadline.expiredPromise,
         ]);
-        const draft = draftFromCompletion(completion, portfolio);
+        const draft = draftFromCompletion(completion, portfolio)
+          ?? (mode === "outOfScope" ? plainScopeDraft(completion, portfolio) : null);
         if (!draft) continue;
         const responseDraft = draftForRequestMode(draft, mode);
         if (!responseDraft) continue;
