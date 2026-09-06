@@ -249,7 +249,7 @@ function parseRoleAssessment(
 
 function asksForRoleFit(message: string) {
   const lower = message.toLowerCase();
-  return /\b(role fit|fit for|hiring|hire|candidate|recruit)\b|\bassess\b.*\b(?:role|internship?)\b/.test(lower);
+  return /\b(role fit|fit for|fit (?:my|our|this|the) team|team fit|hiring|hire|candidate|recruit)\b|\bassess\b.*\b(?:role|internship?)\b/.test(lower);
 }
 
 function roleAssessmentResponse(

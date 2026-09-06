@@ -694,6 +694,24 @@ describe("PortfolioChat", () => {
     expect(response.blocks).toEqual([{ type: "roleFitForm" }]);
   });
 
+  it("recognizes natural team-fit phrasing as a role-fit starter", async () => {
+    let modelCalls = 0;
+    const model: ModelAdapter = {
+      complete: async () => {
+        modelCalls += 1;
+        throw new Error("The role-fit starter should not call the model");
+      },
+    };
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "Could the owner fit my team?", history: [] },
+      testPortfolio,
+    );
+
+    expect(modelCalls).toBe(0);
+    expect(response.blocks).toEqual([{ type: "roleFitForm" }]);
+  });
+
   it("returns a grounded assessment with featured evidence after the role-fit form is submitted", async () => {
     const model = new ScriptedModelAdapter([new Error("provider unavailable")]);
     const portfolio = {
