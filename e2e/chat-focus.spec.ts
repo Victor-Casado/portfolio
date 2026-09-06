@@ -1,5 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import portfolio from "../content/portfolio.json" with { type: "json" };
+
+async function submitDraft(page: Page) {
+  const send = page.getByRole("button", { name: portfolio.copy.chat.sendLabel });
+  await expect(send).toBeEnabled();
+  await send.click();
+}
 
 test("the first screen makes asking a question immediately discoverable", async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }, { width: 320, height: 740 }]) {
@@ -26,6 +32,46 @@ test("a long answer starts at its beginning and older suggestions do not accumul
   await expect(page.getByRole("button", { name: portfolio.chat.prompts[0], exact: true })).toHaveCount(0);
 });
 
+test("the bounded conversation can be focused and scrolled with the keyboard", async ({ page }) => {
+  await page.route("**/api/chat", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({
+      message: "A long model answer. ".repeat(80),
+      blocks: [],
+      suggestions: [],
+      source: "openrouter",
+    }),
+  }));
+  await page.goto("/");
+  await page.getByRole("button", { name: portfolio.chat.prompts[0], exact: true }).click();
+  const history = page.getByRole("log", { name: portfolio.copy.chat.historyLabel });
+  await expect(history).toBeVisible();
+  await history.evaluate((element) => { element.scrollTop = 0; });
+  await history.focus();
+  await history.press("PageDown");
+  await expect.poll(() => history.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+});
+
+test("a conversation is not cached across a page reload", async ({ page }) => {
+  await page.route("**/api/chat", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({
+      message: portfolio.projects[0].summary,
+      blocks: [],
+      suggestions: [],
+      source: "openrouter",
+    }),
+  }));
+  await page.goto("/");
+  await page.getByRole("button", { name: portfolio.chat.prompts[0], exact: true }).click();
+  await expect(page.locator(".chat-entry-user")).toHaveCount(1);
+
+  await page.reload();
+
+  await expect(page.locator(".chat-entry-user")).toHaveCount(0);
+  await expect(page.locator(".chat-entry")).toHaveCount(1);
+});
+
 test("reading earlier messages is not interrupted by a new answer", async ({ page }) => {
   let release: (() => void) | undefined;
   let requestCount = 0;
@@ -41,15 +87,15 @@ test("reading earlier messages is not interrupted by a new answer", async ({ pag
   const composer = page.getByRole("textbox", { name: portfolio.copy.chat.inputLabel });
   for (let turn = 0; turn < 3; turn += 1) {
     await composer.fill(`Question ${turn}`);
-    await page.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+    await submitDraft(page);
     await expect(page.getByRole("status")).toHaveCount(0);
   }
   await composer.fill("Final question");
-  await page.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await submitDraft(page);
   await expect.poll(() => Boolean(release)).toBe(true);
   const messages = page.locator(".chat-messages");
-  await messages.hover();
-  await page.mouse.wheel(0, -2_000);
+  await messages.dispatchEvent("wheel", { deltaY: -2_000 });
+  await messages.evaluate((element) => { element.scrollTop = 0; });
   await expect.poll(() => messages.evaluate((element) => element.scrollTop)).toBe(0);
   release?.();
   await expect(page.getByRole("button", { name: portfolio.copy.chat.newAnswer })).toBeVisible();

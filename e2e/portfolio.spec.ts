@@ -7,6 +7,12 @@ import {
 
 const portfolio = PortfolioSourceSchema.parse(portfolioFile);
 
+async function submitDraft(chat: Locator) {
+  const send = chat.getByRole("button", { name: portfolio.copy.chat.sendLabel });
+  await expect(send).toBeEnabled();
+  await send.click();
+}
+
 async function swipeVertically(
   page: Page,
   target: Locator,
@@ -59,10 +65,19 @@ test("the public site reflects the checked-in repository content", async ({
     if (portfolio.profile.linkedinUrl) {
       await expect(page.getByRole("region", { name: portfolio.copy.home.socialLinksLabel }).getByRole("link", { name: portfolio.copy.home.linkedinLabel })).toBeVisible();
     }
+    await page.route("**/api/chat", (route) => route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        message: portfolio.projects[0].summary,
+        blocks: [{ type: "projectDetail", project: portfolio.projects[0] }],
+        suggestions: portfolio.chat.prompts.slice(0, 2),
+        source: "openrouter",
+      }),
+    }));
     await chat
       .getByRole("textbox", { name: portfolio.copy.chat.inputLabel })
       .fill(`Show the ${portfolio.projects[0].title} project`);
-    await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+    await submitDraft(chat);
     await expect(chat.locator(".chat-entry").last().locator(".chat-project-card").first()).toBeVisible();
   } else {
     await expect(
@@ -86,16 +101,25 @@ test("the public site reflects the checked-in repository content", async ({
 test("the conversation survives a case-study popup", async ({ page }) => {
   test.skip(!isCompletePortfolio(portfolio), "Portfolio content is incomplete");
 
+  await page.route("**/api/chat", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({
+      message: portfolio.projects[0].summary,
+      blocks: [{ type: "projectDetail", project: portfolio.projects[0] }],
+      suggestions: portfolio.chat.prompts.slice(0, 2),
+      source: "openrouter",
+    }),
+  }));
   await page.goto("/");
   const chat = page.getByRole("region", {
     name: portfolio.copy.chat.title,
   });
   const question = `Tell me about ${portfolio.projects[0].title}`;
   await chat.getByRole("textbox", { name: portfolio.copy.chat.inputLabel }).fill(question);
-  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await submitDraft(chat);
   await expect(chat.getByText(question, { exact: true })).toBeVisible();
 
-  await chat.getByRole("button", { name: `${portfolio.copy.chat.openCaseStudyLabel}: ${portfolio.projects[0].title}` }).last().click();
+  await chat.getByRole("button", { name: `${portfolio.copy.chat.openFullCaseStudyLabel}: ${portfolio.projects[0].title}` }).last().click();
   const dialog = page.getByRole("dialog", { name: portfolio.projects[0].title });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("heading", { level: 1, name: portfolio.projects[0].title })).toBeVisible();
@@ -123,10 +147,10 @@ test("the chat explains pending work and restores the composer", async ({
     await route.fulfill({
       contentType: "application/json",
       body: JSON.stringify({
-        message: portfolio.copy.chat.responses.profile,
+        message: portfolio.profile.intro,
         blocks: [{ type: "profileSummary", profile: portfolio.profile }],
-        suggestions: portfolio.copy.chat.responses.defaultSuggestions,
-        source: "fallback",
+        suggestions: portfolio.chat.prompts.slice(0, 2),
+        source: "openrouter",
       }),
     });
   });
@@ -137,7 +161,7 @@ test("the chat explains pending work and restores the composer", async ({
   });
   await expect(chat.getByText(portfolio.copy.chat.dataDisclosure)).toBeVisible();
   await composer.fill("What is Victor's background?");
-  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await submitDraft(chat);
 
   await expect(chat.getByRole("status")).toHaveText(
     portfolio.copy.chat.thinkingLabel,
@@ -153,7 +177,7 @@ test("the chat explains pending work and restores the composer", async ({
   await page.unrouteAll({ behavior: "wait" });
   await page.route("**/api/chat", (route) => route.abort("failed"));
   await composer.fill("Try a failed request");
-  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await submitDraft(chat);
 
   const errorMessage = portfolio.copy.chat.errorMessage.replace(
     "{name}",
@@ -210,7 +234,7 @@ test("an agent-selected project detail opens its popup", async ({ page }) => {
   await page.goto("/");
   const chat = page.getByRole("region", { name: portfolio.copy.chat.title });
   await chat.getByRole("textbox", { name: portfolio.copy.chat.inputLabel }).fill(`Open the ${project.title} case study`);
-  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await submitDraft(chat);
 
   const dialog = page.getByRole("dialog", { name: project.title });
   await expect(dialog).toBeVisible();
@@ -245,7 +269,7 @@ test("the chat supports comparisons, role fit, profile, contact, and reset", asy
     }
     await route.fulfill({
       contentType: "application/json",
-      body: JSON.stringify({ message: "Verified response.", blocks, suggestions: [], source: "fallback" }),
+      body: JSON.stringify({ message: "Verified response.", blocks, suggestions: [], source: "openrouter" }),
     });
   });
   await page.goto("/");
@@ -269,12 +293,12 @@ test("the chat supports comparisons, role fit, profile, contact, and reset", asy
 
   const composer = chat.getByRole("textbox", { name: portfolio.copy.chat.inputLabel });
   await composer.fill("What is Victor's UMD background and availability?");
-  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await submitDraft(chat);
   await expect(chat.locator(".chat-entry-assistant")).toHaveCount(4);
   await expect(chat.locator(".chat-profile-card")).toContainText(portfolio.profile.availability);
 
   await composer.fill("How can I contact Victor?");
-  await chat.getByRole("button", { name: portfolio.copy.chat.sendLabel }).click();
+  await submitDraft(chat);
   await expect(chat.locator(".chat-entry-assistant")).toHaveCount(5);
   const contactActions = chat.locator(".chat-contact-actions");
   if (portfolio.profile.linkedinUrl) await expect(contactActions.getByRole("link", { name: portfolio.copy.chat.contact.linkedinLabel })).toBeVisible();
@@ -293,10 +317,10 @@ test("the case-study action returns a comparison to chat", async ({ page }) => {
     await route.fulfill({
       contentType: "application/json",
       body: JSON.stringify({
-        message: portfolio.copy.chat.responses.comparison,
+        message: `${portfolio.projects[0].summary} ${portfolio.projects[1].summary}`,
         blocks: [{ type: "projectComparison", projects: portfolio.projects.slice(0, 2) }],
-        suggestions: portfolio.copy.chat.responses.comparisonSuggestions,
-        source: "fallback",
+        suggestions: portfolio.chat.prompts.slice(0, 2),
+        source: "openrouter",
       }),
     });
   });
