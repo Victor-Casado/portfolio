@@ -251,7 +251,7 @@ export class PortfolioChatEngine {
           this.model.complete({
             messages: attemptMessages,
             tools,
-            toolChoice: "auto",
+            toolChoice: { type: "function", function: { name: "answer_question" } },
             signal: deadline.signal,
           }),
           deadline.expiredPromise,
