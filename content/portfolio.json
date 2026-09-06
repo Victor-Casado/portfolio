@@ -238,7 +238,7 @@
         "roleAssessment": "{name} has documented evidence relevant to the {role} role, with the strongest support for {priority}. The assessment is grounded in {projects}.",
         "roleAssessmentLimited": "{name}'s {role} assessment cites one case study for {priority}: {projects}.",
         "roleAssessmentUnavailable": "No case study in this repository directly supports {name}'s {role} assessment for {priority}.",
-        "comparison": "The comparison uses each case study's problem, architecture, outcomes, and stack.",
+        "comparison": "{first} By contrast, {second}",
         "comparisonSuggestions": ["Open the first case study", "Assess Victor for an AI engineering internship"],
         "matches": "These case studies are the closest match for that question.",
         "matchSuggestions": ["Compare these systems", "What did Victor build at Saaf?"],

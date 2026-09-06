@@ -676,6 +676,8 @@ describe("PortfolioChat", () => {
     );
 
     expect(response.source).toBe("fallback");
+    expect(response.message).toContain(testPortfolio.projects[0].summary);
+    expect(response.message).toContain(testPortfolio.projects[2].summary);
     expect(response.blocks).toEqual([{
       type: "projectComparison",
       projects: [

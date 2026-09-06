@@ -152,7 +152,7 @@ export const testPortfolio: PortfolioDocument = {
         roleAssessment: "{name} has evidence relevant to {role}, especially {priority}, in {projects}.",
         roleAssessmentLimited: "{name}'s {role} assessment cites one project for {priority}: {projects}.",
         roleAssessmentUnavailable: "No project in this repository directly supports {name}'s {role} assessment for {priority}.",
-        comparison: "Here is a grounded comparison.",
+        comparison: "{first} By contrast, {second}",
         comparisonSuggestions: ["Tell me more about the first project"],
         matches: "These projects are the closest match.",
         matchSuggestions: ["Compare these projects"],

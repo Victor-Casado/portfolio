@@ -432,8 +432,15 @@ function fallbackResponse(
       ?.presentedProjectIds?.filter((id) => validIds.has(id))
       .slice(0, 3);
     if (projectIds && projectIds.length >= 2) {
+      const comparedProjects = projectIds.flatMap((id) => {
+        const project = portfolio.projects.find((candidate) => candidate.id === id);
+        return project ? [project] : [];
+      });
       return {
-        message: copy.responses.comparison,
+        message: formatCopy(copy.responses.comparison, {
+          first: comparedProjects[0]?.summary ?? "",
+          second: comparedProjects[1]?.summary ?? "",
+        }),
         blocks: hydratePresentation(
           [{ type: "projectComparison", projectIds }],
           portfolio,
