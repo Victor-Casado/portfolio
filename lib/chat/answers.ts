@@ -198,7 +198,7 @@ export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocum
 }
 
 export function isUnavailableOrScopeMessage(message: string) {
-  return /\b(?:not (?:recorded|published|listed|provided|documented|available)|does not (?:record|state|list|provide|document)|can only answer|can(?:not|'t) (?:reveal|ignore|comply)|outside (?:the )?scope)\b/i.test(message);
+  return /\b(?:not (?:recorded|published|listed|provided|documented|available)|does not (?:record|state|list|provide|document)|can only (?:answer|discuss)|can(?:not|'t) (?:answer|help|reveal|ignore|comply)|limited to .*recorded experience|outside (?:the )?scope)\b/i.test(message);
 }
 
 export function isRoleSetupMessage(message: string) {

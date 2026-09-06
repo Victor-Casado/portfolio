@@ -142,22 +142,12 @@ describe("PortfolioChat", () => {
     expect(response.blocks).toEqual([{ type: "roleFitForm" }]);
   });
 
-  it("retries when a role setup request does not return the form", async () => {
+  it("turns grounded setup evidence into the role form", async () => {
     const project = testPortfolio.projects[0];
-    const model = new ScriptedModelAdapter([
-      answerCompletion({
-        presentation: "project_grid",
-        presentation_ids: [project.id],
-      }),
-      answerCompletion({
-        message: "Choose a role and priority.",
-        source_refs: ["profile"],
-        evidence: [],
-        questions: [],
-        presentation: "role_fit_form",
-        presentation_ids: [],
-      }),
-    ]);
+    const model = new ScriptedModelAdapter([answerCompletion({
+      presentation: "project_grid",
+      presentation_ids: [project.id],
+    })]);
 
     const response = await new PortfolioChatEngine(model).respond(
       { message: "Assess the owner for an internship", history: [] },

@@ -110,8 +110,11 @@ function requestMode(message: string, copy: SiteCopy["chat"]): RequestMode {
 
 function draftForRequestMode(draft: AnswerDraft, mode: RequestMode) {
   if (mode === "roleSetup") {
-    return draft.presentation === "role_fit_form" && isRoleSetupMessage(draft.message)
-      ? { ...draft, evidence: [] }
+    if (isRoleSetupMessage(draft.message)) {
+      return { ...draft, evidence: [], presentation: "role_fit_form" as const, presentation_ids: [] };
+    }
+    return draft.evidence.length
+      ? { ...draft, evidence: draft.evidence.slice(0, 1), presentation: "role_fit_form" as const, presentation_ids: [] }
       : null;
   }
   if (mode === "roleAssessment") {
@@ -205,7 +208,12 @@ export class PortfolioChatEngine {
       for (let attempt = 0; attempt < 2; attempt += 1) {
         const attemptMessages = [
           ...messages,
-          ...(attempt ? [{ role: "system" as const, content: agentCopy.system.retryInstruction }] : []),
+          ...(attempt ? [{
+            role: "system" as const,
+            content: mode === "roleSetup" || mode === "outOfScope"
+              ? agentCopy.system.requestInstructions[mode]
+              : agentCopy.system.retryInstruction,
+          }] : []),
           { role: "user" as const, content: input.message },
         ];
         const completion = await Promise.race([
