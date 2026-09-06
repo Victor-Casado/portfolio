@@ -99,12 +99,13 @@ describe("grounded answer validation", () => {
   });
 
   it("accepts a model-generated role form instruction without a factual claim", () => {
-    const draft = groundedDraft({
+    const draft = AnswerDraftSchema.parse({
       message: "Select a role and priority.",
-      source_refs: ["profile"],
+      source_refs: [],
       evidence: [],
+      questions: [],
       presentation: "role_fit_form",
-      presentation_ids: [testPortfolio.projects[0].id],
+      presentation_ids: [],
     });
 
     expect(hasRecordedSources(draft, testPortfolio)).toBe(true);

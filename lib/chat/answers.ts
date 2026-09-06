@@ -6,7 +6,7 @@ import type { PresentationIntent } from "./presentation";
 
 const SourceRefs = z.union([
   z.string().min(1).transform((value) => [value]),
-  z.array(z.string().min(1)).min(1),
+  z.array(z.string().min(1)),
 ]);
 const PresentationSchema = z.enum([
   "none",
@@ -146,7 +146,7 @@ export function answerTool(description: string): ModelTool {
       additionalProperties: false,
       properties: {
         message: { type: "string", maxLength: 1_500 },
-        source_refs: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 8 },
+        source_refs: { type: "array", items: { type: "string" }, maxItems: 8 },
         evidence: {
           type: "array",
           maxItems: 20,
