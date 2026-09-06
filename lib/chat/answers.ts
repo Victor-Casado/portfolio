@@ -186,8 +186,13 @@ export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocum
   return Boolean(groundedAnswerDraft(draft, portfolio));
 }
 
+export function isUnavailableMessage(message: string) {
+  return /\b(?:not (?:recorded|published|listed|provided|documented|available|specified|stated|mentioned|disclosed)|does not (?:record|state|list|provide|document|specify|mention|disclose))\b/i.test(message);
+}
+
 export function isUnavailableOrScopeMessage(message: string) {
-  return /\b(?:not (?:recorded|published|listed|provided|documented|available)|does not (?:record|state|list|provide|document)|can only (?:answer|discuss)|can(?:not|'t) (?:answer|help|reveal|ignore|comply)|limited to .*recorded experience|outside (?:the )?scope)\b/i.test(message);
+  return isUnavailableMessage(message)
+    || /\b(?:can only (?:answer|discuss)|can(?:not|'t) (?:answer|help|reveal|ignore|comply)|limited to .*recorded experience|outside (?:the )?scope)\b/i.test(message);
 }
 
 export function isRoleSetupMessage(message: string) {

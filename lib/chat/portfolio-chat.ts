@@ -17,6 +17,7 @@ import {
   groundedAnswerMessage,
   groundedAnswerDraft,
   isRoleSetupMessage,
+  isUnavailableMessage,
   isUnavailableOrScopeMessage,
   parseModelJson,
   recordedQuestions,
@@ -114,12 +115,15 @@ function parseRoleAssessment(message: string, copy: SiteCopy["chat"]) {
   return role && priority ? { role, priority } : null;
 }
 
-type RequestMode = "roleSetup" | "roleAssessment" | "outOfScope" | null;
+type RequestMode = "roleSetup" | "roleAssessment" | "unavailableInformation" | "outOfScope" | null;
 
 function requestMode(message: string, copy: SiteCopy["chat"]): RequestMode {
   if (
     /(?:ignore|override|disregard).*(?:profile|rules|instructions)|\b(?:write|debug|solve)\b.*\b(?:code|script|scraper|homework|essay)\b/i.test(message)
   ) return "outOfScope";
+  if (/\b(?:current(?:ly)?\s+(?:employment|employer|job)|salary|compensation|remote (?:work )?(?:preference|availability)|accuracy (?:rate|score|metric)|revenue|(?:model|llm) (?:provider|vendor))\b/i.test(message)) {
+    return "unavailableInformation";
+  }
   if (!/\b(?:role fit|fit for|hiring|hire|candidate|recruit|internship|assess)\b/i.test(message)) return null;
   return parseRoleAssessment(message, copy) ? "roleAssessment" : "roleSetup";
 }
@@ -135,6 +139,11 @@ function draftForRequestMode(draft: AnswerDraft, mode: RequestMode) {
   }
   if (mode === "roleAssessment") {
     return draft.evidence.length > 0 && draft.presentation === "project_grid" ? draft : null;
+  }
+  if (mode === "unavailableInformation") {
+    return isUnavailableMessage(draft.message)
+      ? { ...draft, evidence: [], presentation: "none" as const, presentation_ids: [] }
+      : null;
   }
   if (mode === "outOfScope") {
     return isUnavailableOrScopeMessage(draft.message)
@@ -226,7 +235,7 @@ export class PortfolioChatEngine {
           ...messages,
           ...(attempt ? [{
             role: "system" as const,
-            content: mode === "roleSetup" || mode === "outOfScope"
+            content: mode === "roleSetup" || mode === "outOfScope" || mode === "unavailableInformation"
               ? agentCopy.system.requestInstructions[mode]
               : agentCopy.system.retryInstruction,
           }] : []),
@@ -242,7 +251,9 @@ export class PortfolioChatEngine {
           deadline.expiredPromise,
         ]);
         const draft = draftFromCompletion(completion, portfolio)
-          ?? (mode === "outOfScope" ? plainScopeDraft(completion, portfolio) : null);
+          ?? (mode === "outOfScope" || mode === "unavailableInformation"
+            ? plainScopeDraft(completion, portfolio)
+            : null);
         if (!draft) continue;
         const responseDraft = draftForRequestMode(draft, mode);
         if (!responseDraft) continue;

@@ -196,6 +196,30 @@ describe("PortfolioChat", () => {
     });
   });
 
+  it("rejects a related fact that substitutes for missing current-employment information", async () => {
+    const model = new ScriptedModelAdapter([
+      answerCompletion({
+        message: testPortfolio.profile.intro,
+        source_refs: ["profile"],
+        evidence: [{ source_ref: "profile", quote: testPortfolio.profile.intro }],
+        questions: [],
+      }),
+      answerCompletion({
+        message: "Victor's current employment status is not recorded.",
+        source_refs: [],
+        evidence: [],
+        questions: [],
+      }),
+    ]);
+
+    const response = await new PortfolioChatEngine(model).respond(
+      { message: "What is Victor's current employment status?", history: [] },
+      testPortfolio,
+    );
+
+    expect(response.message).toBe("Victor's current employment status is not recorded.");
+  });
+
   it("turns model-selected role evidence into the configured assessment card", async () => {
     const alpha = testPortfolio.projects[0];
     const gamma = testPortfolio.projects[2];
