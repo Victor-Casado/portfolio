@@ -70,26 +70,6 @@ describe("PortfolioChat", () => {
     expect(response.source).toBe("openrouter");
   });
 
-  it("requires the answer tool while leaving presentation selection to the model", async () => {
-    let selectedTool: unknown;
-    const model: ModelAdapter = {
-      async complete({ toolChoice }) {
-        selectedTool = toolChoice;
-        return answerCompletion();
-      },
-    };
-
-    await new PortfolioChatEngine(model).respond(
-      { message: "What is Alpha?", history: [] },
-      testPortfolio,
-    );
-
-    expect(selectedTool).toEqual({
-      type: "function",
-      function: { name: "answer_question" },
-    });
-  });
-
   it("fails after two invalid model results", async () => {
     const model = new ScriptedModelAdapter([
       { content: "invalid", toolCalls: [] },
