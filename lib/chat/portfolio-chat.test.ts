@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { testPortfolio } from "@/lib/portfolio/test-fixture";
-import type { ModelAdapter, ModelCompletion } from "./model";
+import type { ModelAdapter, ModelCompletion, ModelMessage } from "./model";
 import { PortfolioChatEngine } from "./portfolio-chat";
 import { ProviderError } from "./provider-error";
 import { ScriptedModelAdapter } from "./scripted-model";
@@ -298,10 +298,10 @@ describe("PortfolioChat", () => {
   });
 
   it("sends validated presentation history to the model", async () => {
-    let captured = "";
+    let captured: ModelMessage[] = [];
     const model: ModelAdapter = {
       async complete({ messages }) {
-        captured = messages[1]?.content ?? "";
+        captured = messages;
         return answerCompletion();
       },
     };
@@ -315,7 +315,8 @@ describe("PortfolioChat", () => {
       }],
     }, testPortfolio);
 
-    expect(captured).toContain(testPortfolio.projects[0].id);
+    expect(captured.some(({ content }) => typeof content === "string" && content.includes(testPortfolio.projects[0].id))).toBe(true);
+    expect(captured.some(({ content }) => typeof content === "string" && content.includes("Earlier answer"))).toBe(false);
   });
 
   it("calls the model for every turn rather than caching a prior response", async () => {

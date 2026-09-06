@@ -225,12 +225,15 @@ export class PortfolioChatEngine {
     const messages: ModelMessage[] = [
       { role: "system", content: system },
       ...(mode ? [{ role: "system" as const, content: agentCopy.system.requestInstructions[mode] }] : []),
-      ...input.history.map((message) => ({
-        role: message.role,
-        content: message.presentedProjectIds?.length
-          ? `${message.content}\n${agentCopy.system.presentedIdsLabel} ${message.presentedProjectIds.join(", ")}`
-          : message.content,
-      } as ModelMessage)),
+      ...input.history.flatMap((message): ModelMessage[] => {
+        if (message.role === "user") return [{ role: "user", content: message.content }];
+        return message.presentedProjectIds?.length
+          ? [{
+              role: "system",
+              content: `${agentCopy.system.presentedIdsLabel} ${message.presentedProjectIds.join(", ")}`,
+            }]
+          : [];
+      }),
     ];
     const deadline = createResponseDeadline(this.responseBudgetMs);
     const tools = modelTools(agentCopy.tools);
