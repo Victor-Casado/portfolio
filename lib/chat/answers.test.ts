@@ -150,7 +150,7 @@ describe("visitor answers", () => {
   it("keeps role-fit prose evidence-led instead of promotional", async () => {
     const model = new ScriptedModelAdapter([
       { content: null, toolCalls: [{ id: "answer", name: "answer_question", arguments: JSON.stringify({
-        message: "Victor has strong fit for the test role because Alpha uses deterministic validation.",
+        message: `${testPortfolio.profile.name} has strong fit for the test role because Alpha uses deterministic validation.`,
         source_refs: ["alpha-ai-system"],
         evidence: [{ source_ref: "alpha-ai-system", quote: "deterministic validation" }],
         questions: [],
@@ -165,7 +165,7 @@ describe("visitor answers", () => {
     );
 
     expect(result.message).toBe(
-      "Victor's recorded work aligns with the test role because Alpha uses deterministic validation.",
+      `${testPortfolio.profile.name}'s recorded work aligns with the test role because Alpha uses deterministic validation.`,
     );
   });
 

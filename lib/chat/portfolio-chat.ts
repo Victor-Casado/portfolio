@@ -572,7 +572,7 @@ export class PortfolioChatEngine {
       if (!blocks.length) {
         if (draft) {
           return {
-            message: displayAnswerMessage(draft.message),
+            message: displayAnswerMessage(draft.message, portfolio.profile.name),
             blocks: [],
             suggestions,
             source: "openrouter",
@@ -611,13 +611,13 @@ export class PortfolioChatEngine {
         return {
           ...assessmentResponse,
           message: draft
-            ? displayAnswerMessage(draft.message)
+            ? displayAnswerMessage(draft.message, portfolio.profile.name)
             : assessmentResponse.message,
         };
       }
       if (draft) {
         return {
-          message: displayAnswerMessage(draft.message),
+          message: displayAnswerMessage(draft.message, portfolio.profile.name),
           blocks: blocks.slice(0, 2),
           suggestions,
           source: "openrouter",

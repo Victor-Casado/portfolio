@@ -99,19 +99,24 @@ export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocum
   return idsAreValid && quotesAreRecorded && !inventsUnemployment && (draft.evidence.length > 0 || explicitlyUnavailable);
 }
 
-export function displayAnswerMessage(message: string) {
+function escapeRegExp(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export function displayAnswerMessage(message: string, ownerName: string) {
+  const escapedOwnerName = escapeRegExp(ownerName);
   return message
     .replace(
       /\s+at\s+(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com|github\.com)\/[^\s.,;!?]+/gi,
       "",
     )
     .replace(
-      /\bVictor (?:has|demonstrates) strong fit for\b/gi,
-      "Victor's recorded work aligns with",
+      new RegExp(`\\b${escapedOwnerName} (?:has|demonstrates) strong fit for\\b`, "gi"),
+      `${ownerName}'s recorded work aligns with`,
     )
     .replace(
-      /\bVictor is well-suited for\b/gi,
-      "Victor's recorded work aligns with",
+      new RegExp(`\\b${escapedOwnerName} is well-suited for\\b`, "gi"),
+      `${ownerName}'s recorded work aligns with`,
     );
 }
 
