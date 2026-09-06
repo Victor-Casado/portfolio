@@ -15,14 +15,20 @@ const PresentationSchema = z.enum([
   "role_fit_form",
 ]);
 
+const EvidenceSchema = z.object({
+  source_ref: z.string().min(1),
+  quote: z.string().trim().min(8).max(500),
+});
+
 export const AnswerDraftSchema = z.object({
-  message: z.string().trim().min(1).max(1_200),
+  message: z.string().trim().min(1).max(1_500),
   source_refs: SourceRefs,
-  evidence: z.array(z.object({
+  evidence: z.array(EvidenceSchema).max(4).default([]),
+  questions: z.array(z.object({
+    question: z.string().trim().min(1).max(120),
     source_ref: z.string().min(1),
-    quote: z.string().trim().min(8).max(300),
-  })).max(4).default([]),
-  questions: z.array(z.object({ question: z.string().trim().min(1).max(120), source_refs: SourceRefs })).max(3),
+    evidence_quote: z.string().trim().min(8).max(500),
+  })).max(3),
   presentation: PresentationSchema.default("none"),
   presentation_ids: z.array(z.string().min(1)).max(3).default([]),
 }).superRefine((draft, context) => {
@@ -34,23 +40,115 @@ export const AnswerDraftSchema = z.object({
       : draft.presentation === "project_comparison"
         ? count >= 2 && count <= 3
         : count === 0;
-  if (!isValid) context.addIssue({ code: "custom", path: ["presentation_ids"], message: "Presentation IDs do not match the selected presentation." });
+  if (!isValid) context.addIssue({
+    code: "custom",
+    path: ["presentation_ids"],
+    message: "Presentation IDs do not match the selected presentation.",
+  });
 });
 export type AnswerDraft = z.infer<typeof AnswerDraftSchema>;
 
+type RecordedSource = {
+  searchText: string;
+  segments: string[];
+};
+
+const questionStopWords = new Set([
+  "about", "after", "also", "and", "are", "build", "built", "can",
+  "case", "could", "did", "does", "for", "from", "has", "have", "his",
+  "how", "into", "more", "other", "project", "projects", "she", "should",
+  "study", "system", "systems", "that", "the", "their", "they", "this",
+  "use", "used", "uses", "was", "were", "what", "when", "where", "which",
+  "who", "why", "with", "work", "would",
+]);
+
+function normalize(text: string) {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function sourceRecords(portfolio: PortfolioDocument) {
+  const profileSegments = [
+    portfolio.profile.name,
+    portfolio.profile.headline,
+    portfolio.profile.roleLine,
+    portfolio.profile.intro,
+    portfolio.profile.location,
+    portfolio.profile.availability,
+    portfolio.profile.email,
+    portfolio.profile.githubUrl,
+    portfolio.profile.linkedinUrl,
+    portfolio.profile.resumeUrl,
+    ...portfolio.profile.facts,
+  ].filter((segment): segment is string => Boolean(segment));
+  const records = new Map<string, RecordedSource>([["profile", {
+    searchText: profileSegments.join(" ").toLowerCase(),
+    segments: profileSegments,
+  }]]);
+  for (const project of portfolio.projects) {
+    const segments = [
+      project.title,
+      project.kicker,
+      project.summary,
+      project.problem,
+      project.solution,
+      project.architecture,
+      project.year,
+      project.repoUrl,
+      project.liveUrl,
+      project.imageUrl,
+      ...project.outcomes,
+      ...project.tech,
+    ].filter((segment): segment is string => Boolean(segment));
+    records.set(project.id, {
+      searchText: segments.join(" ").toLowerCase(),
+      segments,
+    });
+  }
+  return records;
+}
+
+function exactRecordedSegment(record: RecordedSource | undefined, quote: string) {
+  const normalizedQuote = normalize(quote).toLowerCase();
+  return record?.segments.some((segment) =>
+    normalize(segment).toLowerCase() === normalizedQuote,
+  ) ?? false;
+}
+
+function wordRoot(word: string) {
+  if (word === "built") return "build";
+  if (word.endsWith("ies") && word.length > 4) return `${word.slice(0, -3)}y`;
+  if (word.endsWith("ing") && word.length > 5) return word.slice(0, -3);
+  if (word.endsWith("ed") && word.length > 4) return word.slice(0, -2);
+  if (word.endsWith("es") && word.length > 4) return word.slice(0, -2);
+  if (word.endsWith("s") && word.length > 3) return word.slice(0, -1);
+  return word;
+}
+
+function contentRoots(text: string, ownerName: string) {
+  const ownerWords = new Set(ownerName.toLowerCase().split(/\W+/).filter(Boolean));
+  return text.toLowerCase().split(/\W+/).filter((word) =>
+    word.length >= 3 && !ownerWords.has(word) && !questionStopWords.has(word),
+  ).map(wordRoot);
+}
+
 export function parseModelJson(text: string | null | undefined): unknown {
   if (!text) return null;
-  try { return JSON.parse(text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "")); }
-  catch { return null; }
+  try {
+    return JSON.parse(text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""));
+  } catch {
+    return null;
+  }
 }
 
 export function answerTool(description: string): ModelTool {
   return { type: "function", function: {
-    name: "answer_question", description,
+    name: "answer_question",
+    description,
     parameters: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        message: { type: "string", maxLength: 1_200 },
+        message: { type: "string", maxLength: 1_500 },
         source_refs: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 8 },
         evidence: {
           type: "array",
@@ -60,16 +158,25 @@ export function answerTool(description: string): ModelTool {
             additionalProperties: false,
             properties: {
               source_ref: { type: "string" },
-              quote: { type: "string", minLength: 8, maxLength: 300 },
+              quote: { type: "string", minLength: 8, maxLength: 500 },
             },
             required: ["source_ref", "quote"],
           },
         },
-        questions: { type: "array", maxItems: 3, items: {
-          type: "object", additionalProperties: false,
-          properties: { question: { type: "string", maxLength: 120 }, source_refs: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 8 } },
-          required: ["question", "source_refs"],
-        } },
+        questions: {
+          type: "array",
+          maxItems: 3,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              question: { type: "string", maxLength: 120 },
+              source_ref: { type: "string" },
+              evidence_quote: { type: "string", minLength: 8, maxLength: 500 },
+            },
+            required: ["question", "source_ref", "evidence_quote"],
+          },
+        },
         presentation: { type: "string", enum: PresentationSchema.options },
         presentation_ids: { type: "array", items: { type: "string" }, maxItems: 3 },
       },
@@ -79,45 +186,43 @@ export function answerTool(description: string): ModelTool {
 }
 
 export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocument) {
-  const records = new Map([
-    ["profile", JSON.stringify(portfolio.profile).toLowerCase()],
-    ...portfolio.projects.map((project) => [project.id, JSON.stringify(project).toLowerCase()] as const),
-  ]);
+  const records = sourceRecords(portfolio);
   const ids = new Set(records.keys());
-  const presentedIds = draft.presentation_ids;
   const idsAreValid = [
     ...draft.source_refs,
-    ...draft.questions.flatMap((question) => question.source_refs),
+    ...draft.questions.map((question) => question.source_ref),
     ...draft.evidence.map((item) => item.source_ref),
-    ...presentedIds,
+    ...draft.presentation_ids,
   ].every((id) => ids.has(id));
-  const quotesAreRecorded = draft.evidence.every((item) =>
-    records.get(item.source_ref)?.includes(item.quote.toLowerCase()),
+  const evidenceIsRecorded = draft.evidence.every((item) =>
+    exactRecordedSegment(records.get(item.source_ref), item.quote),
   );
+  const expectedMessage = normalize(draft.evidence.map((item) => item.quote).join(" "));
   const explicitlyUnavailable = /\b(?:not (?:recorded|published|listed|provided|documented|available)|does not (?:record|state|list|provide|document)|can only answer|can(?:not|'t) (?:reveal|ignore|comply)|outside (?:the )?scope)\b/i.test(draft.message);
+  const safeUiPrompt = draft.presentation === "role_fit_form" && /\b(?:select|choose)\b.*\brole\b/i.test(draft.message);
+  const messageIsGrounded = draft.evidence.length > 0
+    ? normalize(draft.message) === expectedMessage
+    : explicitlyUnavailable || safeUiPrompt;
   const inventsUnemployment = /\b(?:is not|isn't) currently employed\b/i.test(draft.message);
-  return idsAreValid && quotesAreRecorded && !inventsUnemployment && (draft.evidence.length > 0 || explicitlyUnavailable);
+  return idsAreValid && evidenceIsRecorded && messageIsGrounded && !inventsUnemployment;
 }
 
-function escapeRegExp(text: string) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-export function displayAnswerMessage(message: string, ownerName: string) {
-  const escapedOwnerName = escapeRegExp(ownerName);
-  return message
-    .replace(
-      /\s+at\s+(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com|github\.com)\/[^\s.,;!?]+/gi,
-      "",
-    )
-    .replace(
-      new RegExp(`\\b${escapedOwnerName} (?:has|demonstrates) strong fit for\\b`, "gi"),
-      `${ownerName}'s recorded work aligns with`,
-    )
-    .replace(
-      new RegExp(`\\b${escapedOwnerName} is well-suited for\\b`, "gi"),
-      `${ownerName}'s recorded work aligns with`,
-    );
+export function recordedQuestions(
+  draft: AnswerDraft,
+  portfolio: PortfolioDocument,
+) {
+  const records = sourceRecords(portfolio);
+  return draft.questions.flatMap((item) => {
+    const record = records.get(item.source_ref);
+    if (!exactRecordedSegment(record, item.evidence_quote)) return [];
+    const roots = contentRoots(item.question, portfolio.profile.name);
+    if (!roots.length) return [];
+    const sourceRoots = new Set(contentRoots(record?.searchText ?? "", portfolio.profile.name));
+    const supported = roots.filter((root) => sourceRoots.has(root)).length;
+    return supported >= Math.max(1, Math.ceil(roots.length / 2))
+      ? [item.question]
+      : [];
+  });
 }
 
 export function answerPresentation(draft: AnswerDraft): PresentationIntent | null {
@@ -140,10 +245,13 @@ export function answerPresentation(draft: AnswerDraft): PresentationIntent | nul
 }
 
 export function freshQuestions(questions: string[], input: ChatInput) {
-  const normalize = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const asked = new Set([input.message, ...input.history.filter((entry) => entry.role === "user").map((entry) => entry.content)].map(normalize));
+  const normalizeQuestion = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const asked = new Set([
+    input.message,
+    ...input.history.filter((entry) => entry.role === "user").map((entry) => entry.content),
+  ].map(normalizeQuestion));
   return questions.filter((question) => {
-    const key = normalize(question);
+    const key = normalizeQuestion(question);
     if (asked.has(key)) return false;
     asked.add(key);
     return true;

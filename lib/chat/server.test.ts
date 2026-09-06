@@ -19,18 +19,17 @@ describe("production provider diagnostics", () => {
     )));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
-    const response = await new PortfolioChatEngine(
+    const response = new PortfolioChatEngine(
       createPortfolioModelAdapter("Test app"),
     ).respond({ message: "Show the profile", history: [] }, testPortfolio);
 
-    expect(response.source).toBe("fallback");
+    await expect(response).rejects.toMatchObject({ reason: "http_error", status: 403 });
     expect(warn).toHaveBeenCalledExactlyOnceWith("[chat.provider_failure]", {
       model: "thinkingmachines/inkling-small:free",
       reason: "http_error",
       status: 403,
     });
     expect(JSON.stringify(warn.mock.calls)).not.toMatch(/private/);
-    expect(JSON.stringify(response)).not.toMatch(/private|http_error/);
   });
 
   it("distinguishes a missing runtime key from a provider rejection", async () => {
@@ -39,8 +38,9 @@ describe("production provider diagnostics", () => {
     vi.stubGlobal("fetch", fetchMock);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
-    await new PortfolioChatEngine(createPortfolioModelAdapter("Test app"))
-      .respond({ message: "Show the profile", history: [] }, testPortfolio);
+    await expect(new PortfolioChatEngine(createPortfolioModelAdapter("Test app"))
+      .respond({ message: "Show the profile", history: [] }, testPortfolio))
+      .rejects.toMatchObject({ reason: "missing_api_key" });
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith("[chat.provider_failure]", expect.objectContaining({
