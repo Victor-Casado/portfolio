@@ -46,31 +46,27 @@ export class PortfolioChatEngine {
         : [];
     });
 
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      const completion = await this.model.complete({
-        messages: [
-          { role: "system", content: system },
-          ...history,
-          ...(attempt ? [{ role: "system" as const, content: "Return the answer_question structure now." }] : []),
-          { role: "user", content: input.message },
-        ],
-        tools: [answerTool(agent.tools.answerQuestion)],
-        toolChoice: "auto",
-      });
-      const draft = parseAnswer(completion);
-      if (!draft) continue;
+    const completion = await this.model.complete({
+      messages: [
+        { role: "system", content: system },
+        ...history,
+        { role: "user", content: input.message },
+      ],
+      tools: [answerTool(agent.tools.answerQuestion)],
+      toolChoice: "auto",
+    });
+    const draft = parseAnswer(completion);
+    if (!draft) throw new Error("OpenRouter returned an invalid answer");
 
-      const projects = hydrateProjects(draft.card_ids, portfolio);
-      return {
-        message: draft.message,
-        blocks: [
-          ...(projects.length ? [{ type: "projectGrid" as const, projects }] : []),
-          ...(draft.show_role_form ? [{ type: "roleFitForm" as const }] : []),
-        ],
-        suggestions: freshQuestions(draft.questions, input),
-        source: "openrouter",
-      };
-    }
-    throw new Error("OpenRouter returned an invalid answer");
+    const projects = hydrateProjects(draft.card_ids, portfolio);
+    return {
+      message: draft.message,
+      blocks: [
+        ...(projects.length ? [{ type: "projectGrid" as const, projects }] : []),
+        ...(draft.show_role_form ? [{ type: "roleFitForm" as const }] : []),
+      ],
+      suggestions: freshQuestions(draft.questions, input),
+      source: "openrouter",
+    };
   }
 }

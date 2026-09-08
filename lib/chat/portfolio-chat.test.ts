@@ -44,4 +44,15 @@ describe("PortfolioChatEngine", () => {
 
     expect(result.blocks).toEqual([{ type: "roleFitForm" }]);
   });
+
+  it("normalizes a single generated question", async () => {
+    const result = await new PortfolioChatEngine(modelWith({
+      message: "Victor's documented work centers on applied AI.",
+      card_ids: [],
+      questions: "What did Victor build at Saaf?",
+      show_role_form: false,
+    })).respond({ message: "Show relevant work", history: [] }, portfolio);
+
+    expect(result.suggestions).toEqual(["What did Victor build at Saaf?"]);
+  });
 });

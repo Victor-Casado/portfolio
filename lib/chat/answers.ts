@@ -4,7 +4,10 @@ import type { ModelCompletion, ModelTool } from "./model";
 export const AnswerDraftSchema = z.object({
   message: z.string().trim().min(1).max(1_500),
   card_ids: z.array(z.string().min(1)).max(3).default([]),
-  questions: z.array(z.string().trim().min(1).max(120)).max(3).default([]),
+  questions: z.union([
+    z.string().trim().min(1).max(120).transform((question) => [question]),
+    z.array(z.string().trim().min(1).max(120)).max(3),
+  ]).default([]),
   show_role_form: z.boolean().default(false),
 });
 
@@ -29,7 +32,8 @@ export function parseAnswer(completion: ModelCompletion) {
     const parsed = AnswerDraftSchema.safeParse(candidate);
     if (parsed.success) return parsed.data;
   }
-  return null;
+  const message = completion.content?.trim();
+  return message ? { message, card_ids: [], questions: [], show_role_form: false } : null;
 }
 
 export function answerTool(description: string): ModelTool {
