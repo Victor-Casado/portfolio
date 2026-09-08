@@ -121,8 +121,7 @@ export function PortfolioChat({
     container?.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
-  async function sendMessage(rawMessage: string, options: { openReturnedProject?: boolean } = {}) {
-    const { openReturnedProject = true } = options;
+  async function sendMessage(rawMessage: string) {
     const message = rawMessage.trim();
     if (!message || requestRef.current) return;
     if (message.length > MAX_CHAT_MESSAGE_LENGTH) {
@@ -158,9 +157,10 @@ export function PortfolioChat({
       }
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current !== controller) return;
-      const selectedProject = result.blocks.flatMap((block) => block.type === "projectGrid" ? block.projects : [])[0];
-      const explicitlyOpened = /\b(open|view|read|show)\b/i.test(message) && !/\b(no|not|don.t|without)\b.*\b(open|popup|pop.up|dialog|case study)\b/i.test(message);
-      if (openReturnedProject && explicitlyOpened && selectedProject) {
+      const selectedProject = result.blocks
+        .flatMap((block) => block.type === "projectGrid" ? block.projects : [])
+        .find(({ id }) => id === result.openProjectId);
+      if (selectedProject) {
         setActiveProject(selectedProject);
       }
       setMessages((current) => [...current, {
@@ -247,7 +247,7 @@ export function PortfolioChat({
         copy={portfolio.copy}
         busy={loading}
         onClose={() => setActiveProject(null)}
-        onAsk={() => sendMessage(formatCopy(portfolio.copy.caseStudy.ctaPrompt, { project: activeProject.title }), { openReturnedProject: false })}
+        onAsk={() => sendMessage(formatCopy(portfolio.copy.caseStudy.ctaPrompt, { project: activeProject.title }))}
       />
     ) : null}
   </>;

@@ -16,11 +16,13 @@ function modelAnswer(overrides: Partial<{
   message: string;
   blocks: object[];
   suggestions: string[];
+  openProjectId: string | null;
 }> = {}) {
   return {
     message: "Victor built internal AI systems at Saaf Finance.",
     blocks: [{ type: "projectGrid", projects: portfolio.projects.slice(0, 2) }],
     suggestions: ["How did the knowledge platform work?", "How fast is the document assistant?"],
+    openProjectId: null,
     source: "openrouter",
     ...overrides,
   };
@@ -46,7 +48,10 @@ test("a model answer can show cards, generate follow-ups, and open a case study"
   let requestBody: { history: Array<{ content: string }> } | undefined;
   await page.route("**/api/chat", async (route) => {
     requestBody = route.request().postDataJSON();
-    await route.fulfill({ contentType: "application/json", body: JSON.stringify(modelAnswer()) });
+    const opensCaseStudy = route.request().postDataJSON().message.startsWith("Open ");
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify(modelAnswer({
+      openProjectId: opensCaseStudy ? portfolio.projects[0].id : null,
+    })) });
   });
   await page.goto("/");
   const chat = page.getByRole("region", { name: copy.chat.title });
@@ -63,6 +68,10 @@ test("a model answer can show cards, generate follow-ups, and open a case study"
   await expect(dialog.getByText(portfolio.projects[0].architecture)).toBeVisible();
   await dialog.getByRole("button", { name: copy.caseStudy.closeLabel }).click();
   await expect(dialog).toHaveCount(0);
+
+  await send(chat, `Open ${portfolio.projects[0].title}`);
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: copy.caseStudy.closeLabel }).click();
   await expect(chat.getByText("What did Victor build at Saaf?", { exact: true })).toHaveCount(1);
 });
 

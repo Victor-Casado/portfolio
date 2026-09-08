@@ -9,6 +9,7 @@ export type ChatResponse = {
   message: string;
   blocks: HydratedPresentation[];
   suggestions: string[];
+  openProjectId: string | null;
   source: "openrouter";
 };
 
@@ -59,7 +60,7 @@ export class PortfolioChatEngine {
     const draft = parseAnswer(completion);
     if (!draft) throw new Error("OpenRouter returned an invalid answer");
 
-    const projects = hydrateProjects(draft.card_ids, portfolio);
+    const projects = draft.show_role_form ? [] : hydrateProjects(draft.card_ids, portfolio);
     return {
       message: draft.message.replace(/\s*—\s*/g, ": "),
       blocks: [
@@ -67,6 +68,7 @@ export class PortfolioChatEngine {
         ...(draft.show_role_form ? [{ type: "roleFitForm" as const }] : []),
       ],
       suggestions: freshQuestions(draft.questions, input),
+      openProjectId: projects.some(({ id }) => id === draft.open_card_id) ? draft.open_card_id : null,
       source: "openrouter",
     };
   }

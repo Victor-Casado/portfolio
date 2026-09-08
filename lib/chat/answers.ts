@@ -6,9 +6,10 @@ export const AnswerDraftSchema = z.object({
   card_ids: z.array(z.string().min(1)).max(3).default([]),
   questions: z.union([
     z.string().trim().min(1).max(120).transform((question) => [question]),
-    z.array(z.string().trim().min(1).max(120)).max(3),
+    z.array(z.string().trim().min(1).max(120)).max(2),
   ]).default([]),
   show_role_form: z.boolean().default(false),
+  open_card_id: z.string().trim().min(1).nullable().default(null),
 });
 
 export type AnswerDraft = z.infer<typeof AnswerDraftSchema>;
@@ -23,17 +24,9 @@ function parseJson(text: string | null | undefined) {
 }
 
 export function parseAnswer(completion: ModelCompletion) {
-  const candidates = completion.toolCalls
-    .filter((call) => call.name === "answer_question")
-    .map((call) => parseJson(call.arguments));
-  candidates.push(parseJson(completion.content));
-
-  for (const candidate of candidates.reverse()) {
-    const parsed = AnswerDraftSchema.safeParse(candidate);
-    if (parsed.success) return parsed.data;
-  }
-  const message = completion.content?.trim();
-  return message ? { message, card_ids: [], questions: [], show_role_form: false } : null;
+  const call = completion.toolCalls.find(({ name }) => name === "answer_question");
+  const parsed = AnswerDraftSchema.safeParse(parseJson(call?.arguments));
+  return parsed.success ? parsed.data : null;
 }
 
 export function answerTool(description: string): ModelTool {
@@ -49,7 +42,7 @@ export function answerTool(description: string): ModelTool {
           message: {
             type: "string",
             maxLength: 1_500,
-            description: "A concise third-person answer about Victor using only recorded facts. For missing facts, say they are not recorded. Use no em dashes, hype, filler, canned lead-ins, or first-person language.",
+            description: "A concise third-person answer about the profile owner using only recorded facts. For missing facts, say they are not recorded. Use no em dashes, hype, filler, canned lead-ins, or first-person language.",
           },
           card_ids: {
             type: "array",
@@ -67,8 +60,12 @@ export function answerTool(description: string): ModelTool {
             type: "boolean",
             description: "True when a role assessment is requested without both a listed role and a listed priority. When true, ask for those selections and return no cards. Otherwise false.",
           },
+          open_card_id: {
+            type: ["string", "null"],
+            description: "The exact ID of a selected card to open as a case study when the visitor explicitly asks to open, view, or read it. Otherwise null.",
+          },
         },
-        required: ["message", "card_ids", "questions", "show_role_form"],
+        required: ["message", "card_ids", "questions", "show_role_form", "open_card_id"],
       },
     },
   };
