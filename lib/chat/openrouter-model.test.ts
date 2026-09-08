@@ -5,13 +5,16 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("OpenRouterModelAdapter", () => {
   it("sends uncached requests and returns tool calls", async () => {
-    const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) => Response.json({ choices: [{
-      finish_reason: "tool_calls",
-      message: { content: null, tool_calls: [{
-        id: "1",
-        function: { name: "answer_question", arguments: "{}" },
-      }] },
-    }] }));
+    const fetchMock = vi.fn(async (...request: [string | URL | Request, RequestInit?]) => {
+      expect(request[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
+      return Response.json({ choices: [{
+        finish_reason: "tool_calls",
+        message: { content: null, tool_calls: [{
+          id: "1",
+          function: { name: "answer_question", arguments: "{}" },
+        }] },
+      }] });
+    });
     vi.stubGlobal("fetch", fetchMock);
     const model = new OpenRouterModelAdapter({
       apiKey: "test-key",
