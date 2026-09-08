@@ -34,7 +34,10 @@ export async function POST(request: NextRequest) {
   try {
     return noStoreJson(await chat.respond(parsed.data, portfolio));
   } catch (error) {
-    console.warn("[chat.provider_failure]", { model, name: error instanceof Error ? error.name : "UnknownError" });
+    console.warn("[chat.provider_failure]", {
+      model,
+      message: error instanceof Error ? error.message : "Unknown failure",
+    });
     return noStoreJson({ error: copy.providerUnavailable }, { status: 503 });
   }
 }
