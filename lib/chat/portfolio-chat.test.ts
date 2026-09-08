@@ -55,4 +55,15 @@ describe("PortfolioChatEngine", () => {
 
     expect(result.suggestions).toEqual(["What did Victor build at Saaf?"]);
   });
+
+  it("drops generated questions that ask the visitor for personal context", async () => {
+    const result = await new PortfolioChatEngine(modelWith({
+      message: "Victor's documented work centers on applied AI.",
+      card_ids: [],
+      questions: ["Which project matches your interests?"],
+      show_role_form: false,
+    })).respond({ message: "Show relevant work", history: [] }, portfolio);
+
+    expect(result.suggestions).toEqual([]);
+  });
 });

@@ -46,9 +46,19 @@ export function answerTool(description: string): ModelTool {
         type: "object",
         additionalProperties: false,
         properties: {
-          message: { type: "string", maxLength: 1_500 },
+          message: {
+            type: "string",
+            maxLength: 1_500,
+            description: "A concise third-person answer about Victor. Use no em dashes, hype, filler, or canned lead-ins.",
+          },
           card_ids: { type: "array", items: { type: "string" }, maxItems: 3 },
-          questions: { type: "array", items: { type: "string", maxLength: 120 }, maxItems: 3 },
+          questions: {
+            type: "array",
+            description: "Two short, answerable questions about Victor. Never ask about the visitor or use you/your.",
+            items: { type: "string", maxLength: 120 },
+            minItems: 2,
+            maxItems: 2,
+          },
           show_role_form: { type: "boolean" },
         },
         required: ["message", "card_ids", "questions", "show_role_form"],

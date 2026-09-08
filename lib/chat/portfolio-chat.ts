@@ -16,6 +16,7 @@ function freshQuestions(questions: string[], input: ChatInput) {
   const seen = new Set([input.message, ...input.history.map(({ content }) => content)]
     .map((value) => value.toLowerCase().replace(/\W/g, "")));
   return questions.filter((question) => {
+    if (/\b(?:you|your|yours)\b/i.test(question)) return false;
     const key = question.toLowerCase().replace(/\W/g, "");
     if (seen.has(key)) return false;
     seen.add(key);
@@ -60,7 +61,7 @@ export class PortfolioChatEngine {
 
     const projects = hydrateProjects(draft.card_ids, portfolio);
     return {
-      message: draft.message,
+      message: draft.message.replace(/\s*—\s*/g, ": "),
       blocks: [
         ...(projects.length ? [{ type: "projectGrid" as const, projects }] : []),
         ...(draft.show_role_form ? [{ type: "roleFitForm" as const }] : []),
