@@ -5,7 +5,8 @@ import type {
   ModelTool,
   ModelToolChoice,
 } from "./model";
-import { ProviderError } from "./provider-error";
+
+export const DEFAULT_OPENROUTER_MODEL = "poolside/laguna-xs-2.1";
 
 type OpenRouterMessage = {
   role: "system" | "user" | "assistant" | "tool";
@@ -86,12 +87,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           temperature: 0.2,
           max_tokens: 800,
           reasoning: { enabled: false },
-          provider: {
-            data_collection: "deny",
-            sort: "latency",
-            require_parameters: true,
-            max_price: { prompt: 0.15, completion: 0.6, request: 0 },
-          },
+          provider: { data_collection: "deny", sort: "latency", require_parameters: true },
         }),
         signal,
       },
@@ -99,7 +95,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
 
     if (!response.ok) {
       await response.body?.cancel();
-      throw new ProviderError("http_error", response.status);
+      throw new Error(`OpenRouter request failed (${response.status})`);
     }
 
     const payload = (await response.json()) as {
@@ -117,7 +113,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
     };
     const choice = payload.choices?.[0];
     if (!choice?.message || choice.finish_reason === "error") {
-      throw new ProviderError("invalid_response");
+      throw new Error("OpenRouter returned an invalid response");
     }
 
     return {

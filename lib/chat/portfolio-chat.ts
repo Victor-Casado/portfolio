@@ -4,7 +4,6 @@ import { answerTool, parseAnswer } from "./answers";
 import { ChatInputSchema, type ChatInput } from "./input";
 import type { ModelAdapter, ModelMessage } from "./model";
 import { hydrateProjects, type HydratedPresentation } from "./presentation";
-import { ProviderError } from "./provider-error";
 
 export type ChatResponse = {
   message: string;
@@ -72,6 +71,6 @@ export class PortfolioChatEngine {
         source: "openrouter",
       };
     }
-    throw new ProviderError("invalid_response");
+    throw new Error("OpenRouter returned an invalid answer");
   }
 }

@@ -90,15 +90,3 @@ test("a case-study comparison action stays disabled while another answer is pend
   releaseResponse?.();
   await expect(dialog.getByRole("button", { name: portfolio.copy.caseStudy.ctaAction })).toBeEnabled();
 });
-
-test("rate limiting explains when to retry and keeps the draft editable", async ({ page }) => {
-  await page.route("**/api/chat", (route) => route.fulfill({ status: 429, headers: { "Retry-After": "17" }, contentType: "application/json", body: JSON.stringify({ error: portfolio.copy.api.rateLimited }) }));
-  await page.goto("/");
-  const composer = page.getByRole("textbox", { name: portfolio.copy.chat.inputLabel });
-  await composer.fill("What did Victor build at Saaf?");
-  await submitDraft(page);
-  await expect(page.getByRole("alert").filter({ hasText: "17 seconds" })).toBeVisible();
-  await expect(composer).toHaveValue("What did Victor build at Saaf?");
-  await expect(composer).toBeEnabled();
-  await expect(page.locator(".chat-entry-user")).toHaveCount(0);
-});

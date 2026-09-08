@@ -187,7 +187,6 @@
       "placeholder": "Ask a question",
       "sendLabel": "Send question",
       "inputTooLong": "Keep each question under {limit} characters. Shorten the draft and try again.",
-      "retryAfter": "Too many questions at once. Try again in {seconds} seconds. Your draft is saved below.",
       "previousEvidence": "View earlier evidence",
       "newAnswer": "Read new answer",
       "documentedOutcomesLabel": "{count} outcomes",
@@ -283,7 +282,6 @@
       }
     },
     "api": {
-      "rateLimited": "Too many requests",
       "invalidRequest": "Invalid chat request",
       "incompleteContent": "Published content is incomplete",
       "providerUnavailable": "The live model could not return a grounded answer. Please try again."

@@ -147,10 +147,7 @@ export function PortfolioChat({
         if (requestRef.current !== controller) return;
         setMessages((current) => current.filter((entry) => entry.id !== userEntry.id));
         setInput(message);
-        const retryAfter = Number(response.headers.get("Retry-After"));
-        setInputError(response.status === 429
-          ? formatCopy(copy.retryAfter, { seconds: Number.isFinite(retryAfter) && retryAfter > 0 ? Math.ceil(retryAfter) : 60 })
-          : formatCopy(copy.errorMessage, { name: ownerName }));
+        setInputError(formatCopy(copy.errorMessage, { name: ownerName }));
         return;
       }
       const result = (await response.json()) as ChatResponse;

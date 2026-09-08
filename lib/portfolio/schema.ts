@@ -105,7 +105,6 @@ export const SiteCopySchema = z.object({
     placeholder: RequiredCopySchema,
     sendLabel: RequiredCopySchema,
     inputTooLong: templateCopy("limit"),
-    retryAfter: templateCopy("seconds"),
     previousEvidence: RequiredCopySchema,
     newAnswer: RequiredCopySchema,
     documentedOutcomesLabel: templateCopy("count"),
@@ -182,7 +181,6 @@ export const SiteCopySchema = z.object({
     }),
   }),
   api: z.object({
-    rateLimited: RequiredCopySchema,
     invalidRequest: RequiredCopySchema,
     incompleteContent: RequiredCopySchema,
     providerUnavailable: RequiredCopySchema,

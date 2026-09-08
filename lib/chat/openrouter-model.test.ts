@@ -46,7 +46,6 @@ describe("OpenRouterModelAdapter", () => {
         data_collection: "deny",
         sort: "latency",
         require_parameters: true,
-        max_price: { prompt: 0.15, completion: 0.6, request: 0 },
       },
     });
     expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({
