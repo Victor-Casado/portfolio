@@ -178,8 +178,6 @@
       "previousEvidence": "View earlier evidence",
       "technologiesLabel": "Technologies in {project}",
       "openCaseStudyLabel": "Open case study",
-      "askAboutLabel": "Ask about it",
-      "askAboutPrompt": "Tell me more about {project}",
       "roleFit": {
         "roleLabel": "Role",
         "priorityLabel": "Priority",
@@ -229,12 +227,7 @@
       "evidenceLabel": "Outcomes",
       "evidenceHeading": "Results",
       "repositoryLabel": "Repository",
-      "liveProductLabel": "Live product",
-      "ctaLabel": "Compare this work",
-      "ctaHeading": "Ask how this work compares.",
-      "ctaBody": "Return to the conversation to compare it with Victor's other case studies or assess fit for a role.",
-      "ctaAction": "Compare in chat",
-      "ctaPrompt": "Compare {project} with another case study"
+      "liveProductLabel": "Live product"
     },
     "states": {
       "unpublished": {

@@ -98,8 +98,6 @@ export const SiteCopySchema = z.object({
     previousEvidence: RequiredCopySchema,
     technologiesLabel: templateCopy("project"),
     openCaseStudyLabel: RequiredCopySchema,
-    askAboutLabel: RequiredCopySchema,
-    askAboutPrompt: templateCopy("project"),
     roleFit: RoleFitCopySchema,
     errorMessage: templateCopy("name"),
   }),
@@ -131,11 +129,6 @@ export const SiteCopySchema = z.object({
     evidenceHeading: RequiredCopySchema,
     repositoryLabel: RequiredCopySchema,
     liveProductLabel: RequiredCopySchema,
-    ctaLabel: RequiredCopySchema,
-    ctaHeading: RequiredCopySchema,
-    ctaBody: RequiredCopySchema,
-    ctaAction: RequiredCopySchema,
-    ctaPrompt: templateCopy("project"),
   }),
   states: z.object({
     unpublished: z.object({

@@ -2,22 +2,17 @@
 
 import { useEffect, useId, useRef } from "react";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
-import { ArrowRight } from "./icons";
 import { ProjectCaseStudyContent } from "./project-case-study";
 
 type ProjectCaseStudyDialogProps = {
   project: Project;
   copy: SiteCopy;
-  busy: boolean;
-  onAsk: () => void;
   onClose: () => void;
 };
 
 export function ProjectCaseStudyDialog({
   project,
   copy,
-  busy,
-  onAsk,
   onClose,
 }: ProjectCaseStudyDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -56,22 +51,6 @@ export function ProjectCaseStudyDialog({
           style={{ "--project-accent": project.accent } as React.CSSProperties}
         >
           <ProjectCaseStudyContent project={project} copy={copy} titleId={titleId} />
-          <section className="case-conversation">
-            <span className="soft-label">{copy.caseStudy.ctaLabel}</span>
-            <h2>{copy.caseStudy.ctaHeading}</h2>
-            <p>{copy.caseStudy.ctaBody}</p>
-            <button
-              className="soft-button primary"
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                closeDialog();
-                onAsk();
-              }}
-            >
-              {busy ? copy.chat.thinkingLabel : copy.caseStudy.ctaAction} <ArrowRight />
-            </button>
-          </section>
         </article>
       </div>
     </dialog>

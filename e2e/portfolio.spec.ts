@@ -57,12 +57,14 @@ test("a model answer can show cards and open a case study", async ({ page }) => 
   await send(chat, "What did Victor build at Saaf?");
   await expect(chat.getByText("Victor built internal AI systems at Saaf Finance.", { exact: true })).toBeVisible();
   await expect(chat.locator(".chat-entry").last().locator(".chat-project-card")).toHaveCount(2);
+  await expect(chat.getByRole("button", { name: /ask about it/i })).toHaveCount(0);
   expect(requestBody?.history).toEqual([]);
 
   await chat.getByRole("button", { name: `${copy.chat.openCaseStudyLabel}: ${portfolio.projects[0].title}` }).last().click();
   const dialog = page.getByRole("dialog", { name: portfolio.projects[0].title });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText(portfolio.projects[0].architecture)).toBeVisible();
+  await expect(dialog.getByRole("button")).toHaveCount(1);
   await dialog.getByRole("button", { name: copy.caseStudy.closeLabel }).click();
   await expect(dialog).toHaveCount(0);
 
@@ -128,7 +130,7 @@ test("the bounded chat scrolls internally and hands wheel scrolling to the page 
   test.skip(testInfo.project.name !== "chromium", "One desktop engine covers native wheel chaining");
   await page.route("**/api/chat", (route) => route.fulfill({
     contentType: "application/json",
-    body: JSON.stringify(modelAnswer({ message: "Recorded work. ".repeat(80) })),
+    body: JSON.stringify(modelAnswer({ message: "Detailed work. ".repeat(80) })),
   }));
   await page.goto("/");
   const chat = page.getByRole("region", { name: copy.chat.title });
@@ -136,6 +138,8 @@ test("the bounded chat scrolls internally and hands wheel scrolling to the page 
   const messages = chat.locator(".chat-messages");
   await expect.poll(() => messages.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
   await messages.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await expect.poll(() => messages.evaluate((element) => Math.ceil(element.scrollTop + element.clientHeight) >= element.scrollHeight)).toBe(true);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight > innerHeight)).toBe(true);
   const before = await page.evaluate(() => scrollY);
   await messages.hover();
   await page.mouse.wheel(0, 200);
