@@ -18,6 +18,7 @@ export const ProfileSchema = z.object({
   githubUrl: OptionalHttpUrlSchema,
   linkedinUrl: OptionalHttpUrlSchema,
   resumeUrl: OptionalHttpUrlSchema.default(""),
+  facts: z.array(z.string().min(1)).min(1),
 });
 
 export const ProjectSchema = z.object({
@@ -67,21 +68,6 @@ const RoleFitCopySchema = z.object({
   promptTemplate: templateCopy("name", "role", "priority"),
   roles: CopyListSchema,
   priorities: CopyListSchema,
-  evidenceTerms: z.record(z.string(), CopyListSchema),
-  assessmentLabel: RequiredCopySchema,
-  evidenceHeading: RequiredCopySchema,
-  limitationsHeading: RequiredCopySchema,
-  limitationsBody: RequiredCopySchema,
-}).superRefine((roleFit, context) => {
-  for (const option of [...roleFit.roles, ...roleFit.priorities]) {
-    if (!roleFit.evidenceTerms[option]) {
-      context.addIssue({
-        code: "custom",
-        path: ["evidenceTerms", option],
-        message: `Missing evidence terms for role-fit option: ${option}`,
-      });
-    }
-  }
 });
 
 export const SiteCopySchema = z.object({
@@ -93,11 +79,6 @@ export const SiteCopySchema = z.object({
   home: z.object({
     eyebrow: RequiredCopySchema,
     title: RequiredCopySchema,
-    summaryLabel: RequiredCopySchema,
-    projectCountLabel: RequiredCopySchema,
-    featuredCountLabel: RequiredCopySchema,
-    locationLabel: RequiredCopySchema,
-    aboutLabel: RequiredCopySchema,
     resumeLabel: RequiredCopySchema,
     socialLinksLabel: RequiredCopySchema,
     linkedinLabel: RequiredCopySchema,
@@ -108,78 +89,31 @@ export const SiteCopySchema = z.object({
     status: RequiredCopySchema,
     resetLabel: RequiredCopySchema,
     suggestedQuestionsLabel: RequiredCopySchema,
+    historyLabel: RequiredCopySchema,
     thinkingLabel: RequiredCopySchema,
     dataDisclosure: RequiredCopySchema,
     inputLabel: RequiredCopySchema,
     placeholder: RequiredCopySchema,
     sendLabel: RequiredCopySchema,
-    documentedOutcomesLabel: templateCopy("count"),
+    inputTooLong: templateCopy("limit"),
+    previousEvidence: RequiredCopySchema,
     technologiesLabel: templateCopy("project"),
-    projectPreviewLabel: templateCopy("project"),
     openCaseStudyLabel: RequiredCopySchema,
-    openFullCaseStudyLabel: RequiredCopySchema,
     askAboutLabel: RequiredCopySchema,
     askAboutPrompt: templateCopy("project"),
-    problemLabel: RequiredCopySchema,
-    solutionLabel: RequiredCopySchema,
-    architectureLabel: RequiredCopySchema,
-    repositoryLabel: RequiredCopySchema,
-    liveProductLabel: RequiredCopySchema,
-    contact: z.object({
-      emailLabel: templateCopy("name"),
-      emailMethodLabel: RequiredCopySchema,
-      linkedinLabel: RequiredCopySchema,
-      githubLabel: RequiredCopySchema,
-    }),
     roleFit: RoleFitCopySchema,
     errorMessage: templateCopy("name"),
     errorSuggestions: CopyListSchema,
-    responses: z.object({
-      contactSingle: templateCopy("methods"),
-      contactMultiple: templateCopy("methods"),
-      noContact: templateCopy("name"),
-      contactSuggestions: CopyListSchema,
-      roleFit: RequiredCopySchema,
-      roleFitSuggestions: CopyListSchema,
-      roleAssessment: templateCopy("name", "role", "priority", "projects"),
-      roleAssessmentLimited: templateCopy("name", "role", "priority", "projects"),
-      roleAssessmentUnavailable: templateCopy("name", "role", "priority"),
-      comparison: RequiredCopySchema,
-      comparisonSuggestions: CopyListSchema,
-      matches: RequiredCopySchema,
-      matchSuggestions: CopyListSchema,
-      evidence: templateCopy("projects"),
-      contactOptions: templateCopy("name"),
-      profile: RequiredCopySchema,
-      roleFitReady: RequiredCopySchema,
-      overview: templateCopy("name"),
-      defaultSuggestions: CopyListSchema,
-    }),
   }),
   agent: z.object({
     tools: z.object({
-      search: RequiredCopySchema,
-      showProjects: RequiredCopySchema,
-      showProjectDetail: RequiredCopySchema,
-      compareProjects: RequiredCopySchema,
-      showProfile: RequiredCopySchema,
-      showContact: RequiredCopySchema,
-      showRoleFit: RequiredCopySchema,
-      suggestQuestions: RequiredCopySchema,
+      answerQuestion: RequiredCopySchema,
     }),
     system: z.object({
       role: templateCopy("name"),
       instructions: CopyListSchema,
-      suggestionInstruction: RequiredCopySchema,
       indexLabel: RequiredCopySchema,
       presentedIdsLabel: RequiredCopySchema,
-    }),
-    errors: z.object({
-      invalidSearch: RequiredCopySchema,
-      invalidSelection: RequiredCopySchema,
-      chooseTwoProjects: RequiredCopySchema,
-      invalidSuggestions: RequiredCopySchema,
-      unknownTool: RequiredCopySchema,
     }),
   }),
   caseStudy: z.object({
@@ -189,10 +123,6 @@ export const SiteCopySchema = z.object({
       private: RequiredCopySchema,
       caseStudy: RequiredCopySchema,
     }),
-    outcomesLabel: templateCopy("count"),
-    overviewLabel: templateCopy("project"),
-    stackLabel: RequiredCopySchema,
-    stackHeading: RequiredCopySchema,
     challengeLabel: RequiredCopySchema,
     challengeHeading: RequiredCopySchema,
     buildLabel: RequiredCopySchema,
@@ -223,9 +153,9 @@ export const SiteCopySchema = z.object({
     }),
   }),
   api: z.object({
-    rateLimited: RequiredCopySchema,
     invalidRequest: RequiredCopySchema,
     incompleteContent: RequiredCopySchema,
+    providerUnavailable: RequiredCopySchema,
   }),
   provider: z.object({ appName: RequiredCopySchema }),
 });
@@ -274,6 +204,7 @@ export const PortfolioSourceSchema = PortfolioDocumentSchema.safeExtend({
     githubUrl: DraftUrlSchema,
     linkedinUrl: DraftUrlSchema,
     resumeUrl: DraftUrlSchema,
+    facts: z.array(z.string()),
   }),
   projects: z.array(ProjectSchema.extend({
     title: z.string(),

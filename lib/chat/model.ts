@@ -4,19 +4,7 @@ export type ToolCall = {
   arguments: string;
 };
 
-export type ModelMessage =
-  | { role: "system" | "user"; content: string }
-  | {
-      role: "assistant";
-      content: string | null;
-      toolCalls?: ToolCall[];
-    }
-  | {
-      role: "tool";
-      content: string;
-      toolCallId: string;
-      name: string;
-    };
+export type ModelMessage = { role: "system" | "user"; content: string };
 
 export type ModelCompletion = {
   content: string | null;
@@ -41,6 +29,5 @@ export interface ModelAdapter {
     messages: ModelMessage[];
     tools: ModelTool[];
     toolChoice?: ModelToolChoice;
-    signal?: AbortSignal;
   }): Promise<ModelCompletion>;
 }

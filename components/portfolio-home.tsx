@@ -24,17 +24,11 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
               <h1 id="hero-title">{home.title}</h1>
               <p className="hero-role">{portfolio.profile.roleLine}</p>
             </div>
-            <dl className="hero-proof" aria-label={home.summaryLabel}>
-              <div><dt>{portfolio.projects.length}</dt><dd>{home.projectCountLabel}</dd></div>
-              <div><dt>{featuredProjects.length}</dt><dd>{home.featuredCountLabel}</dd></div>
-              <div><dt>{portfolio.profile.location.split(",")[0]}</dt><dd>{home.locationLabel}</dd></div>
-            </dl>
           </div>
           <PortfolioChat
             portfolio={portfolio}
             starterProjects={starterProjects}
           />
-          <div className="hero-context"><span className="soft-label">{home.aboutLabel}</span><strong>{portfolio.profile.headline}</strong><p>{portfolio.profile.intro}</p></div>
           {portfolio.profile.resumeUrl && <a className="hero-resume-link" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">{home.resumeLabel} <ArrowUpRight /></a>}
         </section>
 

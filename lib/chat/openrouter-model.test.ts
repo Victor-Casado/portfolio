@@ -1,52 +1,39 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { OpenRouterModelAdapter } from "./openrouter-model";
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+afterEach(() => vi.unstubAllGlobals());
 
 describe("OpenRouterModelAdapter", () => {
-  it("cancels the provider fetch when the caller aborts", async () => {
-    let providerSignal: AbortSignal | null = null;
-    const fetchMock = vi.fn(
-      (_url: string | URL | Request, init?: RequestInit) => {
-        providerSignal = init?.signal as AbortSignal;
-        return new Promise<Response>((_resolve, reject) => {
-          providerSignal?.addEventListener(
-            "abort",
-            () => reject(providerSignal?.reason),
-            { once: true },
-          );
-        });
-      },
-    );
+  it("sends uncached requests and returns tool calls", async () => {
+    const fetchMock = vi.fn(async (...request: [string | URL | Request, RequestInit?]) => {
+      expect(request[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
+      return Response.json({ choices: [{
+        finish_reason: "tool_calls",
+        message: { content: null, tool_calls: [{
+          id: "1",
+          function: { name: "answer_question", arguments: "{}" },
+        }] },
+      }] });
+    });
     vi.stubGlobal("fetch", fetchMock);
-    const controller = new AbortController();
     const model = new OpenRouterModelAdapter({
       apiKey: "test-key",
-      model: "poolside/laguna-xs-2.1",
+      model: "openai/gpt-oss-120b",
       siteUrl: "https://example.com",
-      appName: "Test portfolio",
+      appName: "Test profile",
     });
-    const completion = model.complete({
+
+    const result = await model.complete({
       messages: [{ role: "user", content: "Show the profile" }],
       tools: [],
-      signal: controller.signal,
     });
 
-    controller.abort(new Error("response budget expired"));
-
-    await expect(completion).rejects.toThrow("response budget expired");
-    expect((providerSignal as AbortSignal | null)?.aborted).toBe(true);
+    expect(result.toolCalls[0].name).toBe("answer_question");
+    expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({ "X-OpenRouter-Cache": "false" });
     expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toMatchObject({
-      model: "poolside/laguna-xs-2.1",
-      max_tokens: 700,
-      provider: {
-        data_collection: "deny",
-        sort: "latency",
-        require_parameters: true,
-        max_price: { prompt: 0.15, completion: 0.6, request: 0 },
-      },
+      model: "openai/gpt-oss-120b",
+      messages: [{ role: "user", content: "Show the profile" }],
+      provider: { data_collection: "deny", sort: "latency", require_parameters: true },
     });
   });
 });
