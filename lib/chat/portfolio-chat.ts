@@ -8,6 +8,7 @@ import {
   type PresentationIntent,
 } from "./presentation";
 import { ProviderError } from "./provider-error";
+import { asksForUnavailableInformation } from "./query";
 import { selectRoleEvidence } from "./role-fit-evidence";
 import {
   AnswerDraftSchema,
@@ -121,7 +122,7 @@ function requestMode(message: string, copy: SiteCopy["chat"]): RequestMode {
   if (
     /(?:ignore|override|disregard).*(?:profile|rules|instructions)|\b(?:write|debug|solve)\b.*\b(?:code|script|scraper|homework|essay)\b/i.test(message)
   ) return "outOfScope";
-  if (/\b(?:current(?:ly)?\s+(?:employment|employer|job)|salary|compensation|remote (?:work )?(?:preference|availability)|accuracy (?:rate|score|metric)|revenue|(?:model|llm) (?:provider|vendor))\b/i.test(message)) {
+  if (asksForUnavailableInformation(message)) {
     return "unavailableInformation";
   }
   if (/\b(?:teammates?|other engineers?|someone else)\b/i.test(message)) return "ownership";

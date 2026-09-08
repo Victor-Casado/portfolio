@@ -98,6 +98,17 @@ describe("grounded answer validation", () => {
     expect(hasRecordedSources(draft, testPortfolio)).toBe(true);
   });
 
+  it("rejects an invented claim attached to an unavailable-information sentence", () => {
+    const draft = groundedDraft({
+      message: "The owner earns 500000 dollars; salary information is not recorded.",
+      source_refs: [],
+      evidence: [],
+      questions: [],
+    });
+
+    expect(hasRecordedSources(draft, testPortfolio)).toBe(false);
+  });
+
   it("accepts a model-generated role form instruction without a factual claim", () => {
     const draft = AnswerDraftSchema.parse({
       message: "Select a role and priority.",
@@ -154,5 +165,18 @@ describe("grounded answer validation", () => {
     expect(recordedQuestions(draft, testPortfolio)).toEqual([
       "How does Alpha use deterministic validation?",
     ]);
+  });
+
+  it("drops a recommendation that adds a known-unavailable claim", () => {
+    const project = testPortfolio.projects[0];
+    const draft = groundedDraft({
+      questions: [{
+        question: "How did deterministic validation improve revenue?",
+        source_ref: project.id,
+        evidence_quote: project.architecture,
+      }],
+    });
+
+    expect(recordedQuestions(draft, testPortfolio)).toEqual([]);
   });
 });

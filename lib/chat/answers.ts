@@ -3,6 +3,7 @@ import type { PortfolioDocument } from "@/lib/portfolio/schema";
 import type { ChatInput } from "./input";
 import type { ModelTool } from "./model";
 import type { PresentationIntent } from "./presentation";
+import { asksForUnavailableInformation } from "./query";
 
 const SourceRefs = z.union([
   z.string().min(1).transform((value) => [value]),
@@ -186,17 +187,37 @@ export function hasRecordedSources(draft: AnswerDraft, portfolio: PortfolioDocum
   return Boolean(groundedAnswerDraft(draft, portfolio));
 }
 
+function messageClauses(message: string) {
+  return normalize(message).split(/(?:[.!?]+\s+|;\s*|\s+(?:but|however)\s+)/i)
+    .map((clause) => clause.trim())
+    .filter(Boolean);
+}
+
+function isUnavailableClause(clause: string) {
+  return /^(?:.{0,140}\b(?:is|are) not (?:recorded|published|listed|provided|documented|available|specified|stated|mentioned|disclosed)(?:\b.{0,80})?|(?:the )?(?:profile|record|recorded (?:profile|experience)).{0,100}\bdoes not (?:record|state|list|provide|document|specify|mention|disclose)\b.{0,100}|no .{0,100}\b(?:is|are) (?:recorded|published|listed|provided|documented|available|specified|stated|mentioned|disclosed)\b.{0,80})$/i.test(clause);
+}
+
+function isScopeClause(clause: string) {
+  return /^(?:i|this chat|the chat)\b.{0,260}\b(?:can only (?:answer|discuss)|can(?:not|'t) (?:answer|help|reveal|ignore|comply|write|assist)|limited to .*recorded experience|outside (?:the )?scope)\b.{0,80}$/i.test(clause);
+}
+
 export function isUnavailableMessage(message: string) {
-  return /\b(?:not (?:recorded|published|listed|provided|documented|available|specified|stated|mentioned|disclosed)|does not (?:record|state|list|provide|document|specify|mention|disclose))\b/i.test(message);
+  const clauses = messageClauses(message);
+  return clauses.length > 0 && clauses.every(isUnavailableClause);
 }
 
 export function isUnavailableOrScopeMessage(message: string) {
-  return isUnavailableMessage(message)
-    || /\b(?:can only (?:answer|discuss)|can(?:not|'t) (?:answer|help|reveal|ignore|comply)|limited to .*recorded experience|outside (?:the )?scope)\b/i.test(message);
+  const clauses = messageClauses(message);
+  return clauses.length > 0 && clauses.every((clause) =>
+    isUnavailableClause(clause) || isScopeClause(clause),
+  );
 }
 
 export function isRoleSetupMessage(message: string) {
-  return /\b(?:select|choose|specify|provide)\b.*\brole\b/i.test(message);
+  const clauses = messageClauses(message);
+  return clauses.length > 0 && clauses.every((clause) =>
+    /\b(?:select|choose|specify)\b.*\b(?:role|priority)\b|\bprovide\b.*\b(?:role|priority|details)\b|\bneed\b.*\b(?:role|priority)\b/i.test(clause),
+  );
 }
 
 export function groundedAnswerDraft(
@@ -228,6 +249,7 @@ export function recordedQuestions(
 ) {
   const records = sourceRecords(portfolio);
   return draft.questions.flatMap((item) => {
+    if (asksForUnavailableInformation(item.question)) return [];
     const record = records.get(item.source_ref);
     if (!exactRecordedSegment(record, item.evidence_quote)) return [];
     const roots = contentRoots(item.question, portfolio.profile.name);
