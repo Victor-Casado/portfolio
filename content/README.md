@@ -1,7 +1,7 @@
 # Portfolio content
 
 `portfolio.json` is the only runtime source for profile details, project cards,
-case studies, links, prompts, and interface copy.
+case studies, links, and interface copy.
 
 Add only information Victor supplies in conversation or checks into this file.
 The current record came from a review of his LinkedIn profile. The application

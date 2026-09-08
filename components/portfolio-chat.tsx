@@ -18,7 +18,6 @@ type ChatEntry = {
   role: "user" | "assistant";
   content: string;
   blocks?: HydratedPresentation[];
-  suggestions?: string[];
 };
 
 type ChatProjectCardProps = {
@@ -80,13 +79,12 @@ type PortfolioChatProps = {
   starterProjects: Project[];
 };
 
-function initialMessages(welcome: string, prompts: string[], starterProjects: Project[]): ChatEntry[] {
+function initialMessages(welcome: string, starterProjects: Project[]): ChatEntry[] {
   return [{
     id: "welcome",
     role: "assistant",
     content: welcome,
     blocks: starterProjects.length ? [{ type: "projectGrid", projects: starterProjects }] : undefined,
-    suggestions: prompts,
   }];
 }
 
@@ -95,12 +93,12 @@ export function PortfolioChat({
   starterProjects,
 }: PortfolioChatProps) {
   const ownerName = portfolio.profile.name;
-  const { welcome, prompts } = portfolio.chat;
+  const { welcome } = portfolio.chat;
   const copy = portfolio.copy.chat;
   const [input, setInput] = useState("");
   const [inputError, setInputError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome, prompts, starterProjects));
+  const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome, starterProjects));
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
@@ -168,7 +166,6 @@ export function PortfolioChat({
         role: "assistant",
         content: result.message,
         blocks: result.blocks,
-        suggestions: result.suggestions,
       }]);
     } catch {
       if (controller.signal.aborted || requestRef.current !== controller) return;
@@ -176,7 +173,6 @@ export function PortfolioChat({
         id: crypto.randomUUID(),
         role: "assistant",
         content: formatCopy(copy.errorMessage, { name: ownerName }),
-        suggestions: copy.errorSuggestions,
       }]);
     } finally {
       if (requestRef.current === controller) {
@@ -190,7 +186,7 @@ export function PortfolioChat({
     requestRef.current?.abort();
     requestRef.current = null;
     setLoading(false);
-    setMessages(initialMessages(welcome, prompts, starterProjects));
+    setMessages(initialMessages(welcome, starterProjects));
     setActiveProject(null);
     setInput("");
     setInputError("");
@@ -213,21 +209,11 @@ export function PortfolioChat({
         {messages.map((entry, entryIndex) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
-            {entry.id === "welcome" && entryIndex === messages.length - 1 && entry.suggestions && !loading && (
-              <div className="chat-suggestions" role="group" aria-label={copy.suggestedQuestionsLabel}>
-                {entry.suggestions.map((suggestion) => (
-                  <button onClick={() => sendMessage(suggestion)} key={suggestion}>{suggestion}</button>
-                ))}
-              </div>
-            )}
             {entry.blocks?.length ? entryIndex < messages.length - 1 ? (
               <details className="chat-earlier-evidence"><summary>{copy.previousEvidence}</summary>
                 {entry.blocks.map((block, index) => block.type === "roleFitForm" ? null : <ChatBlock key={`${entry.id}-${index}`} block={block} onOpenProject={setActiveProject} onPrompt={sendMessage} ownerName={ownerName} copy={copy} compact />)}
               </details>
             ) : entry.blocks.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onOpenProject={setActiveProject} onPrompt={sendMessage} ownerName={ownerName} copy={copy} compact={entry.id === "welcome"} />) : null}
-            {entry.id !== "welcome" && entryIndex === messages.length - 1 && entry.suggestions?.length && !loading ? <div className="chat-suggestions" role="group" aria-label={copy.suggestedQuestionsLabel}>
-              {entry.suggestions.slice(0, 3).map((suggestion) => <button onClick={() => sendMessage(suggestion)} key={suggestion}>{suggestion}</button>)}
-            </div> : null}
           </div>
         ))}
         {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}

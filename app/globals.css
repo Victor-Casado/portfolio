@@ -89,11 +89,6 @@ button { color: inherit; }
 .chat-card-actions button:not(.chat-card-primary-link), .chat-card-actions a:not(.chat-card-primary-link) { position: relative; z-index: 1; }
 .chat-card-actions a:hover, .chat-card-actions button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .chat-card-actions svg { width: 14px; height: 14px; }
-.chat-suggestions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 7px; }
-.chat-suggestions button { min-height: 40px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink-soft); background: rgba(247, 241, 232, .7); font-size: 13px; cursor: pointer; transition: border-color .16s, background .16s, transform .16s; }
-.chat-suggestions button:hover { border-color: var(--line-strong); background: var(--paper); transform: translateY(-1px); }
-.chat-entry:first-child .chat-suggestions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.chat-entry:first-child .chat-suggestions button { min-height: 42px; border-radius: 11px; text-align: left; line-height: 1.25; }
 .role-fit-form { margin-top: 10px; padding: 15px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
 .role-fit-form div { display: grid; gap: 6px; }
 .role-fit-form label { color: var(--ink-soft); font-size: 12px; }
@@ -180,7 +175,6 @@ body:has(.case-study-modal[open]) { overflow: hidden; }
 
 @media (max-width: 840px) {
   .hero-introduction { grid-template-columns: 1fr; gap: 22px; }
-  .chat-entry:first-child .chat-suggestions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .case-hero, .case-grid { grid-template-columns: 1fr; }
   .case-outcomes { position: static; }
 }
@@ -199,8 +193,6 @@ body:has(.case-study-modal[open]) { overflow: hidden; }
   .chat-bubble { max-width: 92%; }
   .chat-project-grid { grid-template-columns: 1fr; }
   .chat-card-heading > strong { font-size: 7.5px; }
-  .chat-entry:first-child .chat-suggestions { grid-template-columns: 1fr 1fr; }
-  .chat-entry:first-child .chat-suggestions button { min-height: 48px; }
   .role-fit-form { grid-template-columns: 1fr; }
   .chat-composer { padding: 10px; }
   .social-links-section { margin-top: 56px; }
