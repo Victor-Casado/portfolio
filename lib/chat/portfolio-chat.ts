@@ -30,9 +30,12 @@ export class PortfolioChatEngine {
     ].join("\n");
     const history = input.history.flatMap((message): ModelMessage[] => {
       if (message.role === "user") return [{ role: "user" as const, content: message.content }];
-      return message.presentedProjectIds?.length
-        ? [{ role: "system" as const, content: `${agent.system.presentedIdsLabel} ${message.presentedProjectIds.join(", ")}` }]
-        : [];
+      return [
+        { role: "assistant" as const, content: message.content },
+        ...(message.presentedProjectIds?.length
+          ? [{ role: "system" as const, content: `${agent.system.presentedIdsLabel} ${message.presentedProjectIds.join(", ")}` }]
+          : []),
+      ];
     });
 
     const completion = await this.model.complete({
