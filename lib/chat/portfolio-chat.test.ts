@@ -10,6 +10,7 @@ function modelWith(result: object): ModelAdapter {
   return {
     async complete(input): Promise<ModelCompletion> {
       expect(input.tools[0].function.name).toBe("answer_question");
+      expect(input.toolChoice).toEqual({ type: "function", function: { name: "answer_question" } });
       expect(input.messages.at(-1)).toEqual({ role: "user", content: "Show relevant work" });
       return {
         content: null,

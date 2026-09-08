@@ -12,7 +12,7 @@ npm run dev
 ```
 
 Set `OPENROUTER_API_KEY` in `.env.local`. `OPENROUTER_MODEL` is optional and
-defaults to `poolside/laguna-xs-2.1`. `NEXT_PUBLIC_SITE_URL` is also optional.
+defaults to `openai/gpt-oss-120b`. `NEXT_PUBLIC_SITE_URL` is also optional.
 
 All public facts, projects, prompts, links, and interface copy live in
 `content/portfolio.json`. The current facts came from Victor's LinkedIn review.

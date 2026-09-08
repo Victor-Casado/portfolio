@@ -54,7 +54,7 @@ export class PortfolioChatEngine {
         { role: "user", content: input.message },
       ],
       tools: [answerTool(agent.tools.answerQuestion)],
-      toolChoice: "auto",
+      toolChoice: { type: "function", function: { name: "answer_question" } },
     });
     const draft = parseAnswer(completion);
     if (!draft) throw new Error("OpenRouter returned an invalid answer");
