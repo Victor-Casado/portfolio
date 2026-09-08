@@ -1,12 +1,13 @@
 # Portfolio content
 
 `portfolio.json` is the only runtime source for profile details, project cards,
-case studies, contact links, and suggested chat prompts.
+case studies, links, prompts, and interface copy.
 
-The file intentionally starts empty. Add only information the portfolio owner
-has supplied. The application validates the file before exposing it to the
-public pages or the AI guide; an incomplete file renders a neutral empty state.
+Add only information Victor supplies in conversation or checks into this file.
+The current record came from a review of his LinkedIn profile. The application
+validates the file before exposing it; an incomplete file renders a neutral
+empty state.
 
-Each project record supplies both the facts available to OpenRouter and the
-trusted data used to hydrate cards. The model can select records and predefined
-presentation blocks, but it cannot create portfolio facts or links.
+Each project supplies facts to OpenRouter and the data used to render its card
+and case-study dialog. The model selects card IDs; the server ignores IDs that
+do not exist in this file.
