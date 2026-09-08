@@ -88,7 +88,6 @@ export const SiteCopySchema = z.object({
     title: RequiredCopySchema,
     status: RequiredCopySchema,
     resetLabel: RequiredCopySchema,
-    suggestedQuestionsLabel: RequiredCopySchema,
     historyLabel: RequiredCopySchema,
     thinkingLabel: RequiredCopySchema,
     dataDisclosure: RequiredCopySchema,
@@ -99,11 +98,8 @@ export const SiteCopySchema = z.object({
     previousEvidence: RequiredCopySchema,
     technologiesLabel: templateCopy("project"),
     openCaseStudyLabel: RequiredCopySchema,
-    askAboutLabel: RequiredCopySchema,
-    askAboutPrompt: templateCopy("project"),
     roleFit: RoleFitCopySchema,
     errorMessage: templateCopy("name"),
-    errorSuggestions: CopyListSchema,
   }),
   agent: z.object({
     tools: z.object({
@@ -133,11 +129,6 @@ export const SiteCopySchema = z.object({
     evidenceHeading: RequiredCopySchema,
     repositoryLabel: RequiredCopySchema,
     liveProductLabel: RequiredCopySchema,
-    ctaLabel: RequiredCopySchema,
-    ctaHeading: RequiredCopySchema,
-    ctaBody: RequiredCopySchema,
-    ctaAction: RequiredCopySchema,
-    ctaPrompt: templateCopy("project"),
   }),
   states: z.object({
     unpublished: z.object({
@@ -165,7 +156,6 @@ export const PortfolioDocumentSchema = z.object({
   projects: z.array(ProjectSchema).min(1),
   chat: z.object({
     welcome: z.string().min(1),
-    prompts: z.array(z.string().min(1)).min(1),
   }),
   copy: SiteCopySchema,
 }).superRefine((document, context) => {
@@ -219,7 +209,6 @@ export const PortfolioSourceSchema = PortfolioDocumentSchema.safeExtend({
   })),
   chat: z.object({
     welcome: z.string(),
-    prompts: z.array(z.string()),
   }),
   copy: SiteCopySchema,
 });

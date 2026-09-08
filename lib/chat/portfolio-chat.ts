@@ -8,22 +8,9 @@ import { hydrateProjects, type HydratedPresentation } from "./presentation";
 export type ChatResponse = {
   message: string;
   blocks: HydratedPresentation[];
-  suggestions: string[];
   openProjectId: string | null;
   source: "openrouter";
 };
-
-function freshQuestions(questions: string[], input: ChatInput) {
-  const seen = new Set([input.message, ...input.history.map(({ content }) => content)]
-    .map((value) => value.toLowerCase().replace(/\W/g, "")));
-  return questions.filter((question) => {
-    if (/\b(?:you|your|yours)\b/i.test(question)) return false;
-    const key = question.toLowerCase().replace(/\W/g, "");
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
 
 export class PortfolioChatEngine {
   constructor(private readonly model: ModelAdapter) {}
@@ -67,7 +54,6 @@ export class PortfolioChatEngine {
         ...(projects.length ? [{ type: "projectGrid" as const, projects }] : []),
         ...(draft.show_role_form ? [{ type: "roleFitForm" as const }] : []),
       ],
-      suggestions: freshQuestions(draft.questions, input),
       openProjectId: projects.some(({ id }) => id === draft.open_card_id) ? draft.open_card_id : null,
       source: "openrouter",
     };

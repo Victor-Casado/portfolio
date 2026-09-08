@@ -25,14 +25,13 @@ describe("PortfolioChatEngine", () => {
     const result = await new PortfolioChatEngine(modelWith({
       message: "Victor built internal AI systems at Saaf.",
       card_ids: [portfolio.projects[0].id, "invented-project"],
-      questions: ["How did the knowledge platform work?"],
       show_role_form: false,
       open_card_id: portfolio.projects[0].id,
     })).respond({ message: "Show relevant work", history: [] }, portfolio);
 
     expect(result.message).toBe("Victor built internal AI systems at Saaf.");
     expect(result.blocks).toEqual([{ type: "projectGrid", projects: [portfolio.projects[0]] }]);
-    expect(result.suggestions).toEqual(["How did the knowledge platform work?"]);
+    expect(result).not.toHaveProperty("suggestions");
     expect(result.openProjectId).toBe(portfolio.projects[0].id);
     expect(result.source).toBe("openrouter");
   });
@@ -41,35 +40,12 @@ describe("PortfolioChatEngine", () => {
     const result = await new PortfolioChatEngine(modelWith({
       message: "Choose a role and priority for the assessment.",
       card_ids: [portfolio.projects[0].id],
-      questions: [],
       show_role_form: true,
       open_card_id: portfolio.projects[0].id,
     })).respond({ message: "Show relevant work", history: [] }, portfolio);
 
     expect(result.blocks).toEqual([{ type: "roleFitForm" }]);
     expect(result.openProjectId).toBeNull();
-  });
-
-  it("normalizes a single generated question", async () => {
-    const result = await new PortfolioChatEngine(modelWith({
-      message: "Victor's documented work centers on applied AI.",
-      card_ids: [],
-      questions: "What did Victor build at Saaf?",
-      show_role_form: false,
-    })).respond({ message: "Show relevant work", history: [] }, portfolio);
-
-    expect(result.suggestions).toEqual(["What did Victor build at Saaf?"]);
-  });
-
-  it("drops generated questions that ask the visitor for personal context", async () => {
-    const result = await new PortfolioChatEngine(modelWith({
-      message: "Victor's documented work centers on applied AI.",
-      card_ids: [],
-      questions: ["Which project matches your interests?"],
-      show_role_form: false,
-    })).respond({ message: "Show relevant work", history: [] }, portfolio);
-
-    expect(result.suggestions).toEqual([]);
   });
 
   it("rejects prose that bypasses the required answer tool", async () => {
