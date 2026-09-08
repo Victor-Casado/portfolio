@@ -6,7 +6,7 @@ import type {
   ModelToolChoice,
 } from "./model";
 
-export const DEFAULT_OPENROUTER_MODEL = "poolside/laguna-xs-2.1";
+export const DEFAULT_OPENROUTER_MODEL = "openai/gpt-oss-120b";
 
 export class OpenRouterModelAdapter implements ModelAdapter {
   constructor(
@@ -42,7 +42,6 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           tool_choice: input.toolChoice ?? "auto",
           temperature: 0.2,
           max_tokens: 800,
-          reasoning: { enabled: false },
           provider: { data_collection: "deny", sort: "latency", require_parameters: true },
         }),
         signal: AbortSignal.timeout(this.options.timeoutMs ?? 20_000),

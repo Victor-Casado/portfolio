@@ -18,7 +18,7 @@ describe("OpenRouterModelAdapter", () => {
     vi.stubGlobal("fetch", fetchMock);
     const model = new OpenRouterModelAdapter({
       apiKey: "test-key",
-      model: "poolside/laguna-xs-2.1",
+      model: "openai/gpt-oss-120b",
       siteUrl: "https://example.com",
       appName: "Test profile",
     });
@@ -31,9 +31,8 @@ describe("OpenRouterModelAdapter", () => {
     expect(result.toolCalls[0].name).toBe("answer_question");
     expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({ "X-OpenRouter-Cache": "false" });
     expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toMatchObject({
-      model: "poolside/laguna-xs-2.1",
+      model: "openai/gpt-oss-120b",
       messages: [{ role: "user", content: "Show the profile" }],
-      reasoning: { enabled: false },
       provider: { data_collection: "deny", sort: "latency", require_parameters: true },
     });
   });
