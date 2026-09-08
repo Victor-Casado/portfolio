@@ -27,8 +27,6 @@ type ChatProjectCardProps = {
   openLabel: string;
   onOpen: (project: Project) => void;
   onPrompt?: (prompt: string) => void;
-  showExternalLinks?: boolean;
-  selectedByModel?: boolean;
   compact?: boolean;
 };
 
@@ -38,80 +36,30 @@ function ChatProjectCard({
   openLabel,
   onOpen,
   onPrompt,
-  showExternalLinks = false,
-  selectedByModel = false,
   compact = false,
 }: ChatProjectCardProps) {
   if (compact) return <article className="chat-project-card chat-project-compact" style={{ "--project-accent": project.accent } as React.CSSProperties}>
     <span>{project.kicker}</span>
     <button type="button" className="chat-card-primary-link" onClick={() => onOpen(project)} aria-label={`${openLabel}: ${project.title}`}>{project.title} <ArrowUpRight /></button>
   </article>;
-  return <article className={`chat-project-card${selectedByModel ? " chat-model-selected-card" : ""}`} style={{ "--project-accent": project.accent } as React.CSSProperties}>
+  return <article className="chat-project-card" style={{ "--project-accent": project.accent } as React.CSSProperties}>
     <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span></div>
     <h4>{project.title}</h4><p>{project.summary}</p>
     <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: project.title })}>{project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
     <div className="chat-card-actions">
       <button type="button" className="chat-card-primary-link" onClick={() => onOpen(project)} aria-label={`${openLabel}: ${project.title}`}>{openLabel} <ArrowRight /></button>
       {onPrompt ? <button type="button" onClick={() => onPrompt(formatCopy(copy.askAboutPrompt, { project: project.title }))}>{copy.askAboutLabel}</button> : null}
-      {showExternalLinks && project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noreferrer">{copy.repositoryLabel} <ArrowUpRight /></a> : null}
-      {showExternalLinks && project.liveUrl ? <a href={project.liveUrl} target="_blank" rel="noreferrer">{copy.liveProductLabel} <ArrowUpRight /></a> : null}
     </div>
   </article>;
 }
 
 function ChatBlock({ block, onOpenProject, onPrompt, ownerName, copy, compact = false }: { block: HydratedPresentation; onOpenProject: (project: Project) => void; onPrompt: (prompt: string) => void; ownerName: string; copy: SiteCopy["chat"]; compact?: boolean }) {
-  switch (block.type) {
-    case "projectGrid":
-      return <div className="chat-project-grid">{block.projects.map((project) => (
-        <ChatProjectCard key={project.id} project={project} copy={copy} openLabel={copy.openCaseStudyLabel} onOpen={onOpenProject} onPrompt={onPrompt} compact={compact} />
-      ))}</div>;
-    case "projectDetail":
-      return <ChatProjectCard project={block.project} copy={copy} openLabel={copy.openFullCaseStudyLabel} onOpen={onOpenProject} showExternalLinks selectedByModel />;
-    case "projectComparison":
-      return <div className="chat-comparison">{block.projects.map((project) => (
-        <button className="chat-comparison-card" type="button" onClick={() => onOpenProject(project)} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`} key={project.id}>
-          <span>{formatProjectMeta(project.title, project.year)}</span>
-          <p className="chat-comparison-kicker">{project.kicker}</p>
-          <dl>
-            <div><dt>{copy.solutionLabel}</dt><dd>{project.summary}</dd></div>
-            <div><dt>{copy.roleFit.evidenceHeading}</dt><dd>{project.outcomes[0]}</dd></div>
-            <div><dt>{formatCopy(copy.technologiesLabel, { project: project.title })}</dt><dd>{project.tech.join(" · ")}</dd></div>
-          </dl>
-          <strong>{copy.openCaseStudyLabel} <ArrowRight /></strong>
-        </button>
-      ))}</div>;
-    case "profileSummary":
-      return <article className="chat-detail-card chat-profile-card">
-        <span>{block.profile.location}</span>
-        <h4>{block.profile.name}</h4>
-        <strong>{block.profile.roleLine}</strong>
-        <p>{block.profile.intro}</p>
-        {block.profile.availability ? <p className="chat-profile-availability">{block.profile.availability}</p> : null}
-      </article>;
-    case "contactActions":
-      return <div className="chat-contact-actions">
-        {block.profile.email ? <a href={`mailto:${block.profile.email}`}>{formatCopy(copy.contact.emailLabel, { name: block.profile.name })} <ArrowUpRight /></a> : null}
-        {block.profile.linkedinUrl ? <a href={block.profile.linkedinUrl} target="_blank" rel="noreferrer">{copy.contact.linkedinLabel} <ArrowUpRight /></a> : null}
-        {block.profile.githubUrl ? <a href={block.profile.githubUrl} target="_blank" rel="noreferrer">{copy.contact.githubLabel} <ArrowUpRight /></a> : null}
-      </div>;
-    case "roleFitForm":
-      return <RoleFitForm ownerName={ownerName} copy={copy.roleFit} onSubmit={onPrompt} />;
-    case "roleAssessment":
-      return <article className="role-assessment">
-        <span>{copy.roleFit.assessmentLabel}</span>
-        <h4>{block.role}</h4>
-        <p className="role-assessment-priority">{copy.roleFit.priorityLabel}: <strong>{block.priority}</strong></p>
-        <h5>{copy.roleFit.evidenceHeading}</h5>
-        <div className="role-assessment-evidence">{block.projects.map((project) => (
-          <button type="button" onClick={() => onOpenProject(project)} key={project.id}>
-            <strong>{project.title}</strong>
-            <span>{project.summary}</span>
-            <small>{project.outcomes[0]}</small>
-          </button>
-        ))}</div>
-        <div className="role-assessment-scope"><h5>{copy.roleFit.limitationsHeading}</h5><p>{copy.roleFit.limitationsBody}</p></div>
-      </article>;
+  if (block.type === "roleFitForm") {
+    return <RoleFitForm ownerName={ownerName} copy={copy.roleFit} onSubmit={onPrompt} />;
   }
+  return <div className="chat-project-grid">{block.projects.map((project) => (
+    <ChatProjectCard key={project.id} project={project} copy={copy} openLabel={copy.openCaseStudyLabel} onOpen={onOpenProject} onPrompt={onPrompt} compact={compact} />
+  ))}</div>;
 }
 
 function RoleFitForm({ ownerName, copy, onSubmit }: { ownerName: string; copy: SiteCopy["chat"]["roleFit"]; onSubmit: (prompt: string) => void }) {
@@ -154,80 +102,18 @@ export function PortfolioChat({
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome, prompts, starterProjects));
   const [activeProject, setActiveProject] = useState<Project | null>(null);
-  const [hasUnreadAnswer, setHasUnreadAnswer] = useState(false);
-  const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
-  const followAnswerRef = useRef(true);
   const requestRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) setInteractive(true);
-    });
-    return () => {
-      cancelled = true;
-      requestRef.current?.abort();
-    };
+    return () => requestRef.current?.abort();
   }, []);
 
   useEffect(() => {
     if (messages.length === 1 && !loading) return;
     const container = messagesRef.current;
-    if (container && followAnswerRef.current) {
-      const entry = container.querySelector<HTMLElement>(".chat-entry:last-child");
-      if (entry) container.scrollTo({ top: container.scrollTop + entry.getBoundingClientRect().top - container.getBoundingClientRect().top - 16, behavior: "instant" });
-    }
+    container?.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
-
-  useEffect(() => {
-    const container = messagesRef.current;
-    if (!container) return;
-    const messagesContainer = container;
-
-    let lastTouch: { x: number; y: number } | null = null;
-
-    function rememberTouch(event: TouchEvent) {
-      const touch = event.touches[0];
-      lastTouch = touch ? { x: touch.clientX, y: touch.clientY } : null;
-    }
-
-    function handOffBoundaryTouch(event: TouchEvent) {
-      const touch = event.touches[0];
-      if (!touch || !lastTouch) return;
-
-      const deltaX = lastTouch.x - touch.clientX;
-      const deltaY = lastTouch.y - touch.clientY;
-      lastTouch = { x: touch.clientX, y: touch.clientY };
-      if (Math.abs(deltaY) <= Math.abs(deltaX)) return;
-      if (deltaY < -3 && requestRef.current) followAnswerRef.current = false;
-
-      const maxScrollTop = messagesContainer.scrollHeight - messagesContainer.clientHeight;
-      const atTop = messagesContainer.scrollTop <= 1;
-      const atBottom = messagesContainer.scrollTop >= maxScrollTop - 1;
-      const shouldHandOff = (deltaY < 0 && atTop) || (deltaY > 0 && atBottom);
-      if (!shouldHandOff) return;
-
-      event.preventDefault();
-      const pageScroller = document.scrollingElement ?? document.documentElement;
-      pageScroller.scrollTop += deltaY;
-    }
-
-    function forgetTouch() {
-      lastTouch = null;
-    }
-
-    messagesContainer.addEventListener("touchstart", rememberTouch, { passive: true });
-    messagesContainer.addEventListener("touchmove", handOffBoundaryTouch, { passive: false });
-    messagesContainer.addEventListener("touchend", forgetTouch, { passive: true });
-    messagesContainer.addEventListener("touchcancel", forgetTouch, { passive: true });
-    return () => {
-      messagesContainer.removeEventListener("touchstart", rememberTouch);
-      messagesContainer.removeEventListener("touchmove", handOffBoundaryTouch);
-      messagesContainer.removeEventListener("touchend", forgetTouch);
-      messagesContainer.removeEventListener("touchcancel", forgetTouch);
-    };
-  }, []);
 
   async function sendMessage(rawMessage: string, options: { openReturnedProject?: boolean } = {}) {
     const { openReturnedProject = true } = options;
@@ -238,8 +124,6 @@ export function PortfolioChat({
       return;
     }
     setInputError("");
-    followAnswerRef.current = true;
-    setHasUnreadAnswer(false);
     const controller = new AbortController();
     requestRef.current = controller;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: message };
@@ -271,12 +155,11 @@ export function PortfolioChat({
       }
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current !== controller) return;
-      const selectedDetail = result.blocks.find((block) => block.type === "projectDetail");
+      const selectedProject = result.blocks.flatMap((block) => block.type === "projectGrid" ? block.projects : [])[0];
       const explicitlyOpened = /\b(open|view|read|show)\b/i.test(message) && !/\b(no|not|don.t|without)\b.*\b(open|popup|pop.up|dialog|case study)\b/i.test(message);
-      if (openReturnedProject && explicitlyOpened && selectedDetail?.type === "projectDetail") {
-        setActiveProject(selectedDetail.project);
+      if (openReturnedProject && explicitlyOpened && selectedProject) {
+        setActiveProject(selectedProject);
       }
-      setHasUnreadAnswer(!followAnswerRef.current);
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
         role: "assistant",
@@ -304,8 +187,6 @@ export function PortfolioChat({
     requestRef.current?.abort();
     requestRef.current = null;
     setLoading(false);
-    followAnswerRef.current = true;
-    setHasUnreadAnswer(false);
     setMessages(initialMessages(welcome, prompts, starterProjects));
     setActiveProject(null);
     setInput("");
@@ -325,7 +206,7 @@ export function PortfolioChat({
         </div>
         {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}>{copy.resetLabel}</button> : null}
       </header>
-      <div ref={messagesRef} className="chat-messages" role="log" aria-label={copy.historyLabel} aria-live="polite" tabIndex={0} onWheel={(event) => { if (event.deltaY < 0 && requestRef.current) followAnswerRef.current = false; }} onKeyDown={(event) => { if (["PageUp", "Home", "ArrowUp"].includes(event.key) && requestRef.current) followAnswerRef.current = false; }}>
+      <div ref={messagesRef} className="chat-messages" role="log" aria-label={copy.historyLabel} aria-live="polite" tabIndex={0}>
         {messages.map((entry, entryIndex) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
@@ -348,17 +229,10 @@ export function PortfolioChat({
         ))}
         {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
       </div>
-      {hasUnreadAnswer ? <button className="chat-new-answer" type="button" onClick={() => {
-        followAnswerRef.current = true;
-        setHasUnreadAnswer(false);
-        const container = messagesRef.current;
-        const entry = container?.querySelector<HTMLElement>(".chat-entry:last-child");
-        if (container && entry) container.scrollTo({ top: container.scrollTop + entry.getBoundingClientRect().top - container.getBoundingClientRect().top - 16, behavior: "smooth" });
-      }}>{copy.newAnswer}</button> : null}
       <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(input); }}>
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
-        <textarea id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={!interactive || loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
-        <button type="submit" disabled={!interactive || loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
+        <textarea id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
+        <button type="submit" disabled={loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
       {inputError ? <p id="chat-input-error" className="chat-input-error" role="alert">{inputError}</p> : null}
       <p className="chat-data-disclosure">{copy.dataDisclosure}</p>

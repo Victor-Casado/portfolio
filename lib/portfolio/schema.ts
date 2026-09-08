@@ -68,21 +68,10 @@ const RoleFitCopySchema = z.object({
   promptTemplate: templateCopy("name", "role", "priority"),
   roles: CopyListSchema,
   priorities: CopyListSchema,
-  evidenceTerms: z.record(z.string(), CopyListSchema),
   assessmentLabel: RequiredCopySchema,
   evidenceHeading: RequiredCopySchema,
   limitationsHeading: RequiredCopySchema,
   limitationsBody: RequiredCopySchema,
-}).superRefine((roleFit, context) => {
-  for (const option of [...roleFit.roles, ...roleFit.priorities]) {
-    if (!roleFit.evidenceTerms[option]) {
-      context.addIssue({
-        code: "custom",
-        path: ["evidenceTerms", option],
-        message: `Missing evidence terms for role-fit option: ${option}`,
-      });
-    }
-  }
 });
 
 export const SiteCopySchema = z.object({
@@ -148,14 +137,6 @@ export const SiteCopySchema = z.object({
     system: z.object({
       role: templateCopy("name"),
       instructions: CopyListSchema,
-      retryInstruction: RequiredCopySchema,
-      requestInstructions: z.object({
-        roleSetup: RequiredCopySchema,
-        roleAssessment: RequiredCopySchema,
-        unavailableInformation: RequiredCopySchema,
-        ownership: RequiredCopySchema,
-        outOfScope: RequiredCopySchema,
-      }),
       indexLabel: RequiredCopySchema,
       presentedIdsLabel: RequiredCopySchema,
     }),
