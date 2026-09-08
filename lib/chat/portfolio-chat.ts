@@ -49,7 +49,7 @@ export class PortfolioChatEngine {
 
     const projects = draft.show_role_form ? [] : hydrateProjects(draft.card_ids, portfolio);
     return {
-      message: draft.message.replace(/\s*—\s*/g, ": "),
+      message: draft.message.replace(/\s*—\s*/g, ", "),
       blocks: [
         ...(projects.length ? [{ type: "projectGrid" as const, projects }] : []),
         ...(draft.show_role_form ? [{ type: "roleFitForm" as const }] : []),

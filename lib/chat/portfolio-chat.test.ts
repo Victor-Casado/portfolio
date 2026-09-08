@@ -23,13 +23,13 @@ function modelWith(result: object): ModelAdapter {
 describe("PortfolioChatEngine", () => {
   it("returns model prose and hydrates only recorded project IDs", async () => {
     const result = await new PortfolioChatEngine(modelWith({
-      message: "Victor built internal AI systems at Saaf.",
+      message: "Victor built internal AI systems — including retrieval tools — at Saaf.",
       card_ids: [portfolio.projects[0].id, "invented-project"],
       show_role_form: false,
       open_card_id: portfolio.projects[0].id,
     })).respond({ message: "Show relevant work", history: [] }, portfolio);
 
-    expect(result.message).toBe("Victor built internal AI systems at Saaf.");
+    expect(result.message).toBe("Victor built internal AI systems, including retrieval tools, at Saaf.");
     expect(result.blocks).toEqual([{ type: "projectGrid", projects: [portfolio.projects[0]] }]);
     expect(result).not.toHaveProperty("suggestions");
     expect(result.openProjectId).toBe(portfolio.projects[0].id);
