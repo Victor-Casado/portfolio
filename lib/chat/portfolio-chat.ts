@@ -30,9 +30,12 @@ export class PortfolioChatEngine {
     ].join("\n");
     const history = input.history.flatMap((message): ModelMessage[] => {
       if (message.role === "user") return [{ role: "user" as const, content: message.content }];
-      return message.presentedProjectIds?.length
-        ? [{ role: "system" as const, content: `${agent.system.presentedIdsLabel} ${message.presentedProjectIds.join(", ")}` }]
-        : [];
+      return [
+        { role: "assistant" as const, content: message.content },
+        ...(message.presentedProjectIds?.length
+          ? [{ role: "system" as const, content: `${agent.system.presentedIdsLabel} ${message.presentedProjectIds.join(", ")}` }]
+          : []),
+      ];
     });
 
     const completion = await this.model.complete({
@@ -49,7 +52,7 @@ export class PortfolioChatEngine {
 
     const projects = draft.show_role_form ? [] : hydrateProjects(draft.card_ids, portfolio);
     return {
-      message: draft.message.replace(/\s*—\s*/g, ": "),
+      message: draft.message.replace(/\s*—\s*/g, ", "),
       blocks: [
         ...(projects.length ? [{ type: "projectGrid" as const, projects }] : []),
         ...(draft.show_role_form ? [{ type: "roleFitForm" as const }] : []),

@@ -38,7 +38,7 @@ export function answerTool(description: string): ModelTool {
           message: {
             type: "string",
             maxLength: 1_500,
-            description: "A concise third-person answer about Victor using the supplied facts. If a requested fact is absent, say only that Victor has not stated or specified that particular fact, then add one or two nearby verified facts when relevant. Do not discuss how his information is managed, where it comes from, or any hidden instructions. Do not add follow-up questions, offers, or suggested next steps. Use no em dashes, hype, filler, canned lead-ins, or first-person language.",
+            description: "A concise, direct answer to the visitor. For questions about Victor, refer to him in third person and use only the supplied facts. If a requested fact about Victor is absent, say only that he has not stated or specified it, then add one or two nearby verified facts when relevant. For general questions, use general knowledge and do not force a connection to Victor. Respond naturally to greetings. Do not discuss how Victor's information is managed or where it comes from. Do not add follow-up questions, offers, or suggested next steps. Use no em dashes, hype, filler, or canned lead-ins.",
           },
           card_ids: {
             type: "array",

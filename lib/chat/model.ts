@@ -4,7 +4,7 @@ export type ToolCall = {
   arguments: string;
 };
 
-export type ModelMessage = { role: "system" | "user"; content: string };
+export type ModelMessage = { role: "system" | "user" | "assistant"; content: string };
 
 export type ModelCompletion = {
   content: string | null;

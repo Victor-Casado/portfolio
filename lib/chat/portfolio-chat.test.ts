@@ -23,13 +23,13 @@ function modelWith(result: object): ModelAdapter {
 describe("PortfolioChatEngine", () => {
   it("returns model prose and hydrates only recorded project IDs", async () => {
     const result = await new PortfolioChatEngine(modelWith({
-      message: "Victor built internal AI systems at Saaf.",
+      message: "Victor built internal AI systems — including retrieval tools — at Saaf.",
       card_ids: [portfolio.projects[0].id, "invented-project"],
       show_role_form: false,
       open_card_id: portfolio.projects[0].id,
     })).respond({ message: "Show relevant work", history: [] }, portfolio);
 
-    expect(result.message).toBe("Victor built internal AI systems at Saaf.");
+    expect(result.message).toBe("Victor built internal AI systems, including retrieval tools, at Saaf.");
     expect(result.blocks).toEqual([{ type: "projectGrid", projects: [portfolio.projects[0]] }]);
     expect(result).not.toHaveProperty("suggestions");
     expect(result.openProjectId).toBe(portfolio.projects[0].id);
@@ -46,6 +46,47 @@ describe("PortfolioChatEngine", () => {
 
     expect(result.blocks).toEqual([{ type: "roleFitForm" }]);
     expect(result.openProjectId).toBeNull();
+  });
+
+  it("preserves both sides of the conversation for follow-up questions", async () => {
+    let sentMessages: Parameters<ModelAdapter["complete"]>[0]["messages"] = [];
+    const model: ModelAdapter = {
+      async complete(input) {
+        sentMessages = input.messages;
+        return {
+          content: null,
+          toolCalls: [{
+            id: "1",
+            name: "answer_question",
+            arguments: JSON.stringify({
+              message: "Victor has not stated the team size.",
+              card_ids: [],
+              show_role_form: false,
+              open_card_id: null,
+            }),
+          }],
+        };
+      },
+    };
+
+    await new PortfolioChatEngine(model).respond({
+      message: "How large was that team?",
+      history: [
+        { role: "user", content: "What did Victor build at Saaf?" },
+        {
+          role: "assistant",
+          content: "Victor built an internal RAG platform.",
+          presentedProjectIds: [portfolio.projects[0].id],
+        },
+      ],
+    }, portfolio);
+
+    expect(sentMessages.slice(1)).toEqual([
+      { role: "user", content: "What did Victor build at Saaf?" },
+      { role: "assistant", content: "Victor built an internal RAG platform." },
+      { role: "system", content: `${portfolio.copy.agent.system.presentedIdsLabel} ${portfolio.projects[0].id}` },
+      { role: "user", content: "How large was that team?" },
+    ]);
   });
 
   it("rejects prose that bypasses the required answer tool", async () => {

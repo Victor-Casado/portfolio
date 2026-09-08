@@ -58,6 +58,7 @@ test("a model answer can show cards and open a case study", async ({ page }) => 
   await expect(chat.getByText("Victor built internal AI systems at Saaf Finance.", { exact: true })).toBeVisible();
   await expect(chat.locator(".chat-entry").last().locator(".chat-project-card")).toHaveCount(2);
   await expect(chat.getByRole("button", { name: /ask about it/i })).toHaveCount(0);
+  await expect(chat.getByText(copy.chat.previousEvidence, { exact: true })).toHaveCount(0);
   expect(requestBody?.history).toEqual([]);
 
   await chat.getByRole("button", { name: `${copy.chat.openCaseStudyLabel}: ${portfolio.projects[0].title}` }).last().click();

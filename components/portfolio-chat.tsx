@@ -222,7 +222,7 @@ export function PortfolioChat({
         {messages.map((entry, entryIndex) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
-            {entry.blocks?.length ? entryIndex < messages.length - 1 ? (
+            {entry.blocks?.length && (entry.id !== "welcome" || entryIndex === messages.length - 1) ? entryIndex < messages.length - 1 ? (
               <details className="chat-earlier-evidence"><summary>{copy.previousEvidence}</summary>
                 {entry.blocks.map((block, index) => block.type === "roleFitForm" ? null : <ChatBlock key={`${entry.id}-${index}`} block={block} onOpenProject={setActiveProject} onRoleFitSubmit={sendMessage} ownerName={ownerName} copy={copy} compact />)}
               </details>

@@ -1,8 +1,9 @@
 # Victor Casado
 
-A chat-first profile built from one checked-in JSON document. Visitors can ask
-about Victor's work, inspect model-selected project cards, open case studies,
-and run a structured role-fit prompt.
+A chat-first profile built from one checked-in JSON document. The assistant can
+handle general questions while using Victor's repository-backed experience when
+it is relevant. Visitors can inspect model-selected project cards, open case
+studies, and run a structured role-fit prompt.
 
 ## Local development
 
