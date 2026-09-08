@@ -6,7 +6,9 @@ const portfolio = PortfolioDocumentSchema.parse(portfolioFile);
 const copy = portfolio.copy;
 
 async function send(chat: Locator, question: string) {
-  await chat.getByRole("textbox", { name: copy.chat.inputLabel }).fill(question);
+  const composer = chat.getByRole("textbox", { name: copy.chat.inputLabel });
+  await expect(composer).toBeEnabled();
+  await composer.fill(question);
   await chat.getByRole("button", { name: copy.chat.sendLabel }).click();
 }
 
@@ -65,9 +67,10 @@ test("a model answer can show cards, generate follow-ups, and open a case study"
 });
 
 test("the role-fit form submits a model question and reset clears the conversation", async ({ page }) => {
+  let requestCount = 0;
   await page.route("**/api/chat", async (route) => {
-    const { message } = route.request().postDataJSON() as { message: string };
-    const roleSetup = !message.startsWith("Assess ");
+    requestCount += 1;
+    const roleSetup = requestCount === 1;
     await route.fulfill({
       contentType: "application/json",
       body: JSON.stringify(modelAnswer(roleSetup

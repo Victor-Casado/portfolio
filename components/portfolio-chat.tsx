@@ -102,11 +102,17 @@ export function PortfolioChat({
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome, prompts, starterProjects));
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    return () => requestRef.current?.abort();
+    let mounted = true;
+    queueMicrotask(() => mounted && setInteractive(true));
+    return () => {
+      mounted = false;
+      requestRef.current?.abort();
+    };
   }, []);
 
   useEffect(() => {
@@ -228,8 +234,8 @@ export function PortfolioChat({
       </div>
       <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(input); }}>
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
-        <textarea id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
-        <button type="submit" disabled={loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
+        <textarea id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={!interactive || loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
+        <button type="submit" disabled={!interactive || loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
       {inputError ? <p id="chat-input-error" className="chat-input-error" role="alert">{inputError}</p> : null}
       <p className="chat-data-disclosure">{copy.dataDisclosure}</p>
