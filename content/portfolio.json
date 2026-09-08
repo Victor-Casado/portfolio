@@ -188,36 +188,23 @@
       "sendLabel": "Send question",
       "inputTooLong": "Keep each question under {limit} characters. Shorten the draft and try again.",
       "previousEvidence": "View earlier evidence",
-      "newAnswer": "Read new answer",
       "documentedOutcomesLabel": "{count} outcomes",
       "technologiesLabel": "Technologies in {project}",
       "projectPreviewLabel": "Preview of {project}",
       "openCaseStudyLabel": "Open case study",
-      "openFullCaseStudyLabel": "Open full case study",
       "askAboutLabel": "Ask about it",
       "askAboutPrompt": "Tell me more about {project}",
       "problemLabel": "Problem",
-      "solutionLabel": "Solution",
       "architectureLabel": "Architecture",
       "repositoryLabel": "Repository",
       "liveProductLabel": "Live product",
-      "contact": {
-        "emailLabel": "Email {name}",
-        "emailMethodLabel": "email",
-        "linkedinLabel": "LinkedIn",
-        "githubLabel": "GitHub"
-      },
       "roleFit": {
         "roleLabel": "Role",
         "priorityLabel": "Priority",
         "submitLabel": "Assess role fit",
         "promptTemplate": "Assess {name}'s fit for the {role} role, with an emphasis on {priority}. Cite the case studies that support the assessment.",
         "roles": ["AI engineering intern", "Software engineering intern", "Backend engineering intern", "Developer infrastructure intern"],
-        "priorities": ["AI infrastructure and RAG", "developer tooling", "backend and data systems", "first-principles engineering"],
-        "assessmentLabel": "Evidence-based role assessment",
-        "evidenceHeading": "Documented evidence",
-        "limitationsHeading": "Scope of this assessment",
-        "limitationsBody": "This assessment uses only the case studies recorded here. It does not infer experience, results, or qualifications that are not documented."
+        "priorities": ["AI infrastructure and RAG", "developer tooling", "backend and data systems", "first-principles engineering"]
       },
       "errorMessage": "The live model could not answer that question. Try again or contact {name}.",
       "errorSuggestions": ["What did Victor build at Saaf?", "How can I contact Victor Casado?"]
