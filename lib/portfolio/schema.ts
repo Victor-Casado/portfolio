@@ -33,7 +33,6 @@ export const ProjectSchema = z.object({
   outcomes: z.array(z.string().min(1)).min(1),
   tech: z.array(z.string().min(1)).min(1),
   year: z.string().optional(),
-  featured: z.boolean(),
   visibility: z.enum(["public", "private", "case-study"]),
   repoUrl: OptionalHttpUrlSchema,
   liveUrl: OptionalHttpUrlSchema,
