@@ -2,7 +2,7 @@
 
 Source: https://www.linkedin.com/in/victorthecasado/
 
-Read through browser controls on September 3, 2026. This audit covers profile sections and public posts only. Recruiter-only settings, analytics, messaging and other account data are excluded from the site content.
+Read through browser controls again on September 9, 2026. This audit covers public professional sections and authored project posts. Recruiter-only settings, analytics, messaging, social metrics, recommendations, advertisements and other account data are excluded from the site content.
 
 ## Confirmed public profile facts
 
@@ -12,7 +12,8 @@ Read through browser controls on September 3, 2026. This audit covers profile se
 - Education: University of Maryland, BS Computer Engineering, August 2025 to May 2029, GPA 4.0/4.0. Stuyvesant High School, September 2021 to June 2025, high-school diploma.
 - Project: ENES100 Fully Autonomous Over-Terrain Vehicle, January to May 2026. Victor programmed movement and navigation, worked with teammates on mechanical design, software/hardware integration and competition strategy. The robot operated autonomously in the course competition; the team received Most Innovative Design.
 - Project: Python rasterization-based 3D engine built without an existing graphics engine; matrix transformations, projection, vectors, dot and cross products.
-- Project list: the public profile lists three projects: ENES100 Fully Autonomous OTV, DevoRoyale and the Python rasterization engine. All three have corresponding repository records.
+- Project: DeveloperRoyale, a browser-based 2D multiplayer combat game built by a four-person team with JavaScript, Node.js, Express, Pixi.js, WebSockets and SQLite. Victor led planning and development, implemented room codes, player limits and match-scoped updates, contributed to weapon mechanics and debugging, and helped deploy it to a DigitalOcean droplet. LinkedIn links to the public GitHub repository.
+- Project list: the public profile lists three projects: ENES100 Fully Autonomous Over-Terrain Vehicle, DeveloperRoyale and the Python rasterization engine. All three have corresponding repository records.
 - Experience: Saaf Finance software engineering intern for two terms, December 2025 to January 2026 and June to August 2026. In addition to the AI systems described below, Victor used n8n for product-research and sales automation.
 - Experience: Undergraduate Teaching Assistant for UMD ENEE200 since August 2026. Teaches lab sections about ethical questions in engineering decisions and professional responsibility, grades work and meets weekly with the teaching team.
 - Experience: Controls and Autonomy Subteam Lead for UMD's Terrapin Works Electric Boat Team since August 2026. Coordinates the subteam, helps manage the organization and works on electric boats for collegiate racing, including the ASNE Promoting Electric Propulsion competition.
@@ -33,4 +34,6 @@ Read through browser controls on September 3, 2026. This audit covers profile se
 
 ## Scope boundary
 
-The profile's public professional sections are covered: headline, about, experience, education, projects, volunteering, honor, languages, skills, licenses and certifications, contact destinations and relevant authored project posts. Recruiter-only preferences, private analytics and messages are not site content. General feed activity, likes and unrelated posts are not treated as professional portfolio facts.
+The profile's public professional sections are covered: headline, About, experience, education, projects, volunteering, honor, languages, skills, licenses and certifications, contact destinations and authored project posts. The runtime record paraphrases these sources instead of copying their prose. It does not add facts from repositories or other sites. Recruiter-only preferences, private analytics, messages, dynamic social counts, advertisements, suggestions and unrelated activity are not source material.
+
+The LinkedIn contact panel includes an email address. It remains excluded because sending it to a public model would expose it beyond the profile's contact panel. The panel's LinkedIn, GitHub and victorcasado.me destinations remain in scope.
