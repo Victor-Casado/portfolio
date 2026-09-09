@@ -104,6 +104,10 @@ export const SiteCopySchema = z.object({
   agent: z.object({
     tools: z.object({
       answerQuestion: RequiredCopySchema,
+      message: RequiredCopySchema,
+      cardIds: RequiredCopySchema,
+      showRoleForm: RequiredCopySchema,
+      openCardId: RequiredCopySchema,
     }),
     system: z.object({
       role: templateCopy("name"),

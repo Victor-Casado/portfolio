@@ -23,7 +23,20 @@ export class PortfolioChatEngine {
       ...agent.system.instructions,
       `${agent.system.indexLabel} ${JSON.stringify({
         profile: portfolio.profile,
-        projects: portfolio.projects,
+        projects: portfolio.projects.map((project) => ({
+          id: project.id,
+          title: project.title,
+          kicker: project.kicker,
+          summary: project.summary,
+          problem: project.problem,
+          solution: project.solution,
+          architecture: project.architecture,
+          outcomes: project.outcomes,
+          tech: project.tech,
+          ...(project.year ? { year: project.year } : {}),
+          ...(project.repoUrl ? { repoUrl: project.repoUrl } : {}),
+          ...(project.liveUrl ? { liveUrl: project.liveUrl } : {}),
+        })),
         roleOptions: portfolio.copy.chat.roleFit.roles,
         priorityOptions: portfolio.copy.chat.roleFit.priorities,
       })}`,
@@ -44,7 +57,7 @@ export class PortfolioChatEngine {
         ...history,
         { role: "user", content: input.message },
       ],
-      tools: [answerTool(agent.tools.answerQuestion)],
+      tools: [answerTool(agent.tools)],
       toolChoice: { type: "function", function: { name: "answer_question" } },
     });
     const draft = parseAnswer(completion);

@@ -10,6 +10,10 @@ function modelWith(result: object): ModelAdapter {
   return {
     async complete(input): Promise<ModelCompletion> {
       expect(input.tools[0].function.name).toBe("answer_question");
+      expect(input.tools[0].function.description).toBe(portfolio.copy.agent.tools.answerQuestion);
+      expect(JSON.stringify(input.tools[0].function.parameters)).toContain(portfolio.copy.agent.tools.message);
+      expect(input.messages[0].content).not.toContain('"featured"');
+      expect(input.messages[0].content).not.toContain('"accent"');
       expect(input.toolChoice).toEqual({ type: "function", function: { name: "answer_question" } });
       expect(input.messages.at(-1)).toEqual({ role: "user", content: "Show relevant work" });
       return {
