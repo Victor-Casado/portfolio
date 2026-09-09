@@ -73,29 +73,24 @@ function RoleFitForm({ ownerName, copy, onSubmit }: { ownerName: string; copy: S
 
 type PortfolioChatProps = {
   portfolio: PortfolioDocument;
-  starterProjects: Project[];
 };
 
-function initialMessages(welcome: string, starterProjects: Project[]): ChatEntry[] {
+function initialMessages(welcome: string): ChatEntry[] {
   return [{
     id: "welcome",
     role: "assistant",
     content: welcome,
-    blocks: starterProjects.length ? [{ type: "projectGrid", projects: starterProjects }] : undefined,
   }];
 }
 
-export function PortfolioChat({
-  portfolio,
-  starterProjects,
-}: PortfolioChatProps) {
+export function PortfolioChat({ portfolio }: PortfolioChatProps) {
   const ownerName = portfolio.profile.name;
   const { welcome } = portfolio.chat;
   const copy = portfolio.copy.chat;
   const [input, setInput] = useState("");
   const [inputError, setInputError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome, starterProjects));
+  const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome));
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
@@ -183,7 +178,7 @@ export function PortfolioChat({
     requestRef.current?.abort();
     requestRef.current = null;
     setLoading(false);
-    setMessages(initialMessages(welcome, starterProjects));
+    setMessages(initialMessages(welcome));
     setActiveProject(null);
     setInput("");
     setInputError("");

@@ -7,8 +7,6 @@ type PortfolioHomeProps = {
 };
 
 export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
-  const featuredProjects = portfolio.projects.filter((project) => project.featured);
-  const starterProjects = (featuredProjects.length ? featuredProjects : portfolio.projects).slice(0, 2);
   const { home } = portfolio.copy;
   const socialLinks = [
     portfolio.profile.linkedinUrl ? { label: home.linkedinLabel, href: portfolio.profile.linkedinUrl } : null,
@@ -25,10 +23,7 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
               <p className="hero-role">{portfolio.profile.roleLine}</p>
             </div>
           </div>
-          <PortfolioChat
-            portfolio={portfolio}
-            starterProjects={starterProjects}
-          />
+          <PortfolioChat portfolio={portfolio} />
           {portfolio.profile.resumeUrl && <a className="hero-resume-link" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">{home.resumeLabel} <ArrowUpRight /></a>}
         </section>
 

@@ -33,7 +33,7 @@ test("the first screen is focused, responsive, and sourced from repository conte
   await expect(page).toHaveTitle(copy.metadata.title);
   await expect(page.getByRole("heading", { level: 1, name: copy.home.title })).toBeVisible();
   await expect(chat.getByText(copy.chat.status)).toBeVisible();
-  await expect(chat.locator(".chat-project-card")).toHaveCount(2);
+  await expect(chat.locator(".chat-project-card")).toHaveCount(0);
   await expect(chat.getByRole("textbox", { name: copy.chat.inputLabel })).toBeEnabled();
   await expect(page.getByRole("banner")).toHaveCount(0);
   await expect(page.locator("footer")).toHaveCount(0);
@@ -119,7 +119,8 @@ test("the role-fit form submits a model question and reset clears the conversati
 
   await chat.getByRole("button", { name: copy.chat.resetLabel }).click();
   await expect(chat.locator(".chat-entry")).toHaveCount(1);
-  await expect(chat.locator(".chat-project-card")).toHaveCount(2);
+  await expect(chat.locator(".chat-project-card")).toHaveCount(0);
+  await expect(chat.locator(".chat-starter-prompts button")).toHaveText(portfolio.chat.starterPrompts);
 });
 
 test("pending and failed requests leave the composer understandable and usable", async ({ page }) => {
