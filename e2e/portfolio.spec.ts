@@ -42,6 +42,25 @@ test("the first screen is focused, responsive, and sourced from repository conte
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
 });
 
+test("starter questions appear only before the conversation begins", async ({ page }) => {
+  let requestMessage = "";
+  await page.route("**/api/chat", async (route) => {
+    requestMessage = route.request().postDataJSON().message;
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify(modelAnswer({ blocks: [] })) });
+  });
+  await page.goto("/");
+  const chat = page.getByRole("region", { name: copy.chat.title });
+  const starters = chat.locator(".chat-starter-prompts button");
+
+  await expect(starters).toHaveText(portfolio.chat.starterPrompts);
+  await starters.first().click();
+  await expect.poll(() => requestMessage).toBe(portfolio.chat.starterPrompts[0]);
+  await expect(starters).toHaveCount(0);
+
+  await chat.getByRole("button", { name: copy.chat.resetLabel }).click();
+  await expect(starters).toHaveText(portfolio.chat.starterPrompts);
+});
+
 test("a model answer can show cards and open a case study", async ({ page }) => {
   let requestBody: { history: Array<{ content: string }> } | undefined;
   await page.route("**/api/chat", async (route) => {

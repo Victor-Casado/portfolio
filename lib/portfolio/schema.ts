@@ -156,6 +156,7 @@ export const PortfolioDocumentSchema = z.object({
   projects: z.array(ProjectSchema).min(1),
   chat: z.object({
     welcome: z.string().min(1),
+    starterPrompts: z.array(z.string().min(1)).min(2).max(3),
   }),
   copy: SiteCopySchema,
 }).superRefine((document, context) => {
@@ -209,6 +210,7 @@ export const PortfolioSourceSchema = PortfolioDocumentSchema.safeExtend({
   })),
   chat: z.object({
     welcome: z.string(),
+    starterPrompts: z.array(z.string()),
   }),
   copy: SiteCopySchema,
 });
