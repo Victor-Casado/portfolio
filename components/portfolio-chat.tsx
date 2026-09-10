@@ -81,7 +81,6 @@ function RoleFitForm({ ownerName, copy, onSubmit }: { ownerName: string; copy: S
         <span className="sr-only">{copy.priorityLabel}</span>
         <input id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)} placeholder={copy.priorityPlaceholder} autoComplete="off" />
       </label>
-      <span aria-hidden="true">.</span>
     </p>
     <button type="submit" disabled={!complete}>{copy.submitLabel} <ArrowRight /></button>
   </form>;

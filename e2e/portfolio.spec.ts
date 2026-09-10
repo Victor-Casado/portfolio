@@ -118,7 +118,7 @@ test("the role-fit form submits a model question and reset clears the conversati
   await form.getByLabel(copy.chat.roleFit.roleLabel).fill("platform engineering intern");
   await form.getByLabel(copy.chat.roleFit.priorityLabel).fill("developer tooling and backend systems");
   await form.getByRole("button", { name: copy.chat.roleFit.submitLabel }).click();
-  await expect.poll(() => submittedMessage).toBe("Assess Victor Casado's fit for this role: platform engineering intern. The hiring priority is developer tooling and backend systems. Cite the case studies that support the assessment.");
+  await expect.poll(() => submittedMessage).toBe("I'm hiring for platform engineering intern, and I care most about developer tooling and backend systems. How does Victor Casado fit?");
   await expect(chat.getByText("Victor's Saaf work is relevant to this role.", { exact: true })).toBeVisible();
   await expect(chat.locator(".chat-entry").last().locator(".chat-project-card")).toHaveCount(2);
 

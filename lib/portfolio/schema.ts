@@ -68,6 +68,7 @@ const RoleFitCopySchema = z.object({
   rolePlaceholder: RequiredCopySchema,
   priorityPlaceholder: RequiredCopySchema,
   submitLabel: RequiredCopySchema,
+  requestMessage: RequiredCopySchema,
   promptTemplate: templateCopy("name", "role", "priority"),
 });
 

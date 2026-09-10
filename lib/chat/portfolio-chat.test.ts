@@ -47,6 +47,7 @@ describe("PortfolioChatEngine", () => {
       open_card_id: portfolio.projects[0].id,
     })).respond({ message: "Show relevant work", history: [] }, portfolio);
 
+    expect(result.message).toBe(portfolio.copy.chat.roleFit.requestMessage);
     expect(result.blocks).toEqual([{ type: "roleFitForm" }]);
     expect(result.openProjectId).toBeNull();
   });

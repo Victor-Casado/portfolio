@@ -195,7 +195,8 @@
         "rolePlaceholder": "an AI engineering intern",
         "priorityPlaceholder": "RAG and AI infrastructure",
         "submitLabel": "See the evidence",
-        "promptTemplate": "Assess {name}'s fit for this role: {role}. The hiring priority is {priority}. Cite the case studies that support the assessment."
+        "requestMessage": "What role are you hiring for, and what matters most for it?",
+        "promptTemplate": "I'm hiring for {role}, and I care most about {priority}. How does {name} fit?"
       },
       "errorMessage": "The live model could not answer that question. Try again or contact {name}."
     },
