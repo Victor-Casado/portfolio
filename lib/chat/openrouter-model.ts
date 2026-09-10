@@ -6,7 +6,7 @@ import type {
   ModelToolChoice,
 } from "./model";
 
-export const DEFAULT_OPENROUTER_MODEL = "openai/gpt-oss-120b";
+export const DEFAULT_OPENROUTER_MODEL = "deepseek/deepseek-v4-flash-0731";
 
 export class OpenRouterModelAdapter implements ModelAdapter {
   constructor(

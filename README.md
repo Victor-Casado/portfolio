@@ -1,7 +1,7 @@
 # Victor Casado
 
 A chat-first profile built from one checked-in JSON document. The assistant can
-handle general questions while using Victor's repository-backed experience when
+handle general questions while using Victor's LinkedIn-backed experience when
 it is relevant. Visitors can inspect model-selected project cards, open case
 studies, and run a structured role-fit prompt.
 
@@ -13,7 +13,8 @@ npm run dev
 ```
 
 Set `OPENROUTER_API_KEY` in `.env.local`. `OPENROUTER_MODEL` is optional and
-defaults to `openai/gpt-oss-120b`. `NEXT_PUBLIC_SITE_URL` is also optional.
+defaults to `deepseek/deepseek-v4-flash-0731`. `NEXT_PUBLIC_SITE_URL` is also
+optional.
 
 All public facts, projects, links, and interface copy live in
 `content/portfolio.json`. The current facts came from Victor's LinkedIn review.
