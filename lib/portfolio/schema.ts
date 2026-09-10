@@ -63,10 +63,12 @@ function templateCopy(...requiredTokens: string[]) {
 const RoleFitCopySchema = z.object({
   roleLabel: RequiredCopySchema,
   priorityLabel: RequiredCopySchema,
+  leadIn: RequiredCopySchema,
+  connector: RequiredCopySchema,
+  rolePlaceholder: RequiredCopySchema,
+  priorityPlaceholder: RequiredCopySchema,
   submitLabel: RequiredCopySchema,
   promptTemplate: templateCopy("name", "role", "priority"),
-  roles: CopyListSchema,
-  priorities: CopyListSchema,
 });
 
 export const SiteCopySchema = z.object({

@@ -96,9 +96,11 @@ test("a model answer can show cards and open a case study", async ({ page }) => 
 
 test("the role-fit form submits a model question and reset clears the conversation", async ({ page }) => {
   let requestCount = 0;
+  let submittedMessage = "";
   await page.route("**/api/chat", async (route) => {
     requestCount += 1;
     const roleSetup = requestCount === 1;
+    if (!roleSetup) submittedMessage = route.request().postDataJSON().message;
     await route.fulfill({
       contentType: "application/json",
       body: JSON.stringify(modelAnswer(roleSetup
@@ -112,8 +114,11 @@ test("the role-fit form submits a model question and reset clears the conversati
 
   const form = chat.locator(".role-fit-form");
   await expect(form).toBeVisible();
-  await form.getByLabel(copy.chat.roleFit.priorityLabel).selectOption({ label: copy.chat.roleFit.priorities[1] });
+  await expect(form.getByRole("button", { name: copy.chat.roleFit.submitLabel })).toBeDisabled();
+  await form.getByLabel(copy.chat.roleFit.roleLabel).fill("platform engineering intern");
+  await form.getByLabel(copy.chat.roleFit.priorityLabel).fill("developer tooling and backend systems");
   await form.getByRole("button", { name: copy.chat.roleFit.submitLabel }).click();
+  await expect.poll(() => submittedMessage).toBe("Assess Victor Casado's fit for this role: platform engineering intern. The hiring priority is developer tooling and backend systems. Cite the case studies that support the assessment.");
   await expect(chat.getByText("Victor's Saaf work is relevant to this role.", { exact: true })).toBeVisible();
   await expect(chat.locator(".chat-entry").last().locator(".chat-project-card")).toHaveCount(2);
 

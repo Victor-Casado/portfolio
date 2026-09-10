@@ -37,8 +37,6 @@ export class PortfolioChatEngine {
           ...(project.repoUrl ? { repoUrl: project.repoUrl } : {}),
           ...(project.liveUrl ? { liveUrl: project.liveUrl } : {}),
         })),
-        roleOptions: portfolio.copy.chat.roleFit.roles,
-        priorityOptions: portfolio.copy.chat.roleFit.priorities,
       })}`,
     ].join("\n");
     const history = input.history.flatMap((message): ModelMessage[] => {

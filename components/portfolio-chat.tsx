@@ -59,15 +59,31 @@ function ChatBlock({ block, onOpenProject, onRoleFitSubmit, ownerName, copy, com
 }
 
 function RoleFitForm({ ownerName, copy, onSubmit }: { ownerName: string; copy: SiteCopy["chat"]["roleFit"]; onSubmit: (prompt: string) => void }) {
-  const [role, setRole] = useState(copy.roles[0]);
-  const [priority, setPriority] = useState(copy.priorities[0]);
+  const [role, setRole] = useState("");
+  const [priority, setPriority] = useState("");
   const id = useId();
   const roleId = `${id}-role`;
   const priorityId = `${id}-priority`;
-  return <form className="role-fit-form" onSubmit={(event) => { event.preventDefault(); onSubmit(formatCopy(copy.promptTemplate, { name: ownerName, role, priority })); }}>
-    <div><label htmlFor={roleId}>{copy.roleLabel}</label><select id={roleId} value={role} onChange={(event) => setRole(event.target.value)}>{copy.roles.map((option) => <option key={option}>{option}</option>)}</select></div>
-    <div><label htmlFor={priorityId}>{copy.priorityLabel}</label><select id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)}>{copy.priorities.map((option) => <option key={option}>{option}</option>)}</select></div>
-    <button type="submit">{copy.submitLabel} <ArrowRight /></button>
+  const complete = Boolean(role.trim() && priority.trim());
+  return <form className="role-fit-form" onSubmit={(event) => {
+    event.preventDefault();
+    if (!complete) return;
+    onSubmit(formatCopy(copy.promptTemplate, { name: ownerName, role: role.trim(), priority: priority.trim() }));
+  }}>
+    <p className="role-fit-mad-lib">
+      <span>{copy.leadIn}</span>
+      <label htmlFor={roleId}>
+        <span className="sr-only">{copy.roleLabel}</span>
+        <input id={roleId} value={role} onChange={(event) => setRole(event.target.value)} placeholder={copy.rolePlaceholder} autoComplete="off" />
+      </label>
+      <span>{copy.connector}</span>
+      <label htmlFor={priorityId}>
+        <span className="sr-only">{copy.priorityLabel}</span>
+        <input id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)} placeholder={copy.priorityPlaceholder} autoComplete="off" />
+      </label>
+      <span aria-hidden="true">.</span>
+    </p>
+    <button type="submit" disabled={!complete}>{copy.submitLabel} <ArrowRight /></button>
   </form>;
 }
 
