@@ -102,4 +102,14 @@ describe("PortfolioChatEngine", () => {
     await expect(new PortfolioChatEngine(model).respond({ message: "Show relevant work", history: [] }, portfolio))
       .rejects.toThrow("OpenRouter returned an invalid answer");
   });
+
+  it("rejects placeholder prose even when the model returns valid cards", async () => {
+    await expect(new PortfolioChatEngine(modelWith({
+      message: "...",
+      card_ids: [portfolio.projects[0].id],
+      show_role_form: false,
+      open_card_id: null,
+    })).respond({ message: "Show relevant work", history: [] }, portfolio))
+      .rejects.toThrow("OpenRouter returned an invalid answer");
+  });
 });

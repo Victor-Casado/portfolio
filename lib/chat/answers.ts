@@ -3,7 +3,7 @@ import type { SiteCopy } from "@/lib/portfolio/schema";
 import type { ModelCompletion, ModelTool } from "./model";
 
 export const AnswerDraftSchema = z.object({
-  message: z.string().trim().min(1).max(1_500),
+  message: z.string().trim().min(1).max(1_500).regex(/[\p{L}\p{N}]/u, "Message must contain words"),
   card_ids: z.array(z.string().min(1)).max(3).default([]),
   show_role_form: z.boolean().default(false),
   open_card_id: z.string().trim().min(1).nullable().default(null),
