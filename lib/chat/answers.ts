@@ -1,14 +1,18 @@
 import { z } from "zod";
 import type { SiteCopy } from "@/lib/portfolio/schema";
 import type { ModelCompletion, ModelTool } from "./model";
+import {
+  ROLE_FIT_PRIORITY_MAX_LENGTH,
+  ROLE_FIT_ROLE_MAX_LENGTH,
+} from "./role-fit";
 
 export const AnswerDraftSchema = z.object({
   message: z.string().trim().min(1).max(1_500).regex(/[\p{L}\p{N}]/u, "Message must contain words"),
   card_ids: z.array(z.string().min(1)).max(3).default([]),
   show_role_form: z.boolean().default(false),
   role_fit: z.object({
-    role: z.string().trim().max(120),
-    priority: z.string().trim().max(160),
+    role: z.string().trim().max(ROLE_FIT_ROLE_MAX_LENGTH),
+    priority: z.string().trim().max(ROLE_FIT_PRIORITY_MAX_LENGTH),
   }).nullable().default(null),
   open_card_id: z.string().trim().min(1).nullable().default(null),
 });
@@ -60,8 +64,8 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
             description: descriptions.roleFitDetails,
             additionalProperties: false,
             properties: {
-              role: { type: "string", maxLength: 120 },
-              priority: { type: "string", maxLength: 160 },
+              role: { type: "string", maxLength: ROLE_FIT_ROLE_MAX_LENGTH },
+              priority: { type: "string", maxLength: ROLE_FIT_PRIORITY_MAX_LENGTH },
             },
             required: ["role", "priority"],
           },

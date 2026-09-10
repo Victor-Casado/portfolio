@@ -4,6 +4,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat/input";
 import {
+  ROLE_FIT_PRIORITY_MAX_LENGTH,
+  ROLE_FIT_ROLE_MAX_LENGTH,
+} from "@/lib/chat/role-fit";
+import {
   presentedProjectIds,
   type HydratedPresentation,
 } from "@/lib/chat/presentation";
@@ -74,12 +78,12 @@ function RoleFitForm({ ownerName, copy, initialRole, initialPriority, onSubmit }
       <span>{copy.leadIn}</span>
       <label htmlFor={roleId}>
         <span className="sr-only">{copy.roleLabel}</span>
-        <input id={roleId} value={role} onChange={(event) => setRole(event.target.value)} placeholder={copy.rolePlaceholder} autoComplete="off" maxLength={120} />
+        <input id={roleId} value={role} onChange={(event) => setRole(event.target.value)} placeholder={copy.rolePlaceholder} autoComplete="off" maxLength={ROLE_FIT_ROLE_MAX_LENGTH} />
       </label>
       <span>{copy.connector}</span>
       <label htmlFor={priorityId}>
         <span className="sr-only">{copy.priorityLabel}</span>
-        <input id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)} placeholder={copy.priorityPlaceholder} autoComplete="off" maxLength={160} />
+        <input id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)} placeholder={copy.priorityPlaceholder} autoComplete="off" maxLength={ROLE_FIT_PRIORITY_MAX_LENGTH} />
       </label>
     </p>
     <button type="submit" disabled={!complete}>{copy.submitLabel} <ArrowRight /></button>

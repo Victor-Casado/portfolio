@@ -1,0 +1,2 @@
+export const ROLE_FIT_ROLE_MAX_LENGTH = 120;
+export const ROLE_FIT_PRIORITY_MAX_LENGTH = 160;
