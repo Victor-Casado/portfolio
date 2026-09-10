@@ -51,16 +51,16 @@ function ChatProjectCard({
 
 function ChatBlock({ block, onOpenProject, onRoleFitSubmit, ownerName, copy, compact = false }: { block: HydratedPresentation; onOpenProject: (project: Project) => void; onRoleFitSubmit: (prompt: string) => void; ownerName: string; copy: SiteCopy["chat"]; compact?: boolean }) {
   if (block.type === "roleFitForm") {
-    return <RoleFitForm ownerName={ownerName} copy={copy.roleFit} onSubmit={onRoleFitSubmit} />;
+    return <RoleFitForm ownerName={ownerName} copy={copy.roleFit} initialRole={block.role} initialPriority={block.priority} onSubmit={onRoleFitSubmit} />;
   }
   return <div className="chat-project-grid">{block.projects.map((project) => (
     <ChatProjectCard key={project.id} project={project} copy={copy} openLabel={copy.openCaseStudyLabel} onOpen={onOpenProject} compact={compact} />
   ))}</div>;
 }
 
-function RoleFitForm({ ownerName, copy, onSubmit }: { ownerName: string; copy: SiteCopy["chat"]["roleFit"]; onSubmit: (prompt: string) => void }) {
-  const [role, setRole] = useState("");
-  const [priority, setPriority] = useState("");
+function RoleFitForm({ ownerName, copy, initialRole, initialPriority, onSubmit }: { ownerName: string; copy: SiteCopy["chat"]["roleFit"]; initialRole: string; initialPriority: string; onSubmit: (prompt: string) => void }) {
+  const [role, setRole] = useState(initialRole);
+  const [priority, setPriority] = useState(initialPriority);
   const id = useId();
   const roleId = `${id}-role`;
   const priorityId = `${id}-priority`;
@@ -74,12 +74,12 @@ function RoleFitForm({ ownerName, copy, onSubmit }: { ownerName: string; copy: S
       <span>{copy.leadIn}</span>
       <label htmlFor={roleId}>
         <span className="sr-only">{copy.roleLabel}</span>
-        <input id={roleId} value={role} onChange={(event) => setRole(event.target.value)} placeholder={copy.rolePlaceholder} autoComplete="off" />
+        <input id={roleId} value={role} onChange={(event) => setRole(event.target.value)} placeholder={copy.rolePlaceholder} autoComplete="off" maxLength={120} />
       </label>
       <span>{copy.connector}</span>
       <label htmlFor={priorityId}>
         <span className="sr-only">{copy.priorityLabel}</span>
-        <input id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)} placeholder={copy.priorityPlaceholder} autoComplete="off" />
+        <input id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)} placeholder={copy.priorityPlaceholder} autoComplete="off" maxLength={160} />
       </label>
     </p>
     <button type="submit" disabled={!complete}>{copy.submitLabel} <ArrowRight /></button>

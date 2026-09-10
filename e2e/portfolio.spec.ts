@@ -104,7 +104,7 @@ test("the role-fit form submits a model question and reset clears the conversati
     await route.fulfill({
       contentType: "application/json",
       body: JSON.stringify(modelAnswer(roleSetup
-        ? { message: "Choose a role and priority.", blocks: [{ type: "roleFitForm" }] }
+        ? { message: "Choose a role and priority.", blocks: [{ type: "roleFitForm", role: "platform engineering intern", priority: "" }] }
         : { message: "Victor's Saaf work is relevant to this role." })),
     });
   });
@@ -115,7 +115,7 @@ test("the role-fit form submits a model question and reset clears the conversati
   const form = chat.locator(".role-fit-form");
   await expect(form).toBeVisible();
   await expect(form.getByRole("button", { name: copy.chat.roleFit.submitLabel })).toBeDisabled();
-  await form.getByLabel(copy.chat.roleFit.roleLabel).fill("platform engineering intern");
+  await expect(form.getByLabel(copy.chat.roleFit.roleLabel)).toHaveValue("platform engineering intern");
   await form.getByLabel(copy.chat.roleFit.priorityLabel).fill("developer tooling and backend systems");
   await form.getByRole("button", { name: copy.chat.roleFit.submitLabel }).click();
   await expect.poll(() => submittedMessage).toBe("I'm hiring for platform engineering intern, and I care most about developer tooling and backend systems. How does Victor Casado fit?");

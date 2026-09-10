@@ -68,7 +68,11 @@ export class PortfolioChatEngine {
         : draft.message.replace(/\s*—\s*/g, ", "),
       blocks: [
         ...(projects.length ? [{ type: "projectGrid" as const, projects }] : []),
-        ...(draft.show_role_form ? [{ type: "roleFitForm" as const }] : []),
+        ...(draft.show_role_form ? [{
+          type: "roleFitForm" as const,
+          role: draft.role_fit?.role ?? "",
+          priority: draft.role_fit?.priority ?? "",
+        }] : []),
       ],
       openProjectId: projects.some(({ id }) => id === draft.open_card_id) ? draft.open_card_id : null,
       source: "openrouter",

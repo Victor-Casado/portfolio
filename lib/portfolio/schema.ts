@@ -109,6 +109,7 @@ export const SiteCopySchema = z.object({
       message: RequiredCopySchema,
       cardIds: RequiredCopySchema,
       showRoleForm: RequiredCopySchema,
+      roleFitDetails: RequiredCopySchema,
       openCardId: RequiredCopySchema,
     }),
     system: z.object({

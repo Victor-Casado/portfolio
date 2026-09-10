@@ -44,11 +44,16 @@ describe("PortfolioChatEngine", () => {
       message: "Choose a role and priority for the assessment.",
       card_ids: [portfolio.projects[0].id],
       show_role_form: true,
+      role_fit: { role: "AI engineering intern", priority: "" },
       open_card_id: portfolio.projects[0].id,
     })).respond({ message: "Show relevant work", history: [] }, portfolio);
 
     expect(result.message).toBe(portfolio.copy.chat.roleFit.requestMessage);
-    expect(result.blocks).toEqual([{ type: "roleFitForm" }]);
+    expect(result.blocks).toEqual([{
+      type: "roleFitForm",
+      role: "AI engineering intern",
+      priority: "",
+    }]);
     expect(result.openProjectId).toBeNull();
   });
 

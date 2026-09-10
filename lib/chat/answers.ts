@@ -6,6 +6,10 @@ export const AnswerDraftSchema = z.object({
   message: z.string().trim().min(1).max(1_500).regex(/[\p{L}\p{N}]/u, "Message must contain words"),
   card_ids: z.array(z.string().min(1)).max(3).default([]),
   show_role_form: z.boolean().default(false),
+  role_fit: z.object({
+    role: z.string().trim().max(120),
+    priority: z.string().trim().max(160),
+  }).nullable().default(null),
   open_card_id: z.string().trim().min(1).nullable().default(null),
 });
 
@@ -51,12 +55,22 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
             type: "boolean",
             description: descriptions.showRoleForm,
           },
+          role_fit: {
+            type: ["object", "null"],
+            description: descriptions.roleFitDetails,
+            additionalProperties: false,
+            properties: {
+              role: { type: "string", maxLength: 120 },
+              priority: { type: "string", maxLength: 160 },
+            },
+            required: ["role", "priority"],
+          },
           open_card_id: {
             type: ["string", "null"],
             description: descriptions.openCardId,
           },
         },
-        required: ["message", "card_ids", "show_role_form", "open_card_id"],
+        required: ["message", "card_ids", "show_role_form", "role_fit", "open_card_id"],
       },
     },
   };
