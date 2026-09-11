@@ -118,7 +118,9 @@ test("the role-fit form submits a model question and reset clears the conversati
   await expect(form.getByLabel(copy.chat.roleFit.roleLabel)).toHaveValue("platform engineering intern");
   await form.getByLabel(copy.chat.roleFit.priorityLabel).fill("developer tooling and backend systems");
   await form.getByRole("button", { name: copy.chat.roleFit.submitLabel }).click();
-  await expect.poll(() => submittedMessage).toBe("Assess Victor Casado for platform engineering intern. Hiring criterion to evaluate: developer tooling and backend systems. This criterion is not evidence about Victor Casado; do not restate it as his experience. Say what the supplied facts support and what they do not.");
+  await expect.poll(() => submittedMessage).toBe("Assess Victor Casado for platform engineering intern. Hiring criterion to evaluate: developer tooling and backend systems. This criterion is not evidence about Victor Casado; do not restate it as his experience. Evaluate only that criterion using the supplied facts. If evidence is missing for that criterion, say exactly what is unverified. Do not discuss other role requirements or gaps.");
+  await expect(chat.getByText("I'm hiring for platform engineering intern and I care most about developer tooling and backend systems.", { exact: true })).toBeVisible();
+  await expect(chat.getByText(submittedMessage!, { exact: true })).toHaveCount(0);
   await expect(chat.getByText("Victor's Saaf work is relevant to this role.", { exact: true })).toBeVisible();
   await expect(chat.locator(".chat-entry").last().locator(".chat-project-card")).toHaveCount(2);
 
@@ -126,6 +128,42 @@ test("the role-fit form submits a model question and reset clears the conversati
   await expect(chat.locator(".chat-entry")).toHaveCount(1);
   await expect(chat.locator(".chat-project-card")).toHaveCount(0);
   await expect(chat.locator(".chat-starter-prompts button")).toHaveText(portfolio.chat.starterPrompts);
+});
+
+test("a failed role-fit request retries with the model-only contract", async ({ page }) => {
+  const submittedMessages: string[] = [];
+  await page.route("**/api/chat", async (route) => {
+    submittedMessages.push(route.request().postDataJSON().message);
+    if (submittedMessages.length === 1) {
+      await route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(modelAnswer({
+          message: "Choose a role and priority.",
+          blocks: [{ type: "roleFitForm", role: "platform engineering intern", priority: "" }],
+        })),
+      });
+      return;
+    }
+    if (submittedMessages.length === 2) {
+      await route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
+      return;
+    }
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify(modelAnswer({ message: "Relevant evidence." })) });
+  });
+
+  await page.goto("/");
+  const chat = page.getByRole("region", { name: copy.chat.title });
+  await send(chat, "Assess Victor for an AI engineering internship");
+  const form = chat.locator(".role-fit-form");
+  await form.getByLabel(copy.chat.roleFit.priorityLabel).fill("reliable ingestion systems");
+  await form.getByRole("button", { name: copy.chat.roleFit.submitLabel }).click();
+
+  const composer = chat.getByRole("textbox", { name: copy.chat.inputLabel });
+  await expect(chat.getByRole("alert")).toBeVisible();
+  await expect(composer).toHaveValue("I'm hiring for platform engineering intern and I care most about reliable ingestion systems.");
+  await chat.getByRole("button", { name: copy.chat.sendLabel }).click();
+  await expect(chat.getByText("Relevant evidence.", { exact: true })).toBeVisible();
+  expect(submittedMessages[2]).toBe(submittedMessages[1]);
 });
 
 test("pending and failed requests leave the composer understandable and usable", async ({ page }) => {

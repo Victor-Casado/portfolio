@@ -30,6 +30,8 @@ function modelWith(result: object): ModelAdapter {
       const assessmentRule = portfolio.copy.agent.system.instructions.find((instruction) =>
         instruction.startsWith("Treat a hiring priority as an evaluation criterion"),
       )!;
+      expect(assessmentRule).toContain("check every supplied profile fact and project");
+      expect(assessmentRule).toContain("evaluate the visitor's named criterion only");
       expect(portfolio.copy.agent.tools.message).toContain(assessmentRule);
       expect(input.messages[0].content).not.toContain('"accent"');
       const systemPrompt = input.messages[0].content;
