@@ -37,8 +37,6 @@ export class PortfolioChatEngine {
           ...(project.repoUrl ? { repoUrl: project.repoUrl } : {}),
           ...(project.liveUrl ? { liveUrl: project.liveUrl } : {}),
         })),
-        roleOptions: portfolio.copy.chat.roleFit.roles,
-        priorityOptions: portfolio.copy.chat.roleFit.priorities,
       })}`,
     ].join("\n");
     const history = input.history.flatMap((message): ModelMessage[] => {
@@ -65,10 +63,16 @@ export class PortfolioChatEngine {
 
     const projects = draft.show_role_form ? [] : hydrateProjects(draft.card_ids, portfolio);
     return {
-      message: draft.message.replace(/\s*—\s*/g, ", "),
+      message: draft.show_role_form
+        ? portfolio.copy.chat.roleFit.requestMessage
+        : draft.message.replace(/\s*—\s*/g, ", "),
       blocks: [
         ...(projects.length ? [{ type: "projectGrid" as const, projects }] : []),
-        ...(draft.show_role_form ? [{ type: "roleFitForm" as const }] : []),
+        ...(draft.show_role_form ? [{
+          type: "roleFitForm" as const,
+          role: draft.role_fit?.role ?? "",
+          priority: draft.role_fit?.priority ?? "",
+        }] : []),
       ],
       openProjectId: projects.some(({ id }) => id === draft.open_card_id) ? draft.open_card_id : null,
       source: "openrouter",

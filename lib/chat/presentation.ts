@@ -2,7 +2,7 @@ import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
 
 export type HydratedPresentation =
   | { type: "projectGrid"; projects: Project[] }
-  | { type: "roleFitForm" };
+  | { type: "roleFitForm"; role: string; priority: string };
 
 export function presentedProjectIds(blocks: HydratedPresentation[] | undefined) {
   return (blocks ?? []).flatMap((block) =>

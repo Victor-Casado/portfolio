@@ -44,10 +44,16 @@ describe("PortfolioChatEngine", () => {
       message: "Choose a role and priority for the assessment.",
       card_ids: [portfolio.projects[0].id],
       show_role_form: true,
+      role_fit: { role: "AI engineering intern", priority: "" },
       open_card_id: portfolio.projects[0].id,
     })).respond({ message: "Show relevant work", history: [] }, portfolio);
 
-    expect(result.blocks).toEqual([{ type: "roleFitForm" }]);
+    expect(result.message).toBe(portfolio.copy.chat.roleFit.requestMessage);
+    expect(result.blocks).toEqual([{
+      type: "roleFitForm",
+      role: "AI engineering intern",
+      priority: "",
+    }]);
     expect(result.openProjectId).toBeNull();
   });
 
@@ -100,6 +106,16 @@ describe("PortfolioChatEngine", () => {
     };
 
     await expect(new PortfolioChatEngine(model).respond({ message: "Show relevant work", history: [] }, portfolio))
+      .rejects.toThrow("OpenRouter returned an invalid answer");
+  });
+
+  it("rejects placeholder prose even when the model returns valid cards", async () => {
+    await expect(new PortfolioChatEngine(modelWith({
+      message: "...",
+      card_ids: [portfolio.projects[0].id],
+      show_role_form: false,
+      open_card_id: null,
+    })).respond({ message: "Show relevant work", history: [] }, portfolio))
       .rejects.toThrow("OpenRouter returned an invalid answer");
   });
 });
