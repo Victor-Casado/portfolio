@@ -8,16 +8,18 @@ export type IncompleteRoleFitDetails = {
   priority: string;
 };
 
-const ROLE_FIT_SIGNAL = /\b(?:hiring|recruiting|candidate\s+for|fit\s+for|fit\s+this\s+role|role\s+fit|suited\s+for|considering\s+victor\s+for|assess(?:ing)?\s+victor\s+for|does\s+(?:victor|he)\s+fit|would\s+(?:victor|he)\s+be\s+(?:a\s+)?(?:good\s+)?candidate)\b/i;
+const ROLE_FIT_SIGNAL = /\b(?:hiring|recruiting|candidate\s+for|fit\s+for|fit\s+this\s+role|role\s+fit|suited\s+for|considering\s+victor\s+for|assess(?:ing)?\s+victor(?:\s+casado)?\s+for|does\s+(?:victor|he)\s+fit|would\s+(?:victor|he)\s+be\s+(?:a\s+)?(?:good\s+)?candidate)\b/i;
 
 const ROLE_PATTERNS = [
+  /\bassess(?:ing)?\s+victor(?:\s+casado)?\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
   /\b(?:considering|evaluating|assessing)\s+victor\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
-  /\b(?:hiring|recruiting)\s+(?:for\s+)?(?:an?\s+)?([^,.!?]+)/i,
+  /\b(?:hiring|recruiting)\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
   /\b(?:candidate|fit|suited)\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
   /\b(?:role|position)\s+(?:is|:)\s*([^,.!?]+)/i,
 ] as const;
 
 const PRIORITY_PATTERNS = [
+  /\bhiring\s+criterion\s+to\s+evaluate\s*:\s*([^.!?]+)/i,
   /\bcare\s+most\s+about\s+([^.!?]+)/i,
   /\bpriority\s*(?:is|:)\s*([^.!?]+)/i,
   /\bwhat\s+matters\s+most\s*(?:is|:)\s*([^.!?]+)/i,

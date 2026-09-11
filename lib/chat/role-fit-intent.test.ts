@@ -14,6 +14,12 @@ describe("incompleteRoleFitDetails", () => {
     )).toBeNull();
   });
 
+  it("allows the completed role-fit form contract through", () => {
+    expect(incompleteRoleFitDetails(
+      "Assess Victor Casado for applied AI internship. Hiring criterion to evaluate: shipping practical systems with a small team. This criterion is not evidence about Victor Casado.",
+    )).toBeNull();
+  });
+
   it("opens an empty form when the visitor asks for role fit without naming the role", () => {
     expect(incompleteRoleFitDetails("Does Victor fit this role?"))
       .toEqual({ role: "", priority: "" });
