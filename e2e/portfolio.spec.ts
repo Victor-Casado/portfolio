@@ -130,6 +130,42 @@ test("the role-fit form submits a model question and reset clears the conversati
   await expect(chat.locator(".chat-starter-prompts button")).toHaveText(portfolio.chat.starterPrompts);
 });
 
+test("a failed role-fit request retries with the model-only contract", async ({ page }) => {
+  const submittedMessages: string[] = [];
+  await page.route("**/api/chat", async (route) => {
+    submittedMessages.push(route.request().postDataJSON().message);
+    if (submittedMessages.length === 1) {
+      await route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(modelAnswer({
+          message: "Choose a role and priority.",
+          blocks: [{ type: "roleFitForm", role: "platform engineering intern", priority: "" }],
+        })),
+      });
+      return;
+    }
+    if (submittedMessages.length === 2) {
+      await route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
+      return;
+    }
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify(modelAnswer({ message: "Relevant evidence." })) });
+  });
+
+  await page.goto("/");
+  const chat = page.getByRole("region", { name: copy.chat.title });
+  await send(chat, "Assess Victor for an AI engineering internship");
+  const form = chat.locator(".role-fit-form");
+  await form.getByLabel(copy.chat.roleFit.priorityLabel).fill("reliable ingestion systems");
+  await form.getByRole("button", { name: copy.chat.roleFit.submitLabel }).click();
+
+  const composer = chat.getByRole("textbox", { name: copy.chat.inputLabel });
+  await expect(chat.getByRole("alert")).toBeVisible();
+  await expect(composer).toHaveValue("I'm hiring for platform engineering intern and I care most about reliable ingestion systems.");
+  await chat.getByRole("button", { name: copy.chat.sendLabel }).click();
+  await expect(chat.getByText("Relevant evidence.", { exact: true })).toBeVisible();
+  expect(submittedMessages[2]).toBe(submittedMessages[1]);
+});
+
 test("pending and failed requests leave the composer understandable and usable", async ({ page }) => {
   let release: (() => void) | undefined;
   await page.route("**/api/chat", async (route) => {

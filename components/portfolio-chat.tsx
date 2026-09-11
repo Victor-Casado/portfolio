@@ -112,6 +112,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
   const { welcome } = portfolio.chat;
   const copy = portfolio.copy.chat;
   const [input, setInput] = useState("");
+  const [retryRequest, setRetryRequest] = useState<string | null>(null);
   const [inputError, setInputError] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome));
@@ -144,6 +145,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
       return;
     }
     setInputError("");
+    setRetryRequest(null);
     const controller = new AbortController();
     requestRef.current = controller;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: displayMessage };
@@ -167,6 +169,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         if (requestRef.current !== controller) return;
         setMessages((current) => current.filter((entry) => entry.id !== userEntry.id));
         setInput(displayMessage);
+        setRetryRequest(message === displayMessage ? null : message);
         setInputError(formatCopy(copy.errorMessage, { name: ownerName }));
         return;
       }
@@ -206,6 +209,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     setMessages(initialMessages(welcome));
     setActiveProject(null);
     setInput("");
+    setRetryRequest(null);
     setInputError("");
     messagesRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -258,9 +262,9 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         ))}
         {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
       </div>
-      <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(input); }}>
+      <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(retryRequest ?? input, input); }}>
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
-        <textarea id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={!interactive || loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} />
+        <textarea id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setRetryRequest(null); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={!interactive || loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(retryRequest ?? input, input); } }} />
         <button type="submit" disabled={!interactive || loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
       {inputError ? <p id="chat-input-error" className="chat-input-error" role="alert">{inputError}</p> : null}
