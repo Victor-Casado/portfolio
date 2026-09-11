@@ -33,6 +33,7 @@ describe("OpenRouterModelAdapter", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toMatchObject({
       model: "openai/gpt-oss-120b",
       messages: [{ role: "user", content: "Show the profile" }],
+      max_tokens: 400,
       provider: { data_collection: "deny", sort: "latency", require_parameters: true },
     });
   });
