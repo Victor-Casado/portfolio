@@ -31,14 +31,21 @@ test("the first screen is focused, responsive, and sourced from repository conte
   const chat = page.getByRole("region", { name: copy.chat.title });
 
   await expect(page).toHaveTitle(copy.metadata.title);
-  await expect(page.getByRole("heading", { level: 1, name: copy.home.title })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: portfolio.profile.name })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: portfolio.profile.name })).toBeVisible();
+  await expect(page.getByText(portfolio.profile.roleLine, { exact: true })).toHaveCount(0);
   await expect(chat.getByText(copy.chat.status)).toBeVisible();
+  await expect(chat.locator(".chat-profile-photo")).toBeVisible();
   await expect(chat.locator(".chat-project-card")).toHaveCount(0);
   await expect(chat.getByRole("textbox", { name: copy.chat.inputLabel })).toBeEnabled();
   await expect(page.getByRole("banner")).toHaveCount(0);
   await expect(page.locator("footer")).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText(/\bportfolio\b/i);
   await expect(page.getByRole("region", { name: copy.home.socialLinksLabel }).getByRole("link", { name: copy.home.linkedinLabel })).toBeVisible();
+  await expect(page.getByRole("region", { name: copy.home.socialLinksLabel }).getByRole("link", { name: copy.home.resumeLabel })).toHaveAttribute("href", portfolio.profile.resumeUrl);
+  const resume = await page.request.get(portfolio.profile.resumeUrl);
+  expect(resume.ok()).toBe(true);
+  expect(resume.headers()["content-type"]).toContain("application/pdf");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
 });
 

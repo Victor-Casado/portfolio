@@ -11,6 +11,7 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
   const socialLinks = [
     portfolio.profile.linkedinUrl ? { label: home.linkedinLabel, href: portfolio.profile.linkedinUrl } : null,
     portfolio.profile.githubUrl ? { label: home.githubLabel, href: portfolio.profile.githubUrl } : null,
+    portfolio.profile.resumeUrl ? { label: home.resumeLabel, href: portfolio.profile.resumeUrl } : null,
   ].filter((link): link is { label: string; href: string } => link !== null);
 
   return (
@@ -18,13 +19,10 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
         <section className="soft-hero focused-hero chat-first-hero" aria-labelledby="hero-title">
           <div className="hero-introduction">
             <div className="hero-copy">
-              <div className="soft-label">{home.eyebrow}</div>
-              <h1 id="hero-title">{home.title}</h1>
-              <p className="hero-role">{portfolio.profile.roleLine}</p>
+              <h1 className="hero-name" id="hero-title">{home.eyebrow}</h1>
             </div>
           </div>
           <PortfolioChat portfolio={portfolio} />
-          {portfolio.profile.resumeUrl && <a className="hero-resume-link" href={portfolio.profile.resumeUrl} target="_blank" rel="noreferrer">{home.resumeLabel} <ArrowUpRight /></a>}
         </section>
 
         {socialLinks.length ? <section className="social-links-section" aria-label={home.socialLinksLabel}>

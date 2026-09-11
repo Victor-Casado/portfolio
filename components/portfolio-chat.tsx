@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat/input";
 import {
@@ -14,7 +15,7 @@ import {
 import { formatCopy } from "@/lib/portfolio/copy";
 import { formatProjectMeta } from "@/lib/portfolio/format";
 import type { PortfolioDocument, Project, SiteCopy } from "@/lib/portfolio/schema";
-import { ArrowRight, ArrowUpRight, Message, Send } from "./icons";
+import { ArrowRight, ArrowUpRight, Send } from "./icons";
 import { ProjectCaseStudyDialog } from "./project-case-study-dialog";
 
 type ChatEntry = {
@@ -218,7 +219,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     <section id="portfolio-chat" className="portfolio-chat-panel" aria-labelledby="chat-title" aria-busy={loading}>
       <header>
         <div>
-          <span className="chat-agent-mark"><Message /></span>
+          <Image className="chat-profile-photo" src={portfolio.profile.photoUrl} alt="" width={42} height={42} priority />
           <div>
             <h2 id="chat-title">{copy.title}</h2>
             <p><span className="status-dot" /> {copy.status}</p>

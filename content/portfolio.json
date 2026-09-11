@@ -9,7 +9,8 @@
     "email": "",
     "githubUrl": "https://github.com/Victor-Casado",
     "linkedinUrl": "https://www.linkedin.com/in/victorthecasado/",
-    "resumeUrl": "",
+    "photoUrl": "/victor-casado.jpg",
+    "resumeUrl": "/victor-casado-resume.pdf",
     "facts": [
       "Victor uses he/him pronouns.",
       "Victor says he likes zero-to-one work, especially building the first useful version of something.",
@@ -167,14 +168,13 @@
     },
     "home": {
       "eyebrow": "Victor Casado",
-      "title": "He builds AI tools that connect company knowledge to product and engineering work.",
       "resumeLabel": "Résumé",
       "socialLinksLabel": "Links",
       "linkedinLabel": "LinkedIn",
       "githubLabel": "GitHub"
     },
     "chat": {
-      "title": "Ask about Victor",
+      "title": "Victor Casado",
       "status": "Answers based on his LinkedIn",
       "resetLabel": "Start over",
       "historyLabel": "Conversation history",
