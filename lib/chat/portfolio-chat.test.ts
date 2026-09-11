@@ -26,6 +26,10 @@ function modelWith(result: object): ModelAdapter {
         expect(roleRule).toContain(sharedRule);
         expect(portfolio.copy.agent.tools.showRoleForm).toContain(sharedRule);
       }
+      const assessmentRule = portfolio.copy.agent.system.instructions.find((instruction) =>
+        instruction.startsWith("Treat a hiring priority as an evaluation criterion"),
+      )!;
+      expect(portfolio.copy.agent.tools.message).toContain(assessmentRule);
       expect(input.messages[0].content).not.toContain('"accent"');
       const systemPrompt = input.messages[0].content;
       const evidencePosition = systemPrompt.indexOf(portfolio.copy.agent.system.indexLabel);
