@@ -196,7 +196,7 @@
         "priorityPlaceholder": "RAG and AI infrastructure",
         "submitLabel": "See the evidence",
         "requestMessage": "What role are you hiring for, and what matters most for it?",
-        "promptTemplate": "Assess {name} for {role}. Hiring criterion to evaluate: {priority}. This criterion is not evidence about {name}; do not restate it as his experience. Say what the supplied facts support and what they do not."
+        "promptTemplate": "Assess {name} for {role}. Hiring criterion to evaluate: {priority}. This criterion is not evidence about {name}; do not restate it as his experience. Evaluate only that criterion using the supplied facts. If evidence is missing for that criterion, say exactly what is unverified. Do not discuss other role requirements or gaps."
       },
       "errorMessage": "The live model could not answer that question. Try again or contact {name}."
     },
