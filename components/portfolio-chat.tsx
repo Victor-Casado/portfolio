@@ -53,7 +53,7 @@ function ChatProjectCard({
   </article>;
 }
 
-function ChatBlock({ block, onOpenProject, onRoleFitSubmit, ownerName, copy, compact = false }: { block: HydratedPresentation; onOpenProject: (project: Project) => void; onRoleFitSubmit: (prompt: string) => void; ownerName: string; copy: SiteCopy["chat"]; compact?: boolean }) {
+function ChatBlock({ block, onOpenProject, onRoleFitSubmit, ownerName, copy, compact = false }: { block: HydratedPresentation; onOpenProject: (project: Project) => void; onRoleFitSubmit: (prompt: string, displayMessage: string) => void; ownerName: string; copy: SiteCopy["chat"]; compact?: boolean }) {
   if (block.type === "roleFitForm") {
     return <RoleFitForm ownerName={ownerName} copy={copy.roleFit} initialRole={block.role} initialPriority={block.priority} onSubmit={onRoleFitSubmit} />;
   }
@@ -62,7 +62,7 @@ function ChatBlock({ block, onOpenProject, onRoleFitSubmit, ownerName, copy, com
   ))}</div>;
 }
 
-function RoleFitForm({ ownerName, copy, initialRole, initialPriority, onSubmit }: { ownerName: string; copy: SiteCopy["chat"]["roleFit"]; initialRole: string; initialPriority: string; onSubmit: (prompt: string) => void }) {
+function RoleFitForm({ ownerName, copy, initialRole, initialPriority, onSubmit }: { ownerName: string; copy: SiteCopy["chat"]["roleFit"]; initialRole: string; initialPriority: string; onSubmit: (prompt: string, displayMessage: string) => void }) {
   const [role, setRole] = useState(initialRole);
   const [priority, setPriority] = useState(initialPriority);
   const id = useId();
@@ -72,7 +72,12 @@ function RoleFitForm({ ownerName, copy, initialRole, initialPriority, onSubmit }
   return <form className="role-fit-form" onSubmit={(event) => {
     event.preventDefault();
     if (!complete) return;
-    onSubmit(formatCopy(copy.promptTemplate, { name: ownerName, role: role.trim(), priority: priority.trim() }));
+    const trimmedRole = role.trim();
+    const trimmedPriority = priority.trim();
+    onSubmit(
+      formatCopy(copy.promptTemplate, { name: ownerName, role: trimmedRole, priority: trimmedPriority }),
+      `${copy.leadIn} ${trimmedRole} ${copy.connector} ${trimmedPriority}.`,
+    );
   }}>
     <p className="role-fit-mad-lib">
       <span>{copy.leadIn}</span>
@@ -130,8 +135,9 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     container?.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
-  async function sendMessage(rawMessage: string) {
+  async function sendMessage(rawMessage: string, rawDisplayMessage = rawMessage) {
     const message = rawMessage.trim();
+    const displayMessage = rawDisplayMessage.trim();
     if (!message || requestRef.current) return;
     if (message.length > MAX_CHAT_MESSAGE_LENGTH) {
       setInputError(formatCopy(copy.inputTooLong, { limit: MAX_CHAT_MESSAGE_LENGTH.toLocaleString("en-US") }));
@@ -140,7 +146,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     setInputError("");
     const controller = new AbortController();
     requestRef.current = controller;
-    const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: message };
+    const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: displayMessage };
     const history = messages.filter(({ id }) => id !== "welcome").slice(-10).map(({ role, content, blocks }) => ({
       role,
       content,
@@ -160,7 +166,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
       if (!response.ok) {
         if (requestRef.current !== controller) return;
         setMessages((current) => current.filter((entry) => entry.id !== userEntry.id));
-        setInput(message);
+        setInput(displayMessage);
         setInputError(formatCopy(copy.errorMessage, { name: ownerName }));
         return;
       }
