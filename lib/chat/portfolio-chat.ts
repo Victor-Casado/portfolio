@@ -4,12 +4,13 @@ import { answerTool, parseAnswer } from "./answers";
 import { ChatInputSchema, type ChatInput } from "./input";
 import type { ModelAdapter, ModelMessage } from "./model";
 import { hydrateProjects, type HydratedPresentation } from "./presentation";
+import { incompleteRoleFitDetails } from "./role-fit-intent";
 
 export type ChatResponse = {
   message: string;
   blocks: HydratedPresentation[];
   openProjectId: string | null;
-  source: "openrouter";
+  source: "openrouter" | "workflow";
 };
 
 export class PortfolioChatEngine {
@@ -18,6 +19,18 @@ export class PortfolioChatEngine {
   async respond(rawInput: ChatInput, portfolio: PortfolioDocument): Promise<ChatResponse> {
     const input = ChatInputSchema.parse(rawInput);
     const agent = portfolio.copy.agent;
+    const incompleteRoleFit = input.history.length === 0
+      ? incompleteRoleFitDetails(input.message)
+      : null;
+    if (incompleteRoleFit) {
+      return {
+        message: portfolio.copy.chat.roleFit.requestMessage,
+        blocks: [{ type: "roleFitForm", ...incompleteRoleFit }],
+        openProjectId: null,
+        source: "workflow",
+      };
+    }
+
     const system = [
       formatCopy(agent.system.role, { name: portfolio.profile.name }),
       `${agent.system.indexLabel} ${JSON.stringify({

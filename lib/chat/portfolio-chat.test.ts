@@ -22,10 +22,15 @@ function modelWith(result: object): ModelAdapter {
       for (const sharedRule of [
         "both a specific role and a separate hiring priority",
         "A role title alone is not a priority.",
+        "Words inside the role title do not count as a separate priority.",
       ]) {
         expect(roleRule).toContain(sharedRule);
         expect(portfolio.copy.agent.tools.showRoleForm).toContain(sharedRule);
       }
+      const assessmentRule = portfolio.copy.agent.system.instructions.find((instruction) =>
+        instruction.startsWith("Treat a hiring priority as an evaluation criterion"),
+      )!;
+      expect(portfolio.copy.agent.tools.message).toContain(assessmentRule);
       expect(input.messages[0].content).not.toContain('"accent"');
       const systemPrompt = input.messages[0].content;
       const evidencePosition = systemPrompt.indexOf(portfolio.copy.agent.system.indexLabel);
@@ -44,6 +49,62 @@ function modelWith(result: object): ModelAdapter {
 }
 
 describe("PortfolioChatEngine", () => {
+  it("opens the role-fit workflow before assessing an incomplete hiring request", async () => {
+    const model: ModelAdapter = {
+      async complete() {
+        throw new Error("The model should not assess an incomplete role-fit request");
+      },
+    };
+
+    const result = await new PortfolioChatEngine(model).respond({
+      message: "I'm considering Victor for an applied AI internship. Does he fit?",
+      history: [],
+    }, portfolio);
+
+    expect(result).toEqual({
+      message: portfolio.copy.chat.roleFit.requestMessage,
+      blocks: [{
+        type: "roleFitForm",
+        role: "applied AI internship",
+        priority: "",
+      }],
+      openProjectId: null,
+      source: "workflow",
+    });
+  });
+
+  it("leaves role-fit follow-ups with conversation history to the model", async () => {
+    let modelCalled = false;
+    const model: ModelAdapter = {
+      async complete() {
+        modelCalled = true;
+        return {
+          content: null,
+          toolCalls: [{
+            id: "1",
+            name: "answer_question",
+            arguments: JSON.stringify({
+              message: "Victor's recorded experience supports the stated criterion.",
+              card_ids: [],
+              show_role_form: false,
+              open_card_id: null,
+            }),
+          }],
+        };
+      },
+    };
+
+    await new PortfolioChatEngine(model).respond({
+      message: "Does Victor fit?",
+      history: [
+        { role: "user", content: "The role is platform engineering intern and reliability matters most." },
+        { role: "assistant", content: "Understood." },
+      ],
+    }, portfolio);
+
+    expect(modelCalled).toBe(true);
+  });
+
   it("returns model prose and hydrates only recorded project IDs", async () => {
     const result = await new PortfolioChatEngine(modelWith({
       message: "Victor built internal AI systems — including retrieval tools — at Saaf.",
