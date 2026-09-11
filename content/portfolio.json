@@ -154,9 +154,9 @@
   "chat": {
     "welcome": "Ask about Victor's experience, explore his work, or ask anything.",
     "starterPrompts": [
-      "What should a recruiter know about Victor?",
-      "Show Victor's strongest AI work",
-      "Explain RAG using Victor's work"
+      "What is Victor's strongest experience?",
+      "What is Victor's strongest work?",
+      "What is Victor studying?"
     ]
   },
   "copy": {
