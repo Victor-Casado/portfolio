@@ -1,9 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { OpenRouterModelAdapter } from "./openrouter-model";
+import { DEFAULT_OPENROUTER_MODEL, OpenRouterModelAdapter } from "./openrouter-model";
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("OpenRouterModelAdapter", () => {
+  it("uses the selected budget model by default", () => {
+    expect(DEFAULT_OPENROUTER_MODEL).toBe("openai/gpt-4.1-mini");
+  });
+
   it("sends uncached requests and returns tool calls", async () => {
     const fetchMock = vi.fn(async (...request: [string | URL | Request, RequestInit?]) => {
       expect(request[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
@@ -33,6 +37,7 @@ describe("OpenRouterModelAdapter", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toMatchObject({
       model: "openai/gpt-oss-120b",
       messages: [{ role: "user", content: "Show the profile" }],
+      temperature: 0,
       max_tokens: 400,
       provider: { data_collection: "deny", sort: "latency", require_parameters: true },
     });

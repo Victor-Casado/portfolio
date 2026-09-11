@@ -6,7 +6,7 @@ import type {
   ModelToolChoice,
 } from "./model";
 
-export const DEFAULT_OPENROUTER_MODEL = "google/gemini-3.1-flash-lite-20260507";
+export const DEFAULT_OPENROUTER_MODEL = "openai/gpt-4.1-mini";
 
 export class OpenRouterModelAdapter implements ModelAdapter {
   constructor(
@@ -40,7 +40,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           messages: input.messages,
           tools: input.tools,
           tool_choice: input.toolChoice ?? "auto",
-          temperature: 0.2,
+          temperature: 0,
           max_tokens: 400,
           provider: { data_collection: "deny", sort: "latency", require_parameters: true },
         }),
