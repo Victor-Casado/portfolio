@@ -65,6 +65,15 @@ describe("incompleteRoleFitDetails", () => {
       .toBeNull();
   });
 
+  it("does not mistake questions about priorities or value for supplied criteria", () => {
+    expect(incompleteRoleFitDetails(
+      "Would Victor be a good fit for a platform internship? What value would he add?",
+    )).toEqual({ role: "platform internship", priority: "" });
+    expect(incompleteRoleFitDetails(
+      "Does Victor fit a backend internship? What should we prioritize for this role?",
+    )).toEqual({ role: "backend internship", priority: "" });
+  });
+
   it("leaves ordinary questions to the model", () => {
     expect(incompleteRoleFitDetails("How does retrieval-augmented generation work?"))
       .toBeNull();

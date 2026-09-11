@@ -29,8 +29,8 @@ const PRIORITY_PATTERNS = [
   /\bpriority\s*(?:is|:)\s*([^.!?]+)/i,
   /\bwhat\s+matters\s+most\s*(?:is|:)\s*([^.!?]+)/i,
   /\btop\s+requirement\s*(?:is|:)\s*([^.!?]+)/i,
-  /\bprioriti[sz]e\s+([^.!?]+)/i,
-  /\bvalue\s+([^.!?]+)/i,
+  /(?:^|[.!?]\s*|,\s*|\band\s+)(?:i|we|our\s+team|the\s+team)\s+prioriti[sz]e\s+([^.!?]+)/i,
+  /\b(?:(?:i|we|our\s+team|the\s+team)\s+|and\s+)value\s+([^.!?]+)/i,
   /(?:^|[.!?]\s*)([^.!?]+?)\s+matters\s+most\b/i,
   /(?:^|[.!?]\s*)([^.!?]+?)\s+is\s+(?:my|our|the)\s+(?:top\s+)?priority\b/i,
 ] as const;
