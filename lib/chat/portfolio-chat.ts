@@ -19,7 +19,9 @@ export class PortfolioChatEngine {
   async respond(rawInput: ChatInput, portfolio: PortfolioDocument): Promise<ChatResponse> {
     const input = ChatInputSchema.parse(rawInput);
     const agent = portfolio.copy.agent;
-    const incompleteRoleFit = incompleteRoleFitDetails(input.message);
+    const incompleteRoleFit = input.history.length === 0
+      ? incompleteRoleFitDetails(input.message)
+      : null;
     if (incompleteRoleFit) {
       return {
         message: portfolio.copy.chat.roleFit.requestMessage,

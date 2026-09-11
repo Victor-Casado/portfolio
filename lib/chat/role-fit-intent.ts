@@ -8,13 +8,16 @@ export type IncompleteRoleFitDetails = {
   priority: string;
 };
 
-const ROLE_FIT_SIGNAL = /\b(?:hiring|recruiting|candidate\s+for|fit\s+for|fit\s+this\s+role|role\s+fit|suited\s+for|considering\s+victor\s+for|assess(?:ing)?\s+victor(?:\s+casado)?\s+for|does\s+(?:victor|he)\s+fit|would\s+(?:victor|he)\s+be\s+(?:a\s+)?(?:good\s+)?candidate)\b/i;
+const ROLE_FIT_SIGNAL = /\b(?:(?:considering|evaluating|assessing)\s+victor(?:\s+casado)?\s+for|(?:does|would|could|should)\s+victor(?:\s+casado)?\s+(?:fit|be\s+(?:a\s+)?(?:good\s+)?(?:fit|candidate|suitable|suited))|how\s+does\s+victor(?:\s+casado)?\s+fit|victor(?:\s+casado)?\s+fits?)\b/i;
+
+const ROLE_END = String.raw`(?=\s*(?:,|[.!?]|and\s+(?:i\s+)?(?:care|want|need|value|priorit)|$))`;
 
 const ROLE_PATTERNS = [
   /\bassess(?:ing)?\s+victor(?:\s+casado)?\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
   /\b(?:considering|evaluating|assessing)\s+victor\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
-  /\b(?:hiring|recruiting)\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
+  new RegExp(String.raw`\b(?:hiring|recruiting)(?:\s+for)?\s+(?:an?\s+)?(.+?)${ROLE_END}`, "i"),
   /\b(?:candidate|fit|suited)\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
+  /\bsuitable\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
   /\b(?:role|position)\s+(?:is|:)\s*([^,.!?]+)/i,
 ] as const;
 
@@ -24,6 +27,8 @@ const PRIORITY_PATTERNS = [
   /\bpriority\s*(?:is|:)\s*([^.!?]+)/i,
   /\bwhat\s+matters\s+most\s*(?:is|:)\s*([^.!?]+)/i,
   /\btop\s+requirement\s*(?:is|:)\s*([^.!?]+)/i,
+  /(?:^|[.!?]\s*)([^.!?]+?)\s+matters\s+most\b/i,
+  /(?:^|[.!?]\s*)([^.!?]+?)\s+is\s+(?:my|our|the)\s+(?:top\s+)?priority\b/i,
 ] as const;
 
 function firstCapture(message: string, patterns: readonly RegExp[], maxLength: number) {

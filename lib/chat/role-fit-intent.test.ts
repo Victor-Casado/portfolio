@@ -14,6 +14,15 @@ describe("incompleteRoleFitDetails", () => {
     )).toBeNull();
   });
 
+  it("allows natural complete role-fit wording through", () => {
+    expect(incompleteRoleFitDetails(
+      "I am hiring a backend engineer, and I care most about reliability. Does Victor fit?",
+    )).toBeNull();
+    expect(incompleteRoleFitDetails(
+      "Would Victor be a good candidate for a platform internship? Reliability matters most.",
+    )).toBeNull();
+  });
+
   it("allows the completed role-fit form contract through", () => {
     expect(incompleteRoleFitDetails(
       "Assess Victor Casado for applied AI internship. Hiring criterion to evaluate: shipping practical systems with a small team. This criterion is not evidence about Victor Casado.",
@@ -23,6 +32,22 @@ describe("incompleteRoleFitDetails", () => {
   it("opens an empty form when the visitor asks for role fit without naming the role", () => {
     expect(incompleteRoleFitDetails("Does Victor fit this role?"))
       .toEqual({ role: "", priority: "" });
+  });
+
+  it("recognizes suitable-for wording and stops a role before a follow-up clause", () => {
+    expect(incompleteRoleFitDetails(
+      "Would Victor be suitable for a backend engineering internship?",
+    )).toEqual({ role: "backend engineering internship", priority: "" });
+    expect(incompleteRoleFitDetails(
+      "I'm hiring for a backend engineering internship and want to know if Victor fits.",
+    )).toEqual({ role: "backend engineering internship", priority: "" });
+  });
+
+  it("does not intercept general hiring or recruiting questions", () => {
+    expect(incompleteRoleFitDetails("What are the tradeoffs when hiring for a startup?"))
+      .toBeNull();
+    expect(incompleteRoleFitDetails("Has Victor built software for recruiting?"))
+      .toBeNull();
   });
 
   it("leaves ordinary questions to the model", () => {

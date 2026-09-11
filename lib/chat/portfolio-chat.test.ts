@@ -73,6 +73,38 @@ describe("PortfolioChatEngine", () => {
     });
   });
 
+  it("leaves role-fit follow-ups with conversation history to the model", async () => {
+    let modelCalled = false;
+    const model: ModelAdapter = {
+      async complete() {
+        modelCalled = true;
+        return {
+          content: null,
+          toolCalls: [{
+            id: "1",
+            name: "answer_question",
+            arguments: JSON.stringify({
+              message: "Victor's recorded experience supports the stated criterion.",
+              card_ids: [],
+              show_role_form: false,
+              open_card_id: null,
+            }),
+          }],
+        };
+      },
+    };
+
+    await new PortfolioChatEngine(model).respond({
+      message: "Does Victor fit?",
+      history: [
+        { role: "user", content: "The role is platform engineering intern and reliability matters most." },
+        { role: "assistant", content: "Understood." },
+      ],
+    }, portfolio);
+
+    expect(modelCalled).toBe(true);
+  });
+
   it("returns model prose and hydrates only recorded project IDs", async () => {
     const result = await new PortfolioChatEngine(modelWith({
       message: "Victor built internal AI systems — including retrieval tools — at Saaf.",
