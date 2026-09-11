@@ -49,6 +49,30 @@ function modelWith(result: object): ModelAdapter {
 }
 
 describe("PortfolioChatEngine", () => {
+  it("opens the role-fit workflow before assessing an incomplete hiring request", async () => {
+    const model: ModelAdapter = {
+      async complete() {
+        throw new Error("The model should not assess an incomplete role-fit request");
+      },
+    };
+
+    const result = await new PortfolioChatEngine(model).respond({
+      message: "I'm considering Victor for an applied AI internship. Does he fit?",
+      history: [],
+    }, portfolio);
+
+    expect(result).toEqual({
+      message: portfolio.copy.chat.roleFit.requestMessage,
+      blocks: [{
+        type: "roleFitForm",
+        role: "applied AI internship",
+        priority: "",
+      }],
+      openProjectId: null,
+      source: "workflow",
+    });
+  });
+
   it("returns model prose and hydrates only recorded project IDs", async () => {
     const result = await new PortfolioChatEngine(modelWith({
       message: "Victor built internal AI systems — including retrieval tools — at Saaf.",
