@@ -16,6 +16,16 @@ function modelWith(result: object): ModelAdapter {
         instruction.startsWith("Do not claim that work improved speed"),
       )!;
       expect(portfolio.copy.agent.tools.message).toContain(outcomeRule);
+      const roleRule = portfolio.copy.agent.system.instructions.find((instruction) =>
+        instruction.startsWith("For every question asking whether Victor fits a role"),
+      )!;
+      for (const sharedRule of [
+        "both a specific role and a separate hiring priority",
+        "A role title alone is not a priority.",
+      ]) {
+        expect(roleRule).toContain(sharedRule);
+        expect(portfolio.copy.agent.tools.showRoleForm).toContain(sharedRule);
+      }
       expect(input.messages[0].content).not.toContain('"accent"');
       const systemPrompt = input.messages[0].content;
       const evidencePosition = systemPrompt.indexOf(portfolio.copy.agent.system.indexLabel);
