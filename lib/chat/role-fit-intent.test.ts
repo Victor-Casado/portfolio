@@ -21,6 +21,12 @@ describe("incompleteRoleFitDetails", () => {
     expect(incompleteRoleFitDetails(
       "Would Victor be a good candidate for a platform internship? Reliability matters most.",
     )).toBeNull();
+    expect(incompleteRoleFitDetails(
+      "Would Victor be a good fit for a platform internship? We prioritize reliability.",
+    )).toBeNull();
+    expect(incompleteRoleFitDetails(
+      "I'm hiring a backend engineer and value reliability. Does Victor fit?",
+    )).toBeNull();
   });
 
   it("allows the completed role-fit form contract through", () => {
@@ -40,6 +46,15 @@ describe("incompleteRoleFitDetails", () => {
     )).toEqual({ role: "backend engineering internship", priority: "" });
     expect(incompleteRoleFitDetails(
       "I'm hiring for a backend engineering internship and want to know if Victor fits.",
+    )).toEqual({ role: "backend engineering internship", priority: "" });
+  });
+
+  it("preserves the role in common fit-for and fit-a-role questions", () => {
+    expect(incompleteRoleFitDetails(
+      "Is Victor a good fit for a backend engineering internship?",
+    )).toEqual({ role: "backend engineering internship", priority: "" });
+    expect(incompleteRoleFitDetails(
+      "Does Victor fit a backend engineering internship?",
     )).toEqual({ role: "backend engineering internship", priority: "" });
   });
 
