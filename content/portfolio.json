@@ -179,7 +179,6 @@
       "resetLabel": "Start over",
       "historyLabel": "Conversation history",
       "thinkingLabel": "Preparing an answer",
-      "dataDisclosure": "OpenRouter answers with Victor's experience when relevant. Do not share private information.",
       "inputLabel": "Ask a question",
       "placeholder": "Ask anything",
       "sendLabel": "Send question",

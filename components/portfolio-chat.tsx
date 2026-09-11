@@ -268,7 +268,6 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         <button type="submit" disabled={!interactive || loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
       {inputError ? <p id="chat-input-error" className="chat-input-error" role="alert">{inputError}</p> : null}
-      <p className="chat-data-disclosure">{copy.dataDisclosure}</p>
     </section>
     {activeProject ? (
       <ProjectCaseStudyDialog
