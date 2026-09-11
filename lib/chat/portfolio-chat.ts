@@ -20,7 +20,6 @@ export class PortfolioChatEngine {
     const agent = portfolio.copy.agent;
     const system = [
       formatCopy(agent.system.role, { name: portfolio.profile.name }),
-      ...agent.system.instructions,
       `${agent.system.indexLabel} ${JSON.stringify({
         profile: portfolio.profile,
         projects: portfolio.projects.map((project) => ({
@@ -38,6 +37,7 @@ export class PortfolioChatEngine {
           ...(project.liveUrl ? { liveUrl: project.liveUrl } : {}),
         })),
       })}`,
+      ...agent.system.instructions,
     ].join("\n");
     const history = input.history.flatMap((message): ModelMessage[] => {
       if (message.role === "user") return [{ role: "user" as const, content: message.content }];

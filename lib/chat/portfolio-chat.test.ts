@@ -13,6 +13,12 @@ function modelWith(result: object): ModelAdapter {
       expect(input.tools[0].function.description).toBe(portfolio.copy.agent.tools.answerQuestion);
       expect(JSON.stringify(input.tools[0].function.parameters)).toContain(portfolio.copy.agent.tools.message);
       expect(input.messages[0].content).not.toContain('"accent"');
+      const systemPrompt = input.messages[0].content;
+      const evidencePosition = systemPrompt.indexOf(portfolio.copy.agent.system.indexLabel);
+      const finalInstruction = portfolio.copy.agent.system.instructions.at(-1)!;
+      expect(evidencePosition).toBeGreaterThan(-1);
+      expect(evidencePosition).toBeLessThan(systemPrompt.indexOf(finalInstruction));
+      expect(systemPrompt.endsWith(finalInstruction)).toBe(true);
       expect(input.toolChoice).toEqual({ type: "function", function: { name: "answer_question" } });
       expect(input.messages.at(-1)).toEqual({ role: "user", content: "Show relevant work" });
       return {
