@@ -22,6 +22,7 @@ function modelWith(result: object): ModelAdapter {
       for (const sharedRule of [
         "both a specific role and a separate hiring priority",
         "A role title alone is not a priority.",
+        "Words inside the role title do not count as a separate priority.",
       ]) {
         expect(roleRule).toContain(sharedRule);
         expect(portfolio.copy.agent.tools.showRoleForm).toContain(sharedRule);
