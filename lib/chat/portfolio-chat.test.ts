@@ -12,7 +12,27 @@ function modelWith(result: object): ModelAdapter {
       expect(input.tools[0].function.name).toBe("answer_question");
       expect(input.tools[0].function.description).toBe(portfolio.copy.agent.tools.answerQuestion);
       expect(JSON.stringify(input.tools[0].function.parameters)).toContain(portfolio.copy.agent.tools.message);
+      const outcomeRule = portfolio.copy.agent.system.instructions.find((instruction) =>
+        instruction.startsWith("Do not claim that work improved speed"),
+      )!;
+      expect(portfolio.copy.agent.tools.message).toContain(outcomeRule);
+      const roleRule = portfolio.copy.agent.system.instructions.find((instruction) =>
+        instruction.startsWith("For every question asking whether Victor fits a role"),
+      )!;
+      for (const sharedRule of [
+        "both a specific role and a separate hiring priority",
+        "A role title alone is not a priority.",
+      ]) {
+        expect(roleRule).toContain(sharedRule);
+        expect(portfolio.copy.agent.tools.showRoleForm).toContain(sharedRule);
+      }
       expect(input.messages[0].content).not.toContain('"accent"');
+      const systemPrompt = input.messages[0].content;
+      const evidencePosition = systemPrompt.indexOf(portfolio.copy.agent.system.indexLabel);
+      const finalInstruction = portfolio.copy.agent.system.instructions.at(-1)!;
+      expect(evidencePosition).toBeGreaterThan(-1);
+      expect(evidencePosition).toBeLessThan(systemPrompt.indexOf(finalInstruction));
+      expect(systemPrompt.endsWith(finalInstruction)).toBe(true);
       expect(input.toolChoice).toEqual({ type: "function", function: { name: "answer_question" } });
       expect(input.messages.at(-1)).toEqual({ role: "user", content: "Show relevant work" });
       return {

@@ -31,11 +31,18 @@ export async function POST(request: NextRequest) {
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
     appName: portfolio.copy.provider.appName,
   }));
+  const startedAt = performance.now();
   try {
-    return noStoreJson(await chat.respond(parsed.data, portfolio));
+    const result = await chat.respond(parsed.data, portfolio);
+    const durationMs = performance.now() - startedAt;
+    console.info("[chat.completed]", { model, durationMs: Math.round(durationMs) });
+    return noStoreJson(result, {
+      headers: { "Server-Timing": `openrouter;dur=${durationMs.toFixed(1)}` },
+    });
   } catch (error) {
     console.warn("[chat.provider_failure]", {
       model,
+      durationMs: Math.round(performance.now() - startedAt),
       message: error instanceof Error ? error.message : "Unknown failure",
     });
     return noStoreJson({ error: copy.providerUnavailable }, { status: 503 });
