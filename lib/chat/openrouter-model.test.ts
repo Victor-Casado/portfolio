@@ -38,7 +38,7 @@ describe("OpenRouterModelAdapter", () => {
       model: "openai/gpt-oss-120b",
       messages: [{ role: "user", content: "Show the profile" }],
       temperature: 0,
-      max_tokens: 400,
+      max_tokens: 600,
       provider: { data_collection: "deny", sort: "latency", require_parameters: true },
     });
   });

@@ -12,6 +12,10 @@ function modelWith(result: object): ModelAdapter {
       expect(input.tools[0].function.name).toBe("answer_question");
       expect(input.tools[0].function.description).toBe(portfolio.copy.agent.tools.answerQuestion);
       expect(JSON.stringify(input.tools[0].function.parameters)).toContain(portfolio.copy.agent.tools.message);
+      const outcomeRule = portfolio.copy.agent.system.instructions.find((instruction) =>
+        instruction.startsWith("Do not claim that work improved speed"),
+      )!;
+      expect(portfolio.copy.agent.tools.message).toContain(outcomeRule);
       expect(input.messages[0].content).not.toContain('"accent"');
       const systemPrompt = input.messages[0].content;
       const evidencePosition = systemPrompt.indexOf(portfolio.copy.agent.system.indexLabel);
