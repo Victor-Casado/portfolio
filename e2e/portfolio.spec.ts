@@ -40,8 +40,14 @@ test("the first screen is focused, responsive, and sourced from repository conte
   await expect(page.getByRole("banner")).toHaveCount(0);
   await expect(page.locator("footer")).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText(/\bportfolio\b/i);
-  await expect(page.getByRole("region", { name: copy.home.socialLinksLabel }).getByRole("link", { name: copy.home.linkedinLabel })).toBeVisible();
-  await expect(page.getByRole("region", { name: copy.home.socialLinksLabel }).getByRole("link", { name: copy.home.resumeLabel })).toHaveAttribute("href", portfolio.profile.resumeUrl);
+  const socialLinks = page.getByRole("region", { name: copy.home.socialLinksLabel });
+  const linkedinLink = socialLinks.getByRole("link", { name: copy.home.linkedinLabel });
+  await expect(linkedinLink).toBeVisible();
+  const [chatBox, linkedinBox] = await Promise.all([chat.boundingBox(), linkedinLink.boundingBox()]);
+  expect(chatBox).not.toBeNull();
+  expect(linkedinBox).not.toBeNull();
+  expect(Math.abs(linkedinBox!.x - chatBox!.x)).toBeLessThanOrEqual(1);
+  await expect(socialLinks.getByRole("link", { name: copy.home.resumeLabel })).toHaveAttribute("href", portfolio.profile.resumeUrl);
   const resume = await page.request.get(portfolio.profile.resumeUrl);
   expect(resume.ok()).toBe(true);
   expect(resume.headers()["content-type"]).toContain("application/pdf");

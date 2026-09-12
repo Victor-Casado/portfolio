@@ -109,7 +109,7 @@ button { color: inherit; }
 .chat-composer button:disabled { opacity: .32; box-shadow: none; cursor: default; }
 .chat-input-error { margin: 0; padding: 0 14px 12px; color: var(--clay-dark); font-size: 13px; line-height: 1.5; }
 
-.social-links-section { margin-top: 24px; padding: 20px 0; display: flex; flex-wrap: wrap; gap: 10px 34px; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+.social-links-section { margin-top: 24px; padding: 20px 0 20px max(0px, calc((100% - 960px) / 2)); display: flex; flex-wrap: wrap; gap: 10px 34px; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
 .social-links-section a { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-family: var(--font-display), sans-serif; font-size: clamp(22px, 3vw, 30px); font-weight: 650; letter-spacing: -.035em; }
 .social-links-section a:hover { color: var(--clay-dark); }
 .social-links-section svg { width: 18px; height: 18px; }
