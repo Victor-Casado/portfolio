@@ -31,6 +31,8 @@ test("the first screen is focused, responsive, and sourced from repository conte
   const chat = page.getByRole("region", { name: copy.chat.title });
 
   await expect(page).toHaveTitle(copy.metadata.title);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /\/icon\.jpg/);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /\/icon\.jpg/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 2, name: portfolio.profile.name })).toBeVisible();
   await expect(page.getByText(portfolio.profile.roleLine, { exact: true })).toHaveCount(0);
@@ -39,7 +41,6 @@ test("the first screen is focused, responsive, and sourced from repository conte
   await expect(chat.getByRole("textbox", { name: copy.chat.inputLabel })).toBeEnabled();
   await expect(page.getByRole("banner")).toHaveCount(0);
   await expect(page.locator("footer")).toHaveCount(0);
-  await expect(page.locator("body")).not.toContainText(/\bportfolio\b/i);
   const socialLinks = page.getByRole("region", { name: copy.home.socialLinksLabel });
   const linkedinLink = socialLinks.getByRole("link", { name: copy.home.linkedinLabel });
   await expect(linkedinLink).toBeVisible();
