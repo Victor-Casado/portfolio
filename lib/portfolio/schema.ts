@@ -6,6 +6,10 @@ const HttpUrlSchema = z.string().url().refine(
   "URL must use HTTP or HTTPS",
 );
 const OptionalHttpUrlSchema = HttpUrlSchema.or(z.literal(""));
+const AssetUrlSchema = HttpUrlSchema.or(
+  z.string().regex(/^\/(?!\/)[^\s]+$/, "URL must use HTTP, HTTPS, or a root-relative path"),
+);
+const OptionalAssetUrlSchema = AssetUrlSchema.or(z.literal(""));
 
 export const ProfileSchema = z.object({
   name: z.string().min(1),
@@ -17,7 +21,8 @@ export const ProfileSchema = z.object({
   email: z.string().email().or(z.literal("")),
   githubUrl: OptionalHttpUrlSchema,
   linkedinUrl: OptionalHttpUrlSchema,
-  resumeUrl: OptionalHttpUrlSchema.default(""),
+  photoUrl: AssetUrlSchema,
+  resumeUrl: OptionalAssetUrlSchema.default(""),
   facts: z.array(z.string().min(1)).min(1),
 });
 
@@ -79,8 +84,6 @@ export const SiteCopySchema = z.object({
     description: RequiredCopySchema,
   }),
   home: z.object({
-    eyebrow: RequiredCopySchema,
-    title: RequiredCopySchema,
     resumeLabel: RequiredCopySchema,
     socialLinksLabel: RequiredCopySchema,
     linkedinLabel: RequiredCopySchema,
@@ -88,11 +91,9 @@ export const SiteCopySchema = z.object({
   }),
   chat: z.object({
     title: RequiredCopySchema,
-    status: RequiredCopySchema,
     resetLabel: RequiredCopySchema,
     historyLabel: RequiredCopySchema,
     thinkingLabel: RequiredCopySchema,
-    dataDisclosure: RequiredCopySchema,
     inputLabel: RequiredCopySchema,
     placeholder: RequiredCopySchema,
     sendLabel: RequiredCopySchema,
@@ -201,7 +202,8 @@ export const PortfolioSourceSchema = PortfolioDocumentSchema.safeExtend({
     email: z.string().refine((value) => value === "" || z.string().email().safeParse(value).success, "Email must be empty or valid"),
     githubUrl: DraftUrlSchema,
     linkedinUrl: DraftUrlSchema,
-    resumeUrl: DraftUrlSchema,
+    photoUrl: z.string(),
+    resumeUrl: z.string(),
     facts: z.array(z.string()),
   }),
   projects: z.array(ProjectSchema.extend({

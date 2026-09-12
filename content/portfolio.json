@@ -2,14 +2,15 @@
   "profile": {
     "name": "Victor Casado",
     "headline": "UMD Computer Engineer focused on zero-to-one applied AI software engineering.",
-    "roleLine": "UMD Computer Engineering · Two Saaf SWE internship terms · Summer 2027",
+    "roleLine": "Computer Engineering at UMD · Software engineering at Saaf for two terms · Available Summer 2027",
     "intro": "Victor studies Computer Engineering at the University of Maryland and expects to graduate in May 2029. His LinkedIn lists a 4.0 GPA. Across two internship terms at Saaf Finance, he worked on internal AI software for product, engineering, and lending. He is looking for Summer 2027 internships in software engineering, applied AI, or fintech.",
     "location": "New York, United States",
     "availability": "Seeking Summer 2027 software engineering opportunities. Authorized to work in the United States and Spain without sponsorship.",
     "email": "",
     "githubUrl": "https://github.com/Victor-Casado",
     "linkedinUrl": "https://www.linkedin.com/in/victorthecasado/",
-    "resumeUrl": "",
+    "photoUrl": "/victor-casado.jpg",
+    "resumeUrl": "/victor-casado-resume.pdf",
     "facts": [
       "Victor uses he/him pronouns.",
       "Victor says he likes zero-to-one work, especially building the first useful version of something.",
@@ -152,7 +153,7 @@
     }
   ],
   "chat": {
-    "welcome": "Ask about Victor's experience, explore his work, or ask anything.",
+    "welcome": "This is Victor's interactive portfolio. Ask anything about his work and background.",
     "starterPrompts": [
       "What is Victor's strongest experience?",
       "What is Victor's strongest work?",
@@ -166,20 +167,16 @@
       "description": "Victor Casado is a UMD Computer Engineering student who completed two Saaf Finance software engineering internship terms building internal AI software."
     },
     "home": {
-      "eyebrow": "Computer Engineering at UMD",
-      "title": "Victor builds applied AI systems from zero to one.",
       "resumeLabel": "Résumé",
       "socialLinksLabel": "Links",
       "linkedinLabel": "LinkedIn",
       "githubLabel": "GitHub"
     },
     "chat": {
-      "title": "Ask about Victor's work",
-      "status": "AI assistant with Victor's context",
+      "title": "Victor Casado",
       "resetLabel": "Start over",
       "historyLabel": "Conversation history",
       "thinkingLabel": "Preparing an answer",
-      "dataDisclosure": "OpenRouter answers with Victor's experience when relevant. Do not share private information.",
       "inputLabel": "Ask a question",
       "placeholder": "Ask anything",
       "sendLabel": "Send question",
