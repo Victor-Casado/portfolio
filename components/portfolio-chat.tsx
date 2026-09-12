@@ -222,7 +222,6 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
           <Image className="chat-profile-photo" src={portfolio.profile.photoUrl} alt="" width={42} height={42} priority />
           <div>
             <h2 id="chat-title">{copy.title}</h2>
-            <p><span className="status-dot" /> {copy.status}</p>
           </div>
         </div>
         {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}>{copy.resetLabel}</button> : null}

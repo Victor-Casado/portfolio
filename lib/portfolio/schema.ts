@@ -84,7 +84,6 @@ export const SiteCopySchema = z.object({
     description: RequiredCopySchema,
   }),
   home: z.object({
-    eyebrow: RequiredCopySchema,
     resumeLabel: RequiredCopySchema,
     socialLinksLabel: RequiredCopySchema,
     linkedinLabel: RequiredCopySchema,
@@ -92,7 +91,6 @@ export const SiteCopySchema = z.object({
   }),
   chat: z.object({
     title: RequiredCopySchema,
-    status: RequiredCopySchema,
     resetLabel: RequiredCopySchema,
     historyLabel: RequiredCopySchema,
     thinkingLabel: RequiredCopySchema,

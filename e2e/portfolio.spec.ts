@@ -31,10 +31,9 @@ test("the first screen is focused, responsive, and sourced from repository conte
   const chat = page.getByRole("region", { name: copy.chat.title });
 
   await expect(page).toHaveTitle(copy.metadata.title);
-  await expect(page.getByRole("heading", { level: 1, name: portfolio.profile.name })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 2, name: portfolio.profile.name })).toBeVisible();
   await expect(page.getByText(portfolio.profile.roleLine, { exact: true })).toHaveCount(0);
-  await expect(chat.getByText(copy.chat.status)).toBeVisible();
   await expect(chat.locator(".chat-profile-photo")).toBeVisible();
   await expect(chat.locator(".chat-project-card")).toHaveCount(0);
   await expect(chat.getByRole("textbox", { name: copy.chat.inputLabel })).toBeEnabled();

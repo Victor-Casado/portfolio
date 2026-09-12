@@ -167,7 +167,6 @@
       "description": "Victor Casado is a UMD Computer Engineering student who completed two Saaf Finance software engineering internship terms building internal AI software."
     },
     "home": {
-      "eyebrow": "Victor Casado",
       "resumeLabel": "Résumé",
       "socialLinksLabel": "Links",
       "linkedinLabel": "LinkedIn",
@@ -175,7 +174,6 @@
     },
     "chat": {
       "title": "Victor Casado",
-      "status": "Answers based on his LinkedIn",
       "resetLabel": "Start over",
       "historyLabel": "Conversation history",
       "thinkingLabel": "Preparing an answer",

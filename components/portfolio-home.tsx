@@ -16,12 +16,7 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
 
   return (
     <main className="soft-page portfolio-home">
-        <section className="soft-hero focused-hero chat-first-hero" aria-labelledby="hero-title">
-          <div className="hero-introduction">
-            <div className="hero-copy">
-              <h1 className="hero-name" id="hero-title">{home.eyebrow}</h1>
-            </div>
-          </div>
+        <section className="soft-hero focused-hero chat-first-hero">
           <PortfolioChat portfolio={portfolio} />
         </section>
 
