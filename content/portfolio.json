@@ -153,7 +153,7 @@
     }
   ],
   "chat": {
-    "welcome": "This is Victor's interactive portfolio. Ask anything about his work and background.",
+    "welcome": "This is Victor's interactive portfolio (BETA). Ask anything about his work and background.",
     "starterPrompts": [
       "What is Victor's strongest experience?",
       "What is Victor's strongest work?",
@@ -178,7 +178,7 @@
       "historyLabel": "Conversation history",
       "thinkingLabel": "Preparing an answer",
       "inputLabel": "Ask a question",
-      "placeholder": "Ask anything",
+      "placeholder": "Ask anything (AI model's answers may not be 100% accurate, contact Victor for clarification)",
       "sendLabel": "Send question",
       "inputTooLong": "Keep each question under {limit} characters. Shorten the draft and try again.",
       "previousEvidence": "View earlier evidence",
