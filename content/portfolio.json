@@ -321,7 +321,8 @@
           "For every question asking whether Victor fits a role, set show_role_form to true unless the visitor supplied both a specific role and a separate hiring priority. A role title alone is not a priority. Words inside the role title do not count as a separate priority. This gate is mandatory: return no cards or assessment while either detail is missing. Put any stated role or priority into role_fit and use an empty string only for the missing field. Once both are supplied, set show_role_form to false, set role_fit to null, give a complete evidence-based assessment, and select the strongest supporting projects."
         ],
         "indexLabel": "Profile and case-study index:",
-        "presentedIdsLabel": "Card IDs presented with that response:"
+        "presentedIdsLabel": "Card IDs presented with that response:",
+        "lengthReminder": "Before answering: choose evidence_ids first. If you return any evidence_ids, the message must be one or two sentences and under 45 words; the cards show the details, so do not restate dates, places, organizations, or technologies from them. Only write more when the visitor explicitly asks for depth or detail."
       }
     },
     "caseStudy": {

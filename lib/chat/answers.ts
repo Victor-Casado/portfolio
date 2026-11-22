@@ -45,19 +45,8 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
       parameters: {
         type: "object",
         additionalProperties: false,
+        // Field order matters: the model decides on the form and cards before it writes the message.
         properties: {
-          message: {
-            type: "string",
-            maxLength: 1_500,
-            description: descriptions.message,
-          },
-          ui: draftUiJsonSchema(descriptions.ui),
-          evidence_ids: {
-            type: "array",
-            description: descriptions.evidenceIds,
-            items: { type: "string" },
-            maxItems: 4,
-          },
           show_role_form: {
             type: "boolean",
             description: descriptions.showRoleForm,
@@ -72,12 +61,24 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
             },
             required: ["role", "priority"],
           },
+          evidence_ids: {
+            type: "array",
+            description: descriptions.evidenceIds,
+            items: { type: "string" },
+            maxItems: 4,
+          },
+          ui: draftUiJsonSchema(descriptions.ui),
           open_card_id: {
             type: ["string", "null"],
             description: descriptions.openCardId,
           },
+          message: {
+            type: "string",
+            maxLength: 1_500,
+            description: descriptions.message,
+          },
         },
-        required: ["message", "evidence_ids", "ui", "show_role_form", "role_fit", "open_card_id"],
+        required: ["show_role_form", "role_fit", "evidence_ids", "ui", "open_card_id", "message"],
       },
     },
   };

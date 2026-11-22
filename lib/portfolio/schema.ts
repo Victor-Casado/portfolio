@@ -144,6 +144,7 @@ export const SiteCopySchema = z.object({
       instructions: CopyListSchema,
       indexLabel: RequiredCopySchema,
       presentedIdsLabel: RequiredCopySchema,
+      lengthReminder: RequiredCopySchema,
     }),
   }),
   caseStudy: z.object({

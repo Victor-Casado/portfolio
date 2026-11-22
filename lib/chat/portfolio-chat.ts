@@ -78,6 +78,8 @@ export class PortfolioChatEngine {
       messages: [
         { role: "system", content: system },
         ...history,
+        // A short reminder right before the question keeps answers brief when cards are shown.
+        { role: "system", content: agent.system.lengthReminder },
         { role: "user", content: input.message },
       ],
       tools: [answerTool(agent.tools)],
