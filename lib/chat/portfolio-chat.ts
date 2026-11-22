@@ -11,8 +11,8 @@ export type ChatResponse = {
   message: string;
   /** A2UI v0.9 messages for this answer's surface, or null for prose only. */
   surface: A2uiSurfacePayload | null;
-  /** Project IDs rendered on the surface, in order. */
-  projectIds: string[];
+  /** Evidence IDs of the cards rendered on the surface, in order. */
+  cardIds: string[];
   hasRoleForm: boolean;
   openProjectId: string | null;
   source: "openrouter" | "workflow";
@@ -32,7 +32,7 @@ export class PortfolioChatEngine {
       return {
         message: portfolio.copy.chat.roleFit.requestMessage,
         surface: compileRoleFitSurface(surfaceId, incompleteRoleFit.role, incompleteRoleFit.priority),
-        projectIds: [],
+        cardIds: [],
         hasRoleForm: true,
         openProjectId: null,
         source: "workflow",
@@ -56,6 +56,10 @@ export class PortfolioChatEngine {
           ...(project.year ? { year: project.year } : {}),
           ...(project.repoUrl ? { repoUrl: project.repoUrl } : {}),
           ...(project.liveUrl ? { liveUrl: project.liveUrl } : {}),
+        })),
+        experience: portfolio.experience.map(({ projectIds, ...entry }) => ({
+          ...entry,
+          ...(projectIds.length ? { projectIds } : {}),
         })),
       })}`,
       ...agent.system.instructions,
@@ -86,17 +90,17 @@ export class PortfolioChatEngine {
       return {
         message: portfolio.copy.chat.roleFit.requestMessage,
         surface: compileRoleFitSurface(surfaceId, draft.role_fit?.role ?? "", draft.role_fit?.priority ?? ""),
-        projectIds: [],
+        cardIds: [],
         hasRoleForm: true,
         openProjectId: null,
         source: "openrouter",
       };
     }
-    const { surface, projectIds } = compileAnswerSurface(surfaceId, draft.ui, portfolio);
+    const { surface, cardIds, projectIds } = compileAnswerSurface(surfaceId, draft.ui, draft.evidence_ids, portfolio);
     return {
       message: draft.message.replace(/\s*—\s*/g, ", "),
       surface,
-      projectIds,
+      cardIds,
       hasRoleForm: false,
       openProjectId: draft.open_card_id && projectIds.includes(draft.open_card_id) ? draft.open_card_id : null,
       source: "openrouter",

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useId } from "react";
+import Image from "next/image";
 import { z } from "zod";
 import { Catalog, CommonSchemas } from "@a2ui/web_core/v0_9";
 import { createComponentImplementation, type ReactComponentImplementation } from "@a2ui/react/v0_9";
@@ -8,7 +9,7 @@ import { PORTFOLIO_CATALOG_ID } from "@/lib/a2ui/protocol";
 import { ROLE_FIT_PRIORITY_MAX_LENGTH, ROLE_FIT_ROLE_MAX_LENGTH } from "@/lib/chat/role-fit";
 import { formatCopy } from "@/lib/portfolio/copy";
 import { formatProjectMeta } from "@/lib/portfolio/format";
-import type { Project, SiteCopy } from "@/lib/portfolio/schema";
+import type { Experience, Profile, Project, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowRight, ArrowUpRight } from "../icons";
 
 /**
@@ -18,7 +19,10 @@ import { ArrowRight, ArrowUpRight } from "../icons";
 
 export type PortfolioA2uiEnvironment = {
   projects: ReadonlyMap<string, Project>;
+  experience: ReadonlyMap<string, Experience>;
+  profile: Profile;
   copy: SiteCopy["chat"];
+  homeCopy: SiteCopy["home"];
   /** Earlier answers render their cards in the compact style. */
   compact: boolean;
 };
@@ -47,6 +51,16 @@ const ProjectCardApi = {
     action: CommonSchemas.Action,
   }),
 };
+const ExperienceCardApi = {
+  name: "ExperienceCard",
+  schema: z.object({
+    experienceId: z.string(),
+    size: z.enum(["full", "compact"]).optional(),
+    related: z.array(z.object({ projectId: z.string(), action: CommonSchemas.Action })).optional(),
+  }),
+};
+const ProfileCardApi = { name: "ProfileCard", schema: z.object({}) };
+const SkillsCardApi = { name: "SkillsCard", schema: z.object({}) };
 const RoleFitFormApi = {
   name: "RoleFitForm",
   schema: z.object({
@@ -110,6 +124,80 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
   </article>;
 });
 
+const ExperienceCard = createComponentImplementation(ExperienceCardApi, ({ props }) => {
+  const { experience, projects, copy, compact } = useEnvironment();
+  const entry = experience.get(props.experienceId);
+  if (!entry) return null;
+  const cards = copy.cards;
+  const related = (props.related ?? []).flatMap(({ projectId, action }) => {
+    const project = projects.get(projectId);
+    return project ? [{ project, open: () => void action?.() }] : [];
+  });
+  const kind = <span className={`experience-kind experience-kind-${entry.kind}`}>{cards.kinds[entry.kind]}</span>;
+  if (compact || props.size === "compact") {
+    return <article className="chat-project-card experience-card experience-card-compact">
+      <div className="experience-card-top">{kind}<span className="experience-period">{entry.period}</span></div>
+      <h4>{entry.title}</h4>
+      <p className="experience-org">{entry.organization}</p>
+    </article>;
+  }
+  return <article className="chat-project-card experience-card">
+    <div className="experience-card-top">
+      {kind}
+      {entry.current ? <span className="experience-current">{cards.currentLabel}</span> : null}
+    </div>
+    <h4>{entry.title}</h4>
+    <p className="experience-org">{entry.organization}</p>
+    <p className="experience-meta">{[entry.period, entry.location].filter(Boolean).join(" · ")}</p>
+    <p>{entry.summary}</p>
+    {related.length ? <div className="experience-related">
+      <span>{cards.relatedWorkLabel}</span>
+      {related.map(({ project, open }) => (
+        <button key={project.id} type="button" onClick={open} style={{ "--project-accent": project.accent } as React.CSSProperties} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`}>
+          {project.title} <ArrowUpRight />
+        </button>
+      ))}
+    </div> : null}
+  </article>;
+});
+
+const ProfileCard = createComponentImplementation(ProfileCardApi, () => {
+  const { profile, homeCopy, copy } = useEnvironment();
+  const links = [
+    profile.linkedinUrl ? { label: homeCopy.linkedinLabel, href: profile.linkedinUrl } : null,
+    profile.githubUrl ? { label: homeCopy.githubLabel, href: profile.githubUrl } : null,
+    profile.resumeUrl ? { label: homeCopy.resumeLabel, href: profile.resumeUrl } : null,
+  ].filter((link): link is { label: string; href: string } => link !== null);
+  return <article className="chat-project-card profile-card">
+    <div className="profile-card-identity">
+      <Image src={profile.photoUrl} alt="" width={56} height={56} />
+      <div>
+        <h4>{profile.name}</h4>
+        <p className="experience-meta">{profile.location}</p>
+      </div>
+    </div>
+    <p>{profile.headline}</p>
+    {profile.availability ? <p className="profile-availability">{profile.availability}</p> : null}
+    {links.length ? <nav className="profile-links" aria-label={copy.cards.linksLabel}>
+      {links.map((link) => <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label} <ArrowUpRight /></a>)}
+    </nav> : null}
+  </article>;
+});
+
+const SkillsCard = createComponentImplementation(SkillsCardApi, () => {
+  const { profile, copy } = useEnvironment();
+  return <article className="chat-project-card skills-card">
+    {profile.skills.length ? <section>
+      <h4>{copy.cards.skillsHeading}</h4>
+      <ul className="chat-card-tech">{profile.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
+    </section> : null}
+    {profile.languages.length ? <section>
+      <h4>{copy.cards.languagesHeading}</h4>
+      <ul className="skills-languages">{profile.languages.map((language) => <li key={language}>{language}</li>)}</ul>
+    </section> : null}
+  </article>;
+});
+
 const RoleFitForm = createComponentImplementation(RoleFitFormApi, ({ props }) => {
   const { copy: chatCopy } = useEnvironment();
   const copy = chatCopy.roleFit;
@@ -140,5 +228,5 @@ const RoleFitForm = createComponentImplementation(RoleFitFormApi, ({ props }) =>
 export const portfolioCatalog = new Catalog<ReactComponentImplementation>(
   PORTFOLIO_CATALOG_ID,
   "v0.9",
-  [Column, Row, Heading, Text, ProjectCard, RoleFitForm],
+  [Column, Row, Heading, Text, ProjectCard, ExperienceCard, ProfileCard, SkillsCard, RoleFitForm],
 );

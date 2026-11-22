@@ -24,6 +24,20 @@ export const ProfileSchema = z.object({
   photoUrl: AssetUrlSchema,
   resumeUrl: OptionalAssetUrlSchema.default(""),
   facts: z.array(z.string().min(1)).min(1),
+  skills: z.array(z.string().min(1)).default([]),
+  languages: z.array(z.string().min(1)).default([]),
+});
+
+export const ExperienceSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  kind: z.enum(["work", "education", "leadership", "volunteer"]),
+  title: z.string().min(1),
+  organization: z.string().min(1),
+  period: z.string().min(1),
+  location: z.string().default(""),
+  summary: z.string().min(1),
+  current: z.boolean().default(false),
+  projectIds: z.array(z.string()).default([]),
 });
 
 export const ProjectSchema = z.object({
@@ -102,6 +116,19 @@ export const SiteCopySchema = z.object({
     technologiesLabel: templateCopy("project"),
     openCaseStudyLabel: RequiredCopySchema,
     roleFit: RoleFitCopySchema,
+    cards: z.object({
+      kinds: z.object({
+        work: RequiredCopySchema,
+        education: RequiredCopySchema,
+        leadership: RequiredCopySchema,
+        volunteer: RequiredCopySchema,
+      }),
+      currentLabel: RequiredCopySchema,
+      relatedWorkLabel: RequiredCopySchema,
+      skillsHeading: RequiredCopySchema,
+      languagesHeading: RequiredCopySchema,
+      linksLabel: RequiredCopySchema,
+    }),
     errorMessage: templateCopy("name"),
   }),
   agent: z.object({
@@ -111,6 +138,7 @@ export const SiteCopySchema = z.object({
       ui: RequiredCopySchema,
       showRoleForm: RequiredCopySchema,
       roleFitDetails: RequiredCopySchema,
+      evidenceIds: RequiredCopySchema,
       openCardId: RequiredCopySchema,
     }),
     system: z.object({
@@ -137,6 +165,8 @@ export const SiteCopySchema = z.object({
     evidenceHeading: RequiredCopySchema,
     repositoryLabel: RequiredCopySchema,
     liveProductLabel: RequiredCopySchema,
+    askLabel: RequiredCopySchema,
+    askPrompt: templateCopy("project"),
   }),
   states: z.object({
     unpublished: z.object({
@@ -162,6 +192,7 @@ export const SiteCopySchema = z.object({
 export const PortfolioDocumentSchema = z.object({
   profile: ProfileSchema,
   projects: z.array(ProjectSchema).min(1),
+  experience: z.array(ExperienceSchema).default([]),
   chat: z.object({
     welcome: z.string().min(1),
     starterPrompts: z.array(z.string().min(1)).min(2).max(3),
@@ -184,6 +215,19 @@ export const PortfolioDocumentSchema = z.object({
 
   unique(document.projects.map((project) => project.id), ["projects"], "Project IDs");
   unique(document.projects.map((project) => project.slug), ["projects"], "Project slugs");
+  unique(
+    [...document.projects.map((project) => project.id), ...document.experience.map((entry) => entry.id)],
+    ["experience"],
+    "Project and experience IDs",
+  );
+  const projectIds = new Set(document.projects.map((project) => project.id));
+  document.experience.forEach((entry, index) => {
+    for (const id of entry.projectIds) {
+      if (!projectIds.has(id)) {
+        context.addIssue({ code: "custom", path: ["experience", index, "projectIds"], message: `Unknown project ID: ${id}` });
+      }
+    }
+  });
 });
 
 const DraftUrlSchema = z.string().refine(
@@ -205,6 +249,8 @@ export const PortfolioSourceSchema = PortfolioDocumentSchema.extend({
     photoUrl: z.string(),
     resumeUrl: z.string(),
     facts: z.array(z.string()),
+    skills: z.array(z.string()).default([]),
+    languages: z.array(z.string()).default([]),
   }),
   projects: z.array(ProjectSchema.extend({
     title: z.string(),
@@ -232,6 +278,7 @@ export function isCompletePortfolio(
 
 export type Profile = z.infer<typeof ProfileSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
+export type Experience = z.infer<typeof ExperienceSchema>;
 export type SiteCopy = z.infer<typeof SiteCopySchema>;
 export type PortfolioDocument = z.infer<typeof PortfolioDocumentSchema>;
 export type PortfolioSource = z.infer<typeof PortfolioSourceSchema>;

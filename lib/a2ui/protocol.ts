@@ -10,7 +10,11 @@ export const ROLE_FIT_ROLE_PATH = "/roleFit/role";
 export const ROLE_FIT_PRIORITY_PATH = "/roleFit/priority";
 
 export const MAX_UI_COMPONENTS = 12;
-export const MAX_PROJECT_CARDS = 4;
+export const MAX_CARDS = 4;
+
+/** Evidence IDs for the cards that are not tied to a project or experience entry. */
+export const PROFILE_CARD_ID = "profile";
+export const SKILLS_CARD_ID = "skills";
 
 export type A2uiSurfacePayload = {
   surfaceId: string;

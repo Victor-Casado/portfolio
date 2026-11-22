@@ -22,9 +22,41 @@ type ChatEntry = {
   role: "user" | "assistant";
   content: string;
   surfaceId?: string;
-  projectIds?: string[];
+  cardIds?: string[];
   hasRoleForm?: boolean;
 };
+
+/**
+ * Keeps a new answer in view while its cards load and render. The answer's
+ * top is aligned with the top of the log, or the log is scrolled to the end if
+ * the answer is shorter than the space below it. Following stops after a few
+ * seconds or as soon as the visitor scrolls.
+ */
+function followAnswer(container: HTMLElement, entryId: string) {
+  const entry = container.querySelector<HTMLElement>(`[data-entry-id="${CSS.escape(entryId)}"]`);
+  if (!entry) return;
+  let lastTarget = -1;
+  const align = () => {
+    const offset = entry.getBoundingClientRect().top - container.getBoundingClientRect().top;
+    const target = Math.min(container.scrollTop + offset - 12, container.scrollHeight - container.clientHeight);
+    if (Math.abs(target - lastTarget) < 2) return;
+    lastTarget = target;
+    container.scrollTo({ top: target, behavior: "smooth" });
+  };
+  align();
+  const observer = new ResizeObserver(align);
+  observer.observe(entry);
+  const stop = () => {
+    observer.disconnect();
+    clearTimeout(timeout);
+    container.removeEventListener("wheel", stop);
+    container.removeEventListener("touchstart", stop);
+  };
+  const timeout = setTimeout(stop, 4_000);
+  container.addEventListener("wheel", stop, { passive: true });
+  container.addEventListener("touchstart", stop, { passive: true });
+  return stop;
+}
 
 type PortfolioChatProps = {
   portfolio: PortfolioDocument;
@@ -57,8 +89,15 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
   const actionRef = useRef<(action: ActionPayload) => void>(() => {});
   const [runtime, setRuntime] = useState<A2uiRuntime | null>(null);
   const [processor, setProcessor] = useState<PortfolioA2uiProcessor | null>(null);
-  const environment = useMemo<PortfolioA2uiEnvironment>(() => ({ projects, copy, compact: false }), [projects, copy]);
-  const earlierEnvironment = useMemo<PortfolioA2uiEnvironment>(() => ({ projects, copy, compact: true }), [projects, copy]);
+  const environment = useMemo<PortfolioA2uiEnvironment>(() => ({
+    projects,
+    experience: new Map(portfolio.experience.map((entry) => [entry.id, entry])),
+    profile: portfolio.profile,
+    copy,
+    homeCopy: portfolio.copy.home,
+    compact: false,
+  }), [projects, portfolio.experience, portfolio.profile, portfolio.copy.home, copy]);
+  const earlierEnvironment = useMemo<PortfolioA2uiEnvironment>(() => ({ ...environment, compact: true }), [environment]);
 
   useEffect(() => {
     let mounted = true;
@@ -103,7 +142,10 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
   useEffect(() => {
     if (messages.length === 1 && !loading) return;
     const container = messagesRef.current;
-    container?.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+    if (!container) return;
+    const last = messages.at(-1);
+    if (!loading && last?.role === "assistant") return followAnswer(container, last.id);
+    container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
   async function sendMessage(rawMessage: string, rawDisplayMessage = rawMessage) {
@@ -119,10 +161,10 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     const controller = new AbortController();
     requestRef.current = controller;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: displayMessage };
-    const history = messages.filter(({ id }) => id !== "welcome").slice(-10).map(({ role, content, projectIds }) => ({
+    const history = messages.filter(({ id }) => id !== "welcome").slice(-10).map(({ role, content, cardIds }) => ({
       role,
       content,
-      presentedProjectIds: (projectIds ?? []).slice(0, 4),
+      presentedProjectIds: (cardIds ?? []).slice(0, 4),
     }));
     setMessages((current) => [...current, userEntry]);
     setInput("");
@@ -159,7 +201,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         role: "assistant",
         content: result.message,
         surfaceId: result.surface?.surfaceId,
-        projectIds: result.projectIds,
+        cardIds: result.cardIds,
         hasRoleForm: result.hasRoleForm,
       }]);
     } catch {
@@ -219,7 +261,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         }}
       >
         {messages.map((entry, entryIndex) => (
-          <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
+          <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id} data-entry-id={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
             {entry.id === "welcome" && messages.length === 1 ? (
               <div className="chat-starter-prompts">
@@ -250,6 +292,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         project={activeProject}
         copy={portfolio.copy}
         onClose={() => setActiveProject(null)}
+        onAsk={(project) => void sendMessage(formatCopy(portfolio.copy.caseStudy.askPrompt, { project: project.title }))}
       />
     ) : null}
   </>;

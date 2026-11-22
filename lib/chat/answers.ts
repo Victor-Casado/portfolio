@@ -10,6 +10,7 @@ import {
 export const AnswerDraftSchema = z.object({
   message: z.string().trim().min(1).max(1_500).regex(/[\p{L}\p{N}]/u, "Message must contain words"),
   ui: z.array(z.unknown()).max(24).default([]),
+  evidence_ids: z.array(z.string().trim().min(1)).max(8).default([]),
   show_role_form: z.boolean().default(false),
   role_fit: z.object({
     role: z.string().trim().max(ROLE_FIT_ROLE_MAX_LENGTH),
@@ -51,6 +52,12 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
             description: descriptions.message,
           },
           ui: draftUiJsonSchema(descriptions.ui),
+          evidence_ids: {
+            type: "array",
+            description: descriptions.evidenceIds,
+            items: { type: "string" },
+            maxItems: 4,
+          },
           show_role_form: {
             type: "boolean",
             description: descriptions.showRoleForm,
@@ -70,7 +77,7 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
             description: descriptions.openCardId,
           },
         },
-        required: ["message", "ui", "show_role_form", "role_fit", "open_card_id"],
+        required: ["message", "evidence_ids", "ui", "show_role_form", "role_fit", "open_card_id"],
       },
     },
   };
