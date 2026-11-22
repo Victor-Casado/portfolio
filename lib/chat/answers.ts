@@ -9,14 +9,17 @@ import {
 
 export const AnswerDraftSchema = z.object({
   message: z.string().trim().min(1).max(1_500).regex(/[\p{L}\p{N}]/u, "Message must contain words"),
-  ui: z.array(z.unknown()).max(24).default([]),
-  evidence_ids: z.array(z.string().trim().min(1)).max(8).default([]),
-  show_role_form: z.boolean().default(false),
+  // Everything else is forgiving: a malformed or missing field falls back to
+  // its default instead of rejecting the whole answer.
+  ui: z.array(z.unknown()).max(24).catch([]).default([]),
+  evidence_ids: z.array(z.unknown()).catch([]).default([])
+    .transform((ids) => ids.filter((id): id is string => typeof id === "string").map((id) => id.trim()).filter(Boolean).slice(0, 8)),
+  show_role_form: z.boolean().catch(false).default(false),
   role_fit: z.object({
     role: z.string().trim().max(ROLE_FIT_ROLE_MAX_LENGTH),
     priority: z.string().trim().max(ROLE_FIT_PRIORITY_MAX_LENGTH),
-  }).nullable().default(null),
-  open_card_id: z.string().trim().min(1).nullable().default(null),
+  }).nullable().catch(null).default(null),
+  open_card_id: z.string().trim().min(1).nullable().catch(null).default(null),
 });
 
 export type AnswerDraft = z.infer<typeof AnswerDraftSchema>;
@@ -45,7 +48,9 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
       parameters: {
         type: "object",
         additionalProperties: false,
-        // Field order matters: the model decides on the form and cards before it writes the message.
+        // Field order matters: the model decides on the form and cards before it
+        // writes the message, and the optional layout comes last because models
+        // sometimes stop early on it (the server then lays out evidence_ids).
         properties: {
           show_role_form: {
             type: "boolean",
@@ -67,7 +72,6 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
             items: { type: "string" },
             maxItems: 4,
           },
-          ui: draftUiJsonSchema(descriptions.ui),
           open_card_id: {
             type: ["string", "null"],
             description: descriptions.openCardId,
@@ -77,8 +81,9 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
             maxLength: 1_500,
             description: descriptions.message,
           },
+          ui: draftUiJsonSchema(descriptions.ui),
         },
-        required: ["show_role_form", "role_fit", "evidence_ids", "ui", "open_card_id", "message"],
+        required: ["show_role_form", "role_fit", "evidence_ids", "open_card_id", "message", "ui"],
       },
     },
   };
