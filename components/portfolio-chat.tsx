@@ -1,99 +1,97 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import type { ActionPayload } from "@a2ui/web_core/v0_9";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat/input";
-import {
-  ROLE_FIT_PRIORITY_MAX_LENGTH,
-  ROLE_FIT_ROLE_MAX_LENGTH,
-} from "@/lib/chat/role-fit";
-import {
-  presentedProjectIds,
-  type HydratedPresentation,
-} from "@/lib/chat/presentation";
+import { ASSESS_ROLE_FIT_ACTION, OPEN_CASE_STUDY_ACTION } from "@/lib/a2ui/protocol";
 import { formatCopy } from "@/lib/portfolio/copy";
-import { formatProjectMeta } from "@/lib/portfolio/format";
-import type { PortfolioDocument, Project, SiteCopy } from "@/lib/portfolio/schema";
-import { ArrowRight, ArrowUpRight, Send } from "./icons";
+import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import { Send } from "./icons";
 import { ProjectCaseStudyDialog } from "./project-case-study-dialog";
+import type { PortfolioA2uiEnvironment } from "./a2ui/portfolio-catalog";
+import type { PortfolioA2uiProcessor } from "./a2ui/runtime";
+
+type A2uiRuntime = typeof import("./a2ui/runtime");
+let runtimePromise: Promise<A2uiRuntime> | null = null;
+const loadRuntime = () => (runtimePromise ??= import("./a2ui/runtime"));
 
 type ChatEntry = {
   id: string;
   role: "user" | "assistant";
   content: string;
-  blocks?: HydratedPresentation[];
+  surfaceId?: string;
+  cardIds?: string[];
+  hasRoleForm?: boolean;
 };
 
-type ChatProjectCardProps = {
-  project: Project;
-  copy: SiteCopy["chat"];
-  openLabel: string;
-  onOpen: (project: Project) => void;
-  compact?: boolean;
-};
+const COMPOSER_MAX_LINES = 6;
 
-function ChatProjectCard({
-  project,
-  copy,
-  openLabel,
-  onOpen,
-  compact = false,
-}: ChatProjectCardProps) {
-  if (compact) return <article className="chat-project-card chat-project-compact" style={{ "--project-accent": project.accent } as React.CSSProperties}>
-    <span>{project.kicker}</span>
-    <button type="button" className="chat-card-primary-link" onClick={() => onOpen(project)} aria-label={`${openLabel}: ${project.title}`}>{project.title} <ArrowUpRight /></button>
-  </article>;
-  return <article className="chat-project-card" style={{ "--project-accent": project.accent } as React.CSSProperties}>
-    <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span></div>
-    <h4>{project.title}</h4><p>{project.summary}</p>
-    <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: project.title })}>{project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
-    <div className="chat-card-actions">
-      <button type="button" className="chat-card-primary-link" onClick={() => onOpen(project)} aria-label={`${openLabel}: ${project.title}`}>{openLabel} <ArrowRight /></button>
-    </div>
-  </article>;
-}
-
-function ChatBlock({ block, onOpenProject, onRoleFitSubmit, ownerName, copy, compact = false }: { block: HydratedPresentation; onOpenProject: (project: Project) => void; onRoleFitSubmit: (prompt: string, displayMessage: string) => void; ownerName: string; copy: SiteCopy["chat"]; compact?: boolean }) {
-  if (block.type === "roleFitForm") {
-    return <RoleFitForm ownerName={ownerName} copy={copy.roleFit} initialRole={block.role} initialPriority={block.priority} onSubmit={onRoleFitSubmit} />;
+function fitComposer(textarea: HTMLTextAreaElement) {
+  const style = getComputedStyle(textarea);
+  const lineHeight = parseFloat(style.lineHeight) || 22;
+  const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+  let contentHeight: number;
+  if (textarea.value) {
+    textarea.style.height = "auto";
+    contentHeight = textarea.scrollHeight - padding;
+  } else {
+    // Measure the placeholder in its own (smaller) font.
+    const placeholder = getComputedStyle(textarea, "::placeholder");
+    const mirror = document.createElement("div");
+    Object.assign(mirror.style, {
+      position: "absolute",
+      visibility: "hidden",
+      whiteSpace: "pre-wrap",
+      overflowWrap: "break-word",
+      width: `${textarea.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)}px`,
+      font: placeholder.font || style.font,
+      lineHeight: placeholder.lineHeight || style.lineHeight,
+      letterSpacing: placeholder.letterSpacing,
+    });
+    mirror.textContent = textarea.placeholder;
+    document.body.appendChild(mirror);
+    contentHeight = Math.max(mirror.offsetHeight, lineHeight);
+    mirror.remove();
   }
-  return <div className="chat-project-grid">{block.projects.map((project) => (
-    <ChatProjectCard key={project.id} project={project} copy={copy} openLabel={copy.openCaseStudyLabel} onOpen={onOpenProject} compact={compact} />
-  ))}</div>;
+  // Short screens keep more room for the conversation.
+  const maxHeight = lineHeight * (window.innerHeight < 700 ? 4 : COMPOSER_MAX_LINES);
+  textarea.style.height = `${Math.ceil(Math.min(contentHeight, maxHeight) + padding + border)}px`;
+  textarea.style.overflowY = contentHeight > maxHeight ? "auto" : "hidden";
 }
 
-function RoleFitForm({ ownerName, copy, initialRole, initialPriority, onSubmit }: { ownerName: string; copy: SiteCopy["chat"]["roleFit"]; initialRole: string; initialPriority: string; onSubmit: (prompt: string, displayMessage: string) => void }) {
-  const [role, setRole] = useState(initialRole);
-  const [priority, setPriority] = useState(initialPriority);
-  const id = useId();
-  const roleId = `${id}-role`;
-  const priorityId = `${id}-priority`;
-  const complete = Boolean(role.trim() && priority.trim());
-  return <form className="role-fit-form" onSubmit={(event) => {
-    event.preventDefault();
-    if (!complete) return;
-    const trimmedRole = role.trim();
-    const trimmedPriority = priority.trim();
-    onSubmit(
-      formatCopy(copy.promptTemplate, { name: ownerName, role: trimmedRole, priority: trimmedPriority }),
-      `${copy.leadIn} ${trimmedRole} ${copy.connector} ${trimmedPriority}.`,
-    );
-  }}>
-    <p className="role-fit-mad-lib">
-      <span>{copy.leadIn}</span>
-      <label htmlFor={roleId}>
-        <span className="sr-only">{copy.roleLabel}</span>
-        <input id={roleId} value={role} onChange={(event) => setRole(event.target.value)} placeholder={copy.rolePlaceholder} autoComplete="off" maxLength={ROLE_FIT_ROLE_MAX_LENGTH} />
-      </label>
-      <span>{copy.connector}</span>
-      <label htmlFor={priorityId}>
-        <span className="sr-only">{copy.priorityLabel}</span>
-        <input id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)} placeholder={copy.priorityPlaceholder} autoComplete="off" maxLength={ROLE_FIT_PRIORITY_MAX_LENGTH} />
-      </label>
-    </p>
-    <button type="submit" disabled={!complete}>{copy.submitLabel} <ArrowRight /></button>
-  </form>;
+/**
+ * Keeps a new answer in view while its cards load and render. The answer's
+ * top is aligned with the top of the log, or the log is scrolled to the end if
+ * the answer is shorter than the space below it. Following stops after a few
+ * seconds or as soon as the visitor scrolls.
+ */
+function followAnswer(container: HTMLElement, entryId: string) {
+  const entry = container.querySelector<HTMLElement>(`[data-entry-id="${CSS.escape(entryId)}"]`);
+  if (!entry) return;
+  let lastTarget = -1;
+  const align = () => {
+    const offset = entry.getBoundingClientRect().top - container.getBoundingClientRect().top;
+    const target = Math.min(container.scrollTop + offset - 12, container.scrollHeight - container.clientHeight);
+    if (Math.abs(target - lastTarget) < 2) return;
+    lastTarget = target;
+    container.scrollTo({ top: target, behavior: "smooth" });
+  };
+  align();
+  const observer = new ResizeObserver(align);
+  observer.observe(entry);
+  const stop = () => {
+    observer.disconnect();
+    clearTimeout(timeout);
+    container.removeEventListener("wheel", stop);
+    container.removeEventListener("touchstart", stop);
+  };
+  const timeout = setTimeout(stop, 4_000);
+  container.addEventListener("wheel", stop, { passive: true });
+  container.addEventListener("touchstart", stop, { passive: true });
+  return stop;
 }
 
 type PortfolioChatProps = {
@@ -120,7 +118,23 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const requestRef = useRef<AbortController | null>(null);
+  const projects = useMemo(() => new Map(portfolio.projects.map((project) => [project.id, project])), [portfolio.projects]);
+  // A2UI actions from rendered surfaces arrive here. The ref lets the
+  // long-lived processor call the latest handler.
+  const actionRef = useRef<(action: ActionPayload) => void>(() => {});
+  const [runtime, setRuntime] = useState<A2uiRuntime | null>(null);
+  const [processor, setProcessor] = useState<PortfolioA2uiProcessor | null>(null);
+  const environment = useMemo<PortfolioA2uiEnvironment>(() => ({
+    projects,
+    experience: new Map(portfolio.experience.map((entry) => [entry.id, entry])),
+    profile: portfolio.profile,
+    copy,
+    homeCopy: portfolio.copy.home,
+    compact: false,
+  }), [projects, portfolio.experience, portfolio.profile, portfolio.copy.home, copy]);
+  const earlierEnvironment = useMemo<PortfolioA2uiEnvironment>(() => ({ ...environment, compact: true }), [environment]);
 
   useEffect(() => {
     let mounted = true;
@@ -132,9 +146,68 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    void loadRuntime().then((loaded) => {
+      if (!active) return;
+      setRuntime(loaded);
+      setProcessor(loaded.createPortfolioProcessor((action) => actionRef.current(action)));
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => () => processor?.dispose(), [processor]);
+
+  // The composer is disabled while a request runs, which drops focus. Give it
+  // back when the request ends so the next question can be typed right away,
+  // except on touch screens (it would pop the keyboard over the answer), while
+  // a case study is open, or when the answer asks for the role-fit form.
+  const wasLoadingRef = useRef(false);
+  useEffect(() => {
+    const finished = wasLoadingRef.current && !loading;
+    wasLoadingRef.current = loading;
+    if (!finished || activeProject || messages.at(-1)?.hasRoleForm) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    composerRef.current?.focus({ preventScroll: true });
+  }, [loading, activeProject, messages]);
+
+  // Grow the composer with its text (or its placeholder when empty) so it
+  // never shows a scrollbar for ordinary questions.
+  useEffect(() => {
+    const textarea = composerRef.current;
+    if (!textarea) return;
+    const resize = () => fitComposer(textarea);
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(textarea.parentElement ?? textarea);
+    return () => observer.disconnect();
+  }, [input]);
+
+  useEffect(() => {
+    actionRef.current = (action) => {
+      if (action.name === OPEN_CASE_STUDY_ACTION) {
+        const project = projects.get(String(action.context.projectId ?? ""));
+        if (project) setActiveProject(project);
+        return;
+      }
+      if (action.name === ASSESS_ROLE_FIT_ACTION) {
+        const role = String(action.context.role ?? "").trim();
+        const priority = String(action.context.priority ?? "").trim();
+        if (!role || !priority) return;
+        void sendMessage(
+          formatCopy(copy.roleFit.promptTemplate, { name: ownerName, role, priority }),
+          `${copy.roleFit.leadIn} ${role} ${copy.roleFit.connector} ${priority}.`,
+        );
+      }
+    };
+  });
+
+  useEffect(() => {
     if (messages.length === 1 && !loading) return;
     const container = messagesRef.current;
-    container?.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+    if (!container) return;
+    const last = messages.at(-1);
+    if (!loading && last?.role === "assistant") return followAnswer(container, last.id);
+    container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
   async function sendMessage(rawMessage: string, rawDisplayMessage = rawMessage) {
@@ -150,10 +223,10 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     const controller = new AbortController();
     requestRef.current = controller;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: displayMessage };
-    const history = messages.filter(({ id }) => id !== "welcome").slice(-10).map(({ role, content, blocks }) => ({
+    const history = messages.filter(({ id }) => id !== "welcome").slice(-10).map(({ role, content, cardIds }) => ({
       role,
       content,
-      presentedProjectIds: presentedProjectIds(blocks),
+      presentedProjectIds: (cardIds ?? []).slice(0, 4),
     }));
     setMessages((current) => [...current, userEntry]);
     setInput("");
@@ -176,17 +249,22 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
       }
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current !== controller) return;
-      const selectedProject = result.blocks
-        .flatMap((block) => block.type === "projectGrid" ? block.projects : [])
-        .find(({ id }) => id === result.openProjectId);
-      if (selectedProject) {
-        setActiveProject(selectedProject);
+      if (result.surface) {
+        // The runtime normally loads long before the first answer arrives.
+        const loaded = runtime ?? await loadRuntime();
+        const target = processor ?? loaded.createPortfolioProcessor((action) => actionRef.current(action));
+        if (!processor) setProcessor(target);
+        target.process(result.surface.messages);
       }
+      const selectedProject = result.openProjectId ? projects.get(result.openProjectId) : undefined;
+      if (selectedProject) setActiveProject(selectedProject);
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
         role: "assistant",
         content: result.message,
-        blocks: result.blocks,
+        surfaceId: result.surface?.surfaceId,
+        cardIds: result.cardIds,
+        hasRoleForm: result.hasRoleForm,
       }]);
     } catch {
       if (controller.signal.aborted || requestRef.current !== controller) return;
@@ -208,6 +286,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     requestRef.current = null;
     setLoading(false);
     setMessages(initialMessages(welcome));
+    if (runtime) setProcessor(runtime.createPortfolioProcessor((action) => actionRef.current(action)));
     setActiveProject(null);
     setInput("");
     setRetryRequest(null);
@@ -221,7 +300,8 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         <div>
           <Image className="chat-profile-photo" src={portfolio.profile.photoUrl} alt="" width={42} height={42} priority />
           <div>
-            <h2 id="chat-title">{copy.title}</h2>
+            <h1 id="chat-title">{copy.title}</h1>
+            <p className="chat-role-line">{portfolio.profile.roleLine}</p>
           </div>
         </div>
         {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}>{copy.resetLabel}</button> : null}
@@ -244,7 +324,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         }}
       >
         {messages.map((entry, entryIndex) => (
-          <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id}>
+          <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id} data-entry-id={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
             {entry.id === "welcome" && messages.length === 1 ? (
               <div className="chat-starter-prompts">
@@ -253,18 +333,18 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
                 ))}
               </div>
             ) : null}
-            {entry.blocks?.length && (entry.id !== "welcome" || entryIndex === messages.length - 1) ? entryIndex < messages.length - 1 ? (
+            {entry.surfaceId && runtime && processor ? entryIndex < messages.length - 1 ? entry.hasRoleForm ? null : (
               <details className="chat-earlier-evidence"><summary>{copy.previousEvidence}</summary>
-                {entry.blocks.map((block, index) => block.type === "roleFitForm" ? null : <ChatBlock key={`${entry.id}-${index}`} block={block} onOpenProject={setActiveProject} onRoleFitSubmit={sendMessage} ownerName={ownerName} copy={copy} compact />)}
+                <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={earlierEnvironment} />
               </details>
-            ) : entry.blocks.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onOpenProject={setActiveProject} onRoleFitSubmit={sendMessage} ownerName={ownerName} copy={copy} compact={entry.id === "welcome"} />) : null}
+            ) : <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={environment} /> : null}
           </div>
         ))}
         {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
       </div>
       <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(retryRequest ?? input, input); }}>
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
-        <textarea id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setRetryRequest(null); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={!interactive || loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(retryRequest ?? input, input); } }} />
+        <textarea ref={composerRef} id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setRetryRequest(null); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={!interactive || loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(retryRequest ?? input, input); } }} />
         <button type="submit" disabled={!interactive || loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
       {inputError ? <p id="chat-input-error" className="chat-input-error" role="alert">{inputError}</p> : null}
@@ -275,6 +355,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         project={activeProject}
         copy={portfolio.copy}
         onClose={() => setActiveProject(null)}
+        onAsk={(project) => void sendMessage(formatCopy(portfolio.copy.caseStudy.askPrompt, { project: project.title }))}
       />
     ) : null}
   </>;

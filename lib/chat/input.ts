@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v4";
 
 export const MAX_CHAT_MESSAGE_LENGTH = 2_000;
 

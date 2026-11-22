@@ -24,17 +24,29 @@ case-study route.
 Chat requests go to OpenRouter at request time, except for an explicit,
 incomplete first-turn role-fit request that opens the role-details form locally.
 The app does not cache responses, persist conversations, or substitute a
-scripted answer when the provider fails. The model returns a concise message,
-optional project IDs, an optional role-form flag, and an optional case study to
-open. Project IDs are resolved against the checked-in records before the UI
-renders cards.
+scripted answer when the provider fails.
+
+## A2UI
+
+Rich chat content is rendered with [A2UI](https://a2ui.org) v0.9. The model
+returns a concise message plus an optional flat list of components from the
+portfolio catalog (`Column`, `Row`, `Heading`, `Text`, `ProjectCard`).
+`lib/a2ui/compile.ts` treats that list as untrusted: it drops unknown
+components and project IDs, cuts the tree to what is reachable from one root,
+caps its size, and adds the actions and data bindings itself. The result is a
+standard A2UI message stream (`createSurface`, `updateComponents`,
+`updateDataModel`) returned with the answer.
+
+In the browser, `components/a2ui/` holds the catalog implementations and a
+lazily loaded `MessageProcessor` from `@a2ui/web_core`, rendered with
+`@a2ui/react`. Project cards read their facts from `content/portfolio.json`,
+not from the model. Opening a case study and submitting the role-fit form
+(`RoleFitForm`, server-only) are A2UI actions handled by the chat.
 
 ## Checks
 
 ```bash
-npm test
 npm run typecheck
 npm run lint
 npm run build
-npm run test:e2e
 ```

@@ -8,6 +8,12 @@ type ProjectCaseStudyContentProps = {
   titleId?: string;
 };
 
+const Check = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+);
+
 export function ProjectCaseStudyContent({ project, copy, titleId }: ProjectCaseStudyContentProps) {
   const labels = copy.caseStudy;
   const visibilityLabels: Record<Project["visibility"], string> = {
@@ -15,27 +21,37 @@ export function ProjectCaseStudyContent({ project, copy, titleId }: ProjectCaseS
     private: labels.visibility.private,
     "case-study": labels.visibility.caseStudy,
   };
-  return (
-    <>
-        <header className="case-hero">
-          <div className="case-hero-copy"><span className="eyebrow">{project.kicker}</span><h1 id={titleId}>{project.title}</h1><p>{project.summary}</p><div className="case-meta">{project.year ? <span>{project.year}</span> : null}<span>{visibilityLabels[project.visibility]}</span></div></div>
-        </header>
-        <div className="case-grid">
-          <div className="case-main">
-            <section><span className="case-section-number">01</span><div><span className="eyebrow">{labels.challengeLabel}</span><h2>{labels.challengeHeading}</h2><p>{project.problem}</p></div></section>
-            <section><span className="case-section-number">02</span><div><span className="eyebrow">{labels.buildLabel}</span><h2>{labels.buildHeading}</h2><p>{project.solution}</p></div></section>
-            <section><span className="case-section-number">03</span><div><span className="eyebrow">{labels.systemLabel}</span><h2>{labels.systemHeading}</h2><p>{project.architecture}</p></div></section>
-          </div>
-          <aside className="case-outcomes">
-            <span className="eyebrow">{labels.evidenceLabel}</span><h2>{labels.evidenceHeading}</h2>
-            <ul>{project.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
-            {(project.repoUrl || project.liveUrl) && <div className="case-links">
-              {project.repoUrl && <a href={project.repoUrl} target="_blank" rel="noreferrer">{labels.repositoryLabel} <ArrowUpRight /></a>}
-              {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">{labels.liveProductLabel} <ArrowUpRight /></a>}
-            </div>}
-          </aside>
-        </div>
-        <ul className="tech-list" aria-label={formatCopy(copy.chat.technologiesLabel, { project: project.title })}>{project.tech.map((tech) => <li key={tech}>{tech}</li>)}</ul>
-    </>
-  );
+  const story = [
+    { heading: labels.challengeHeading, body: project.problem },
+    { heading: labels.buildHeading, body: project.solution },
+    { heading: labels.systemHeading, body: project.architecture },
+  ];
+  return <>
+    <header className="cs-header">
+      <p className="cs-meta">
+        <span>{project.kicker}</span>
+        {project.year ? <span>{project.year}</span> : null}
+        <span>{visibilityLabels[project.visibility]}</span>
+      </p>
+      <h1 id={titleId}>{project.title}</h1>
+      <p className="cs-summary">{project.summary}</p>
+      <ul className="cs-tech" aria-label={formatCopy(copy.chat.technologiesLabel, { project: project.title })}>
+        {project.tech.map((tech) => <li key={tech}>{tech}</li>)}
+      </ul>
+      {project.repoUrl || project.liveUrl ? <div className="cs-links">
+        {project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noreferrer">{labels.repositoryLabel} <ArrowUpRight /></a> : null}
+        {project.liveUrl ? <a href={project.liveUrl} target="_blank" rel="noreferrer">{labels.liveProductLabel} <ArrowUpRight /></a> : null}
+      </div> : null}
+    </header>
+    <section className="cs-results" aria-labelledby={`${titleId}-results`}>
+      <h2 id={`${titleId}-results`}>{labels.evidenceHeading}</h2>
+      <ul>{project.outcomes.map((outcome) => <li key={outcome}><Check />{outcome}</li>)}</ul>
+    </section>
+    <div className="cs-story">
+      {story.map(({ heading, body }) => <section key={heading}>
+        <h2>{heading}</h2>
+        <p>{body}</p>
+      </section>)}
+    </div>
+  </>;
 }

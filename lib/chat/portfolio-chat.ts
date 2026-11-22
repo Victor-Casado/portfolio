@@ -3,12 +3,17 @@ import type { PortfolioDocument } from "@/lib/portfolio/schema";
 import { answerTool, parseAnswer } from "./answers";
 import { ChatInputSchema, type ChatInput } from "./input";
 import type { ModelAdapter, ModelMessage } from "./model";
-import { hydrateProjects, type HydratedPresentation } from "./presentation";
+import { compileAnswerSurface, compileRoleFitSurface } from "@/lib/a2ui/compile";
+import type { A2uiSurfacePayload } from "@/lib/a2ui/protocol";
 import { incompleteRoleFitDetails } from "./role-fit-intent";
 
 export type ChatResponse = {
   message: string;
-  blocks: HydratedPresentation[];
+  /** A2UI v0.9 messages for this answer's surface, or null for prose only. */
+  surface: A2uiSurfacePayload | null;
+  /** Evidence IDs of the cards rendered on the surface, in order. */
+  cardIds: string[];
+  hasRoleForm: boolean;
   openProjectId: string | null;
   source: "openrouter" | "workflow";
 };
@@ -18,6 +23,7 @@ export class PortfolioChatEngine {
 
   async respond(rawInput: ChatInput, portfolio: PortfolioDocument): Promise<ChatResponse> {
     const input = ChatInputSchema.parse(rawInput);
+    const surfaceId = `answer-${crypto.randomUUID()}`;
     const agent = portfolio.copy.agent;
     const incompleteRoleFit = input.history.length === 0
       ? incompleteRoleFitDetails(input.message)
@@ -25,7 +31,9 @@ export class PortfolioChatEngine {
     if (incompleteRoleFit) {
       return {
         message: portfolio.copy.chat.roleFit.requestMessage,
-        blocks: [{ type: "roleFitForm", ...incompleteRoleFit }],
+        surface: compileRoleFitSurface(surfaceId, incompleteRoleFit.role, incompleteRoleFit.priority),
+        cardIds: [],
+        hasRoleForm: true,
         openProjectId: null,
         source: "workflow",
       };
@@ -49,6 +57,10 @@ export class PortfolioChatEngine {
           ...(project.repoUrl ? { repoUrl: project.repoUrl } : {}),
           ...(project.liveUrl ? { liveUrl: project.liveUrl } : {}),
         })),
+        experience: portfolio.experience.map(({ projectIds, ...entry }) => ({
+          ...entry,
+          ...(projectIds.length ? { projectIds } : {}),
+        })),
       })}`,
       ...agent.system.instructions,
     ].join("\n");
@@ -62,32 +74,38 @@ export class PortfolioChatEngine {
       ];
     });
 
-    const completion = await this.model.complete({
+    const request = () => this.model.complete({
       messages: [
         { role: "system", content: system },
         ...history,
+        // A short reminder right before the question keeps answers brief when cards are shown.
+        { role: "system", content: agent.system.lengthReminder },
         { role: "user", content: input.message },
       ],
       tools: [answerTool(agent.tools)],
       toolChoice: { type: "function", function: { name: "answer_question" } },
     });
-    const draft = parseAnswer(completion);
+    // An incomplete tool call is retried once before giving up.
+    const draft = parseAnswer(await request()) ?? parseAnswer(await request());
     if (!draft) throw new Error("OpenRouter returned an invalid answer");
 
-    const projects = draft.show_role_form ? [] : hydrateProjects(draft.card_ids, portfolio);
+    if (draft.show_role_form) {
+      return {
+        message: portfolio.copy.chat.roleFit.requestMessage,
+        surface: compileRoleFitSurface(surfaceId, draft.role_fit?.role ?? "", draft.role_fit?.priority ?? ""),
+        cardIds: [],
+        hasRoleForm: true,
+        openProjectId: null,
+        source: "openrouter",
+      };
+    }
+    const { surface, cardIds, projectIds } = compileAnswerSurface(surfaceId, draft.ui, draft.evidence_ids, portfolio);
     return {
-      message: draft.show_role_form
-        ? portfolio.copy.chat.roleFit.requestMessage
-        : draft.message.replace(/\s*—\s*/g, ", "),
-      blocks: [
-        ...(projects.length ? [{ type: "projectGrid" as const, projects }] : []),
-        ...(draft.show_role_form ? [{
-          type: "roleFitForm" as const,
-          role: draft.role_fit?.role ?? "",
-          priority: draft.role_fit?.priority ?? "",
-        }] : []),
-      ],
-      openProjectId: projects.some(({ id }) => id === draft.open_card_id) ? draft.open_card_id : null,
+      message: draft.message.replace(/\s*—\s*/g, ", "),
+      surface,
+      cardIds,
+      hasRoleForm: false,
+      openProjectId: draft.open_card_id && projectIds.includes(draft.open_card_id) ? draft.open_card_id : null,
       source: "openrouter",
     };
   }

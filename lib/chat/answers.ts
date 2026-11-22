@@ -1,4 +1,5 @@
-import { z } from "zod";
+import { z } from "zod/v4";
+import { draftUiJsonSchema } from "@/lib/a2ui/compile";
 import type { SiteCopy } from "@/lib/portfolio/schema";
 import type { ModelCompletion, ModelTool } from "./model";
 import {
@@ -8,13 +9,17 @@ import {
 
 export const AnswerDraftSchema = z.object({
   message: z.string().trim().min(1).max(1_500).regex(/[\p{L}\p{N}]/u, "Message must contain words"),
-  card_ids: z.array(z.string().min(1)).max(3).default([]),
-  show_role_form: z.boolean().default(false),
+  // Everything else is forgiving: a malformed or missing field falls back to
+  // its default instead of rejecting the whole answer.
+  ui: z.array(z.unknown()).max(24).catch([]).default([]),
+  evidence_ids: z.array(z.unknown()).catch([]).default([])
+    .transform((ids) => ids.filter((id): id is string => typeof id === "string").map((id) => id.trim()).filter(Boolean).slice(0, 8)),
+  show_role_form: z.boolean().catch(false).default(false),
   role_fit: z.object({
     role: z.string().trim().max(ROLE_FIT_ROLE_MAX_LENGTH),
     priority: z.string().trim().max(ROLE_FIT_PRIORITY_MAX_LENGTH),
-  }).nullable().default(null),
-  open_card_id: z.string().trim().min(1).nullable().default(null),
+  }).nullable().catch(null).default(null),
+  open_card_id: z.string().trim().min(1).nullable().catch(null).default(null),
 });
 
 export type AnswerDraft = z.infer<typeof AnswerDraftSchema>;
@@ -43,17 +48,20 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
       parameters: {
         type: "object",
         additionalProperties: false,
+        // The message comes first: with this model, fields after a long list are
+        // sometimes skipped when the tool call ends early. The optional layout
+        // comes last because the server can lay out evidence_ids without it.
         properties: {
           message: {
             type: "string",
             maxLength: 1_500,
             description: descriptions.message,
           },
-          card_ids: {
+          evidence_ids: {
             type: "array",
-            description: descriptions.cardIds,
+            description: descriptions.evidenceIds,
             items: { type: "string" },
-            maxItems: 3,
+            maxItems: 4,
           },
           show_role_form: {
             type: "boolean",
@@ -73,8 +81,9 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
             type: ["string", "null"],
             description: descriptions.openCardId,
           },
+          ui: draftUiJsonSchema(descriptions.ui),
         },
-        required: ["message", "card_ids", "show_role_form", "role_fit", "open_card_id"],
+        required: ["message", "evidence_ids", "show_role_form", "role_fit", "open_card_id", "ui"],
       },
     },
   };

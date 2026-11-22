@@ -2,19 +2,18 @@
 
 import { useEffect, useId, useRef } from "react";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
+import { ArrowRight } from "./icons";
 import { ProjectCaseStudyContent } from "./project-case-study";
 
 type ProjectCaseStudyDialogProps = {
   project: Project;
   copy: SiteCopy;
   onClose: () => void;
+  /** Closes the sheet and asks the chat a follow-up about this project. */
+  onAsk?: (project: Project) => void;
 };
 
-export function ProjectCaseStudyDialog({
-  project,
-  copy,
-  onClose,
-}: ProjectCaseStudyDialogProps) {
+export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: ProjectCaseStudyDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -23,36 +22,31 @@ export function ProjectCaseStudyDialog({
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
-  function closeDialog() {
-    dialogRef.current?.close();
-  }
+  const closeDialog = () => dialogRef.current?.close();
 
   return (
     <dialog
       ref={dialogRef}
-      className="case-study-modal"
+      className="case-study-sheet"
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) closeDialog();
       }}
     >
-      <div className="case-study-modal-shell">
-        <button
-          className="case-study-modal-close"
-          type="button"
-          aria-label={copy.caseStudy.closeLabel}
-          onClick={closeDialog}
-        >
+      <article className="cs-panel" style={{ "--project-accent": project.accent } as React.CSSProperties}>
+        <button className="cs-close" type="button" aria-label={copy.caseStudy.closeLabel} onClick={closeDialog}>
           <span aria-hidden="true">×</span>
         </button>
-        <article
-          className="case-study case-study-modal-content"
-          style={{ "--project-accent": project.accent } as React.CSSProperties}
-        >
+        <div className="cs-scroll">
           <ProjectCaseStudyContent project={project} copy={copy} titleId={titleId} />
-        </article>
-      </div>
+        </div>
+        {onAsk ? <footer className="cs-footer">
+          <button type="button" onClick={() => { closeDialog(); onAsk(project); }}>
+            {copy.caseStudy.askLabel} <ArrowRight />
+          </button>
+        </footer> : null}
+      </article>
     </dialog>
   );
 }
