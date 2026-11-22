@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     const result = await chat.respond(parsed.data, portfolio);
     const durationMs = performance.now() - startedAt;
     console.info("[chat.completed]", { model, durationMs: Math.round(durationMs) });
-    return noStoreJson(result, {
+    return noStoreJson({ ...result, debugRaw: (globalThis as { __lastRaw?: unknown }).__lastRaw }, {
       headers: { "Server-Timing": `openrouter;dur=${durationMs.toFixed(1)}` },
     });
   } catch (error) {
@@ -45,6 +45,6 @@ export async function POST(request: NextRequest) {
       durationMs: Math.round(performance.now() - startedAt),
       message: error instanceof Error ? error.message : "Unknown failure",
     });
-    return noStoreJson({ error: copy.providerUnavailable }, { status: 503 });
+    return noStoreJson({ error: copy.providerUnavailable, debugRaw: (globalThis as { __lastRaw?: unknown }).__lastRaw }, { status: 503 });
   }
 }

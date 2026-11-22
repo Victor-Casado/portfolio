@@ -86,7 +86,12 @@ export class PortfolioChatEngine {
       toolChoice: { type: "function", function: { name: "answer_question" } },
     });
     // An incomplete tool call is retried once before giving up.
-    const draft = parseAnswer(await request()) ?? parseAnswer(await request());
+    // DEBUG BRANCH ONLY: record attempts and raw tool arguments.
+    const first = await request();
+    let draft = parseAnswer(first);
+    const raw: string[] = [first.toolCalls.map((c) => c.arguments).join("\n")];
+    if (!draft) { const second = await request(); raw.push(second.toolCalls.map((c) => c.arguments).join("\n")); draft = parseAnswer(second); }
+    (globalThis as { __lastRaw?: unknown }).__lastRaw = raw;
     if (!draft) throw new Error("OpenRouter returned an invalid answer");
 
     if (draft.show_role_form) {
