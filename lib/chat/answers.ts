@@ -48,10 +48,21 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
       parameters: {
         type: "object",
         additionalProperties: false,
-        // Field order matters: the model decides on the form and cards before it
-        // writes the message, and the optional layout comes last because models
-        // sometimes stop early on it (the server then lays out evidence_ids).
+        // The message comes first: with this model, fields after a long list are
+        // sometimes skipped when the tool call ends early. The optional layout
+        // comes last because the server can lay out evidence_ids without it.
         properties: {
+          message: {
+            type: "string",
+            maxLength: 1_500,
+            description: descriptions.message,
+          },
+          evidence_ids: {
+            type: "array",
+            description: descriptions.evidenceIds,
+            items: { type: "string" },
+            maxItems: 4,
+          },
           show_role_form: {
             type: "boolean",
             description: descriptions.showRoleForm,
@@ -66,24 +77,13 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
             },
             required: ["role", "priority"],
           },
-          evidence_ids: {
-            type: "array",
-            description: descriptions.evidenceIds,
-            items: { type: "string" },
-            maxItems: 4,
-          },
           open_card_id: {
             type: ["string", "null"],
             description: descriptions.openCardId,
           },
-          message: {
-            type: "string",
-            maxLength: 1_500,
-            description: descriptions.message,
-          },
           ui: draftUiJsonSchema(descriptions.ui),
         },
-        required: ["show_role_form", "role_fit", "evidence_ids", "open_card_id", "message", "ui"],
+        required: ["message", "evidence_ids", "show_role_form", "role_fit", "open_card_id", "ui"],
       },
     },
   };

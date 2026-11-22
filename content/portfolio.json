@@ -336,7 +336,7 @@
         ],
         "indexLabel": "Profile and case-study index:",
         "presentedIdsLabel": "Card IDs presented with that response:",
-        "lengthReminder": "Before answering: choose evidence_ids first. If you return any evidence_ids, the message must be one or two sentences and under 45 words; the cards show the details, so do not restate dates, places, organizations, or technologies from them. Only write more when the visitor explicitly asks for depth or detail."
+        "lengthReminder": "Before answering, decide whether the answer will show evidence cards. If it will, the message must be one or two sentences and under 45 words; the cards show the details, so do not restate dates, places, organizations, or technologies from them. Only write more when the visitor explicitly asks for depth or detail."
       }
     },
     "caseStudy": {

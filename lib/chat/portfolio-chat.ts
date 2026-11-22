@@ -74,7 +74,7 @@ export class PortfolioChatEngine {
       ];
     });
 
-    const completion = await this.model.complete({
+    const request = () => this.model.complete({
       messages: [
         { role: "system", content: system },
         ...history,
@@ -85,7 +85,8 @@ export class PortfolioChatEngine {
       tools: [answerTool(agent.tools)],
       toolChoice: { type: "function", function: { name: "answer_question" } },
     });
-    const draft = parseAnswer(completion);
+    // An incomplete tool call is retried once before giving up.
+    const draft = parseAnswer(await request()) ?? parseAnswer(await request());
     if (!draft) throw new Error("OpenRouter returned an invalid answer");
 
     if (draft.show_role_form) {
