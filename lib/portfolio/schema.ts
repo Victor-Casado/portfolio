@@ -34,6 +34,9 @@ export const ExperienceSchema = z.object({
   title: z.string().min(1),
   organization: z.string().min(1),
   period: z.string().min(1),
+  /** Year and month, used to order the timeline newest first. */
+  start: z.string().regex(/^\d{4}-\d{2}$/),
+  end: z.string().regex(/^(\d{4}-\d{2}|present)$/),
   location: z.string().default(""),
   summary: z.string().min(1),
   current: z.boolean().default(false),

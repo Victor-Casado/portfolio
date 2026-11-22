@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 import type { A2uiMessage } from "@a2ui/web_core/v0_9";
-import type { PortfolioDocument } from "@/lib/portfolio/schema";
+import type { Experience, PortfolioDocument } from "@/lib/portfolio/schema";
 import {
   A2UI_VERSION,
   MAX_TIMELINE_ROWS,
@@ -133,19 +133,36 @@ function defaultLayout(evidenceIds: string[], portfolio: PortfolioDocument): Dra
  * first one, so roles read as one chronological list instead of cards that
  * repeat the answer.
  */
-function mergeExperience(components: Map<string, DraftComponent>, knownExperience: Set<string>) {
+function mergeExperience(components: Map<string, DraftComponent>, experience: ReadonlyMap<string, Experience>) {
   const ids: string[] = [];
   let timelineId: string | null = null;
   for (const component of components.values()) {
     if (component.component !== "Timeline" && component.component !== "ExperienceCard") continue;
     const refs = component.component === "Timeline" ? component.experienceIds : [component.experienceId];
-    for (const id of refs) if (knownExperience.has(id) && !ids.includes(id)) ids.push(id);
+    for (const id of refs) if (experience.has(id) && !ids.includes(id)) ids.push(id);
     if (timelineId === null) timelineId = component.id;
     else components.delete(component.id);
   }
   if (timelineId === null) return;
   if (ids.length === 0) components.delete(timelineId);
-  else components.set(timelineId, { id: timelineId, component: "Timeline", experienceIds: ids.slice(0, MAX_TIMELINE_ROWS) });
+  else {
+    const sorted = chronological(ids.map((id) => experience.get(id)!)).map(({ id }) => id);
+    components.set(timelineId, { id: timelineId, component: "Timeline", experienceIds: sorted.slice(0, MAX_TIMELINE_ROWS) });
+  }
+}
+
+/**
+ * Newest first: ongoing entries (ending "present" or in the future) lead,
+ * then by end date, then by start date.
+ */
+export function chronological(entries: Experience[], today = new Date()) {
+  const now = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+  const ongoing = (entry: Experience) => entry.end === "present" || entry.end >= now;
+  return [...entries].sort((a, b) => {
+    if (ongoing(a) !== ongoing(b)) return ongoing(a) ? -1 : 1;
+    if (!ongoing(a) && a.end !== b.end) return b.end.localeCompare(a.end);
+    return b.start.localeCompare(a.start);
+  });
 }
 
 export function compileAnswerSurface(
@@ -170,7 +187,7 @@ function compileLayout(surfaceId: string, rawUi: unknown[], portfolio: Portfolio
     if (component.component === "ProjectCard" && !projects.has(component.projectId)) continue;
     draft.set(component.id, component);
   }
-  mergeExperience(draft, new Set(experience.keys()));
+  mergeExperience(draft, experience);
   const byId = draft as Map<string, Normalized>;
   if (byId.size === 0) return EMPTY;
 

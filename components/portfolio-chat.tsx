@@ -157,6 +157,19 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
 
   useEffect(() => () => processor?.dispose(), [processor]);
 
+  // The composer is disabled while a request runs, which drops focus. Give it
+  // back when the request ends so the next question can be typed right away,
+  // except on touch screens (it would pop the keyboard over the answer), while
+  // a case study is open, or when the answer asks for the role-fit form.
+  const wasLoadingRef = useRef(false);
+  useEffect(() => {
+    const finished = wasLoadingRef.current && !loading;
+    wasLoadingRef.current = loading;
+    if (!finished || activeProject || messages.at(-1)?.hasRoleForm) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    composerRef.current?.focus({ preventScroll: true });
+  }, [loading, activeProject, messages]);
+
   // Grow the composer with its text (or its placeholder when empty) so it
   // never shows a scrollbar for ordinary questions.
   useEffect(() => {
