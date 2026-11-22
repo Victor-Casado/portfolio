@@ -26,6 +26,42 @@ type ChatEntry = {
   hasRoleForm?: boolean;
 };
 
+const COMPOSER_MAX_LINES = 6;
+
+function fitComposer(textarea: HTMLTextAreaElement) {
+  const style = getComputedStyle(textarea);
+  const lineHeight = parseFloat(style.lineHeight) || 22;
+  const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+  let contentHeight: number;
+  if (textarea.value) {
+    textarea.style.height = "auto";
+    contentHeight = textarea.scrollHeight - padding;
+  } else {
+    // Measure the placeholder in its own (smaller) font.
+    const placeholder = getComputedStyle(textarea, "::placeholder");
+    const mirror = document.createElement("div");
+    Object.assign(mirror.style, {
+      position: "absolute",
+      visibility: "hidden",
+      whiteSpace: "pre-wrap",
+      overflowWrap: "break-word",
+      width: `${textarea.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)}px`,
+      font: placeholder.font || style.font,
+      lineHeight: placeholder.lineHeight || style.lineHeight,
+      letterSpacing: placeholder.letterSpacing,
+    });
+    mirror.textContent = textarea.placeholder;
+    document.body.appendChild(mirror);
+    contentHeight = Math.max(mirror.offsetHeight, lineHeight);
+    mirror.remove();
+  }
+  // Short screens keep more room for the conversation.
+  const maxHeight = lineHeight * (window.innerHeight < 700 ? 4 : COMPOSER_MAX_LINES);
+  textarea.style.height = `${Math.ceil(Math.min(contentHeight, maxHeight) + padding + border)}px`;
+  textarea.style.overflowY = contentHeight > maxHeight ? "auto" : "hidden";
+}
+
 /**
  * Keeps a new answer in view while its cards load and render. The answer's
  * top is aligned with the top of the log, or the log is scrolled to the end if
@@ -82,6 +118,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const requestRef = useRef<AbortController | null>(null);
   const projects = useMemo(() => new Map(portfolio.projects.map((project) => [project.id, project])), [portfolio.projects]);
   // A2UI actions from rendered surfaces arrive here. The ref lets the
@@ -119,6 +156,18 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
   }, []);
 
   useEffect(() => () => processor?.dispose(), [processor]);
+
+  // Grow the composer with its text (or its placeholder when empty) so it
+  // never shows a scrollbar for ordinary questions.
+  useEffect(() => {
+    const textarea = composerRef.current;
+    if (!textarea) return;
+    const resize = () => fitComposer(textarea);
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(textarea.parentElement ?? textarea);
+    return () => observer.disconnect();
+  }, [input]);
 
   useEffect(() => {
     actionRef.current = (action) => {
@@ -238,7 +287,8 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         <div>
           <Image className="chat-profile-photo" src={portfolio.profile.photoUrl} alt="" width={42} height={42} priority />
           <div>
-            <h2 id="chat-title">{copy.title}</h2>
+            <h1 id="chat-title">{copy.title}</h1>
+            <p className="chat-role-line">{portfolio.profile.roleLine}</p>
           </div>
         </div>
         {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}>{copy.resetLabel}</button> : null}
@@ -281,7 +331,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
       </div>
       <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(retryRequest ?? input, input); }}>
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
-        <textarea id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setRetryRequest(null); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={!interactive || loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(retryRequest ?? input, input); } }} />
+        <textarea ref={composerRef} id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setRetryRequest(null); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={!interactive || loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(retryRequest ?? input, input); } }} />
         <button type="submit" disabled={!interactive || loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
       {inputError ? <p id="chat-input-error" className="chat-input-error" role="alert">{inputError}</p> : null}

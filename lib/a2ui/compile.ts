@@ -3,6 +3,7 @@ import type { A2uiMessage } from "@a2ui/web_core/v0_9";
 import type { PortfolioDocument } from "@/lib/portfolio/schema";
 import {
   A2UI_VERSION,
+  MAX_TIMELINE_ROWS,
   ASSESS_ROLE_FIT_ACTION,
   MAX_CARDS,
   MAX_UI_COMPONENTS,
@@ -35,15 +36,19 @@ const DraftComponentSchema = z.discriminatedUnion("component", [
   z.object({ id: ComponentId, component: z.literal("Heading"), text: ShortText(80) }),
   z.object({ id: ComponentId, component: z.literal("Text"), text: ShortText(240) }),
   z.object({ id: ComponentId, component: z.literal("ProjectCard"), projectId: z.string().trim(), size: CardSize }),
-  z.object({ id: ComponentId, component: z.literal("ExperienceCard"), experienceId: z.string().trim(), size: CardSize }),
+  z.object({ id: ComponentId, component: z.literal("Timeline"), experienceIds: z.array(z.string().trim()).max(8) }),
+  // Older drafts may still ask for single experience cards; they are merged into one Timeline.
+  z.object({ id: ComponentId, component: z.literal("ExperienceCard"), experienceId: z.string().trim(), size: CardSize.optional() }),
   z.object({ id: ComponentId, component: z.literal("ProfileCard") }),
   z.object({ id: ComponentId, component: z.literal("SkillsCard") }),
 ]);
 
 type DraftComponent = z.infer<typeof DraftComponentSchema>;
-type CardComponent = Extract<DraftComponent, { component: "ProjectCard" | "ExperienceCard" | "ProfileCard" | "SkillsCard" }>;
+type CardComponent = Extract<DraftComponent, { component: "ProjectCard" | "ProfileCard" | "SkillsCard" }>;
+type Normalized = Exclude<DraftComponent, { component: "ExperienceCard" }>;
 
-const isCard = (component: DraftComponent): component is CardComponent => component.component.endsWith("Card");
+const isCard = (component: Normalized): component is CardComponent =>
+  component.component === "ProjectCard" || component.component === "ProfileCard" || component.component === "SkillsCard";
 
 /** JSON Schema for the `ui` tool parameter, mirroring DraftComponentSchema. */
 export function draftUiJsonSchema(description: string) {
@@ -66,7 +71,7 @@ export function draftUiJsonSchema(description: string) {
         component("Heading", { text: { type: "string", maxLength: 80 } }),
         component("Text", { text: { type: "string", maxLength: 240 } }),
         component("ProjectCard", { projectId: { type: "string" }, size }),
-        component("ExperienceCard", { experienceId: { type: "string" }, size }),
+        component("Timeline", { experienceIds: { type: "array", items: { type: "string" }, maxItems: 6 } }),
         component("ProfileCard"),
         component("SkillsCard"),
       ],
@@ -80,7 +85,6 @@ const cleanProse = (text: string) => text.replace(/\s*—\s*/g, ", ");
 function cardEvidenceId(card: CardComponent) {
   switch (card.component) {
     case "ProjectCard": return card.projectId;
-    case "ExperienceCard": return card.experienceId;
     case "ProfileCard": return PROFILE_CARD_ID;
     case "SkillsCard": return SKILLS_CARD_ID;
   }
@@ -111,16 +115,37 @@ const EMPTY: CompiledAnswerSurface = { surface: null, cardIds: [], projectIds: [
 function defaultLayout(evidenceIds: string[], portfolio: PortfolioDocument): DraftComponent[] {
   const projects = new Set(portfolio.projects.map(({ id }) => id));
   const experience = new Set(portfolio.experience.map(({ id }) => id));
-  const cards: DraftComponent[] = [];
+  const items: DraftComponent[] = [];
+  const experienceIds = evidenceIds.filter((id) => experience.has(id));
   for (const id of evidenceIds) {
-    const cardId = `card-${cards.length + 1}`;
-    if (projects.has(id)) cards.push({ id: cardId, component: "ProjectCard", projectId: id, size: "full" });
-    else if (experience.has(id)) cards.push({ id: cardId, component: "ExperienceCard", experienceId: id, size: "full" });
-    else if (id === PROFILE_CARD_ID) cards.push({ id: cardId, component: "ProfileCard" });
-    else if (id === SKILLS_CARD_ID) cards.push({ id: cardId, component: "SkillsCard" });
+    const itemId = `item-${items.length + 1}`;
+    if (projects.has(id)) items.push({ id: itemId, component: "ProjectCard", projectId: id, size: "full" });
+    else if (id === experienceIds[0]) items.push({ id: itemId, component: "Timeline", experienceIds });
+    else if (id === PROFILE_CARD_ID) items.push({ id: itemId, component: "ProfileCard" });
+    else if (id === SKILLS_CARD_ID) items.push({ id: itemId, component: "SkillsCard" });
   }
-  if (cards.length === 0) return [];
-  return [{ id: "root", component: "Column", children: cards.map(({ id }) => id) }, ...cards];
+  if (items.length === 0) return [];
+  return [{ id: "root", component: "Column", children: items.map(({ id }) => id) }, ...items];
+}
+
+/**
+ * Merges experience references into a single Timeline at the position of the
+ * first one, so roles read as one chronological list instead of cards that
+ * repeat the answer.
+ */
+function mergeExperience(components: Map<string, DraftComponent>, knownExperience: Set<string>) {
+  const ids: string[] = [];
+  let timelineId: string | null = null;
+  for (const component of components.values()) {
+    if (component.component !== "Timeline" && component.component !== "ExperienceCard") continue;
+    const refs = component.component === "Timeline" ? component.experienceIds : [component.experienceId];
+    for (const id of refs) if (knownExperience.has(id) && !ids.includes(id)) ids.push(id);
+    if (timelineId === null) timelineId = component.id;
+    else components.delete(component.id);
+  }
+  if (timelineId === null) return;
+  if (ids.length === 0) components.delete(timelineId);
+  else components.set(timelineId, { id: timelineId, component: "Timeline", experienceIds: ids.slice(0, MAX_TIMELINE_ROWS) });
 }
 
 export function compileAnswerSurface(
@@ -137,15 +162,16 @@ export function compileAnswerSurface(
 function compileLayout(surfaceId: string, rawUi: unknown[], portfolio: PortfolioDocument): CompiledAnswerSurface {
   const projects = new Map(portfolio.projects.map((project) => [project.id, project]));
   const experience = new Map(portfolio.experience.map((entry) => [entry.id, entry]));
-  const byId = new Map<string, DraftComponent>();
+  const draft = new Map<string, DraftComponent>();
   for (const raw of rawUi.slice(0, MAX_UI_COMPONENTS * 2)) {
     const parsed = DraftComponentSchema.safeParse(raw);
-    if (!parsed.success || byId.has(parsed.data.id)) continue;
+    if (!parsed.success || draft.has(parsed.data.id)) continue;
     const component = parsed.data;
     if (component.component === "ProjectCard" && !projects.has(component.projectId)) continue;
-    if (component.component === "ExperienceCard" && !experience.has(component.experienceId)) continue;
-    byId.set(component.id, component);
+    draft.set(component.id, component);
   }
+  mergeExperience(draft, new Set(experience.keys()));
+  const byId = draft as Map<string, Normalized>;
   if (byId.size === 0) return EMPTY;
 
   // Pick a root: the model's "root" container, or a Column wrapping every
@@ -169,13 +195,20 @@ function compileLayout(surfaceId: string, rawUi: unknown[], portfolio: Portfolio
   const output: Record<string, unknown>[] = [];
   const visited = new Set<string>();
   const cardIds: string[] = [];
+  let items = 0;
   const visit = (id: string): boolean => {
     const component = byId.get(id);
     if (!component || visited.has(id) || visited.size >= MAX_UI_COMPONENTS) return false;
-    if (isCard(component)) {
-      const evidenceId = cardEvidenceId(component);
-      if (cardIds.length >= MAX_CARDS || cardIds.includes(evidenceId)) return false;
-      cardIds.push(evidenceId);
+    if (isCard(component) || component.component === "Timeline") {
+      if (items >= MAX_CARDS) return false;
+      if (isCard(component)) {
+        const evidenceId = cardEvidenceId(component);
+        if (cardIds.includes(evidenceId)) return false;
+        cardIds.push(evidenceId);
+      } else {
+        cardIds.push(...component.experienceIds);
+      }
+      items += 1;
     }
     visited.add(id);
     switch (component.component) {
@@ -193,12 +226,16 @@ function compileLayout(surfaceId: string, rawUi: unknown[], portfolio: Portfolio
       case "ProjectCard":
         output.push({ ...component, action: openCaseStudy(component.projectId) });
         return true;
-      case "ExperienceCard":
+      case "Timeline":
         output.push({
-          ...component,
-          related: experience.get(component.experienceId)!.projectIds
-            .filter((projectId) => projects.has(projectId))
-            .map((projectId) => ({ projectId, action: openCaseStudy(projectId) })),
+          id,
+          component: "Timeline",
+          entries: component.experienceIds.map((experienceId) => ({
+            experienceId,
+            related: experience.get(experienceId)!.projectIds
+              .filter((projectId) => projects.has(projectId))
+              .map((projectId) => ({ projectId, action: openCaseStudy(projectId) })),
+          })),
         });
         return true;
       case "ProfileCard":
@@ -209,12 +246,49 @@ function compileLayout(surfaceId: string, rawUi: unknown[], portfolio: Portfolio
   };
   visit(root.id);
 
-  if (cardIds.length === 0) return EMPTY;
+  if (items === 0) return EMPTY;
+  tidy(output, portfolio);
+  // Evidence IDs in render order, after tidying.
+  const rendered = output.flatMap((component): string[] => {
+    switch (component.component) {
+      case "ProjectCard": return [component.projectId as string];
+      case "Timeline": return (component.entries as { experienceId: string }[]).map(({ experienceId }) => experienceId);
+      case "ProfileCard": return [PROFILE_CARD_ID];
+      case "SkillsCard": return [SKILLS_CARD_ID];
+      default: return [];
+    }
+  });
   return {
     surface: { surfaceId, messages: surfaceMessages(surfaceId, output) },
-    cardIds,
-    projectIds: cardIds.filter((id) => projects.has(id)),
+    cardIds: rendered,
+    projectIds: rendered.filter((id) => projects.has(id)),
   };
+}
+
+/**
+ * Layout clean-up after the walk:
+ * - profile and skills cards only lead an answer; trailing ones are filler;
+ * - headings and captions need at least two items to organize, and a heading
+ *   that repeats a card's title is dropped.
+ */
+function tidy(output: Record<string, unknown>[], portfolio: PortfolioDocument) {
+  const items = output.filter(({ component }) => ["ProjectCard", "Timeline", "ProfileCard", "SkillsCard"].includes(component as string));
+  const removed = new Set<string>();
+  items.forEach((item, index) => {
+    if (index > 0 && (item.component === "ProfileCard" || item.component === "SkillsCard")) removed.add(item.id as string);
+  });
+  const remaining = items.length - removed.size;
+  const titles = new Set(portfolio.projects.map(({ title }) => title.toLowerCase()));
+  for (const component of output) {
+    if (component.component !== "Heading" && component.component !== "Text") continue;
+    if (remaining < 2 || titles.has(String(component.text).toLowerCase())) removed.add(component.id as string);
+  }
+  if (!removed.size) return;
+  for (let index = output.length - 1; index >= 0; index -= 1) {
+    const component = output[index];
+    if (removed.has(component.id as string)) output.splice(index, 1);
+    else if (Array.isArray(component.children)) component.children = component.children.filter((child: string) => !removed.has(child));
+  }
 }
 
 export function compileRoleFitSurface(surfaceId: string, role: string, priority: string): A2uiSurfacePayload {

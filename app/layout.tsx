@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { getPortfolioContent } from "@/lib/portfolio/repo-content";
 import { isCompletePortfolio } from "@/lib/portfolio/schema";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
+// Self-hosted variable fonts (latin subset), so builds never depend on Google Fonts.
+const display = localFont({
+  src: "./fonts/bricolage-grotesque.woff2",
+  weight: "200 800",
   variable: "--font-display",
 });
-const body = Hanken_Grotesk({
-  subsets: ["latin"],
+const body = localFont({
+  src: "./fonts/hanken-grotesk.woff2",
+  weight: "100 900",
   variable: "--font-body",
 });
 

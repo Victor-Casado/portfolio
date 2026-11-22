@@ -123,8 +123,6 @@ export const SiteCopySchema = z.object({
         leadership: RequiredCopySchema,
         volunteer: RequiredCopySchema,
       }),
-      currentLabel: RequiredCopySchema,
-      relatedWorkLabel: RequiredCopySchema,
       skillsHeading: RequiredCopySchema,
       languagesHeading: RequiredCopySchema,
       linksLabel: RequiredCopySchema,
@@ -195,7 +193,7 @@ export const PortfolioDocumentSchema = z.object({
   experience: z.array(ExperienceSchema).default([]),
   chat: z.object({
     welcome: z.string().min(1),
-    starterPrompts: z.array(z.string().min(1)).min(2).max(3),
+    starterPrompts: z.array(z.string().min(1)).min(2).max(4),
   }),
   copy: SiteCopySchema,
 }).superRefine((document, context) => {
