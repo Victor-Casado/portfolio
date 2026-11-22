@@ -41,7 +41,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           tools: input.tools,
           tool_choice: input.toolChoice ?? "auto",
           temperature: 0,
-          max_tokens: 600,
+          max_tokens: 1_000,
           provider: { data_collection: "deny", sort: "latency", require_parameters: true },
         }),
         signal: AbortSignal.timeout(this.options.timeoutMs ?? 20_000),

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v4";
 
 const HttpUrlSchema = z.string().url().refine(
   (value) =>
@@ -108,7 +108,7 @@ export const SiteCopySchema = z.object({
     tools: z.object({
       answerQuestion: RequiredCopySchema,
       message: RequiredCopySchema,
-      cardIds: RequiredCopySchema,
+      ui: RequiredCopySchema,
       showRoleForm: RequiredCopySchema,
       roleFitDetails: RequiredCopySchema,
       openCardId: RequiredCopySchema,
@@ -191,7 +191,7 @@ const DraftUrlSchema = z.string().refine(
   "URL must be empty or use HTTP or HTTPS",
 );
 
-export const PortfolioSourceSchema = PortfolioDocumentSchema.safeExtend({
+export const PortfolioSourceSchema = PortfolioDocumentSchema.extend({
   profile: ProfileSchema.extend({
     name: z.string(),
     headline: z.string(),

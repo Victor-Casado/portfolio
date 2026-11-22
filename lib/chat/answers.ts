@@ -1,4 +1,5 @@
-import { z } from "zod";
+import { z } from "zod/v4";
+import { draftUiJsonSchema } from "@/lib/a2ui/compile";
 import type { SiteCopy } from "@/lib/portfolio/schema";
 import type { ModelCompletion, ModelTool } from "./model";
 import {
@@ -8,7 +9,7 @@ import {
 
 export const AnswerDraftSchema = z.object({
   message: z.string().trim().min(1).max(1_500).regex(/[\p{L}\p{N}]/u, "Message must contain words"),
-  card_ids: z.array(z.string().min(1)).max(3).default([]),
+  ui: z.array(z.unknown()).max(24).default([]),
   show_role_form: z.boolean().default(false),
   role_fit: z.object({
     role: z.string().trim().max(ROLE_FIT_ROLE_MAX_LENGTH),
@@ -49,12 +50,7 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
             maxLength: 1_500,
             description: descriptions.message,
           },
-          card_ids: {
-            type: "array",
-            description: descriptions.cardIds,
-            items: { type: "string" },
-            maxItems: 3,
-          },
+          ui: draftUiJsonSchema(descriptions.ui),
           show_role_form: {
             type: "boolean",
             description: descriptions.showRoleForm,
@@ -74,7 +70,7 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
             description: descriptions.openCardId,
           },
         },
-        required: ["message", "card_ids", "show_role_form", "role_fit", "open_card_id"],
+        required: ["message", "ui", "show_role_form", "role_fit", "open_card_id"],
       },
     },
   };

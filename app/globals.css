@@ -70,6 +70,16 @@ button { color: inherit; }
 .chat-project-grid { width: 100%; margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .chat-project-card { min-width: 0; padding: 16px; position: relative; border: 1px solid rgba(75, 63, 49, .1); border-top: 3px solid var(--project-accent, var(--sage)); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow-sm); transition: border-color .16s, box-shadow .16s, transform .16s; }
 .chat-project-card:has(.chat-card-primary-link:hover) { border-color: color-mix(in srgb, var(--project-accent, var(--sage)) 48%, transparent); box-shadow: 0 4px 9px rgba(76, 59, 40, .1), 0 14px 28px rgba(76, 59, 40, .08); transform: translateY(-1px); }
+/* A2UI surfaces: layout components from the portfolio catalog. */
+.a2ui-surface { width: 100%; margin-top: 12px; }
+.a2ui-column { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.a2ui-slot { min-width: 0; display: grid; }
+.a2ui-column > .a2ui-slot:has(.a2ui-heading, .a2ui-text, .a2ui-row, .a2ui-column) { grid-column: 1 / -1; }
+.a2ui-column > .a2ui-slot:has(.a2ui-heading) + .a2ui-slot:has(.chat-project-card):last-child,
+.a2ui-column > .a2ui-slot:has(.chat-project-card):only-child { grid-column: 1 / -1; }
+.a2ui-row.chat-project-grid { margin-top: 0; }
+.a2ui-heading { margin: 6px 0 0; color: var(--ink-soft); font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+.a2ui-text { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
 .chat-project-compact { padding: 12px 14px; display: grid; gap: 5px; border-top-width: 2px; box-shadow: none; }
 .chat-project-compact > span { color: var(--muted); font-size: 11px; }
 .chat-project-compact button { padding: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; background: none; text-align: left; font-weight: 650; font-size: 14px; cursor: pointer; }
@@ -184,7 +194,7 @@ body:has(.case-study-modal[open]) { overflow: hidden; }
   .portfolio-chat-panel h2 { font-size: 15px; }
   .chat-messages { padding: 16px 14px 22px; scrollbar-gutter: auto; }
   .chat-bubble { max-width: 92%; }
-  .chat-project-grid { grid-template-columns: 1fr; }
+  .chat-project-grid, .a2ui-column { grid-template-columns: 1fr; }
   .chat-card-heading > strong { font-size: 7.5px; }
   .role-fit-form { grid-template-columns: 1fr; }
   .role-fit-mad-lib label { flex-basis: 100%; }

@@ -1,100 +1,30 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import type { ActionPayload } from "@a2ui/web_core/v0_9";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat/input";
-import {
-  ROLE_FIT_PRIORITY_MAX_LENGTH,
-  ROLE_FIT_ROLE_MAX_LENGTH,
-} from "@/lib/chat/role-fit";
-import {
-  presentedProjectIds,
-  type HydratedPresentation,
-} from "@/lib/chat/presentation";
+import { ASSESS_ROLE_FIT_ACTION, OPEN_CASE_STUDY_ACTION } from "@/lib/a2ui/protocol";
 import { formatCopy } from "@/lib/portfolio/copy";
-import { formatProjectMeta } from "@/lib/portfolio/format";
-import type { PortfolioDocument, Project, SiteCopy } from "@/lib/portfolio/schema";
-import { ArrowRight, ArrowUpRight, Send } from "./icons";
+import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import { Send } from "./icons";
 import { ProjectCaseStudyDialog } from "./project-case-study-dialog";
+import type { PortfolioA2uiEnvironment } from "./a2ui/portfolio-catalog";
+import type { PortfolioA2uiProcessor } from "./a2ui/runtime";
+
+type A2uiRuntime = typeof import("./a2ui/runtime");
+let runtimePromise: Promise<A2uiRuntime> | null = null;
+const loadRuntime = () => (runtimePromise ??= import("./a2ui/runtime"));
 
 type ChatEntry = {
   id: string;
   role: "user" | "assistant";
   content: string;
-  blocks?: HydratedPresentation[];
+  surfaceId?: string;
+  projectIds?: string[];
+  hasRoleForm?: boolean;
 };
-
-type ChatProjectCardProps = {
-  project: Project;
-  copy: SiteCopy["chat"];
-  openLabel: string;
-  onOpen: (project: Project) => void;
-  compact?: boolean;
-};
-
-function ChatProjectCard({
-  project,
-  copy,
-  openLabel,
-  onOpen,
-  compact = false,
-}: ChatProjectCardProps) {
-  if (compact) return <article className="chat-project-card chat-project-compact" style={{ "--project-accent": project.accent } as React.CSSProperties}>
-    <span>{project.kicker}</span>
-    <button type="button" className="chat-card-primary-link" onClick={() => onOpen(project)} aria-label={`${openLabel}: ${project.title}`}>{project.title} <ArrowUpRight /></button>
-  </article>;
-  return <article className="chat-project-card" style={{ "--project-accent": project.accent } as React.CSSProperties}>
-    <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span></div>
-    <h4>{project.title}</h4><p>{project.summary}</p>
-    <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: project.title })}>{project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}</ul>
-    <div className="chat-card-actions">
-      <button type="button" className="chat-card-primary-link" onClick={() => onOpen(project)} aria-label={`${openLabel}: ${project.title}`}>{openLabel} <ArrowRight /></button>
-    </div>
-  </article>;
-}
-
-function ChatBlock({ block, onOpenProject, onRoleFitSubmit, ownerName, copy, compact = false }: { block: HydratedPresentation; onOpenProject: (project: Project) => void; onRoleFitSubmit: (prompt: string, displayMessage: string) => void; ownerName: string; copy: SiteCopy["chat"]; compact?: boolean }) {
-  if (block.type === "roleFitForm") {
-    return <RoleFitForm ownerName={ownerName} copy={copy.roleFit} initialRole={block.role} initialPriority={block.priority} onSubmit={onRoleFitSubmit} />;
-  }
-  return <div className="chat-project-grid">{block.projects.map((project) => (
-    <ChatProjectCard key={project.id} project={project} copy={copy} openLabel={copy.openCaseStudyLabel} onOpen={onOpenProject} compact={compact} />
-  ))}</div>;
-}
-
-function RoleFitForm({ ownerName, copy, initialRole, initialPriority, onSubmit }: { ownerName: string; copy: SiteCopy["chat"]["roleFit"]; initialRole: string; initialPriority: string; onSubmit: (prompt: string, displayMessage: string) => void }) {
-  const [role, setRole] = useState(initialRole);
-  const [priority, setPriority] = useState(initialPriority);
-  const id = useId();
-  const roleId = `${id}-role`;
-  const priorityId = `${id}-priority`;
-  const complete = Boolean(role.trim() && priority.trim());
-  return <form className="role-fit-form" onSubmit={(event) => {
-    event.preventDefault();
-    if (!complete) return;
-    const trimmedRole = role.trim();
-    const trimmedPriority = priority.trim();
-    onSubmit(
-      formatCopy(copy.promptTemplate, { name: ownerName, role: trimmedRole, priority: trimmedPriority }),
-      `${copy.leadIn} ${trimmedRole} ${copy.connector} ${trimmedPriority}.`,
-    );
-  }}>
-    <p className="role-fit-mad-lib">
-      <span>{copy.leadIn}</span>
-      <label htmlFor={roleId}>
-        <span className="sr-only">{copy.roleLabel}</span>
-        <input id={roleId} value={role} onChange={(event) => setRole(event.target.value)} placeholder={copy.rolePlaceholder} autoComplete="off" maxLength={ROLE_FIT_ROLE_MAX_LENGTH} />
-      </label>
-      <span>{copy.connector}</span>
-      <label htmlFor={priorityId}>
-        <span className="sr-only">{copy.priorityLabel}</span>
-        <input id={priorityId} value={priority} onChange={(event) => setPriority(event.target.value)} placeholder={copy.priorityPlaceholder} autoComplete="off" maxLength={ROLE_FIT_PRIORITY_MAX_LENGTH} />
-      </label>
-    </p>
-    <button type="submit" disabled={!complete}>{copy.submitLabel} <ArrowRight /></button>
-  </form>;
-}
 
 type PortfolioChatProps = {
   portfolio: PortfolioDocument;
@@ -121,6 +51,14 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
   const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef<AbortController | null>(null);
+  const projects = useMemo(() => new Map(portfolio.projects.map((project) => [project.id, project])), [portfolio.projects]);
+  // A2UI actions from rendered surfaces arrive here. The ref lets the
+  // long-lived processor call the latest handler.
+  const actionRef = useRef<(action: ActionPayload) => void>(() => {});
+  const [runtime, setRuntime] = useState<A2uiRuntime | null>(null);
+  const [processor, setProcessor] = useState<PortfolioA2uiProcessor | null>(null);
+  const environment = useMemo<PortfolioA2uiEnvironment>(() => ({ projects, copy, compact: false }), [projects, copy]);
+  const earlierEnvironment = useMemo<PortfolioA2uiEnvironment>(() => ({ projects, copy, compact: true }), [projects, copy]);
 
   useEffect(() => {
     let mounted = true;
@@ -130,6 +68,37 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
       requestRef.current?.abort();
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    void loadRuntime().then((loaded) => {
+      if (!active) return;
+      setRuntime(loaded);
+      setProcessor(loaded.createPortfolioProcessor((action) => actionRef.current(action)));
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => () => processor?.dispose(), [processor]);
+
+  useEffect(() => {
+    actionRef.current = (action) => {
+      if (action.name === OPEN_CASE_STUDY_ACTION) {
+        const project = projects.get(String(action.context.projectId ?? ""));
+        if (project) setActiveProject(project);
+        return;
+      }
+      if (action.name === ASSESS_ROLE_FIT_ACTION) {
+        const role = String(action.context.role ?? "").trim();
+        const priority = String(action.context.priority ?? "").trim();
+        if (!role || !priority) return;
+        void sendMessage(
+          formatCopy(copy.roleFit.promptTemplate, { name: ownerName, role, priority }),
+          `${copy.roleFit.leadIn} ${role} ${copy.roleFit.connector} ${priority}.`,
+        );
+      }
+    };
+  });
 
   useEffect(() => {
     if (messages.length === 1 && !loading) return;
@@ -150,10 +119,10 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     const controller = new AbortController();
     requestRef.current = controller;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: displayMessage };
-    const history = messages.filter(({ id }) => id !== "welcome").slice(-10).map(({ role, content, blocks }) => ({
+    const history = messages.filter(({ id }) => id !== "welcome").slice(-10).map(({ role, content, projectIds }) => ({
       role,
       content,
-      presentedProjectIds: presentedProjectIds(blocks),
+      presentedProjectIds: (projectIds ?? []).slice(0, 4),
     }));
     setMessages((current) => [...current, userEntry]);
     setInput("");
@@ -176,17 +145,22 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
       }
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current !== controller) return;
-      const selectedProject = result.blocks
-        .flatMap((block) => block.type === "projectGrid" ? block.projects : [])
-        .find(({ id }) => id === result.openProjectId);
-      if (selectedProject) {
-        setActiveProject(selectedProject);
+      if (result.surface) {
+        // The runtime normally loads long before the first answer arrives.
+        const loaded = runtime ?? await loadRuntime();
+        const target = processor ?? loaded.createPortfolioProcessor((action) => actionRef.current(action));
+        if (!processor) setProcessor(target);
+        target.process(result.surface.messages);
       }
+      const selectedProject = result.openProjectId ? projects.get(result.openProjectId) : undefined;
+      if (selectedProject) setActiveProject(selectedProject);
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
         role: "assistant",
         content: result.message,
-        blocks: result.blocks,
+        surfaceId: result.surface?.surfaceId,
+        projectIds: result.projectIds,
+        hasRoleForm: result.hasRoleForm,
       }]);
     } catch {
       if (controller.signal.aborted || requestRef.current !== controller) return;
@@ -208,6 +182,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     requestRef.current = null;
     setLoading(false);
     setMessages(initialMessages(welcome));
+    if (runtime) setProcessor(runtime.createPortfolioProcessor((action) => actionRef.current(action)));
     setActiveProject(null);
     setInput("");
     setRetryRequest(null);
@@ -253,11 +228,11 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
                 ))}
               </div>
             ) : null}
-            {entry.blocks?.length && (entry.id !== "welcome" || entryIndex === messages.length - 1) ? entryIndex < messages.length - 1 ? (
+            {entry.surfaceId && runtime && processor ? entryIndex < messages.length - 1 ? entry.hasRoleForm ? null : (
               <details className="chat-earlier-evidence"><summary>{copy.previousEvidence}</summary>
-                {entry.blocks.map((block, index) => block.type === "roleFitForm" ? null : <ChatBlock key={`${entry.id}-${index}`} block={block} onOpenProject={setActiveProject} onRoleFitSubmit={sendMessage} ownerName={ownerName} copy={copy} compact />)}
+                <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={earlierEnvironment} />
               </details>
-            ) : entry.blocks.map((block, index) => <ChatBlock key={`${entry.id}-${block.type}-${index}`} block={block} onOpenProject={setActiveProject} onRoleFitSubmit={sendMessage} ownerName={ownerName} copy={copy} compact={entry.id === "welcome"} />) : null}
+            ) : <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={environment} /> : null}
           </div>
         ))}
         {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
