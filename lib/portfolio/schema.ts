@@ -41,6 +41,7 @@ export const ExperienceSchema = z.object({
   summary: z.string().min(1),
   current: z.boolean().default(false),
   projectIds: z.array(z.string()).default([]),
+  link: z.object({ label: z.string().min(1), url: HttpUrlSchema }).optional(),
 });
 
 export const ProjectSchema = z.object({

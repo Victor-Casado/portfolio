@@ -149,12 +149,13 @@ const Timeline = createComponentImplementation(TimelineApi, ({ props }) => {
               {entry.organization}
               {entry.kind !== "work" ? <span className={`timeline-kind timeline-kind-${entry.kind}`}>{copy.cards.kinds[entry.kind]}</span> : null}
             </p>
-          {links.length ? <div className="timeline-links">
+          {links.length || entry.link ? <div className="timeline-links">
             {links.map(({ project, open }) => (
               <button key={project.id} type="button" onClick={open} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`}>
                 {project.title} <ArrowUpRight />
               </button>
             ))}
+            {entry.link ? <a href={entry.link.url} target="_blank" rel="noreferrer">{entry.link.label} <ArrowUpRight /></a> : null}
           </div> : null}
           </div>
         </li>
