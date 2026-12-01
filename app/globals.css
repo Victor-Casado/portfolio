@@ -204,8 +204,8 @@ body:has(.case-study-sheet[open]) { overflow: hidden; }
 .timeline-row h4 { margin: 0; font-size: 15.5px; line-height: 1.25; letter-spacing: -.015em; }
 .chat-project-card .timeline-org { margin: 0; color: var(--ink-soft); font-size: 14px; }
 .timeline-links { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
-.timeline-links button { min-height: 34px; padding: 6px 11px; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--clay-dark); background: transparent; font-size: 13px; font-weight: 650; text-align: left; cursor: pointer; }
-.timeline-links button:hover { background: var(--paper-soft); }
+.timeline-links :is(button, a) { min-height: 34px; padding: 6px 11px; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--clay-dark); background: transparent; font-size: 13px; font-weight: 650; text-align: left; cursor: pointer; }
+.timeline-links :is(button, a):hover { background: var(--paper-soft); }
 .timeline-links svg { width: 13px; height: 13px; flex: 0 0 auto; }
 @container (min-width: 520px) {
   .timeline-row { grid-template-columns: 148px minmax(0, 1fr); align-items: start; }

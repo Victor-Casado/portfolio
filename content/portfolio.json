@@ -179,7 +179,8 @@
       "location": "College Park, MD · On-site",
       "summary": "Coordinates the controls and autonomy subteam and helps manage the team as it designs and builds electric boats for collegiate racing, including the American Society of Naval Engineers' Promoting Electric Propulsion competition.",
       "current": true,
-      "projectIds": []
+      "projectIds": [],
+      "link": { "label": "Team profile", "url": "https://electricboat.umd.edu/team/victor-casado/" }
     },
     {
       "id": "umd-enee200-ta",
