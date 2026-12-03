@@ -1,4 +1,5 @@
 import type { PortfolioDocument } from "@/lib/portfolio/schema";
+import { ContactButton } from "./contact-dialog";
 import { ArrowUpRight } from "./icons";
 import { PortfolioChat } from "./portfolio-chat";
 
@@ -22,6 +23,7 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
 
         {socialLinks.length ? <section className="social-links-section" aria-label={home.socialLinksLabel}>
           {socialLinks.map((link) => <a href={link.href} target="_blank" rel="noreferrer" key={link.label}>{link.label} <ArrowUpRight /></a>)}
+          <ContactButton profile={{ email: portfolio.profile.email, linkedinUrl: portfolio.profile.linkedinUrl }} copy={home}>{home.contactLabel}</ContactButton>
         </section> : null}
     </main>
   );

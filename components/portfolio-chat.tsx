@@ -8,6 +8,7 @@ import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat/input";
 import { ASSESS_ROLE_FIT_ACTION, OPEN_CASE_STUDY_ACTION } from "@/lib/a2ui/protocol";
 import { formatCopy } from "@/lib/portfolio/copy";
 import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import { ContactButton } from "./contact-dialog";
 import { Send } from "./icons";
 import { ProjectCaseStudyDialog } from "./project-case-study-dialog";
 import type { PortfolioA2uiEnvironment } from "./a2ui/portfolio-catalog";
@@ -300,7 +301,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         <div>
           <Image className="chat-profile-photo" src={portfolio.profile.photoUrl} alt="" width={42} height={42} priority />
           <div>
-            <h1 id="chat-title">{copy.title}</h1>
+            <h1 id="chat-title">{copy.title} <span className="chat-beta">{copy.betaLabel}</span></h1>
             <p className="chat-role-line">{portfolio.profile.roleLine}</p>
           </div>
         </div>
@@ -334,7 +335,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
               </div>
             ) : null}
             {entry.surfaceId && runtime && processor ? entryIndex < messages.length - 1 ? entry.hasRoleForm ? null : (
-              <details className="chat-earlier-evidence"><summary>{copy.previousEvidence}</summary>
+              <details className="chat-earlier-evidence"><summary><span className="evidence-show">{copy.previousEvidence}</span><span className="evidence-hide">{copy.hidePreviousEvidence}</span></summary>
                 <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={earlierEnvironment} />
               </details>
             ) : <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={environment} /> : null}
@@ -348,6 +349,9 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         <button type="submit" disabled={!interactive || loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
       {inputError ? <p id="chat-input-error" className="chat-input-error" role="alert">{inputError}</p> : null}
+      <div className="chat-disclaimer">
+        {copy.disclaimer} <ContactButton profile={portfolio.profile} copy={portfolio.copy.home} className="chat-disclaimer-contact">{copy.disclaimerContactLabel}</ContactButton>
+      </div>
     </section>
     {activeProject ? (
       <ProjectCaseStudyDialog
