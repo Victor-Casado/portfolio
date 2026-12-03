@@ -211,7 +211,8 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
-  async function sendMessage(rawMessage: string, rawDisplayMessage = rawMessage) {
+  /** `closedProjectId` is a case study the visitor just left; the answer won't reopen it over itself. */
+  async function sendMessage(rawMessage: string, rawDisplayMessage = rawMessage, closedProjectId?: string) {
     const message = rawMessage.trim();
     const displayMessage = rawDisplayMessage.trim();
     if (!message || requestRef.current) return;
@@ -257,7 +258,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         if (!processor) setProcessor(target);
         target.process(result.surface.messages);
       }
-      const selectedProject = result.openProjectId ? projects.get(result.openProjectId) : undefined;
+      const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
       if (selectedProject) setActiveProject(selectedProject);
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
@@ -359,7 +360,10 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         project={activeProject}
         copy={portfolio.copy}
         onClose={() => setActiveProject(null)}
-        onAsk={(project) => void sendMessage(formatCopy(portfolio.copy.caseStudy.askPrompt, { project: project.title }))}
+        onAsk={(project) => {
+          const prompt = formatCopy(portfolio.copy.caseStudy.askPrompt, { project: project.title });
+          void sendMessage(prompt, prompt, project.id);
+        }}
       />
     ) : null}
   </>;

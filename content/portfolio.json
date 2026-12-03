@@ -125,6 +125,7 @@
         "Implements the underlying math directly in Python"
       ],
       "tech": ["Python", "Rasterization", "Linear Algebra", "3D Graphics"],
+      "year": "2025",
       "visibility": "case-study",
       "repoUrl": "",
       "liveUrl": "",
@@ -147,6 +148,7 @@
         "Deployed the application to a DigitalOcean droplet"
       ],
       "tech": ["JavaScript", "Pixi.js", "Node.js", "Express", "WebSockets", "SQLite", "DigitalOcean"],
+      "year": "2025",
       "visibility": "public",
       "repoUrl": "https://github.com/Victor-Casado/ChimiChangas__victorc353_chongtianm_danielp461_willn2",
       "liveUrl": "",

@@ -18,7 +18,7 @@ export function ContactButton({ profile, copy, className, children }: ContactBut
   if (!profile.email) return null;
 
   const close = () => dialogRef.current?.close();
-  const linkedinText = profile.linkedinUrl.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  const linkedinHandle = profile.linkedinUrl.replace(/\/$/, "").split("/").pop();
 
   return <>
     <button type="button" className={className} onClick={() => { setCopied(false); dialogRef.current?.showModal(); }}>
@@ -49,7 +49,7 @@ export function ContactButton({ profile, copy, className, children }: ContactBut
           </div>
           {profile.linkedinUrl ? <div className="contact-row">
             <dt>{copy.linkedinLabel}</dt>
-            <dd><a href={profile.linkedinUrl} target="_blank" rel="noreferrer">{linkedinText} <ArrowUpRight /></a></dd>
+            <dd><a href={profile.linkedinUrl} target="_blank" rel="noreferrer">{linkedinHandle} <ArrowUpRight /></a></dd>
           </div> : null}
         </dl>
       </div>
