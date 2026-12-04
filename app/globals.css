@@ -108,6 +108,10 @@ button { color: inherit; }
 .chat-card-heading > strong { flex: 0 0 auto; color: var(--muted); font-size: 8px; font-weight: 650; }
 .chat-project-card h2 { margin: 9px 0 6px; font-size: 17px; line-height: 1.12; letter-spacing: -.025em; }
 .chat-project-card p { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.55; }
+.chat-card-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.chat-card-top > div { min-width: 0; }
+.chat-card-image { width: 112px; height: auto; flex-shrink: 0; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid rgba(75, 63, 49, .12); border-radius: 8px; }
+.chat-project-card .chat-card-outcome { margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--project-accent, var(--sage)); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.45; }
 .chat-card-tech { margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; list-style: none; }
 .chat-card-tech li { padding: 4px 8px; border-radius: 7px; color: var(--ink-soft); background: var(--paper-soft); font-size: 12px; }
 .chat-project-card:has(> .chat-card-actions) { display: flex; flex-direction: column; }

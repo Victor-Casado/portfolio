@@ -129,7 +129,7 @@
       "visibility": "case-study",
       "repoUrl": "https://github.com/Victor-Casado/Graphics-LinAlg",
       "liveUrl": "",
-      "imageUrl": "",
+      "imageUrl": "/projects/rasterization-graphics-engine.webp",
       "accent": "#b07a56"
     },
     {
@@ -152,7 +152,7 @@
       "visibility": "public",
       "repoUrl": "https://github.com/Victor-Casado/ChimiChangas__victorc353_chongtianm_danielp461_willn2",
       "liveUrl": "",
-      "imageUrl": "",
+      "imageUrl": "/projects/developerroyale-multiplayer-game.webp",
       "accent": "#9a6644"
     },
     {
@@ -315,6 +315,7 @@
       "featuredLabel": "Featured work",
       "technologiesLabel": "Technologies in {project}",
       "openCaseStudyLabel": "Open case study",
+      "repositoryLabel": "GitHub",
       "roleFit": {
         "roleLabel": "Role",
         "priorityLabel": "What matters most",

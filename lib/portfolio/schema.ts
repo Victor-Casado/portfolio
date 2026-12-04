@@ -59,7 +59,7 @@ export const ProjectSchema = z.object({
   visibility: z.enum(["public", "private", "case-study"]),
   repoUrl: OptionalHttpUrlSchema,
   liveUrl: OptionalHttpUrlSchema,
-  imageUrl: OptionalHttpUrlSchema,
+  imageUrl: OptionalAssetUrlSchema,
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
 });
 
@@ -131,6 +131,7 @@ export const SiteCopySchema = z.object({
     featuredLabel: RequiredCopySchema,
     technologiesLabel: templateCopy("project"),
     openCaseStudyLabel: RequiredCopySchema,
+    repositoryLabel: RequiredCopySchema,
     roleFit: RoleFitCopySchema,
     cards: z.object({
       kinds: z.object({
