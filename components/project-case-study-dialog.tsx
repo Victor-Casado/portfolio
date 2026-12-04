@@ -19,13 +19,22 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
   const titleId = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
   const moreBelow = useMoreBelow(scrollRef, []);
+  const poppedRef = useRef(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
     // Start on the text, not Close, so Page Down and the arrow keys scroll it.
     scrollRef.current?.focus();
-  }, []);
+    // A history step of its own lets Back close the sheet instead of leaving the site.
+    if (history.state?.caseStudy !== project.id) history.pushState({ caseStudy: project.id }, "");
+    const onPopState = () => {
+      poppedRef.current = true;
+      dialog?.close();
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [project.id]);
 
   const closeDialog = () => dialogRef.current?.close();
 
@@ -34,7 +43,11 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
       ref={dialogRef}
       className="case-study-sheet"
       aria-labelledby={titleId}
-      onClose={onClose}
+      onClose={() => {
+        // Closed with the button, Escape or the backdrop: drop the sheet's history step.
+        if (!poppedRef.current && history.state?.caseStudy === project.id) history.back();
+        onClose();
+      }}
       onClick={(event) => {
         if (event.target === event.currentTarget) closeDialog();
       }}
