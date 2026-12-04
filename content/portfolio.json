@@ -3,9 +3,9 @@
     "name": "Victor Casado",
     "headline": "UMD Computer Engineer focused on zero-to-one applied AI software engineering.",
     "roleLine": "UMD Computer Engineer · Zero-to-one applied AI software engineering",
-    "intro": "Victor studies Computer Engineering at the University of Maryland and expects to graduate in May 2029. His LinkedIn lists a 4.0 GPA. Across two internship terms at Saaf Finance, he worked on internal AI software for product, engineering, and lending. He is looking for Summer 2027 internships in software engineering, applied AI, or fintech.",
+    "intro": "Victor studies Computer Engineering at the University of Maryland and expects to graduate in May 2029. He has a 3.97 GPA. Across two internship terms at Saaf Finance, he worked on internal AI software for product, engineering, and lending. He is looking for Summer 2027 internships in software engineering, applied AI, or fintech.",
     "location": "New York, United States",
-    "availability": "Seeking Summer 2027 software engineering opportunities. Authorized to work in the United States and Spain without sponsorship.",
+    "availability": "Seeking Summer 2027 software engineering internships. Authorized to work in the United States and Spain without sponsorship.",
     "email": "victor.casado.nyc@gmail.com",
     "githubUrl": "https://github.com/Victor-Casado",
     "linkedinUrl": "https://www.linkedin.com/in/victorthecasado/",
@@ -14,13 +14,13 @@
     "facts": [
       "Victor uses he/him pronouns.",
       "Victor says he likes zero-to-one work, especially building the first useful version of something.",
-      "Victor is pursuing a BS in Computer Engineering at the University of Maryland from August 2025 through May 2029. LinkedIn lists his grade as 4.0/4.0 and associates Software Development and Computer Engineering with this education.",
+      "Victor is pursuing a BS in Computer Engineering at the University of Maryland from August 2025 through May 2029. His GPA is 3.97, and LinkedIn associates Software Development and Computer Engineering with this education.",
       "Victor earned a high school diploma from Stuyvesant High School, which he attended from September 2021 through June 2025.",
       "Victor has worked part-time and on-site as an Undergraduate Teaching Assistant for ENEE200 at the University of Maryland in College Park since August 2026. He teaches lab sections about ethics in engineering decisions, grades assignments, and meets weekly with the teaching team.",
       "Victor has been the on-site Controls and Autonomy Subteam Lead for UMD's Terrapin Works Electric Boat Team in College Park since August 2026. He coordinates the subteam and helps manage the organization as it designs and builds electric boats for collegiate racing, including the American Society of Naval Engineers' Promoting Electric Propulsion competition.",
       "Victor completed two on-site Saaf Finance software engineering internship terms in the New York City metropolitan area, from December 2025 to January 2026 and from June to August 2026.",
       "At Saaf Finance, Victor built an internal RAG system that ingested Slack, Linear, Notion, and meeting transcripts so product and engineering workflows could use company knowledge.",
-      "Victor built a multi-agent workflow that expanded brief Linear tickets into product specifications. Agents gathered prior internal decisions, competitor research, and user feedback before writing a specification to Notion.",
+      "Victor built a multi-agent workflow that researched new Linear tickets. Agents looked for prior internal work, owners to follow up with, build-versus-buy options, and outside context, then suggested how to improve the ticket.",
       "Victor built a pull-request review workflow that checked correctness, security, documentation, and ticket acceptance criteria in parallel before human review.",
       "Victor built a document AI prototype that classified loan files, extracted key fields, and flagged missing or mismatched documents in under 10 seconds per document.",
       "At Saaf Finance, Victor also automated product-research and sales workflows with n8n.",
@@ -38,7 +38,7 @@
       "Victor's LinkedIn profile does not list any licenses or certifications.",
       "Victor's LinkedIn contact panel lists his LinkedIn profile, GitHub account, and victorcasado.me."
     ],
-    "skills": ["Python", "C", "SQLite", "Express.js", "WebSocket", "Retrieval-Augmented Generation", "AI Agents", "Artificial Intelligence", "Workflow Automation", "Software Development"],
+    "skills": ["Python", "C", "SQLite", "Express.js", "WebSocket", "Retrieval-Augmented Generation", "AI Agents", "Workflow Automation"],
     "languages": ["English (native or bilingual)", "Spanish (native or bilingual)", "French (professional working)"]
   },
   "projects": [
@@ -47,13 +47,13 @@
       "slug": "saaf-ai-knowledge-platform",
       "title": "Saaf RAG and Agent Workflows",
       "kicker": "Retrieval and workflow automation at Saaf",
-      "summary": "During his Saaf Finance internship, Victor built a RAG system over Slack, Linear, Notion, and meeting transcripts, along with agents for product specifications and pull-request review.",
+      "summary": "During his Saaf Finance internship, Victor built a RAG system over Slack, Linear, Notion, and meeting transcripts, along with agent workflows that research Linear tickets and review pull requests.",
       "problem": "Important company context was spread across internal decisions, user feedback, meeting transcripts, and the tools employees already used. AI agents could not do reliable company-specific work without that context.",
-      "solution": "Victor built the retrieval layer and ingestion pipeline. He also built one workflow that researches a brief Linear ticket before writing a specification to Notion and another that reviews pull requests before a person sees them.",
-      "architecture": "The ingestion pipeline brings Slack, Linear, Notion, and meeting transcripts into a retrieval layer. The specification workflow sends separate agents to review internal decisions, competitors, and user feedback. The pull-request workflow runs parallel checks for correctness, security, documentation, and ticket acceptance criteria.",
+      "solution": "Victor built the retrieval layer and ingestion pipeline. He also built one workflow that researches a new Linear ticket and another that reviews pull requests before a person sees them.",
+      "architecture": "The ingestion pipeline brings Slack, Linear, Notion, and meeting transcripts into a retrieval layer. The ticket-research workflow sends separate agents to find prior internal work, owners to follow up with, build-versus-buy options, and outside context, then suggests how to improve the ticket. The pull-request workflow runs parallel checks for correctness, security, documentation, and ticket acceptance criteria.",
       "outcomes": [
         "Built the retrieval layer and the pipeline that ingested four internal sources",
-        "Turned brief Linear tickets into researched specifications written to Notion",
+        "Researched each new Linear ticket for prior work, owners, and build-versus-buy options",
         "Victor reported that pull requests improved after coding agents had to pass the automated checks",
         "Other engineers chose to extend the system with a Slackbot and MCP server that Victor did not build"
       ],
@@ -105,7 +105,7 @@
       "tech": ["Robotics", "Movement and navigation", "Software-hardware integration", "Mechanical design"],
       "year": "2026",
       "visibility": "case-study",
-      "repoUrl": "",
+      "repoUrl": "https://github.com/Victor-Casado/enes100",
       "liveUrl": "",
       "imageUrl": "",
       "accent": "#786f62"
@@ -127,7 +127,7 @@
       "tech": ["Python", "Rasterization", "Linear Algebra", "3D Graphics"],
       "year": "2025",
       "visibility": "case-study",
-      "repoUrl": "",
+      "repoUrl": "https://github.com/Victor-Casado/Graphics-LinAlg",
       "liveUrl": "",
       "imageUrl": "",
       "accent": "#b07a56"
@@ -154,6 +154,26 @@
       "liveUrl": "",
       "imageUrl": "",
       "accent": "#9a6644"
+    },
+    {
+      "id": "atreides-scrabble-bot",
+      "slug": "atreides-scrabble-bot",
+      "title": "Atreides Scrabble Bot",
+      "kicker": "A Scrabble bot for the SpacetimeDB hackathon",
+      "summary": "Victor built Atreides, a bot that bids for letters and plays words in a live Scrabble match against other teams' bots at the SpacetimeDB hackathon.",
+      "problem": "Bots bid for letters in auctions and score by submitting words. A bot has to balance what it spends against what it scores before the letter bag runs out.",
+      "solution": "Victor wrote the bidding and word-submission policy in TypeScript. The bot plays strong words early, lowers its bar when it is behind its target score or the bag is nearly empty, and cashes in a word when its balance runs low.",
+      "architecture": "The policy reads match and auction state from SpacetimeDB and applies set thresholds for the final round, catch-up play, and low balance. Seven automated tests cover those rules, including auctions that look stale because of clock drift.",
+      "outcomes": [
+        "Top-performing bot at the SpacetimeDB hackathon"
+      ],
+      "tech": ["TypeScript", "SpacetimeDB", "Game AI", "Automated testing"],
+      "year": "2026",
+      "visibility": "case-study",
+      "repoUrl": "https://github.com/Victor-Casado/Scrabble",
+      "liveUrl": "",
+      "imageUrl": "",
+      "accent": "#5d6b76"
     }
   ],
   "experience": [
@@ -166,7 +186,7 @@
       "start": "2025-12",
       "end": "2026-08",
       "location": "New York City metropolitan area · On-site",
-      "summary": "Two internship terms building internal AI software: a RAG system over company knowledge, agent workflows for product specifications and pull-request review, a loan-document AI prototype, and n8n automations for product research and sales.",
+      "summary": "Two internship terms building internal AI software: a RAG system over company knowledge, agent workflows for Linear ticket research and pull-request review, a loan-document AI prototype, and n8n automations for product research and sales.",
       "current": false,
       "projectIds": ["saaf-ai-knowledge-platform", "saaf-loan-document-ai"]
     },
@@ -206,7 +226,7 @@
       "start": "2025-08",
       "end": "2029-05",
       "location": "College Park, MD",
-      "summary": "LinkedIn lists a 4.0/4.0 GPA. His ENES100 team received the Most Innovative Design award in May 2026 for a fully autonomous over-terrain vehicle.",
+      "summary": "His GPA is 3.97. His ENES100 team received the Most Innovative Design award in May 2026 for a fully autonomous over-terrain vehicle.",
       "current": true,
       "projectIds": ["enes100-autonomous-vehicle"]
     },
