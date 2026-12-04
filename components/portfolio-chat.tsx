@@ -25,6 +25,7 @@ type ChatEntry = {
   surfaceId?: string;
   cardIds?: string[];
   hasRoleForm?: boolean;
+  followUps?: string[];
 };
 
 const COMPOSER_MAX_LINES = 6;
@@ -241,14 +242,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         body: JSON.stringify({ message, history }),
         signal: controller.signal,
       });
-      if (!response.ok) {
-        if (requestRef.current !== controller) return;
-        setMessages((current) => current.filter((entry) => entry.id !== userEntry.id));
-        setInput(displayMessage);
-        setRetryRequest(message === displayMessage ? null : message);
-        setInputError(formatCopy(copy.errorMessage, { name: ownerName }));
-        return;
-      }
+      if (!response.ok) throw new Error(`Chat request failed (${response.status})`);
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current !== controller) return;
       if (result.surface) {
@@ -267,14 +261,15 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         surfaceId: result.surface?.surfaceId,
         cardIds: result.cardIds,
         hasRoleForm: result.hasRoleForm,
+        followUps: result.followUps,
       }]);
     } catch {
       if (controller.signal.aborted || requestRef.current !== controller) return;
-      setMessages((current) => [...current, {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        content: formatCopy(copy.errorMessage, { name: ownerName }),
-      }]);
+      // Put the question back in the box so Enter retries it.
+      setMessages((current) => current.filter((entry) => entry.id !== userEntry.id));
+      setInput(displayMessage);
+      setRetryRequest(message === displayMessage ? null : message);
+      setInputError(formatCopy(copy.errorMessage, { name: ownerName }));
     } finally {
       if (requestRef.current === controller) {
         requestRef.current = null;
@@ -340,6 +335,13 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
                 <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={earlierEnvironment} />
               </details>
             ) : <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={environment} /> : null}
+            {entry.followUps?.length && entryIndex === messages.length - 1 && !loading ? (
+              <div className="chat-follow-ups" aria-label={copy.followUpsLabel}>
+                {entry.followUps.map((question) => (
+                  <button key={question} type="button" onClick={() => void sendMessage(question)}>{question}</button>
+                ))}
+              </div>
+            ) : null}
           </div>
         ))}
         {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}

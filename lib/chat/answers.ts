@@ -7,6 +7,9 @@ import {
   ROLE_FIT_ROLE_MAX_LENGTH,
 } from "./role-fit";
 
+/** Six covers one follow-up per project when a broad answer asks which one to see. */
+const MAX_FOLLOW_UPS = 6;
+
 export const AnswerDraftSchema = z.object({
   message: z.string().trim().min(1).max(1_500).regex(/[\p{L}\p{N}]/u, "Message must contain words"),
   // Everything else is forgiving: a malformed or missing field falls back to
@@ -20,6 +23,8 @@ export const AnswerDraftSchema = z.object({
     priority: z.string().trim().max(ROLE_FIT_PRIORITY_MAX_LENGTH),
   }).nullable().catch(null).default(null),
   open_card_id: z.string().trim().min(1).nullable().catch(null).default(null),
+  follow_ups: z.array(z.unknown()).catch([]).default([])
+    .transform((items) => items.filter((item): item is string => typeof item === "string").map((item) => item.trim()).filter((item) => item && item.length <= 80).slice(0, MAX_FOLLOW_UPS)),
 });
 
 export type AnswerDraft = z.infer<typeof AnswerDraftSchema>;
@@ -81,9 +86,15 @@ export function answerTool(descriptions: SiteCopy["agent"]["tools"]): ModelTool 
             type: ["string", "null"],
             description: descriptions.openCardId,
           },
+          follow_ups: {
+            type: "array",
+            description: descriptions.followUps,
+            items: { type: "string", maxLength: 80 },
+            maxItems: MAX_FOLLOW_UPS,
+          },
           ui: draftUiJsonSchema(descriptions.ui),
         },
-        required: ["message", "evidence_ids", "show_role_form", "role_fit", "open_card_id", "ui"],
+        required: ["message", "evidence_ids", "show_role_form", "role_fit", "open_card_id", "follow_ups", "ui"],
       },
     },
   };

@@ -15,6 +15,8 @@ export type ChatResponse = {
   cardIds: string[];
   hasRoleForm: boolean;
   openProjectId: string | null;
+  /** Questions the visitor can send next with one tap. */
+  followUps: string[];
   source: "openrouter" | "workflow";
 };
 
@@ -35,6 +37,7 @@ export class PortfolioChatEngine {
         cardIds: [],
         hasRoleForm: true,
         openProjectId: null,
+        followUps: [],
         source: "workflow",
       };
     }
@@ -96,6 +99,7 @@ export class PortfolioChatEngine {
         cardIds: [],
         hasRoleForm: true,
         openProjectId: null,
+        followUps: [],
         source: "openrouter",
       };
     }
@@ -106,6 +110,7 @@ export class PortfolioChatEngine {
       cardIds,
       hasRoleForm: false,
       openProjectId: draft.open_card_id && projectIds.includes(draft.open_card_id) ? draft.open_card_id : null,
+      followUps: draft.follow_ups,
       source: "openrouter",
     };
   }
