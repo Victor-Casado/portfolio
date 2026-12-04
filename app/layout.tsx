@@ -30,6 +30,8 @@ export function generateMetadata(): Metadata {
     description: metadata.description,
     metadataBase,
     openGraph: { title, description: metadata.description, type: "website" },
+    // app/opengraph-image.png fills og:image; X needs the large card type to show it full width.
+    twitter: { card: "summary_large_image", title, description: metadata.description },
   };
 }
 
