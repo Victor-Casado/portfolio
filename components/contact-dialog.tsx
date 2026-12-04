@@ -13,12 +13,19 @@ type ContactButtonProps = {
 
 export function ContactButton({ profile, copy, className, children }: ContactButtonProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const emailRef = useRef<HTMLAnchorElement>(null);
   const titleId = useId();
   const [copied, setCopied] = useState(false);
   if (!profile.email) return null;
 
   const close = () => dialogRef.current?.close();
   const linkedinHandle = profile.linkedinUrl.replace(/\/$/, "").split("/").pop();
+  const copyEmail = () => Promise.resolve().then(() => navigator.clipboard.writeText(profile.email)).then(() => setCopied(true), () => {
+    // Without clipboard access, select the address and copy it the older way.
+    if (!emailRef.current) return;
+    getSelection()?.selectAllChildren(emailRef.current);
+    if (document.execCommand("copy")) setCopied(true);
+  });
 
   return <>
     <button type="button" className={className} onClick={() => { setCopied(false); dialogRef.current?.showModal(); }}>
@@ -41,8 +48,8 @@ export function ContactButton({ profile, copy, className, children }: ContactBut
           <div className="contact-row">
             <dt>{copy.emailLabel}</dt>
             <dd>
-              <a href={`mailto:${profile.email}`}>{profile.email}</a>
-              <button type="button" className="contact-copy" onClick={() => void navigator.clipboard.writeText(profile.email).then(() => setCopied(true))}>
+              <a ref={emailRef} href={`mailto:${profile.email}`}>{profile.email}</a>
+              <button type="button" className="contact-copy" onClick={() => void copyEmail()}>
                 <span aria-live="polite">{copied ? copy.copiedLabel : copy.copyLabel}</span>
               </button>
             </dd>
