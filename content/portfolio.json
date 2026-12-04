@@ -52,7 +52,7 @@
       "solution": "Victor built the retrieval layer and ingestion pipeline. He also built one workflow that researches a new Linear ticket and another that reviews pull requests before a person sees them.",
       "architecture": "The ingestion pipeline brings Slack, Linear, Notion, and meeting transcripts into a retrieval layer. The ticket-research workflow sends separate agents to find prior internal work, owners to follow up with, build-versus-buy options, and outside context, then suggests how to improve the ticket. The pull-request workflow runs parallel checks for correctness, security, documentation, and ticket acceptance criteria.",
       "outcomes": [
-        "Other engineers built a Slackbot and an MCP server on top of the system",
+        "Other engineers extended the system with a Slackbot and an MCP server",
         "Built the retrieval layer and the pipeline that ingested four internal sources",
         "Researched each new Linear ticket for prior work, owners, and build-versus-buy options",
         "Victor reported that pull requests improved after coding agents had to pass the automated checks"
@@ -150,7 +150,7 @@
       "tech": ["Node.js", "WebSockets", "Pixi.js", "JavaScript", "Express", "SQLite", "DigitalOcean"],
       "year": "2025",
       "visibility": "public",
-      "repoUrl": "https://github.com/Victor-Casado/ChimiChangas__victorc353_chongtianm_danielp461_willn2",
+      "repoUrl": "https://github.com/Victor-Casado/devoroyale",
       "liveUrl": "",
       "imageUrl": "/projects/developerroyale-multiplayer-game.webp",
       "accent": "#9a6644"
@@ -170,7 +170,7 @@
       "tech": ["TypeScript", "SpacetimeDB", "Game AI", "Automated testing"],
       "year": "2026",
       "visibility": "case-study",
-      "repoUrl": "https://github.com/Victor-Casado/Scrabble",
+      "repoUrl": "https://github.com/Victor-Casado/atreides",
       "liveUrl": "",
       "imageUrl": "",
       "accent": "#5d6b76"
