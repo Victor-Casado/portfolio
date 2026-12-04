@@ -86,7 +86,7 @@ function widenOddCards(grid: HTMLElement | null) {
     run = [];
   };
   for (const slot of grid.children) {
-    if (slot.firstElementChild?.localName === "a2ui-react-projectcard") run.push(slot);
+    if (slot.querySelector(":scope > * > article .chat-card-primary-link")) run.push(slot);
     else endRun();
   }
   endRun();
@@ -229,7 +229,8 @@ function fitField(field: HTMLTextAreaElement | null) {
 
 /** Enter submits the form, as it would in a one-line field. */
 function submitOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
-  if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+  // Safari confirms an IME word with a 229 keydown after composition ends.
+  if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
   event.preventDefault();
   event.currentTarget.form?.requestSubmit();
 }
