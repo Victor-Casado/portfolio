@@ -109,7 +109,7 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
   if (compact || props.size === "compact") {
     return <article className="chat-project-card chat-project-compact" style={accent}>
       <span>{project.kicker}</span>
-      <button type="button" className="chat-card-primary-link" onClick={open} aria-label={label}>{project.title} <ArrowUpRight /></button>
+      <button type="button" className="chat-card-primary-link" onClick={open} aria-label={label}>{project.title} <ArrowRight /></button>
     </article>;
   }
   return <article className="chat-project-card" style={accent}>
@@ -142,7 +142,7 @@ const Timeline = createComponentImplementation(TimelineApi, ({ props }) => {
       {rows.map(({ entry, links }) => (
         <li key={entry.id} className={entry.current ? "timeline-row is-current" : "timeline-row"}>
           <span className="timeline-dot" aria-hidden="true" />
-          <p className="timeline-period">{entry.period}</p>
+          <p className="timeline-period">{entry.period.split(" · ").map((range) => <span key={range}>{range}</span>)}</p>
           <div className="timeline-body">
             <h4>{entry.title}</h4>
             <p className="timeline-org">
@@ -152,7 +152,7 @@ const Timeline = createComponentImplementation(TimelineApi, ({ props }) => {
           {links.length || entry.link ? <div className="timeline-links">
             {links.map(({ project, open }) => (
               <button key={project.id} type="button" onClick={open} aria-label={`${copy.openCaseStudyLabel}: ${project.title}`}>
-                {project.title} <ArrowUpRight />
+                {project.title} <ArrowRight />
               </button>
             ))}
             {entry.link ? <a href={entry.link.url} target="_blank" rel="noreferrer">{entry.link.label} <ArrowUpRight /></a> : null}

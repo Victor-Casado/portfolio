@@ -2,11 +2,11 @@
   "profile": {
     "name": "Victor Casado",
     "headline": "UMD Computer Engineer focused on zero-to-one applied AI software engineering.",
-    "roleLine": "Computer Engineering at UMD · Software engineering at Saaf for two terms · Available Summer 2027",
+    "roleLine": "UMD Computer Engineer · Zero-to-one applied AI software engineering",
     "intro": "Victor studies Computer Engineering at the University of Maryland and expects to graduate in May 2029. His LinkedIn lists a 4.0 GPA. Across two internship terms at Saaf Finance, he worked on internal AI software for product, engineering, and lending. He is looking for Summer 2027 internships in software engineering, applied AI, or fintech.",
     "location": "New York, United States",
     "availability": "Seeking Summer 2027 software engineering opportunities. Authorized to work in the United States and Spain without sponsorship.",
-    "email": "",
+    "email": "victor.casado.nyc@gmail.com",
     "githubUrl": "https://github.com/Victor-Casado",
     "linkedinUrl": "https://www.linkedin.com/in/victorthecasado/",
     "photoUrl": "/victor-casado.jpg",
@@ -125,6 +125,7 @@
         "Implements the underlying math directly in Python"
       ],
       "tech": ["Python", "Rasterization", "Linear Algebra", "3D Graphics"],
+      "year": "2025",
       "visibility": "case-study",
       "repoUrl": "",
       "liveUrl": "",
@@ -147,6 +148,7 @@
         "Deployed the application to a DigitalOcean droplet"
       ],
       "tech": ["JavaScript", "Pixi.js", "Node.js", "Express", "WebSockets", "SQLite", "DigitalOcean"],
+      "year": "2025",
       "visibility": "public",
       "repoUrl": "https://github.com/Victor-Casado/ChimiChangas__victorc353_chongtianm_danielp461_willn2",
       "liveUrl": "",
@@ -160,7 +162,7 @@
       "kind": "work",
       "title": "Software Engineering Intern",
       "organization": "Saaf Finance",
-      "period": "Dec 2025 – Jan 2026 · Jun – Aug 2026",
+      "period": "Jun – Aug 2026 · Dec 2025 – Jan 2026",
       "start": "2025-12",
       "end": "2026-08",
       "location": "New York City metropolitan area · On-site",
@@ -249,7 +251,7 @@
     }
   ],
   "chat": {
-    "welcome": "This is Victor's interactive portfolio (BETA). Ask anything about his work and background.",
+    "welcome": "This is Victor's interactive portfolio. Ask anything about his work and background.",
     "starterPrompts": [
       "What has Victor built?",
       "Where has Victor worked?",
@@ -267,18 +269,28 @@
       "resumeLabel": "Résumé",
       "socialLinksLabel": "Links",
       "linkedinLabel": "LinkedIn",
-      "githubLabel": "GitHub"
+      "githubLabel": "GitHub",
+      "contactLabel": "Contact",
+      "contactTitle": "Contact Victor",
+      "emailLabel": "Email",
+      "copyLabel": "Copy",
+      "copiedLabel": "Copied",
+      "closeLabel": "Close"
     },
     "chat": {
       "title": "Victor Casado",
+      "betaLabel": "Beta",
       "resetLabel": "Start over",
       "historyLabel": "Conversation history",
       "thinkingLabel": "Preparing an answer",
       "inputLabel": "Ask a question",
-      "placeholder": "Ask anything (AI model's answers may not be 100% accurate, contact Victor for clarification)",
+      "placeholder": "Ask about Victor's work",
+      "disclaimer": "AI answers may not be 100% accurate.",
+      "disclaimerContactLabel": "Contact Victor",
       "sendLabel": "Send question",
       "inputTooLong": "Keep each question under {limit} characters. Shorten the draft and try again.",
       "previousEvidence": "View earlier evidence",
+      "hidePreviousEvidence": "Hide earlier evidence",
       "technologiesLabel": "Technologies in {project}",
       "openCaseStudyLabel": "Open case study",
       "roleFit": {
