@@ -8,11 +8,13 @@ import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat/input";
 import { ASSESS_ROLE_FIT_ACTION, OPEN_CASE_STUDY_ACTION } from "@/lib/a2ui/protocol";
 import { formatCopy } from "@/lib/portfolio/copy";
 import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import { CompactProjectCard } from "./compact-project-card";
 import { ContactButton } from "./contact-dialog";
-import { Send } from "./icons";
+import { Reset, Send } from "./icons";
 import { ProjectCaseStudyDialog } from "./project-case-study-dialog";
 import type { PortfolioA2uiEnvironment } from "./a2ui/portfolio-catalog";
 import type { PortfolioA2uiProcessor } from "./a2ui/runtime";
+import { useMoreBelow } from "./use-more-below";
 
 type A2uiRuntime = typeof import("./a2ui/runtime");
 let runtimePromise: Promise<A2uiRuntime> | null = null;
@@ -136,6 +138,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     homeCopy: portfolio.copy.home,
     compact: false,
   }), [projects, portfolio.experience, portfolio.profile, portfolio.copy.home, copy]);
+  const moreBelow = useMoreBelow(messagesRef, [messages, loading]);
   const earlierEnvironment = useMemo<PortfolioA2uiEnvironment>(() => ({ ...environment, compact: true }), [environment]);
 
   useEffect(() => {
@@ -292,7 +295,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
   }
 
   return <>
-    <section id="portfolio-chat" className="portfolio-chat-panel" aria-labelledby="chat-title" aria-busy={loading}>
+    <section id="portfolio-chat" className={moreBelow ? "portfolio-chat-panel has-more-below" : "portfolio-chat-panel"} aria-labelledby="chat-title" aria-busy={loading}>
       <header>
         <div>
           <Image className="chat-profile-photo" src={portfolio.profile.photoUrl} alt="" width={42} height={42} priority />
@@ -301,7 +304,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
             <p className="chat-role-line">{portfolio.profile.roleLine}</p>
           </div>
         </div>
-        {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}>{copy.resetLabel}</button> : null}
+        {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}><Reset /><span>{copy.resetLabel}</span></button> : null}
       </header>
       <div
         ref={messagesRef}
@@ -330,8 +333,18 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
                 ))}
               </div>
             ) : null}
+            {entry.id === "welcome" && messages.length === 1 ? (
+              <section className="chat-featured" aria-labelledby="chat-featured-title">
+                <h2 id="chat-featured-title">{copy.featuredLabel}</h2>
+                <div className="chat-featured-grid">
+                  {portfolio.projects.map((project) => (
+                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => setActiveProject(project)} />
+                  ))}
+                </div>
+              </section>
+            ) : null}
             {entry.surfaceId && runtime && processor ? entryIndex < messages.length - 1 ? entry.hasRoleForm ? null : (
-              <details className="chat-earlier-evidence"><summary><span className="evidence-show">{copy.previousEvidence}</span><span className="evidence-hide">{copy.hidePreviousEvidence}</span></summary>
+              <details className="chat-earlier-evidence"><summary><span className="evidence-show">{formatCopy(copy.previousEvidence, { count: entry.cardIds?.length ?? 0 })}</span><span className="evidence-hide">{formatCopy(copy.hidePreviousEvidence, { count: entry.cardIds?.length ?? 0 })}</span></summary>
                 <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={earlierEnvironment} />
               </details>
             ) : <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={environment} /> : null}

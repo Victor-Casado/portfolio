@@ -10,6 +10,8 @@ import { ROLE_FIT_PRIORITY_MAX_LENGTH, ROLE_FIT_ROLE_MAX_LENGTH } from "@/lib/ch
 import { formatCopy } from "@/lib/portfolio/copy";
 import { formatProjectMeta } from "@/lib/portfolio/format";
 import type { Experience, Profile, Project, SiteCopy } from "@/lib/portfolio/schema";
+import { CompactProjectCard } from "../compact-project-card";
+import { ContactButton } from "../contact-dialog";
 import { ArrowRight, ArrowUpRight } from "../icons";
 
 /**
@@ -71,8 +73,27 @@ const RoleFitFormApi = {
   }),
 };
 
+/**
+ * Widens the last card of each odd run of project cards, so it fills its row
+ * instead of leaving half of one empty. Headings, timelines and other
+ * full-width items end a run.
+ */
+function widenOddCards(grid: HTMLElement | null) {
+  if (!grid) return;
+  let run: Element[] = [];
+  const endRun = () => {
+    if (run.length % 2) run.at(-1)!.classList.add("a2ui-slot-wide");
+    run = [];
+  };
+  for (const slot of grid.children) {
+    if (slot.querySelector(":scope > * > article .chat-card-primary-link")) run.push(slot);
+    else endRun();
+  }
+  endRun();
+}
+
 const Column = createComponentImplementation(ColumnApi, ({ props, buildChild }) => (
-  <div className="a2ui-column">
+  <div ref={widenOddCards} className="a2ui-column">
     {(props.children ?? []).map((child) => (
       <div key={childKey(child)} className="a2ui-slot">
         {typeof child === "string" ? buildChild(child) : buildChild(child.id, child.basePath)}
@@ -82,7 +103,7 @@ const Column = createComponentImplementation(ColumnApi, ({ props, buildChild }) 
 ));
 
 const Row = createComponentImplementation(RowApi, ({ props, buildChild }) => (
-  <div className="chat-project-grid a2ui-row">
+  <div ref={widenOddCards} className="chat-project-grid a2ui-row">
     {(props.children ?? []).map((child) => (
       <div key={childKey(child)} className="a2ui-slot">
         {typeof child === "string" ? buildChild(child) : buildChild(child.id, child.basePath)}
@@ -107,10 +128,7 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
   const open = () => void props.action?.();
   const label = `${copy.openCaseStudyLabel}: ${project.title}`;
   if (compact || props.size === "compact") {
-    return <article className="chat-project-card chat-project-compact" style={accent}>
-      <span>{project.kicker}</span>
-      <button type="button" className="chat-card-primary-link" onClick={open} aria-label={label}>{project.title} <ArrowRight /></button>
-    </article>;
+    return <CompactProjectCard project={project} openLabel={copy.openCaseStudyLabel} onOpen={open} />;
   }
   return <article className="chat-project-card" style={accent}>
     <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span></div>
@@ -147,7 +165,7 @@ const Timeline = createComponentImplementation(TimelineApi, ({ props }) => {
             <h4>{entry.title}</h4>
             <p className="timeline-org">
               {entry.organization}
-              {entry.kind !== "work" ? <span className={`timeline-kind timeline-kind-${entry.kind}`}>{copy.cards.kinds[entry.kind]}</span> : null}
+              {entry.kind !== "work" ? <>{" "}<span className={`timeline-kind timeline-kind-${entry.kind}`}>{copy.cards.kinds[entry.kind]}</span></> : null}
             </p>
           {links.length || entry.link ? <div className="timeline-links">
             {links.map(({ project, open }) => (
@@ -183,6 +201,7 @@ const ProfileCard = createComponentImplementation(ProfileCardApi, () => {
     {profile.availability ? <p className="profile-availability">{profile.availability}</p> : null}
     {links.length ? <nav className="profile-links" aria-label={copy.cards.linksLabel}>
       {links.map((link) => <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label} <ArrowUpRight /></a>)}
+      <ContactButton profile={profile} copy={homeCopy}>{homeCopy.contactLabel}</ContactButton>
     </nav> : null}
   </article>;
 });
@@ -196,10 +215,25 @@ const SkillsCard = createComponentImplementation(SkillsCardApi, () => {
     </section> : null}
     {profile.languages.length ? <section>
       <h4>{copy.cards.languagesHeading}</h4>
-      <ul className="skills-languages">{profile.languages.map((language) => <li key={language}>{language}</li>)}</ul>
+      <ul className="chat-card-tech">{profile.languages.map((language) => <li key={language}>{language}</li>)}</ul>
     </section> : null}
   </article>;
 });
+
+/** Grows a one-row textarea to fit its text, so long answers wrap instead of scrolling sideways. */
+function fitField(field: HTMLTextAreaElement | null) {
+  if (!field) return;
+  field.style.height = "auto";
+  field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
+}
+
+/** Enter submits the form, as it would in a one-line field. */
+function submitOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+  // Safari confirms an IME word with a 229 keydown after composition ends.
+  if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  event.currentTarget.form?.requestSubmit();
+}
 
 const RoleFitForm = createComponentImplementation(RoleFitFormApi, ({ props }) => {
   const { copy: chatCopy } = useEnvironment();
@@ -216,12 +250,12 @@ const RoleFitForm = createComponentImplementation(RoleFitFormApi, ({ props }) =>
       <span>{copy.leadIn}</span>
       <label htmlFor={`${id}-role`}>
         <span className="sr-only">{copy.roleLabel}</span>
-        <input id={`${id}-role`} value={role} onChange={(event) => props.setRole(event.target.value)} placeholder={copy.rolePlaceholder} autoComplete="off" maxLength={ROLE_FIT_ROLE_MAX_LENGTH} />
+        <textarea ref={fitField} id={`${id}-role`} rows={1} value={role} onChange={(event) => { props.setRole(event.target.value); fitField(event.target); }} onKeyDown={submitOnEnter} placeholder={copy.rolePlaceholder} autoComplete="off" maxLength={ROLE_FIT_ROLE_MAX_LENGTH} />
       </label>
       <span>{copy.connector}</span>
       <label htmlFor={`${id}-priority`}>
         <span className="sr-only">{copy.priorityLabel}</span>
-        <input id={`${id}-priority`} value={priority} onChange={(event) => props.setPriority(event.target.value)} placeholder={copy.priorityPlaceholder} autoComplete="off" maxLength={ROLE_FIT_PRIORITY_MAX_LENGTH} />
+        <textarea ref={fitField} id={`${id}-priority`} rows={1} value={priority} onChange={(event) => { props.setPriority(event.target.value); fitField(event.target); }} onKeyDown={submitOnEnter} placeholder={copy.priorityPlaceholder} autoComplete="off" maxLength={ROLE_FIT_PRIORITY_MAX_LENGTH} />
       </label>
     </p>
     <button type="submit" disabled={!complete}>{copy.submitLabel} <ArrowRight /></button>
