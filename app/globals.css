@@ -94,8 +94,7 @@ button { color: inherit; }
 .a2ui-column > .a2ui-slot:has(.a2ui-heading) + .a2ui-slot:has(.chat-project-card):last-child,
 .a2ui-column > .a2ui-slot:has(.chat-project-card):only-child { grid-column: 1 / -1; }
 .a2ui-column > .a2ui-slot:has(.timeline-card, .profile-card, .skills-card) { grid-column: 1 / -1; }
-/* A lone project card, or the odd last one, fills its row instead of leaving an empty half. */
-.a2ui-column > .a2ui-slot:nth-child(odd of :has(.chat-card-primary-link)):nth-last-child(1 of :has(.chat-card-primary-link)) { grid-column: 1 / -1; }
+.a2ui-slot-wide { grid-column: 1 / -1; }
 .a2ui-row.chat-project-grid { margin-top: 0; }
 .a2ui-heading { margin: 6px 0 0; color: var(--ink-soft); font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
 .a2ui-text { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }

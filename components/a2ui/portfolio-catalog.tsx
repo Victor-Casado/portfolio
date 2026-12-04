@@ -73,8 +73,27 @@ const RoleFitFormApi = {
   }),
 };
 
+/**
+ * Widens the last card of each odd run of project cards, so it fills its row
+ * instead of leaving half of one empty. Headings, timelines and other
+ * full-width items end a run.
+ */
+function widenOddCards(grid: HTMLElement | null) {
+  if (!grid) return;
+  let run: Element[] = [];
+  const endRun = () => {
+    if (run.length % 2) run.at(-1)!.classList.add("a2ui-slot-wide");
+    run = [];
+  };
+  for (const slot of grid.children) {
+    if (slot.firstElementChild?.localName === "a2ui-react-projectcard") run.push(slot);
+    else endRun();
+  }
+  endRun();
+}
+
 const Column = createComponentImplementation(ColumnApi, ({ props, buildChild }) => (
-  <div className="a2ui-column">
+  <div ref={widenOddCards} className="a2ui-column">
     {(props.children ?? []).map((child) => (
       <div key={childKey(child)} className="a2ui-slot">
         {typeof child === "string" ? buildChild(child) : buildChild(child.id, child.basePath)}
@@ -84,7 +103,7 @@ const Column = createComponentImplementation(ColumnApi, ({ props, buildChild }) 
 ));
 
 const Row = createComponentImplementation(RowApi, ({ props, buildChild }) => (
-  <div className="chat-project-grid a2ui-row">
+  <div ref={widenOddCards} className="chat-project-grid a2ui-row">
     {(props.children ?? []).map((child) => (
       <div key={childKey(child)} className="a2ui-slot">
         {typeof child === "string" ? buildChild(child) : buildChild(child.id, child.basePath)}
@@ -210,7 +229,7 @@ function fitField(field: HTMLTextAreaElement | null) {
 
 /** Enter submits the form, as it would in a one-line field. */
 function submitOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
-  if (event.key !== "Enter" || event.shiftKey) return;
+  if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
   event.preventDefault();
   event.currentTarget.form?.requestSubmit();
 }
