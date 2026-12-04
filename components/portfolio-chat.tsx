@@ -68,8 +68,9 @@ function fitComposer(textarea: HTMLTextAreaElement) {
 
 /**
  * Keeps a new answer in view while its cards load and render. The question
- * above it is aligned with the top of the log, or the log is scrolled to the
- * end if both are shorter than the space below. Following stops after a few
+ * above it is aligned with the top of the log, unless that would push the
+ * answer below the middle, or the log is scrolled to the end if both are
+ * shorter than the space below. Following stops after a few
  * seconds or as soon as the visitor scrolls.
  */
 function followAnswer(container: HTMLElement, entryId: string) {
@@ -78,8 +79,10 @@ function followAnswer(container: HTMLElement, entryId: string) {
   const question = entry.previousElementSibling?.classList.contains("chat-entry-user") ? entry.previousElementSibling : entry;
   let lastTarget = -1;
   const align = () => {
-    const offset = question.getBoundingClientRect().top - container.getBoundingClientRect().top;
-    const target = Math.min(container.scrollTop + offset - 12, container.scrollHeight - container.clientHeight);
+    const top = container.scrollTop - container.getBoundingClientRect().top;
+    const questionTarget = question.getBoundingClientRect().top + top - 12;
+    const answerTarget = entry.getBoundingClientRect().top + top - container.clientHeight / 2;
+    const target = Math.min(Math.max(questionTarget, answerTarget), container.scrollHeight - container.clientHeight);
     if (Math.abs(target - lastTarget) < 2) return;
     lastTarget = target;
     container.scrollTo({ top: target, behavior: "smooth" });
