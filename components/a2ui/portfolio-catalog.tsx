@@ -113,7 +113,7 @@ const Row = createComponentImplementation(RowApi, ({ props, buildChild }) => (
 ));
 
 const Heading = createComponentImplementation(HeadingApi, ({ props }) => (
-  <h4 className="a2ui-heading">{props.text}</h4>
+  <h2 className="a2ui-heading">{props.text}</h2>
 ));
 
 const Text = createComponentImplementation(TextApi, ({ props }) => (
@@ -132,7 +132,7 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
   }
   return <article className="chat-project-card" style={accent}>
     <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span></div>
-    <h4>{project.title}</h4>
+    <h2>{project.title}</h2>
     <p>{project.summary}</p>
     <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: project.title })}>
       {project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}
@@ -162,7 +162,7 @@ const Timeline = createComponentImplementation(TimelineApi, ({ props }) => {
           <span className="timeline-dot" aria-hidden="true" />
           <p className="timeline-period">{entry.period.split(" · ").map((range) => <span key={range}>{range}</span>)}</p>
           <div className="timeline-body">
-            <h4>{entry.title}</h4>
+            <h2>{entry.title}</h2>
             <p className="timeline-org">
               {entry.organization}
               {entry.kind !== "work" ? <>{" "}<span className={`timeline-kind timeline-kind-${entry.kind}`}>{copy.cards.kinds[entry.kind]}</span></> : null}
@@ -193,7 +193,7 @@ const ProfileCard = createComponentImplementation(ProfileCardApi, () => {
     <div className="profile-card-identity">
       <Image src={profile.photoUrl} alt="" width={56} height={56} />
       <div>
-        <h4>{profile.name}</h4>
+        <h2>{profile.name}</h2>
         <p className="profile-meta">{profile.location}</p>
       </div>
     </div>
@@ -210,11 +210,11 @@ const SkillsCard = createComponentImplementation(SkillsCardApi, () => {
   const { profile, copy } = useEnvironment();
   return <article className="chat-project-card skills-card">
     {profile.skills.length ? <section>
-      <h4>{copy.cards.skillsHeading}</h4>
+      <h2>{copy.cards.skillsHeading}</h2>
       <ul className="chat-card-tech">{profile.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
     </section> : null}
     {profile.languages.length ? <section>
-      <h4>{copy.cards.languagesHeading}</h4>
+      <h2>{copy.cards.languagesHeading}</h2>
       <ul className="chat-card-tech">{profile.languages.map((language) => <li key={language}>{language}</li>)}</ul>
     </section> : null}
   </article>;

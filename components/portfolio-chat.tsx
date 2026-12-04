@@ -292,15 +292,21 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     setRetryRequest(null);
     setInputError("");
     messagesRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    // Start over disappears, so keep focus in the chat. Touch screens get the
+    // log instead of the box so the keyboard doesn't cover the welcome screen.
+    requestAnimationFrame(() => {
+      const target = window.matchMedia("(pointer: fine)").matches ? composerRef.current : messagesRef.current;
+      target?.focus({ preventScroll: true });
+    });
   }
 
   return <>
-    <section id="portfolio-chat" className={moreBelow ? "portfolio-chat-panel has-more-below" : "portfolio-chat-panel"} aria-labelledby="chat-title" aria-busy={loading}>
+    <section id="portfolio-chat" className={moreBelow ? "portfolio-chat-panel has-more-below" : "portfolio-chat-panel"} aria-labelledby="chat-name" aria-busy={loading}>
       <header>
         <div>
           <Image className="chat-profile-photo" src={portfolio.profile.photoUrl} alt="" width={42} height={42} priority />
           <div>
-            <h1 id="chat-title">{copy.title} <span className="chat-beta">{copy.betaLabel}</span></h1>
+            <h1><span id="chat-name">{copy.title}</span> <span className="chat-beta">{copy.betaLabel}</span></h1>
             <p className="chat-role-line">{portfolio.profile.roleLine}</p>
           </div>
         </div>
