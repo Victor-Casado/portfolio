@@ -4,6 +4,7 @@ import { useEffect, useId, useRef } from "react";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowRight } from "./icons";
 import { ProjectCaseStudyContent } from "./project-case-study";
+import { useMoreBelow } from "./use-more-below";
 
 type ProjectCaseStudyDialogProps = {
   project: Project;
@@ -16,6 +17,8 @@ type ProjectCaseStudyDialogProps = {
 export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: ProjectCaseStudyDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const moreBelow = useMoreBelow(scrollRef, []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -34,12 +37,12 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
         if (event.target === event.currentTarget) closeDialog();
       }}
     >
-      <article className="cs-panel" style={{ "--project-accent": project.accent } as React.CSSProperties}>
+      <article className={moreBelow ? "cs-panel has-more-below" : "cs-panel"} style={{ "--project-accent": project.accent } as React.CSSProperties}>
         <p className="cs-bar-title" aria-hidden="true">{project.title}</p>
         <button className="cs-close" type="button" aria-label={copy.caseStudy.closeLabel} onClick={closeDialog}>
           <span aria-hidden="true">×</span>
         </button>
-        <div className="cs-scroll">
+        <div ref={scrollRef} className="cs-scroll">
           <ProjectCaseStudyContent project={project} copy={copy} titleId={titleId} />
         </div>
         {onAsk ? <footer className="cs-footer">

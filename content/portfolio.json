@@ -309,9 +309,10 @@
       "disclaimerContactLabel": "Contact Victor",
       "sendLabel": "Send question",
       "inputTooLong": "Keep each question under {limit} characters. Shorten the draft and try again.",
-      "previousEvidence": "View earlier evidence",
-      "hidePreviousEvidence": "Hide earlier evidence",
+      "previousEvidence": "View earlier evidence ({count})",
+      "hidePreviousEvidence": "Hide earlier evidence ({count})",
       "followUpsLabel": "Suggested questions",
+      "featuredLabel": "Featured work",
       "technologiesLabel": "Technologies in {project}",
       "openCaseStudyLabel": "Open case study",
       "roleFit": {
