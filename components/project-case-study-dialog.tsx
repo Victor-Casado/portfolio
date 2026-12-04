@@ -23,6 +23,8 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
+    // Start on the text, not Close, so Page Down and the arrow keys scroll it.
+    scrollRef.current?.focus();
   }, []);
 
   const closeDialog = () => dialogRef.current?.close();
@@ -42,7 +44,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
         <button className="cs-close" type="button" aria-label={copy.caseStudy.closeLabel} onClick={closeDialog}>
           <span aria-hidden="true">×</span>
         </button>
-        <div ref={scrollRef} className="cs-scroll">
+        <div ref={scrollRef} className="cs-scroll" tabIndex={-1}>
           <ProjectCaseStudyContent project={project} copy={copy} titleId={titleId} />
         </div>
         {onAsk ? <footer className="cs-footer">
