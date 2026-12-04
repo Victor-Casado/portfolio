@@ -35,6 +35,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
       }}
     >
       <article className="cs-panel" style={{ "--project-accent": project.accent } as React.CSSProperties}>
+        <p className="cs-bar-title" aria-hidden="true">{project.title}</p>
         <button className="cs-close" type="button" aria-label={copy.caseStudy.closeLabel} onClick={closeDialog}>
           <span aria-hidden="true">×</span>
         </button>
