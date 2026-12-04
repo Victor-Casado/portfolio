@@ -23,14 +23,14 @@ export async function POST(request: NextRequest) {
     return noStoreJson({ error: copy.incompleteContent }, { status: 503 });
   }
   const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) return noStoreJson({ error: copy.providerUnavailable }, { status: 503 });
   const model = process.env.OPENROUTER_MODEL?.trim() || DEFAULT_OPENROUTER_MODEL;
-  const chat = new PortfolioChatEngine(new OpenRouterModelAdapter({
+  // Without a key, answers that need no model (the role-fit form) still work.
+  const chat = new PortfolioChatEngine(apiKey ? new OpenRouterModelAdapter({
     apiKey,
     model,
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
     appName: portfolio.copy.provider.appName,
-  }));
+  }) : { complete: () => Promise.reject(new Error("OPENROUTER_API_KEY is not set")) });
   const startedAt = performance.now();
   try {
     const result = await chat.respond(parsed.data, portfolio);

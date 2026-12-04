@@ -127,6 +127,7 @@ export const SiteCopySchema = z.object({
     inputTooLong: templateCopy("limit"),
     previousEvidence: RequiredCopySchema,
     hidePreviousEvidence: RequiredCopySchema,
+    followUpsLabel: RequiredCopySchema,
     technologiesLabel: templateCopy("project"),
     openCaseStudyLabel: RequiredCopySchema,
     roleFit: RoleFitCopySchema,
@@ -152,6 +153,7 @@ export const SiteCopySchema = z.object({
       roleFitDetails: RequiredCopySchema,
       evidenceIds: RequiredCopySchema,
       openCardId: RequiredCopySchema,
+      followUps: RequiredCopySchema,
     }),
     system: z.object({
       role: templateCopy("name"),
