@@ -136,6 +136,7 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
     <div className="chat-card-body">
       <h2>{project.title}</h2>
       <p>{formatProjectMeta(project.kicker, project.year)}</p>
+      <p className="chat-card-summary">{project.summary}</p>
       <div className="chat-card-actions">
         <button type="button" className="chat-card-primary-link" onClick={open} aria-label={label}>{copy.openCaseStudyLabel} <ArrowRight /></button>
         {project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noreferrer" aria-label={`${copy.repositoryLabel}: ${project.title}`}>{copy.repositoryLabel} <ArrowUpRight /></a> : null}
