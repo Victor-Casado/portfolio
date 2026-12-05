@@ -119,13 +119,13 @@ button { color: inherit; }
 /* A card spanning a whole row puts the picture beside the text, which has room for the summary. */
 @container (min-width: 520px) {
   .chat-picture-card { flex-direction: row; }
-  .chat-card-media { width: 46%; min-height: 200px; max-height: none; aspect-ratio: auto; }
+  /* Size containment stops a screenshot's own 16:9 height from setting the row height, so the picture stretches to the text instead. */
+  .chat-card-media { width: 46%; min-height: 200px; max-height: none; aspect-ratio: auto; contain: size; }
   .chat-card-body { padding: 16px 18px 6px; }
   .chat-picture-card .chat-card-summary { margin-top: 10px; display: block; font-size: 14px; line-height: 1.5; }
 }
 .chat-card-tech { margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; list-style: none; }
 .chat-card-tech li { padding: 4px 8px; border-radius: 7px; color: var(--ink-soft); background: var(--paper-soft); font-size: 12px; }
-.chat-project-card:has(> .chat-card-actions) { display: flex; flex-direction: column; }
 /* Pinned to the bottom so the links line up across cards in a row. */
 .chat-card-actions { margin-top: auto; padding-top: 13px; display: flex; gap: 14px; align-items: center; }
 .chat-card-actions a, .chat-card-actions button { min-height: 36px; padding: 0; display: inline-flex; align-items: center; gap: 5px; border: 0; color: var(--clay-dark); background: none; font-size: 12px; font-weight: 650; cursor: pointer; }
