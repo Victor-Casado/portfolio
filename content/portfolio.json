@@ -47,15 +47,15 @@
       "slug": "saaf-ai-knowledge-platform",
       "title": "Saaf RAG and Agent Workflows",
       "kicker": "Retrieval and workflow automation at Saaf",
-      "summary": "During his Saaf Finance internship, Victor built a RAG system over Slack, Linear, Notion, and meeting transcripts, along with agent workflows that research Linear tickets and review pull requests.",
+      "summary": "Built during a Saaf Finance internship: a RAG system over Slack, Linear, Notion, and meeting transcripts, plus agent workflows that research Linear tickets and review pull requests.",
       "problem": "Important company context was spread across internal decisions, user feedback, meeting transcripts, and the tools employees already used. AI agents could not do reliable company-specific work without that context.",
       "solution": "Victor built the retrieval layer and ingestion pipeline. He also built one workflow that researches a new Linear ticket and another that reviews pull requests before a person sees them.",
       "architecture": "The ingestion pipeline brings Slack, Linear, Notion, and meeting transcripts into a retrieval layer. The ticket-research workflow sends separate agents to find prior internal work, owners to follow up with, build-versus-buy options, and outside context, then suggests how to improve the ticket. The pull-request workflow runs parallel checks for correctness, security, documentation, and ticket acceptance criteria.",
       "outcomes": [
+        "Other engineers extended the system with a Slackbot and an MCP server",
         "Built the retrieval layer and the pipeline that ingested four internal sources",
         "Researched each new Linear ticket for prior work, owners, and build-versus-buy options",
-        "Victor reported that pull requests improved after coding agents had to pass the automated checks",
-        "Other engineers chose to extend the system with a Slackbot and MCP server that Victor did not build"
+        "Victor reported that pull requests improved after coding agents had to pass the automated checks"
       ],
       "tech": ["Retrieval-Augmented Generation", "AI Agents", "Slack", "Linear", "Notion", "Workflow Automation"],
       "year": "2026",
@@ -70,7 +70,7 @@
       "slug": "saaf-loan-document-ai",
       "title": "Saaf Loan Document AI Prototype",
       "kicker": "Document processing for lending operations",
-      "summary": "Victor built a document AI prototype that accepts a borrower's files together, classifies them, extracts important fields, and flags problems while the borrower is still present.",
+      "summary": "A document AI prototype that accepts a borrower's files together, classifies them, extracts important fields, and flags problems while the borrower is still present.",
       "problem": "A loan upload page asked borrowers to match their own files to document-type slots. Incorrect classifications, wrong-property files, and unrelated uploads often reached a loan officer before anyone caught the problem.",
       "solution": "Victor built an assistant that takes the complete file set, classifies each document, extracts the fields that matter, and reports missing or mismatched information immediately.",
       "architecture": "The prototype accepts the complete borrower file set, classifies the files, extracts important fields, and checks the resulting set for missing or mismatched documents.",
@@ -91,23 +91,23 @@
     {
       "id": "enes100-autonomous-vehicle",
       "slug": "enes100-autonomous-vehicle",
-      "title": "ENES100 Fully Autonomous Over-Terrain Vehicle",
+      "title": "ENES100 Autonomous Vehicle",
       "kicker": "Movement, navigation, and hardware integration",
-      "summary": "Victor programmed movement and navigation logic for a team-built autonomous over-terrain vehicle that received Most Innovative Design.",
+      "summary": "Movement and navigation logic for a team-built autonomous over-terrain vehicle.",
       "problem": "The team needed its over-terrain vehicle to operate autonomously during the ENES100 course competition.",
       "solution": "Victor programmed the movement and navigation logic and worked with teammates on mechanical design, software-hardware integration, and competition strategy.",
       "architecture": "Victor's movement and navigation logic worked with the team's mechanical design, software-hardware integration, and competition strategy.",
       "outcomes": [
+        "The team received Most Innovative Design",
         "Victor programmed the movement and navigation logic",
-        "The vehicle operated autonomously during the course competition",
-        "The team received Most Innovative Design"
+        "The vehicle operated autonomously during the course competition"
       ],
-      "tech": ["Robotics", "Movement and navigation", "Software-hardware integration", "Mechanical design"],
+      "tech": ["C++", "Robotics", "Software-hardware integration", "Movement and navigation", "Mechanical design"],
       "year": "2026",
       "visibility": "case-study",
       "repoUrl": "https://github.com/Victor-Casado/enes100",
       "liveUrl": "",
-      "imageUrl": "",
+      "imageUrl": "/projects/enes100-autonomous-vehicle.webp",
       "accent": "#786f62"
     },
     {
@@ -115,13 +115,13 @@
       "slug": "rasterization-graphics-engine",
       "title": "Rasterization-Based 3D Graphics Engine",
       "kicker": "A 3D renderer built from scratch",
-      "summary": "Victor built a rasterization-based 3D graphics engine from scratch in Python without using an external graphics engine.",
+      "summary": "Python code that turns 3D models into images through perspective projection, clipping, a depth buffer, and Phong shading, without a graphics engine.",
       "problem": "The project required implementing the rendering pipeline directly instead of relying on an existing engine.",
       "solution": "Victor wrote the rasterization pipeline in Python and implemented the matrix transformations, projections, and vector operations that turn 3D geometry into a 2D image.",
       "architecture": "The pipeline applies matrix transformations and projections, then uses vectors, dot products, and cross products to rasterize 3D objects onto the screen.",
       "outcomes": [
-        "Renders 3D objects without an existing graphics engine",
         "Uses matrix transformations and vector operations throughout the pipeline",
+        "Renders 3D objects without an existing graphics engine",
         "Implements the underlying math directly in Python"
       ],
       "tech": ["Python", "Rasterization", "Linear Algebra", "3D Graphics"],
@@ -129,30 +129,30 @@
       "visibility": "case-study",
       "repoUrl": "https://github.com/Victor-Casado/Graphics-LinAlg",
       "liveUrl": "",
-      "imageUrl": "",
+      "imageUrl": "/projects/rasterization-graphics-engine.webp",
       "accent": "#b07a56"
     },
     {
       "id": "developerroyale-multiplayer-game",
       "slug": "developerroyale-multiplayer-game",
-      "title": "DeveloperRoyale | Real-Time Multiplayer Game",
-      "kicker": "Room-based multiplayer and deployment",
-      "summary": "Victor led a four-person team that built and deployed a browser-based 2D multiplayer combat game.",
+      "title": "DeveloperRoyale",
+      "kicker": "Real-time multiplayer browser game",
+      "summary": "A browser-based 2D multiplayer combat game, built and deployed by a four-person team that Victor led.",
       "problem": "The game needed real-time updates that kept each match separate while enforcing room codes and player limits.",
       "solution": "Victor implemented room-based multiplayer, including room codes, player limits, and game updates scoped to each match. He also contributed to weapon mechanics and gameplay debugging.",
       "architecture": "JavaScript and Pixi.js render the browser game. Node.js and Express handle application logic, WebSockets carry live match updates, and SQLite stores user accounts. The team deployed the application to a DigitalOcean droplet.",
       "outcomes": [
-        "Victor led planning and development on the four-person team",
         "Implemented room codes, player limits, and updates scoped to each match",
+        "Victor led planning and development on the four-person team",
         "Contributed to weapon mechanics and gameplay debugging",
         "Deployed the application to a DigitalOcean droplet"
       ],
-      "tech": ["JavaScript", "Pixi.js", "Node.js", "Express", "WebSockets", "SQLite", "DigitalOcean"],
+      "tech": ["Node.js", "WebSockets", "Pixi.js", "JavaScript", "Express", "SQLite", "DigitalOcean"],
       "year": "2025",
       "visibility": "public",
-      "repoUrl": "https://github.com/Victor-Casado/ChimiChangas__victorc353_chongtianm_danielp461_willn2",
+      "repoUrl": "https://github.com/Victor-Casado/devoroyale",
       "liveUrl": "",
-      "imageUrl": "",
+      "imageUrl": "/projects/developerroyale-multiplayer-game.webp",
       "accent": "#9a6644"
     },
     {
@@ -160,7 +160,7 @@
       "slug": "atreides-scrabble-bot",
       "title": "Atreides Scrabble Bot",
       "kicker": "A Scrabble bot for the SpacetimeDB hackathon",
-      "summary": "Victor built Atreides, a bot that bids for letters and plays words in a live Scrabble match against other teams' bots at the SpacetimeDB hackathon.",
+      "summary": "Atreides, a bot that bids for letters and plays words in a live Scrabble match against other teams' bots at the SpacetimeDB hackathon.",
       "problem": "Bots bid for letters in auctions and score by submitting words. A bot has to balance what it spends against what it scores before the letter bag runs out.",
       "solution": "Victor wrote the bidding and word-submission policy in TypeScript. The bot plays strong words early, lowers its bar when it is behind its target score or the bag is nearly empty, and cashes in a word when its balance runs low.",
       "architecture": "The policy reads match and auction state from SpacetimeDB and applies set thresholds for the final round, catch-up play, and low balance. Seven automated tests cover those rules, including auctions that look stale because of clock drift.",
@@ -170,7 +170,7 @@
       "tech": ["TypeScript", "SpacetimeDB", "Game AI", "Automated testing"],
       "year": "2026",
       "visibility": "case-study",
-      "repoUrl": "https://github.com/Victor-Casado/Scrabble",
+      "repoUrl": "https://github.com/Victor-Casado/atreides",
       "liveUrl": "",
       "imageUrl": "",
       "accent": "#5d6b76"
@@ -315,6 +315,7 @@
       "featuredLabel": "Featured work",
       "technologiesLabel": "Technologies in {project}",
       "openCaseStudyLabel": "Open case study",
+      "repositoryLabel": "GitHub",
       "roleFit": {
         "roleLabel": "Role",
         "priorityLabel": "What matters most",

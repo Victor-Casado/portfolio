@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { formatCopy } from "@/lib/portfolio/copy";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowUpRight } from "./icons";
@@ -35,6 +36,7 @@ export function ProjectCaseStudyContent({ project, copy, titleId }: ProjectCaseS
       </p>
       <h1 id={titleId}>{project.title}</h1>
       <p className="cs-summary">{project.summary}</p>
+      {project.imageUrl ? <Image className="cs-image" src={project.imageUrl} alt="" width={800} height={450} /> : null}
       <ul className="cs-tech" aria-label={formatCopy(copy.chat.technologiesLabel, { project: project.title })}>
         {project.tech.map((tech) => <li key={tech}>{tech}</li>)}
       </ul>

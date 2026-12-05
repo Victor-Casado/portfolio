@@ -131,14 +131,21 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
     return <CompactProjectCard project={project} openLabel={copy.openCaseStudyLabel} onOpen={open} />;
   }
   return <article className="chat-project-card" style={accent}>
-    <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span></div>
-    <h2>{project.title}</h2>
+    <div className="chat-card-top">
+      <div>
+        <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span></div>
+        <h2>{project.title}</h2>
+      </div>
+      {project.imageUrl ? <Image className="chat-card-image" src={project.imageUrl} alt="" width={224} height={126} sizes="(max-width: 720px) 100vw, 112px" /> : null}
+    </div>
     <p>{project.summary}</p>
+    <p className="chat-card-outcome">{project.outcomes[0]}</p>
     <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: project.title })}>
       {project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}
     </ul>
     <div className="chat-card-actions">
       <button type="button" className="chat-card-primary-link" onClick={open} aria-label={label}>{copy.openCaseStudyLabel} <ArrowRight /></button>
+      {project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noreferrer" aria-label={`${copy.repositoryLabel}: ${project.title}`}>{copy.repositoryLabel} <ArrowUpRight /></a> : null}
     </div>
   </article>;
 });

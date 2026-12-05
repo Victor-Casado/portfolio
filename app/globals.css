@@ -108,6 +108,10 @@ button { color: inherit; }
 .chat-card-heading > strong { flex: 0 0 auto; color: var(--muted); font-size: 8px; font-weight: 650; }
 .chat-project-card h2 { margin: 9px 0 6px; font-size: 17px; line-height: 1.12; letter-spacing: -.025em; }
 .chat-project-card p { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.55; }
+.chat-card-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.chat-card-top > div { min-width: 0; }
+.chat-card-image { width: 112px; height: auto; flex-shrink: 0; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid rgba(75, 63, 49, .12); border-radius: 8px; }
+.chat-project-card .chat-card-outcome { margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--project-accent, var(--sage)); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.45; }
 .chat-card-tech { margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; list-style: none; }
 .chat-card-tech li { padding: 4px 8px; border-radius: 7px; color: var(--ink-soft); background: var(--paper-soft); font-size: 12px; }
 .chat-project-card:has(> .chat-card-actions) { display: flex; flex-direction: column; }
@@ -206,6 +210,7 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
 .cs-meta span + span + span::before { content: "·"; margin-right: 14px; color: var(--muted); }
 .cs-header h1 { margin: 12px 0 12px; font-family: var(--font-display), sans-serif; font-size: clamp(28px, 4vw, 38px); line-height: 1.04; letter-spacing: -.04em; font-weight: 640; }
 .cs-summary { margin: 0; color: var(--ink-soft); font-size: 16px; line-height: 1.55; }
+.cs-image { width: 100%; height: auto; margin-top: 18px; display: block; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--line); border-radius: 12px; }
 .cs-tech { margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
 .cs-tech li { padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-soft); background: var(--paper); font-size: 12px; }
 .cs-links { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -268,6 +273,12 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
 .skills-card { display: grid; gap: 14px; }
 .skills-card h2 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .skills-card .chat-card-tech { margin: 0; }
+
+/* Below 720px a card is too narrow for the screenshot beside the title, so it goes full width above it. */
+@media (max-width: 720px) {
+  .chat-card-top { flex-direction: column-reverse; }
+  .chat-card-image { width: 100%; }
+}
 
 @media (max-width: 600px) {
   .case-study-sheet { width: 100vw; }
