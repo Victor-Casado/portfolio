@@ -136,7 +136,7 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
         <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span></div>
         <h2>{project.title}</h2>
       </div>
-      {project.imageUrl ? <Image className="chat-card-image" src={project.imageUrl} alt="" width={224} height={126} sizes="(max-width: 600px) 100vw, 112px" /> : null}
+      {project.imageUrl ? <Image className="chat-card-image" src={project.imageUrl} alt="" width={224} height={126} sizes="(max-width: 720px) 100vw, 112px" /> : null}
     </div>
     <p>{project.summary}</p>
     <p className="chat-card-outcome">{project.outcomes[0]}</p>
