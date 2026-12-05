@@ -60,6 +60,8 @@ export const ProjectSchema = z.object({
   repoUrl: OptionalHttpUrlSchema,
   liveUrl: OptionalHttpUrlSchema,
   imageUrl: OptionalAssetUrlSchema,
+  /** Short label on the accent-color cover a chat card shows when the project has no image. */
+  coverLabel: z.string().optional(),
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
 });
 

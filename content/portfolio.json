@@ -63,6 +63,7 @@
       "repoUrl": "",
       "liveUrl": "",
       "imageUrl": "",
+      "coverLabel": "RAG and agents",
       "accent": "#965d3c"
     },
     {
@@ -86,6 +87,7 @@
       "repoUrl": "",
       "liveUrl": "",
       "imageUrl": "",
+      "coverLabel": "Document AI",
       "accent": "#59664a"
     },
     {
@@ -173,6 +175,7 @@
       "repoUrl": "https://github.com/Victor-Casado/atreides",
       "liveUrl": "",
       "imageUrl": "",
+      "coverLabel": "Game AI",
       "accent": "#5d6b76"
     }
   ],
