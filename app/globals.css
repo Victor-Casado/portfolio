@@ -274,6 +274,12 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
 .skills-card h2 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .skills-card .chat-card-tech { margin: 0; }
 
+/* Below 720px a card is too narrow for the screenshot beside the title, so it goes full width above it. */
+@media (max-width: 720px) {
+  .chat-card-top { flex-direction: column-reverse; }
+  .chat-card-image { width: 100%; }
+}
+
 @media (max-width: 600px) {
   .case-study-sheet { width: 100vw; }
   .case-study-sheet[open] { animation-name: cs-rise-in; }
@@ -300,9 +306,6 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
   .chat-messages { padding: 16px 14px 22px; scrollbar-gutter: auto; }
   .chat-bubble { max-width: 92%; }
   .chat-project-grid, .a2ui-column, .chat-starter-prompts, .chat-featured-grid { grid-template-columns: 1fr; }
-  /* One card per row, so the screenshot can go full width above the title. */
-  .chat-card-top { flex-direction: column-reverse; }
-  .chat-card-image { width: 100%; }
   .profile-links { display: grid; grid-template-columns: 1fr 1fr; }
   .profile-links > :is(a, button) { justify-content: center; }
   .chat-starter-prompts button { padding: 8px 12px; font-size: 13px; }
