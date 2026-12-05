@@ -103,15 +103,23 @@ button { color: inherit; }
 .chat-project-compact > span { color: var(--muted); font-size: 12px; }
 .chat-project-compact button { padding: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; background: none; text-align: left; font-weight: 650; font-size: 14px; cursor: pointer; }
 .chat-project-compact svg { flex-shrink: 0; width: 16px; height: 16px; }
-.chat-card-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
-.chat-card-heading > span { color: color-mix(in srgb, var(--project-accent, var(--clay)) 70%, var(--ink)); font-size: 12px; font-weight: 650; }
-.chat-card-heading > strong { flex: 0 0 auto; color: var(--muted); font-size: 8px; font-weight: 650; }
 .chat-project-card h2 { margin: 9px 0 6px; font-size: 17px; line-height: 1.12; letter-spacing: -.025em; }
 .chat-project-card p { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.55; }
-.chat-card-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
-.chat-card-top > div { min-width: 0; }
-.chat-card-image { width: 112px; height: auto; flex-shrink: 0; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid rgba(75, 63, 49, .12); border-radius: 8px; }
-.chat-project-card .chat-card-outcome { margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--project-accent, var(--sage)); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.45; }
+/* Project cards lead with the screenshot, or an accent-color cover when the project has none. */
+.a2ui-slot:has(.chat-picture-card) { container-type: inline-size; }
+.chat-picture-card { padding: 0; display: flex; flex-direction: column; }
+.chat-picture-card::before { display: none; }
+.chat-card-media { width: 100%; height: auto; display: block; flex-shrink: 0; aspect-ratio: 16 / 9; object-fit: cover; }
+.chat-card-cover { padding: 14px 16px; display: flex; align-items: flex-end; color: #fbf6ee; background: linear-gradient(rgba(251, 246, 238, .07) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(251, 246, 238, .07) 1px, transparent 1px) 0 0 / 22px 22px, var(--project-accent, var(--sage)); font-family: var(--font-display), sans-serif; font-size: 30px; font-weight: 650; line-height: .95; letter-spacing: -.04em; }
+.chat-card-body { min-width: 0; flex: 1; padding: 13px 16px 4px; display: flex; flex-direction: column; }
+.chat-picture-card h2 { margin: 0; font-size: 18px; }
+.chat-picture-card p { margin-top: 5px; font-size: 13px; line-height: 1.4; }
+/* A card spanning a whole row puts the picture beside the text instead of 400px tall above it. */
+@container (min-width: 520px) {
+  .chat-picture-card { flex-direction: row; }
+  .chat-card-media { width: 46%; }
+  .chat-card-body { padding: 16px 18px 6px; }
+}
 .chat-card-tech { margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; list-style: none; }
 .chat-card-tech li { padding: 4px 8px; border-radius: 7px; color: var(--ink-soft); background: var(--paper-soft); font-size: 12px; }
 .chat-project-card:has(> .chat-card-actions) { display: flex; flex-direction: column; }
@@ -274,12 +282,6 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
 .skills-card h2 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .skills-card .chat-card-tech { margin: 0; }
 
-/* Below 720px a card is too narrow for the screenshot beside the title, so it goes full width above it. */
-@media (max-width: 720px) {
-  .chat-card-top { flex-direction: column-reverse; }
-  .chat-card-image { width: 100%; }
-}
-
 @media (max-width: 600px) {
   .case-study-sheet { width: 100vw; }
   .case-study-sheet[open] { animation-name: cs-rise-in; }
@@ -309,7 +311,6 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
   .profile-links { display: grid; grid-template-columns: 1fr 1fr; }
   .profile-links > :is(a, button) { justify-content: center; }
   .chat-starter-prompts button { padding: 8px 12px; font-size: 13px; }
-  .chat-card-heading > strong { font-size: 7.5px; }
   .role-fit-form { grid-template-columns: 1fr; }
   .role-fit-mad-lib label { flex-basis: 100%; }
   .role-fit-mad-lib textarea { min-height: 40px; font-size: 16px; }
