@@ -62,7 +62,7 @@
       "visibility": "case-study",
       "repoUrl": "",
       "liveUrl": "",
-      "imageUrl": "",
+      "imageUrl": "/projects/saaf-ai-knowledge-platform.webp",
       "coverLabel": "RAG and agents",
       "accent": "#965d3c"
     },
@@ -86,7 +86,7 @@
       "visibility": "case-study",
       "repoUrl": "",
       "liveUrl": "",
-      "imageUrl": "",
+      "imageUrl": "/projects/saaf-loan-document-ai.webp",
       "coverLabel": "Document AI",
       "accent": "#59664a"
     },
@@ -174,7 +174,7 @@
       "visibility": "case-study",
       "repoUrl": "https://github.com/Victor-Casado/atreides",
       "liveUrl": "",
-      "imageUrl": "",
+      "imageUrl": "/projects/atreides-scrabble-bot.webp",
       "coverLabel": "Game AI",
       "accent": "#5d6b76"
     }
