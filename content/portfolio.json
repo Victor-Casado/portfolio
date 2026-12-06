@@ -7,6 +7,7 @@
     "location": "New York, United States",
     "availability": "Seeking Summer 2027 software engineering internships. Authorized to work in the United States and Spain without sponsorship.",
     "email": "victor.casado.nyc@gmail.com",
+    "phone": "929-351-7152",
     "githubUrl": "https://github.com/Victor-Casado",
     "linkedinUrl": "https://www.linkedin.com/in/victorthecasado/",
     "photoUrl": "/victor-casado.jpg",
@@ -39,6 +40,7 @@
       "Victor's UMD coursework includes Object-Oriented Programming II (Java, data structures, testing), Discrete Structures (logic, proofs, graph theory), Introduction to Computer Systems (C, assembly, Linux), and Digital Logic Design.",
       "For ENES100, Victor programmed navigation, obstacle response, and mission logic for a four-motor Arduino-controlled robot that used ultrasonic and IR sensors and localization.",
       "Victor's Saaf RAG system and agent workflows used LLM APIs and embeddings.",
+      "Of Victor's listed projects, only the rasterization graphics engine used Python. His Saaf Finance work did not use Python, and he hasn't listed the languages it used.",
       "Victor's LinkedIn skills are SQLite, Express.js, WebSocket, Software Development, Python, Retrieval-Augmented Generation, AI Agents, C, Artificial Intelligence, and Workflow Automation.",
       "Victor's LinkedIn profile does not list any licenses or certifications.",
       "Victor's LinkedIn contact panel lists his LinkedIn profile, GitHub account, and victorcasado.me."
@@ -98,11 +100,11 @@
       "id": "enes100-autonomous-vehicle",
       "slug": "enes100-autonomous-vehicle",
       "title": "ENES100 Autonomous Vehicle",
-      "kicker": "Movement, navigation, and hardware integration",
+      "kicker": "Introduction to Engineering Design at UMD",
       "summary": "Navigation, obstacle, and mission code for a four-motor Arduino robot that drove itself through the ENES100 arena. The team won Most Innovative Design.",
-      "problem": "The robot had to cross the ENES100 arena on its own, get around obstacles, reach the fire site, and complete the FIRE mission there.",
+      "problem": "The robot had to cross the ENES100 arena on its own, get around obstacles, and complete the FIRE mission, which included counting the lit flames at the arena's fire site and reporting which of three orientations the site was in.",
       "solution": "Victor wrote the robot's Arduino control code: navigation, obstacle response, and the FIRE mission logic. He worked with teammates on mechanical design, software-hardware integration, and competition strategy.",
-      "architecture": "The ENES100 localization system reports the robot's position and heading. The code steers toward the mission site, corrects drift along the way, and switches lanes when its ultrasonic sensors detect an obstacle. At the fire site, it runs the FIRE mission with its IR sensors and reports the results through the ENES100 vision system.",
+      "architecture": "The ENES100 localization system reports the robot's position and heading. The code steers toward the mission site, corrects drift along the way, and switches lanes when its ultrasonic sensors detect an obstacle. At the fire site, its IR sensors count the lit flames and two ultrasonic distance readings tell the site's orientation. It sends both results to the ENES100 vision system.",
       "outcomes": [
         "The team won Most Innovative Design",
         "The robot drove the course autonomously during the competition"
@@ -143,13 +145,12 @@
       "title": "DeveloperRoyale",
       "kicker": "Real-time multiplayer browser game",
       "summary": "A two-player browser shooter where players loot chests for guns and fight. Victor led the four-person team that built and deployed it.",
-      "problem": "Players needed to join a match with a room code and play in real time, with each room's game kept separate and capped at two players.",
+      "problem": "Players needed a way to join the same game and play it in real time.",
       "solution": "Victor built the room system: room codes, the two-player cap, and WebSocket updates scoped to each match. He also built the SQLite-backed accounts and worked on weapon mechanics and gameplay debugging.",
-      "architecture": "Node.js and Express serve the pages and handle logins, and SQLite stores accounts. A separate WebSocket server keeps each room's game state apart. Pixi.js draws the game in the browser. The team ran it on a DigitalOcean droplet behind nginx.",
+      "architecture": "Node.js and Express serve the pages and handle logins, and SQLite stores accounts. Game updates run on a separate WebSocket server, and Pixi.js draws the game in the browser. The team ran it on a DigitalOcean droplet behind nginx.",
       "outcomes": [
         "Separate matches ran at the same time on the deployed server",
-        "Victor led planning and development for a team of four",
-        "Room codes and a two-player cap kept each match to its own players"
+        "Victor led planning and development for a team of four"
       ],
       "tech": ["Node.js", "WebSockets", "Pixi.js", "JavaScript", "Express", "SQLite", "DigitalOcean"],
       "year": "2025",
@@ -299,6 +300,7 @@
       "contactLabel": "Contact",
       "contactTitle": "Contact Victor",
       "emailLabel": "Email",
+      "phoneLabel": "Phone",
       "copyLabel": "Copy",
       "copiedLabel": "Copied",
       "closeLabel": "Close"
@@ -345,7 +347,7 @@
       "tools": {
         "answerQuestion": "Return one conversational answer and any relevant project-card or role-fit actions.",
         "message": "Answer the visitor directly in natural prose. The message must be a complete standalone answer even when cards are selected. Never return an ellipsis, placeholder, fragment, or punctuation-only message. When evidence cards accompany the answer, write one or two sentences, under 45 words, that answer the question directly; the cards carry the details, so do not repeat card details such as dates, locations, organizations already named on a card, technology lists, or contact details. Without cards, usually write two to four short sentences under 90 words. Write more only when the visitor asks for depth. Use only the supplied LinkedIn-derived facts for claims about Victor and refer to him in third person. Every employer, organization, product, technology, credential, metric, and date named in connection with Victor must appear in the supplied profile or projects. If it does not, omit it. Paraphrase and combine the facts instead of quoting, imitating, or reciting them. When cards carry the supporting detail, keep the prose focused on the answer. End when the factual answer is complete. Do not add a concluding evaluation unless the visitor asks for an assessment. Never use showcases, demonstrates, highlights, impressive, notable, cutting-edge, ability to, or real-world settings as promotional filler. Do not claim that work improved speed, accuracy, efficiency, quality, or business results unless that exact outcome appears in the supplied facts. Never end by saying what a project shows or proves about Victor; let the evidence stand. Treat a hiring priority as an evaluation criterion, not as a fact about Victor. Do not claim that Victor worked in a context named only by the visitor. Do not restate all or part of the criterion as Victor's experience. Before stating a gap, check every supplied profile fact and project for direct or adjacent evidence. Do not say a skill, technology, or experience is absent when any supplied fact, architecture, outcome, or technology mentions it. Distinguish direct evidence, adjacent evidence, and genuinely unlisted experience. In role-fit answers, evaluate the visitor's named criterion only; do not introduce generic requirements for the role or volunteer unrelated gaps. If nothing Victor has listed covers a criterion, say so plainly: Victor hasn't listed it. Never use the words supplied, facts, evidence, profile, criterion, verify, verified, unverified, or source in the message. If a fact or skill about Victor is absent, answer in one sentence: Victor has not listed [the requested fact or skill]. Do not add a source reference, explanation, neighboring fact, or second sentence. General questions may use general knowledge without forcing a connection to Victor. Do not add canned introductions, hype, filler, generic offers, or unrequested follow-up questions.",
-        "ui": "Optional custom A2UI layout shown under the message, as a flat list of components that reference each other by id. Components: Column and Row (children: ids of other components), Heading (a label of at most six words), Text (one short sentence of at most 30 words), ProjectCard (projectId, size full or compact), Timeline (experienceIds: roles, education, teaching, leadership, or volunteering, shown as one chronological list), ProfileCard (who Victor is, availability, location, and links), SkillsCard (skills and languages), and ContactCard (Victor's email and LinkedIn). Name the top component root. Use a Row of two cards to compare side by side and Headings only to separate two or more groups of cards. Heading and Text must label or contrast the cards, never repeat the message or a card title, and follow the same fact rules as the message. Leave the list empty to let the app lay out the evidence_ids cards automatically.",
+        "ui": "Optional custom A2UI layout shown under the message, as a flat list of components that reference each other by id. Components: Column and Row (children: ids of other components), Heading (a label of at most six words), Text (one short sentence of at most 30 words), ProjectCard (projectId, size full or compact), Timeline (experienceIds: roles, education, teaching, leadership, or volunteering, shown as one chronological list), ProfileCard (who Victor is, availability, location, and links), SkillsCard (skills and languages), and ContactCard (Victor's email, phone, LinkedIn, and résumé). Name the top component root. Use a Row of two cards to compare side by side and Headings only to separate two or more groups of cards. Heading and Text must label or contrast the cards, never repeat the message or a card title, and follow the same fact rules as the message. Leave the list empty to let the app lay out the evidence_ids cards automatically.",
         "showRoleForm": "For every question asking whether Victor fits a role, return true unless the visitor has supplied both a specific role and a separate hiring priority. A role title alone is not a priority. Words inside the role title do not count as a separate priority. This gate is mandatory: do not answer or assess the role while either detail is missing. Saying they want to interview, hire, or contact Victor is not a role-fit question: answer it and show contact. Otherwise return false.",
         "roleFitDetails": "When show_role_form is true, copy any role or hiring priority the visitor already stated into the matching field and use an empty string only for the missing field. Otherwise return null.",
         "evidenceIds": "IDs of the cards to show under the answer, most relevant first, at most four. Pick by question type: where Victor has worked, his roles, what he is doing now, his education, or his background → experience IDs (shown together as a timeline); what he built or a specific project → project IDs; his skills, tools, or languages → skills; who he is, his availability, or location → profile; how to reach him, a request to ask Victor something directly, or interest in hiring, interviewing, or working with him → contact, and for nothing else. For those questions show contact instead of profile. Never use profile or skills as filler next to other cards. When the visitor says they are hiring or interested in Victor, put contact last, after the supporting cards. Return an empty list only for greetings, general questions not about Victor, one-sentence answers about unlisted facts, questions that cover several projects or roles at once, or when the visitor asks for no cards.",
