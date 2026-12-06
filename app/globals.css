@@ -72,7 +72,7 @@ button { color: inherit; }
 .chat-bubble { width: fit-content; max-width: 86%; padding: 12px 14px; border: 1px solid rgba(75, 63, 49, .08); border-radius: 16px 16px 16px 5px; color: var(--ink-soft); background: var(--paper); box-shadow: var(--shadow-sm); font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .chat-entry-user .chat-bubble { color: #fffaf3; border: 0; border-radius: 16px 16px 5px 16px; background: var(--clay); box-shadow: 0 6px 16px rgba(116, 69, 46, .16); }
 .chat-starter-prompts { width: 100%; max-width: 620px; margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-@media (min-width: 761px) { .chat-starter-prompts { max-width: none; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .chat-starter-prompts { max-width: none; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .chat-starter-prompts button { min-height: 44px; padding: 10px 13px; border: 1px solid var(--line-strong); border-radius: 11px; color: var(--ink-soft); background: rgba(247, 241, 232, .72); font-size: 13.5px; line-height: 1.35; text-align: left; cursor: pointer; transition: color .16s, border-color .16s, background .16s; }
 .chat-starter-prompts button:hover { color: var(--ink); border-color: rgba(116, 69, 46, .42); background: var(--paper); }
 .chat-follow-ups { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -253,8 +253,7 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
 .cs-story section { padding: 20px 0; border-bottom: 1px solid var(--line); }
 .cs-story section:last-child { border-bottom: 0; }
 .cs-story p { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.65; }
-.cs-footer { position: relative; padding: 14px 34px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--canvas) 92%, var(--paper)); }
-.cs-footer { display: flex; gap: 8px; }
+.cs-footer { position: relative; padding: 14px 34px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--canvas) 92%, var(--paper)); display: flex; gap: 8px; }
 .cs-footer button { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; color: #fff; background: var(--clay); font-size: 14px; font-weight: 650; cursor: pointer; transition: background .16s; }
 .cs-footer button:hover { background: var(--clay-dark); }
 .cs-footer svg { width: 16px; height: 16px; }
@@ -304,7 +303,7 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
 .skills-card h2 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .skills-card .chat-card-tech { margin: 0; }
 
-@media (max-width: 760px) {
+@media (max-width: 899px) {
   .chat-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
