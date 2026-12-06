@@ -117,7 +117,6 @@ export const SiteCopySchema = z.object({
   }),
   chat: z.object({
     title: RequiredCopySchema,
-    betaLabel: RequiredCopySchema,
     resetLabel: RequiredCopySchema,
     historyLabel: RequiredCopySchema,
     thinkingLabel: RequiredCopySchema,

@@ -310,7 +310,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         <div>
           <Image className="chat-profile-photo" src={portfolio.profile.photoUrl} alt="" width={42} height={42} priority />
           <div>
-            <h1><span id="chat-name">{copy.title}</span> <span className="chat-beta">{copy.betaLabel}</span></h1>
+            <h1 id="chat-name">{copy.title}</h1>
             <p className="chat-role-line">{portfolio.profile.roleLine}</p>
           </div>
         </div>
