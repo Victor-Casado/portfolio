@@ -7,7 +7,6 @@ import { Catalog, CommonSchemas } from "@a2ui/web_core/v0_9";
 import { createComponentImplementation, type ReactComponentImplementation } from "@a2ui/react/v0_9";
 import { PORTFOLIO_CATALOG_ID } from "@/lib/a2ui/protocol";
 import { ROLE_FIT_PRIORITY_MAX_LENGTH, ROLE_FIT_ROLE_MAX_LENGTH } from "@/lib/chat/role-fit";
-import { formatCopy } from "@/lib/portfolio/copy";
 import { formatProjectMeta } from "@/lib/portfolio/format";
 import type { Experience, Profile, Project, SiteCopy } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "../compact-project-card";
@@ -130,22 +129,18 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
   if (compact || props.size === "compact") {
     return <CompactProjectCard project={project} openLabel={copy.openCaseStudyLabel} onOpen={open} />;
   }
-  return <article className="chat-project-card" style={accent}>
-    <div className="chat-card-top">
-      <div>
-        <div className="chat-card-heading"><span>{formatProjectMeta(project.kicker, project.year)}</span></div>
-        <h2>{project.title}</h2>
+  return <article className="chat-project-card chat-picture-card" style={accent}>
+    {project.imageUrl
+      ? <Image className="chat-card-media" src={project.imageUrl} alt="" width={640} height={360} sizes="(max-width: 600px) 100vw, (max-width: 720px) 50vw, 450px" />
+      : <div className="chat-card-media chat-card-cover" aria-hidden="true">{project.coverLabel || project.tech[0]}</div>}
+    <div className="chat-card-body">
+      <h2>{project.title}</h2>
+      <p>{formatProjectMeta(project.kicker, project.year)}</p>
+      <p className="chat-card-summary">{project.summary}</p>
+      <div className="chat-card-actions">
+        <button type="button" className="chat-card-primary-link" onClick={open} aria-label={label}>{copy.openCaseStudyLabel} <ArrowRight /></button>
+        {project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noreferrer" aria-label={`${copy.repositoryLabel}: ${project.title}`}>{copy.repositoryLabel} <ArrowUpRight /></a> : null}
       </div>
-      {project.imageUrl ? <Image className="chat-card-image" src={project.imageUrl} alt="" width={224} height={126} sizes="(max-width: 720px) 100vw, 112px" /> : null}
-    </div>
-    <p>{project.summary}</p>
-    <p className="chat-card-outcome">{project.outcomes[0]}</p>
-    <ul className="chat-card-tech" aria-label={formatCopy(copy.technologiesLabel, { project: project.title })}>
-      {project.tech.slice(0, 3).map((technology) => <li key={technology}>{technology}</li>)}
-    </ul>
-    <div className="chat-card-actions">
-      <button type="button" className="chat-card-primary-link" onClick={open} aria-label={label}>{copy.openCaseStudyLabel} <ArrowRight /></button>
-      {project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noreferrer" aria-label={`${copy.repositoryLabel}: ${project.title}`}>{copy.repositoryLabel} <ArrowUpRight /></a> : null}
     </div>
   </article>;
 });
