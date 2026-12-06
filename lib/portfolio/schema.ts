@@ -117,7 +117,6 @@ export const SiteCopySchema = z.object({
   }),
   chat: z.object({
     title: RequiredCopySchema,
-    betaLabel: RequiredCopySchema,
     resetLabel: RequiredCopySchema,
     historyLabel: RequiredCopySchema,
     thinkingLabel: RequiredCopySchema,
@@ -146,7 +145,8 @@ export const SiteCopySchema = z.object({
       languagesHeading: RequiredCopySchema,
       linksLabel: RequiredCopySchema,
     }),
-    errorMessage: templateCopy("name"),
+    errorMessage: templateCopy("contact"),
+    errorContactLabel: RequiredCopySchema,
   }),
   agent: z.object({
     tools: z.object({

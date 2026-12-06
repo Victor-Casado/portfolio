@@ -10,7 +10,7 @@ import { ROLE_FIT_PRIORITY_MAX_LENGTH, ROLE_FIT_ROLE_MAX_LENGTH } from "@/lib/ch
 import { formatProjectMeta } from "@/lib/portfolio/format";
 import type { Experience, Profile, Project, SiteCopy } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "../compact-project-card";
-import { ContactButton } from "../contact-dialog";
+import { ContactButton, ContactDetails } from "../contact-dialog";
 import { ArrowRight, ArrowUpRight } from "../icons";
 
 /**
@@ -63,6 +63,7 @@ const TimelineApi = {
 };
 const ProfileCardApi = { name: "ProfileCard", schema: z.object({}) };
 const SkillsCardApi = { name: "SkillsCard", schema: z.object({}) };
+const ContactCardApi = { name: "ContactCard", schema: z.object({}) };
 const RoleFitFormApi = {
   name: "RoleFitForm",
   schema: z.object({
@@ -73,15 +74,15 @@ const RoleFitFormApi = {
 };
 
 /**
- * Widens the last card of each odd run of project cards, so it fills its row
- * instead of leaving half of one empty. Headings, timelines and other
- * full-width items end a run.
+ * Widens the first card of each odd run of project cards, so no row is left
+ * half empty and the most relevant card gets the room for its summary.
+ * Headings, timelines and other full-width items end a run.
  */
 function widenOddCards(grid: HTMLElement | null) {
   if (!grid) return;
   let run: Element[] = [];
   const endRun = () => {
-    if (run.length % 2) run.at(-1)!.classList.add("a2ui-slot-wide");
+    if (run.length % 2) run[0].classList.add("a2ui-slot-wide");
     run = [];
   };
   for (const slot of grid.children) {
@@ -222,6 +223,15 @@ const SkillsCard = createComponentImplementation(SkillsCardApi, () => {
   </article>;
 });
 
+const ContactCard = createComponentImplementation(ContactCardApi, () => {
+  const { profile, homeCopy } = useEnvironment();
+  if (!profile.email) return null;
+  return <article className="chat-project-card contact-card">
+    <h2>{homeCopy.contactTitle}</h2>
+    <ContactDetails profile={profile} copy={homeCopy} resumeUrl={profile.resumeUrl} />
+  </article>;
+});
+
 /** Grows a one-row textarea to fit its text, so long answers wrap instead of scrolling sideways. */
 function fitField(field: HTMLTextAreaElement | null) {
   if (!field) return;
@@ -267,5 +277,5 @@ const RoleFitForm = createComponentImplementation(RoleFitFormApi, ({ props }) =>
 export const portfolioCatalog = new Catalog<ReactComponentImplementation>(
   PORTFOLIO_CATALOG_ID,
   "v0.9",
-  [Column, Row, Heading, Text, ProjectCard, Timeline, ProfileCard, SkillsCard, RoleFitForm],
+  [Column, Row, Heading, Text, ProjectCard, Timeline, ProfileCard, SkillsCard, ContactCard, RoleFitForm],
 );

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
-import { ArrowRight } from "./icons";
+import { ArrowRight, ArrowUpRight } from "./icons";
 import { ProjectCaseStudyContent } from "./project-case-study";
 import { useMoreBelow } from "./use-more-below";
 
@@ -20,6 +20,16 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
   const scrollRef = useRef<HTMLDivElement>(null);
   const moreBelow = useMoreBelow(scrollRef, []);
   const poppedRef = useRef(false);
+  // The bar repeats the title only once the heading has scrolled away.
+  const [headingVisible, setHeadingVisible] = useState(true);
+
+  useEffect(() => {
+    const heading = document.getElementById(titleId);
+    if (!heading || !scrollRef.current) return;
+    const observer = new IntersectionObserver(([entry]) => setHeadingVisible(entry.isIntersecting), { root: scrollRef.current });
+    observer.observe(heading);
+    return () => observer.disconnect();
+  }, [titleId]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -53,17 +63,18 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
       }}
     >
       <article className={moreBelow ? "cs-panel has-more-below" : "cs-panel"} style={{ "--project-accent": project.accent } as React.CSSProperties}>
-        <p className="cs-bar-title" aria-hidden="true">{project.title}</p>
+        <p className={headingVisible ? "cs-bar-title" : "cs-bar-title is-shown"} aria-hidden="true">{project.title}</p>
         <button className="cs-close" type="button" aria-label={copy.caseStudy.closeLabel} onClick={closeDialog}>
           <span aria-hidden="true">×</span>
         </button>
         <div ref={scrollRef} className="cs-scroll" tabIndex={-1}>
           <ProjectCaseStudyContent project={project} copy={copy} titleId={titleId} />
         </div>
-        {onAsk ? <footer className="cs-footer">
-          <button type="button" onClick={() => { closeDialog(); onAsk(project); }}>
+        {onAsk || project.repoUrl ? <footer className="cs-footer">
+          {onAsk ? <button type="button" onClick={() => { closeDialog(); onAsk(project); }}>
             {copy.caseStudy.askLabel} <ArrowRight />
-          </button>
+          </button> : null}
+          {project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noreferrer">{copy.caseStudy.repositoryLabel} <ArrowUpRight /></a> : null}
         </footer> : null}
       </article>
     </dialog>

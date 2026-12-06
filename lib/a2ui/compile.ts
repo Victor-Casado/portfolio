@@ -7,6 +7,7 @@ import {
   ASSESS_ROLE_FIT_ACTION,
   MAX_CARDS,
   MAX_UI_COMPONENTS,
+  CONTACT_CARD_ID,
   OPEN_CASE_STUDY_ACTION,
   PORTFOLIO_CATALOG_ID,
   PROFILE_CARD_ID,
@@ -41,14 +42,15 @@ const DraftComponentSchema = z.discriminatedUnion("component", [
   z.object({ id: ComponentId, component: z.literal("ExperienceCard"), experienceId: z.string().trim(), size: CardSize.optional() }),
   z.object({ id: ComponentId, component: z.literal("ProfileCard") }),
   z.object({ id: ComponentId, component: z.literal("SkillsCard") }),
+  z.object({ id: ComponentId, component: z.literal("ContactCard") }),
 ]);
 
 type DraftComponent = z.infer<typeof DraftComponentSchema>;
-type CardComponent = Extract<DraftComponent, { component: "ProjectCard" | "ProfileCard" | "SkillsCard" }>;
+const CARD_COMPONENTS = ["ProjectCard", "ProfileCard", "SkillsCard", "ContactCard"];
+type CardComponent = Extract<DraftComponent, { component: "ProjectCard" | "ProfileCard" | "SkillsCard" | "ContactCard" }>;
 type Normalized = Exclude<DraftComponent, { component: "ExperienceCard" }>;
 
-const isCard = (component: Normalized): component is CardComponent =>
-  component.component === "ProjectCard" || component.component === "ProfileCard" || component.component === "SkillsCard";
+const isCard = (component: Normalized): component is CardComponent => CARD_COMPONENTS.includes(component.component);
 
 /** JSON Schema for the `ui` tool parameter, mirroring DraftComponentSchema. */
 export function draftUiJsonSchema(description: string) {
@@ -74,6 +76,7 @@ export function draftUiJsonSchema(description: string) {
         component("Timeline", { experienceIds: { type: "array", items: { type: "string" }, maxItems: 6 } }),
         component("ProfileCard"),
         component("SkillsCard"),
+        component("ContactCard"),
       ],
     },
   };
@@ -87,6 +90,7 @@ function cardEvidenceId(card: CardComponent) {
     case "ProjectCard": return card.projectId;
     case "ProfileCard": return PROFILE_CARD_ID;
     case "SkillsCard": return SKILLS_CARD_ID;
+    case "ContactCard": return CONTACT_CARD_ID;
   }
 }
 
@@ -123,6 +127,7 @@ function defaultLayout(evidenceIds: string[], portfolio: PortfolioDocument): Dra
     else if (id === experienceIds[0]) items.push({ id: itemId, component: "Timeline", experienceIds });
     else if (id === PROFILE_CARD_ID) items.push({ id: itemId, component: "ProfileCard" });
     else if (id === SKILLS_CARD_ID) items.push({ id: itemId, component: "SkillsCard" });
+    else if (id === CONTACT_CARD_ID) items.push({ id: itemId, component: "ContactCard" });
   }
   if (items.length === 0) return [];
   return [{ id: "root", component: "Column", children: items.map(({ id }) => id) }, ...items];
@@ -257,6 +262,7 @@ function compileLayout(surfaceId: string, rawUi: unknown[], portfolio: Portfolio
         return true;
       case "ProfileCard":
       case "SkillsCard":
+      case "ContactCard":
         output.push({ id, component: component.component });
         return true;
     }
@@ -272,6 +278,7 @@ function compileLayout(surfaceId: string, rawUi: unknown[], portfolio: Portfolio
       case "Timeline": return (component.entries as { experienceId: string }[]).map(({ experienceId }) => experienceId);
       case "ProfileCard": return [PROFILE_CARD_ID];
       case "SkillsCard": return [SKILLS_CARD_ID];
+      case "ContactCard": return [CONTACT_CARD_ID];
       default: return [];
     }
   });
@@ -284,12 +291,13 @@ function compileLayout(surfaceId: string, rawUi: unknown[], portfolio: Portfolio
 
 /**
  * Layout clean-up after the walk:
- * - profile and skills cards only lead an answer; trailing ones are filler;
+ * - profile and skills cards only lead an answer; trailing ones are filler,
+ *   while a contact card may close one;
  * - headings and captions need at least two items to organize, and a heading
  *   that repeats a card's title is dropped.
  */
 function tidy(output: Record<string, unknown>[], portfolio: PortfolioDocument) {
-  const items = output.filter(({ component }) => ["ProjectCard", "Timeline", "ProfileCard", "SkillsCard"].includes(component as string));
+  const items = output.filter(({ component }) => [...CARD_COMPONENTS, "Timeline"].includes(component as string));
   const removed = new Set<string>();
   items.forEach((item, index) => {
     if (index > 0 && (item.component === "ProfileCard" || item.component === "SkillsCard")) removed.add(item.id as string);
