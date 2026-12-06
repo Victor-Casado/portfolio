@@ -1,11 +1,11 @@
 {
   "profile": {
     "name": "Victor Casado",
-    "headline": "UMD Computer Engineer focused on zero-to-one applied AI software engineering.",
-    "roleLine": "UMD Computer Engineering · Seeking Summer 2027 SWE internships",
-    "intro": "Victor studies Computer Engineering at the University of Maryland and expects to graduate in May 2029. He has a 3.97 GPA. Across two internship terms at Saaf Finance, he worked on internal AI software for product, engineering, and lending. He is looking for Summer 2027 internships in software engineering, applied AI, or fintech.",
+    "headline": "UMD Computer Engineering student who built software for engineering and lending teams at Saaf Finance.",
+    "roleLine": "UMD Computer Engineering · Summer 2027 internships",
+    "intro": "At Saaf Finance, Victor built tools that researched new engineering tickets, checked pull requests, and flagged loan-document problems during upload. He studies Computer Engineering at the University of Maryland, has a 3.97 GPA, and expects to graduate in May 2029. He's seeking summer 2027 internships in software engineering, applied AI, or fintech.",
     "location": "New York, United States",
-    "availability": "Seeking Summer 2027 software engineering internships. Authorized to work in the United States and Spain without sponsorship.",
+    "availability": "Seeking summer 2027 software engineering internships. Authorized to work in the United States and Spain without sponsorship.",
     "email": "victor.casado.nyc@gmail.com",
     "phone": "929-351-7152",
     "githubUrl": "https://github.com/Victor-Casado",
@@ -45,24 +45,23 @@
       "Victor's LinkedIn profile does not list any licenses or certifications.",
       "Victor's LinkedIn contact panel lists his LinkedIn profile, GitHub account, and victorcasado.me."
     ],
-    "skills": ["Python", "Java", "C", "SQLite", "Express.js", "WebSocket", "Retrieval-Augmented Generation", "AI Agents", "Workflow Automation"],
+    "skills": ["Python", "Java", "C", "C++", "JavaScript", "TypeScript", "Node.js", "Express", "SQLite", "WebSockets", "Retrieval-Augmented Generation", "AI Agents", "Workflow Automation", "Arduino"],
     "languages": ["English (native or bilingual)", "Spanish (native or bilingual)", "French (professional working)"]
   },
   "projects": [
     {
       "id": "saaf-ai-knowledge-platform",
       "slug": "saaf-ai-knowledge-platform",
-      "title": "Saaf RAG and Agent Workflows",
-      "kicker": "Retrieval and workflow automation at Saaf",
-      "summary": "A retrieval system over Saaf's Slack, Linear, Notion, and meeting transcripts, plus two agent workflows: one researches new Linear tickets, the other reviews pull requests.",
-      "problem": "Saaf's decisions, user feedback, and meeting notes were spread across Slack, Linear, Notion, and transcripts. Agents couldn't do company-specific work without them.",
-      "solution": "Victor built the ingestion pipeline and the retrieval layer, using LLM APIs and embeddings. He also built two agent workflows: one researches each new Linear ticket, and the other reviews pull requests before a person does.",
-      "architecture": "When a Linear ticket is created, separate agents look for prior internal work, owners to follow up with, build-versus-buy options, and outside context, then suggest how to improve the ticket. The pull-request workflow runs correctness, security, documentation, and acceptance-criteria checks in parallel.",
+      "title": "Saaf Ticket Research and Code Review",
+      "kicker": "AI workflows for engineering teams",
+      "summary": "Victor built a system that brings company knowledge into new Linear tickets, plus an automated workflow that checks pull requests before human review.",
+      "problem": "Past decisions and user feedback were scattered across Slack, Linear, Notion, and meeting transcripts. A new ticket could miss work the team had already done.",
+      "solution": "Victor built a retrieval-augmented generation (RAG) pipeline with embeddings and LLM APIs. He also built the two agent workflows that researched new tickets and checked pull requests.",
+      "architecture": "A new Linear ticket triggers agents to look up prior work, identify who to ask, and explore whether to build or buy. They bring those findings and outside context back as suggestions for the ticket. The pull-request workflow checks correctness, security, documentation, and acceptance criteria in parallel.",
       "outcomes": [
-        "Built the retrieval layer and the pipeline that ingested four internal sources",
-        "Every new Linear ticket got a research pass covering prior work, owners, and build-versus-buy options",
-        "Victor reported that pull requests improved after coding agents had to pass the automated checks",
-        "Other engineers built a Slackbot and an MCP server on the system"
+        "New tickets came with prior work, people to follow up with, and build-versus-buy options",
+        "Pull requests went through four automated checks before human review",
+        "Other engineers reused the retrieval system to build a Slackbot and an MCP server"
       ],
       "tech": ["Retrieval-Augmented Generation", "AI Agents", "LLM APIs", "Embeddings", "Slack", "Linear", "Notion", "Workflow Automation"],
       "year": "2026",
@@ -70,22 +69,22 @@
       "repoUrl": "",
       "liveUrl": "",
       "imageUrl": "/projects/saaf-ai-knowledge-platform.webp",
-      "coverLabel": "RAG and agents",
+      "coverLabel": "Ticket research and code review",
       "accent": "#965d3c"
     },
     {
       "id": "saaf-loan-document-ai",
       "slug": "saaf-loan-document-ai",
-      "title": "Saaf Loan Document AI Prototype",
-      "kicker": "Document processing for lending operations",
-      "summary": "A prototype that takes all of a borrower's loan files at once, classifies and reads each one, and flags missing or mismatched documents in under 10 seconds per document.",
+      "title": "Saaf Loan Document Screening",
+      "kicker": "Prototype · Under 10 seconds per file",
+      "summary": "Victor built a prototype that checks a borrower's loan files during upload so they can fix missing or mismatched paperwork before underwriting.",
       "problem": "The loan upload page made borrowers match each file to a document-type slot. Misfiled documents, files for the wrong property, and unrelated uploads often reached a loan officer before anyone noticed.",
-      "solution": "Victor built a screening step that takes the borrower's whole file set, classifies each document, extracts its key fields, and tells the borrower what's missing or mismatched before the file goes to underwriting.",
-      "architecture": "Classification runs first, so the prototype knows what each file is. Field extraction then pulls the values that matter from each document. A final check over the whole set flags missing documents and files that don't belong, such as another property's paperwork.",
+      "solution": "Victor built a single upload step for the whole file set. The prototype identifies each document type and extracts the fields it needs to check the paperwork.",
+      "architecture": "The prototype classifies each file, extracts its key fields, then checks the results across the full set. That final check can flag a missing document or detect a file for the wrong property.",
       "outcomes": [
         "Returned feedback in under 10 seconds per document",
-        "Borrowers uploaded their whole file set instead of sorting files into slots",
-        "Caught missing, mismatched, wrong-property, and unrelated files while the borrower was still on the page"
+        "Accepted the whole file set in one upload",
+        "Flagged missing, mismatched, and unrelated files during upload"
       ],
       "tech": ["Document AI", "Document classification", "Field extraction", "Workflow Automation"],
       "year": "2026",
@@ -93,21 +92,21 @@
       "repoUrl": "",
       "liveUrl": "",
       "imageUrl": "/projects/saaf-loan-document-ai.webp",
-      "coverLabel": "Document AI",
+      "coverLabel": "Loan document screening",
       "accent": "#59664a"
     },
     {
       "id": "enes100-autonomous-vehicle",
       "slug": "enes100-autonomous-vehicle",
       "title": "ENES100 Autonomous Vehicle",
-      "kicker": "Introduction to Engineering Design at UMD",
-      "summary": "Navigation, obstacle, and mission code for a four-motor Arduino robot that drove itself through the ENES100 arena. The team won Most Innovative Design.",
+      "kicker": "Arduino navigation and obstacle avoidance",
+      "summary": "Victor wrote the C++ control code for a four-motor Arduino robot that navigated the ENES100 competition course on its own.",
       "problem": "The robot had to cross the ENES100 arena on its own, get around obstacles, and complete the FIRE mission, which included counting the lit flames at the arena's fire site and reporting which of three orientations the site was in.",
-      "solution": "Victor wrote the robot's Arduino control code: navigation, obstacle response, and the FIRE mission logic. He worked with teammates on mechanical design, software-hardware integration, and competition strategy.",
+      "solution": "Victor programmed the robot to steer toward the mission site, get around obstacles, and run the FIRE mission logic. He also worked with teammates on mechanical design, hardware and software integration, and competition strategy.",
       "architecture": "The ENES100 localization system reports the robot's position and heading. The code steers toward the mission site, corrects drift along the way, and switches lanes when its ultrasonic sensors detect an obstacle. At the fire site, its IR sensors count the lit flames and two ultrasonic distance readings tell the site's orientation. It sends both results to the ENES100 vision system.",
       "outcomes": [
-        "The team won Most Innovative Design",
-        "The robot drove the course autonomously during the competition"
+        "The robot navigated the competition course autonomously",
+        "The team won Most Innovative Design at UMD"
       ],
       "tech": ["C++", "Arduino", "Ultrasonic and IR sensors", "Movement and navigation", "Software-hardware integration"],
       "year": "2026",
@@ -120,16 +119,15 @@
     {
       "id": "rasterization-graphics-engine",
       "slug": "rasterization-graphics-engine",
-      "title": "Rasterization-Based 3D Graphics Engine",
-      "kicker": "A 3D renderer built from scratch",
-      "summary": "A software renderer in Python that turns 3D models into shaded images, with projection, clipping, a depth buffer, and Phong shading written by hand.",
-      "problem": "The goal was to build the rendering pipeline from the math up, with no graphics library doing the work.",
-      "solution": "Victor wrote every stage in Python: matrix transforms that place each model, perspective projection, clipping, triangle rasterization with a depth buffer, and Phong shading.",
+      "title": "Python 3D Renderer",
+      "kicker": "Rasterization from scratch",
+      "summary": "Victor wrote a Python renderer that turns 3D models into shaded images. The pipeline handles projection, clipping, and which surfaces should appear in front.",
+      "problem": "To turn a 3D model into a flat image, the renderer has to project it onto the screen, decide which surfaces are visible, and calculate how light falls on them.",
+      "solution": "Victor wrote the pipeline in Python, from matrix transforms and perspective projection to triangle rasterization and Phong shading.",
       "architecture": "Models are triangle meshes, such as a cube and a sphere built from stacks and sectors. Translation, rotation, and scaling matrices move each one into place. Triangles are clipped against six planes that bound the view, projected onto the canvas, and filled one by one. A depth buffer keeps the nearest surface at each pixel, and Phong shading lights it using dot and cross products.",
       "outcomes": [
         "Renders shaded cubes and spheres on a 500 × 500 canvas",
-        "Clips geometry against all six sides of the view before drawing",
-        "The whole pipeline is one 700-line Python file"
+        "Clips triangles before drawing and uses a depth buffer to keep the nearest surface"
       ],
       "tech": ["Python", "Rasterization", "Linear Algebra", "3D Graphics"],
       "year": "2025",
@@ -143,14 +141,14 @@
       "id": "developerroyale-multiplayer-game",
       "slug": "developerroyale-multiplayer-game",
       "title": "DeveloperRoyale",
-      "kicker": "Real-time multiplayer browser game",
-      "summary": "A two-player browser shooter where players loot chests for guns and fight. Victor led the four-person team that built and deployed it.",
-      "problem": "Players needed a way to join the same game and play it in real time.",
-      "solution": "Victor built the room system: room codes, the two-player cap, and WebSocket updates scoped to each match. He also built the SQLite-backed accounts and worked on weapon mechanics and gameplay debugging.",
-      "architecture": "Node.js and Express serve the pages and handle logins, and SQLite stores accounts. Game updates run on a separate WebSocket server, and Pixi.js draws the game in the browser. The team ran it on a DigitalOcean droplet behind nginx.",
+      "kicker": "WebSocket rooms for live matches",
+      "summary": "Victor built the WebSocket room system for a two-player browser game. Players could join by code and play at the same time as other rooms.",
+      "problem": "Players needed a way to find each other and start a match. The server had to keep each match's updates separate.",
+      "solution": "Victor added room codes, a two-player cap, and match-specific WebSocket updates. He also built the SQLite-backed player accounts and worked on weapon mechanics and gameplay debugging.",
+      "architecture": "Node.js and Express serve the pages and handle logins. A separate WebSocket server sends game updates to the right room, and Pixi.js draws the game in the browser. The team deployed it on DigitalOcean behind nginx.",
       "outcomes": [
-        "Separate matches ran at the same time on the deployed server",
-        "Victor led planning and development for a team of four"
+        "Separate matches ran simultaneously on the deployed server",
+        "Victor led the four-person team through planning and development"
       ],
       "tech": ["Node.js", "WebSockets", "Pixi.js", "JavaScript", "Express", "SQLite", "DigitalOcean"],
       "year": "2025",
@@ -164,10 +162,10 @@
       "id": "atreides-scrabble-bot",
       "slug": "atreides-scrabble-bot",
       "title": "Atreides Scrabble Bot",
-      "kicker": "A Scrabble bot for the SpacetimeDB hackathon",
-      "summary": "A TypeScript bot that bids for letters and plays words in live Scrabble auctions against other teams' bots. It had the highest Elo at the SpacetimeDB hackathon.",
+      "kicker": "TypeScript bidding and word selection",
+      "summary": "Victor wrote the bidding and word-selection policies for a TypeScript Scrabble bot that earned the highest Elo at the SpacetimeDB hackathon.",
       "problem": "Bots bid for letters in auctions and cash in words for points. Overspend and the bot can't buy letters. Hold words too long and the bag runs out.",
-      "solution": "Victor wrote the bidding and word policies. The bot splits a match into beginning, middle, and end phases and caps spending by balance in each. It plays strong words early, lowers its bar as the bag empties when it's behind its target score, and cashes in a cheaper word when its balance runs low.",
+      "solution": "Victor wrote rules that change how much the bot can bid based on its balance and the stage of the match. It plays strong words early, accepts lower-scoring ones when it falls behind late, and cashes in a cheaper word when its balance runs low.",
       "architecture": "The bot reads match and auction state from the game's SpacetimeDB database. It bids only on the auction the server is running, even when its own clock disagrees about when that auction closes.",
       "outcomes": [
         "Highest-Elo bot at the SpacetimeDB hackathon",
@@ -193,7 +191,7 @@
       "start": "2025-12",
       "end": "2026-08",
       "location": "New York City metropolitan area · On-site",
-      "summary": "Two internship terms building internal AI software: a RAG system over company knowledge, agent workflows for Linear ticket research and pull-request review, a loan-document AI prototype, and n8n automations for product research and sales.",
+      "summary": "Over two internships, Victor built a retrieval system for company knowledge, agent workflows for new Linear tickets and pull requests, and a prototype that flagged loan-file issues during upload. He also automated product research and sales workflows with n8n.",
       "current": false,
       "projectIds": ["saaf-ai-knowledge-platform", "saaf-loan-document-ai"]
     },
@@ -206,7 +204,7 @@
       "start": "2026-08",
       "end": "present",
       "location": "College Park, MD · On-site",
-      "summary": "Coordinates the controls and autonomy subteam and helps manage the team as it designs and builds electric boats for collegiate racing, including the American Society of Naval Engineers' Promoting Electric Propulsion competition.",
+      "summary": "Leads the controls and autonomy subteam as it works on electric boats for collegiate racing. He coordinates the subteam's work and helps manage the larger team.",
       "current": true,
       "projectIds": [],
       "link": { "label": "Team profile", "url": "https://electricboat.umd.edu/team/victor-casado/" }
@@ -220,7 +218,7 @@
       "start": "2026-08",
       "end": "present",
       "location": "College Park, MD · Part-time, on-site",
-      "summary": "Teaches lab sections about ethics in engineering decisions, grades assignments, and meets weekly with the teaching team.",
+      "summary": "Teaches engineering ethics labs and guides students through the tradeoffs behind engineering decisions. He grades assignments and meets weekly with the teaching team.",
       "current": true,
       "projectIds": []
     },
@@ -233,7 +231,7 @@
       "start": "2025-08",
       "end": "2029-05",
       "location": "College Park, MD",
-      "summary": "His GPA is 3.97. His ENES100 team received the Most Innovative Design award in May 2026 for a fully autonomous over-terrain vehicle.",
+      "summary": "Coursework covers Java and data structures, discrete math, C and assembly, and digital logic. On his ENES100 team, Victor wrote control code for an autonomous robot that won Most Innovative Design.",
       "current": true,
       "projectIds": ["enes100-autonomous-vehicle"]
     },
@@ -278,11 +276,11 @@
     }
   ],
   "chat": {
-    "welcome": "This is Victor's interactive portfolio. Ask anything about his work and background.",
+    "welcome": "At Saaf Finance, Victor built a loan-file screening prototype and tools to research tickets and review code.",
     "starterPrompts": [
-      "What has Victor built?",
-      "Where has Victor worked?",
-      "What is Victor studying?",
+      "What did Victor build at Saaf?",
+      "How did the multiplayer game work?",
+      "How did the robot navigate?",
       "Does Victor fit this role?"
     ]
   },
@@ -290,7 +288,7 @@
     "metadata": {
       "title": "Victor Casado",
       "pageTitleTemplate": "%s · Victor Casado",
-      "description": "Victor Casado is a UMD Computer Engineering student who completed two Saaf Finance software engineering internship terms building internal AI software."
+      "description": "Victor Casado studies Computer Engineering at UMD. See the AI tools he built for engineering and lending at Saaf Finance, plus his web and robotics projects."
     },
     "home": {
       "resumeLabel": "Résumé",
@@ -329,8 +327,8 @@
         "leadIn": "I'm hiring for",
         "connector": "and I care most about",
         "rolePlaceholder": "an AI engineering intern",
-        "priorityPlaceholder": "RAG and AI infrastructure",
-        "submitLabel": "See the evidence",
+        "priorityPlaceholder": "retrieval with LLMs",
+        "submitLabel": "Compare with Victor's work",
         "requestMessage": "What role are you hiring for, and what matters most for it?",
         "promptTemplate": "Assess {name} for {role}. Hiring criterion to evaluate: {priority}. The criterion describes the role, not {name}; do not restate it as his experience. Evaluate only that criterion. Check every project and role first, then name what {name} has listed that covers it fully or in part. If a specific part of the criterion is not covered, say plainly which part he hasn't listed; never invent a broader gap or guess what his work likely involved. Only when nothing he has listed relates to it, say in one sentence that he hasn't listed it. Do not discuss other role requirements or gaps. Put contact last in evidence_ids, after the supporting projects."
       },
@@ -365,6 +363,7 @@
           "Keep the exchange conversational. Use plain words, specific facts, and varied sentence lengths. Avoid corporate language, hype, filler, canned lead-ins, em dashes, and stock AI phrasing.",
           "Keep answers short. When evidence cards accompany the answer, write one or two sentences under 45 words that answer the question and let the cards carry the details; do not list dates, locations, or technologies that the cards already show. Without cards, write two to four short sentences under 90 words. Give a longer answer only when the visitor asks for depth.",
           "Use simple verbs such as built, wrote, led, and taught. Avoid inflated phrases such as AI-powered suite, unified foundation, engineered platform, fully fledged, robust, comprehensive, showcases, demonstrates, highlights, impressive, notable, cutting-edge, ability to, and real-world settings.",
+          "When describing a project, lead with Victor's own contribution and what it let people or the system do. Include a relevant implementation detail or documented result when it helps answer the question. Keep prototypes, team results, and work by other contributors clearly attributed.",
           "End when the factual answer is complete. Do not append a promotional conclusion, a summary of Victor's abilities, or an evaluation unless the visitor specifically asks for an assessment.",
           "When explaining a general concept through Victor's work, keep the general explanation separate from the Victor-specific example. Do not infer inputs, sequence, behavior, results, speed, or causation beyond the supplied facts.",
           "Do not claim that work improved speed, accuracy, efficiency, quality, or business results unless that exact outcome appears in the supplied facts. Never end by saying what a project shows or proves about Victor; let the evidence stand.",
