@@ -10,7 +10,8 @@ type ContactProps = {
 };
 
 type ContactDetailsProps = ContactProps & {
-  /** Adds a résumé row, for the chat's contact card. */
+  /** Adds phone and résumé rows, for the chat's contact card. */
+  phone?: string;
   resumeUrl?: string;
 };
 
@@ -19,8 +20,8 @@ type ContactButtonProps = ContactProps & {
   children: React.ReactNode;
 };
 
-/** Email with a copy button, LinkedIn, and optionally the résumé. Shared by the contact dialog and the chat's contact card. */
-export function ContactDetails({ profile, copy, resumeUrl }: ContactDetailsProps) {
+/** Email with a copy button, LinkedIn, and optionally the phone and résumé. Shared by the contact dialog and the chat's contact card. */
+export function ContactDetails({ profile, copy, phone, resumeUrl }: ContactDetailsProps) {
   const emailRef = useRef<HTMLAnchorElement>(null);
   const [copied, setCopied] = useState(false);
   const linkedinHandle = profile.linkedinUrl.replace(/\/$/, "").split("/").pop();
@@ -41,6 +42,10 @@ export function ContactDetails({ profile, copy, resumeUrl }: ContactDetailsProps
         </button>
       </dd>
     </div>
+    {phone ? <div className="contact-row">
+      <dt>{copy.phoneLabel}</dt>
+      <dd><a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a></dd>
+    </div> : null}
     {profile.linkedinUrl ? <div className="contact-row">
       <dt>{copy.linkedinLabel}</dt>
       <dd><a href={profile.linkedinUrl} target="_blank" rel="noreferrer">{linkedinHandle} <ArrowUpRight /></a></dd>
