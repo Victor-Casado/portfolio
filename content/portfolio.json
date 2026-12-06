@@ -102,9 +102,9 @@
       "title": "ENES100 Autonomous Vehicle",
       "kicker": "Movement, navigation, and hardware integration",
       "summary": "Navigation, obstacle, and mission code for a four-motor Arduino robot that drove itself through the ENES100 arena. The team won Most Innovative Design.",
-      "problem": "The robot had to cross the ENES100 arena on its own, get around obstacles, and complete the FIRE mission at the fire site: count the lit flames and report the site's orientation.",
+      "problem": "The robot had to cross the ENES100 arena on its own, get around obstacles, and complete the FIRE mission at the fire site, which included counting the lit flames and reporting which of three orientations the site was in.",
       "solution": "Victor wrote the robot's Arduino control code: navigation, obstacle response, and the FIRE mission logic. He worked with teammates on mechanical design, software-hardware integration, and competition strategy.",
-      "architecture": "The ENES100 localization system reports the robot's position and heading. The code steers toward the mission site, corrects drift along the way, and switches lanes when its ultrasonic sensors detect an obstacle. At the fire site, its IR sensors count the lit flames and two ultrasonic distance readings tell the site's orientation. The robot reports both through the ENES100 vision system.",
+      "architecture": "The ENES100 localization system reports the robot's position and heading. The code steers toward the mission site, corrects drift along the way, and switches lanes when its ultrasonic sensors detect an obstacle. At the fire site, its IR sensors count the lit flames, it rocks back and forth over each of the site's two fans, and two ultrasonic distance readings tell the site's orientation. The robot reports the flame count and orientation through the ENES100 vision system.",
       "outcomes": [
         "The team won Most Innovative Design",
         "The robot drove the course autonomously during the competition"
@@ -149,7 +149,8 @@
       "solution": "Victor built the room system: room codes, the two-player cap, and WebSocket updates scoped to each match. He also built the SQLite-backed accounts and worked on weapon mechanics and gameplay debugging.",
       "architecture": "Node.js and Express serve the pages and handle logins, and SQLite stores accounts. Game updates run on a separate WebSocket server, and Pixi.js draws the game in the browser. The team ran it on a DigitalOcean droplet behind nginx.",
       "outcomes": [
-        "Separate matches ran at the same time on the deployed server"
+        "Separate matches ran at the same time on the deployed server",
+        "Victor led planning and development for a team of four"
       ],
       "tech": ["Node.js", "WebSockets", "Pixi.js", "JavaScript", "Express", "SQLite", "DigitalOcean"],
       "year": "2025",
