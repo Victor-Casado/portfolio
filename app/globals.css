@@ -100,7 +100,7 @@ button { color: inherit; }
 .a2ui-text { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
 .chat-project-compact { padding: 12px 14px; display: grid; gap: 5px; box-shadow: none; }
 .chat-project-compact::before { height: 2px; }
-.chat-project-compact > span { color: var(--muted); font-size: 12px; }
+.chat-project-compact > span { color: var(--muted); font-size: 12px; text-wrap: balance; }
 .chat-project-compact button { padding: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; background: none; text-align: left; font-weight: 650; font-size: 14px; cursor: pointer; }
 .chat-project-compact svg { flex-shrink: 0; width: 16px; height: 16px; }
 /* With a picture the accent strip goes; the picture carries the project's color. */
