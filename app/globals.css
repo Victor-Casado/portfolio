@@ -169,9 +169,11 @@ button { color: inherit; }
 .chat-composer textarea::placeholder { color: #71675a; font-size: clamp(12.5px, 3.9cqi, 16px); line-height: 1.4; }
 .chat-composer button { width: 46px; height: 46px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 12px; color: #fff; background: var(--clay); box-shadow: 0 5px 12px rgba(116, 69, 46, .2); cursor: pointer; }
 .chat-composer button:disabled { opacity: .32; box-shadow: none; cursor: default; }
-.chat-input-error { margin: 0 13px 10px; padding: 10px 12px; border: 1px solid rgba(150, 93, 60, .28); border-radius: 10px; color: var(--clay-dark); background: rgba(150, 93, 60, .08); font-size: 13px; font-weight: 600; line-height: 1.5; }
+.chat-input-error { margin: 0 13px 10px; padding: 10px 12px; border: 1px solid rgba(150, 93, 60, .28); border-radius: 10px; color: var(--clay-dark); background: rgba(150, 93, 60, .08); font-size: 13px; font-weight: 600; line-height: 1.5; text-wrap: balance; }
 /* The error has its own contact link, so the disclaimer drops its copy. */
 .chat-input-error:has(.chat-error-contact) + .chat-disclaimer .chat-disclaimer-contact { display: none; }
+/* A contact card in the same answer already shows what the profile card's Contact button opens. */
+.a2ui-column:has(.contact-card) .profile-links > button { display: none; }
 .chat-error-contact { padding: 0; border: 0; color: inherit; background: none; font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .chat-disclaimer { padding: 0 14px 12px; color: var(--muted); background: var(--paper); font-size: 12px; line-height: 1.4; }
 /* A flush ring stays inside the panel, which clips anything below the disclaimer. */
@@ -352,6 +354,8 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
 }
 
 @media (max-width: 360px) {
+  .cs-footer { flex-direction: column; }
+  .cs-footer a { justify-content: center; }
   .social-links-section { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 }
 
