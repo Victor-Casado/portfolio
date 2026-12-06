@@ -9,13 +9,18 @@ type ContactProps = {
   copy: SiteCopy["home"];
 };
 
+type ContactDetailsProps = ContactProps & {
+  /** Adds a résumé row, for the chat's contact card. */
+  resumeUrl?: string;
+};
+
 type ContactButtonProps = ContactProps & {
   className?: string;
   children: React.ReactNode;
 };
 
-/** Email with a copy button, and LinkedIn. Shared by the contact dialog and the chat's contact card. */
-export function ContactDetails({ profile, copy }: ContactProps) {
+/** Email with a copy button, LinkedIn, and optionally the résumé. Shared by the contact dialog and the chat's contact card. */
+export function ContactDetails({ profile, copy, resumeUrl }: ContactDetailsProps) {
   const emailRef = useRef<HTMLAnchorElement>(null);
   const [copied, setCopied] = useState(false);
   const linkedinHandle = profile.linkedinUrl.replace(/\/$/, "").split("/").pop();
@@ -39,6 +44,10 @@ export function ContactDetails({ profile, copy }: ContactProps) {
     {profile.linkedinUrl ? <div className="contact-row">
       <dt>{copy.linkedinLabel}</dt>
       <dd><a href={profile.linkedinUrl} target="_blank" rel="noreferrer">{linkedinHandle} <ArrowUpRight /></a></dd>
+    </div> : null}
+    {resumeUrl ? <div className="contact-row">
+      <dt>{copy.resumeLabel}</dt>
+      <dd><a href={resumeUrl} target="_blank" rel="noreferrer">{resumeUrl.split("/").pop()} <ArrowUpRight /></a></dd>
     </div> : null}
   </dl>;
 }

@@ -228,7 +228,7 @@ const ContactCard = createComponentImplementation(ContactCardApi, () => {
   if (!profile.email) return null;
   return <article className="chat-project-card contact-card">
     <h2>{homeCopy.contactTitle}</h2>
-    <ContactDetails profile={profile} copy={homeCopy} />
+    <ContactDetails profile={profile} copy={homeCopy} resumeUrl={profile.resumeUrl} />
   </article>;
 });
 

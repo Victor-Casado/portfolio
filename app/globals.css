@@ -339,7 +339,7 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
   .chat-role-line { grid-column: 2; align-self: start; font-size: 12px; white-space: normal; }
   .chat-messages { padding: 16px 14px 22px; scrollbar-gutter: auto; }
   .chat-bubble { max-width: 92%; }
-  .chat-picture-card .chat-card-summary { margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.45; }
+  .chat-picture-card .chat-card-summary { margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.45; }
   .chat-project-grid, .a2ui-column, .chat-starter-prompts, .chat-featured-grid { grid-template-columns: 1fr; }
   .profile-links { display: grid; grid-template-columns: 1fr 1fr; }
   .profile-links > :is(a, button) { justify-content: center; }
@@ -354,8 +354,8 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
 }
 
 @media (max-width: 360px) {
-  .cs-footer { flex-direction: column; }
-  .cs-footer a { justify-content: center; }
+  .cs-footer button { gap: 6px; font-size: 13px; }
+  .cs-footer a { padding: 0 12px; }
   .social-links-section { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 }
 
