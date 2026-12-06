@@ -10,7 +10,7 @@ import { ROLE_FIT_PRIORITY_MAX_LENGTH, ROLE_FIT_ROLE_MAX_LENGTH } from "@/lib/ch
 import { formatProjectMeta } from "@/lib/portfolio/format";
 import type { Experience, Profile, Project, SiteCopy } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "../compact-project-card";
-import { ContactButton } from "../contact-dialog";
+import { ContactButton, ContactDetails } from "../contact-dialog";
 import { ArrowRight, ArrowUpRight } from "../icons";
 
 /**
@@ -63,6 +63,7 @@ const TimelineApi = {
 };
 const ProfileCardApi = { name: "ProfileCard", schema: z.object({}) };
 const SkillsCardApi = { name: "SkillsCard", schema: z.object({}) };
+const ContactCardApi = { name: "ContactCard", schema: z.object({}) };
 const RoleFitFormApi = {
   name: "RoleFitForm",
   schema: z.object({
@@ -222,6 +223,15 @@ const SkillsCard = createComponentImplementation(SkillsCardApi, () => {
   </article>;
 });
 
+const ContactCard = createComponentImplementation(ContactCardApi, () => {
+  const { profile, homeCopy } = useEnvironment();
+  if (!profile.email) return null;
+  return <article className="chat-project-card contact-card">
+    <h2>{homeCopy.contactTitle}</h2>
+    <ContactDetails profile={profile} copy={homeCopy} />
+  </article>;
+});
+
 /** Grows a one-row textarea to fit its text, so long answers wrap instead of scrolling sideways. */
 function fitField(field: HTMLTextAreaElement | null) {
   if (!field) return;
@@ -267,5 +277,5 @@ const RoleFitForm = createComponentImplementation(RoleFitFormApi, ({ props }) =>
 export const portfolioCatalog = new Catalog<ReactComponentImplementation>(
   PORTFOLIO_CATALOG_ID,
   "v0.9",
-  [Column, Row, Heading, Text, ProjectCard, Timeline, ProfileCard, SkillsCard, RoleFitForm],
+  [Column, Row, Heading, Text, ProjectCard, Timeline, ProfileCard, SkillsCard, ContactCard, RoleFitForm],
 );

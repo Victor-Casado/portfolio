@@ -16,6 +16,7 @@ export const MAX_TIMELINE_ROWS = 6;
 /** Evidence IDs for the cards that are not tied to a project or experience entry. */
 export const PROFILE_CARD_ID = "profile";
 export const SKILLS_CARD_ID = "skills";
+export const CONTACT_CARD_ID = "contact";
 
 export type A2uiSurfacePayload = {
   surfaceId: string;
