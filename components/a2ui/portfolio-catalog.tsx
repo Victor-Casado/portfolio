@@ -74,15 +74,15 @@ const RoleFitFormApi = {
 };
 
 /**
- * Widens the last card of each odd run of project cards, so it fills its row
- * instead of leaving half of one empty. Headings, timelines and other
- * full-width items end a run.
+ * Widens the first card of each odd run of project cards, so no row is left
+ * half empty and the most relevant card gets the room for its summary.
+ * Headings, timelines and other full-width items end a run.
  */
 function widenOddCards(grid: HTMLElement | null) {
   if (!grid) return;
   let run: Element[] = [];
   const endRun = () => {
-    if (run.length % 2) run.at(-1)!.classList.add("a2ui-slot-wide");
+    if (run.length % 2) run[0].classList.add("a2ui-slot-wide");
     run = [];
   };
   for (const slot of grid.children) {

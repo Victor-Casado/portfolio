@@ -145,7 +145,8 @@ export const SiteCopySchema = z.object({
       languagesHeading: RequiredCopySchema,
       linksLabel: RequiredCopySchema,
     }),
-    errorMessage: templateCopy("name"),
+    errorMessage: templateCopy("contact"),
+    errorContactLabel: RequiredCopySchema,
   }),
   agent: z.object({
     tools: z.object({

@@ -336,7 +336,8 @@
         "languagesHeading": "Languages",
         "linksLabel": "Links"
       },
-      "errorMessage": "Couldn't load an answer. Try again, or contact {name}."
+      "errorMessage": "Couldn't load an answer. Try again, or {contact}.",
+      "errorContactLabel": "contact Victor"
     },
     "agent": {
       "tools": {

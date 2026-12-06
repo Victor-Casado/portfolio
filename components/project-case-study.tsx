@@ -40,9 +40,8 @@ export function ProjectCaseStudyContent({ project, copy, titleId }: ProjectCaseS
       <ul className="cs-tech" aria-label={formatCopy(copy.chat.technologiesLabel, { project: project.title })}>
         {project.tech.map((tech) => <li key={tech}>{tech}</li>)}
       </ul>
-      {project.repoUrl || project.liveUrl ? <div className="cs-links">
-        {project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noreferrer">{labels.repositoryLabel} <ArrowUpRight /></a> : null}
-        {project.liveUrl ? <a href={project.liveUrl} target="_blank" rel="noreferrer">{labels.liveProductLabel} <ArrowUpRight /></a> : null}
+      {project.liveUrl ? <div className="cs-links">
+        <a href={project.liveUrl} target="_blank" rel="noreferrer">{labels.liveProductLabel} <ArrowUpRight /></a>
       </div> : null}
     </header>
     <section className="cs-results" aria-labelledby={`${titleId}-results`}>

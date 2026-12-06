@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import type { ActionPayload } from "@a2ui/web_core/v0_9";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
@@ -276,7 +276,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
       setMessages((current) => current.filter((entry) => entry.id !== userEntry.id));
       setInput(displayMessage);
       setRetryRequest(message === displayMessage ? null : message);
-      setInputError(formatCopy(copy.errorMessage, { name: ownerName }));
+      setInputError(copy.errorMessage);
     } finally {
       if (requestRef.current === controller) {
         requestRef.current = null;
@@ -348,7 +348,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
                 <h2 id="chat-featured-title">{copy.featuredLabel}</h2>
                 <div className="chat-featured-grid">
                   {portfolio.projects.map((project) => (
-                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => setActiveProject(project)} />
+                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => setActiveProject(project)} picture />
                   ))}
                 </div>
               </section>
@@ -374,7 +374,12 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
         <textarea ref={composerRef} id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setRetryRequest(null); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={!interactive || loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(retryRequest ?? input, input); } }} />
         <button type="submit" disabled={!interactive || loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
       </form>
-      {inputError ? <p id="chat-input-error" className="chat-input-error" role="alert">{inputError}</p> : null}
+      {inputError ? <div id="chat-input-error" className="chat-input-error" role="alert">
+        {inputError.split("{contact}").map((part, index) => <Fragment key={index}>
+          {index ? <ContactButton profile={portfolio.profile} copy={portfolio.copy.home} className="chat-error-contact">{copy.errorContactLabel}</ContactButton> : null}
+          {part}
+        </Fragment>)}
+      </div> : null}
       <div className="chat-disclaimer">
         {copy.disclaimer} <ContactButton profile={portfolio.profile} copy={portfolio.copy.home} className="chat-disclaimer-contact">{copy.disclaimerContactLabel}</ContactButton>
       </div>
