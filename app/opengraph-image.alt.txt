@@ -1,1 +1,1 @@
-Victor Casado, UMD Computer Engineering student. Built loan screening and code review tools at Saaf Finance.
+Victor Casado, UMD Computer Engineering student. Built a loan screening prototype and code review tools at Saaf Finance.

@@ -3,7 +3,7 @@
     "name": "Victor Casado",
     "headline": "UMD Computer Engineering student who built software for engineering and lending teams at Saaf Finance.",
     "roleLine": "UMD Computer Engineering · Summer 2027 internships",
-    "intro": "At Saaf Finance, Victor built tools that researched new engineering tickets, checked pull requests, and flagged loan-document problems during upload. He studies Computer Engineering at the University of Maryland, has a 3.97 GPA, and expects to graduate in May 2029. He's seeking summer 2027 internships in software engineering, applied AI, or fintech.",
+    "intro": "At Saaf Finance, Victor built tools that researched new engineering tickets and checked pull requests. He also built a prototype that flagged loan-document problems during upload. He studies Computer Engineering at the University of Maryland, has a 3.97 GPA, and expects to graduate in May 2029. He's seeking summer 2027 internships in software engineering, applied AI, or fintech.",
     "location": "New York, United States",
     "availability": "Seeking summer 2027 software engineering internships. Authorized to work in the United States and Spain without sponsorship.",
     "email": "victor.casado.nyc@gmail.com",
@@ -45,7 +45,7 @@
       "Victor's LinkedIn profile does not list any licenses or certifications.",
       "Victor's LinkedIn contact panel lists his LinkedIn profile, GitHub account, and victorcasado.me."
     ],
-    "skills": ["Python", "Java", "C", "C++", "JavaScript", "TypeScript", "Node.js", "Express", "SQLite", "WebSockets", "Retrieval-Augmented Generation", "AI Agents", "Workflow Automation", "Arduino"],
+    "skills": ["Python", "Java", "C", "SQLite", "Express.js", "WebSocket", "Retrieval-Augmented Generation", "AI Agents", "Workflow Automation"],
     "languages": ["English (native or bilingual)", "Spanish (native or bilingual)", "French (professional working)"]
   },
   "projects": [
@@ -92,7 +92,7 @@
       "repoUrl": "",
       "liveUrl": "",
       "imageUrl": "/projects/saaf-loan-document-ai.webp",
-      "coverLabel": "Loan document screening",
+      "coverLabel": "Loan screening prototype",
       "accent": "#59664a"
     },
     {
@@ -141,7 +141,7 @@
       "id": "developerroyale-multiplayer-game",
       "slug": "developerroyale-multiplayer-game",
       "title": "DeveloperRoyale",
-      "kicker": "WebSocket rooms for live matches",
+      "kicker": "Real-time multiplayer browser game",
       "summary": "Victor built the WebSocket room system for a two-player browser game. Players could join by code and play at the same time as other rooms.",
       "problem": "Players needed a way to find each other and start a match. The server had to keep each match's updates separate.",
       "solution": "Victor added room codes, a two-player cap, and match-specific WebSocket updates. He also built the SQLite-backed player accounts and worked on weapon mechanics and gameplay debugging.",
@@ -162,7 +162,7 @@
       "id": "atreides-scrabble-bot",
       "slug": "atreides-scrabble-bot",
       "title": "Atreides Scrabble Bot",
-      "kicker": "TypeScript bidding and word selection",
+      "kicker": "A Scrabble bot for the SpacetimeDB hackathon",
       "summary": "Victor wrote the bidding and word-selection policies for a TypeScript Scrabble bot that earned the highest Elo at the SpacetimeDB hackathon.",
       "problem": "Bots bid for letters in auctions and cash in words for points. Overspend and the bot can't buy letters. Hold words too long and the bag runs out.",
       "solution": "Victor wrote rules that change how much the bot can bid based on its balance and the stage of the match. It plays strong words early, accepts lower-scoring ones when it falls behind late, and cashes in a cheaper word when its balance runs low.",
@@ -276,7 +276,7 @@
     }
   ],
   "chat": {
-    "welcome": "At Saaf Finance, Victor built a loan-file screening prototype and tools to research tickets and review code.",
+    "welcome": "This is Victor's interactive portfolio. Ask anything about his work and background.",
     "starterPrompts": [
       "What did Victor build at Saaf?",
       "How did the multiplayer game work?",
