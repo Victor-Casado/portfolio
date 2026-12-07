@@ -63,8 +63,9 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
         pressedOutsideRef.current = event.target === event.currentTarget;
       }}
       onClick={(event) => {
-        // A text selection released outside the card also clicks the backdrop, so the press must start outside too.
-        if (pressedOutsideRef.current && event.target === event.currentTarget) closeDialog();
+        // Only a fresh press outside the card closes it. A text selection released outside also lands here,
+        // and so does the second click of the double-click that opened it.
+        if (event.detail < 2 && pressedOutsideRef.current && event.target === event.currentTarget) closeDialog();
       }}
     >
       <article className={moreBelow ? "cs-panel has-more-below" : "cs-panel"} style={{ "--project-accent": project.accent } as React.CSSProperties}>
