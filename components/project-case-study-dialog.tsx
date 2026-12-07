@@ -20,6 +20,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
   const scrollRef = useRef<HTMLDivElement>(null);
   const moreBelow = useMoreBelow(scrollRef, []);
   const poppedRef = useRef(false);
+  const pressedOutsideRef = useRef(false);
   // The bar repeats the title only once the heading has scrolled away.
   const [headingVisible, setHeadingVisible] = useState(true);
 
@@ -58,8 +59,13 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
         if (!poppedRef.current && history.state?.caseStudy === project.id) history.back();
         onClose();
       }}
+      onPointerDown={(event) => {
+        pressedOutsideRef.current = event.target === event.currentTarget;
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) closeDialog();
+        // Only a fresh press outside the card closes it. A text selection released outside also lands here,
+        // and so does the second click of the double-click that opened it.
+        if (event.detail < 2 && pressedOutsideRef.current && event.target === event.currentTarget) closeDialog();
       }}
     >
       <article className={moreBelow ? "cs-panel has-more-below" : "cs-panel"} style={{ "--project-accent": project.accent } as React.CSSProperties}>
