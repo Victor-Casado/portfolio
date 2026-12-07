@@ -216,12 +216,12 @@ button { color: inherit; }
 
 /* Case study sheet */
 body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
-.case-study-sheet { width: min(620px, calc(100vw - 48px)); max-width: none; height: min(880px, calc(100dvh - 48px)); max-height: none; margin: auto; padding: 0; border: 0; color: var(--ink); background: transparent; overflow: visible; }
-.case-study-sheet[open] { animation: cs-rise-in .28s cubic-bezier(.2, .8, .2, 1); }
+.case-study-sheet { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 24px; border: 0; color: var(--ink); background: transparent; overflow: visible; }
+.case-study-sheet[open] { display: grid; place-items: center; animation: cs-rise-in .28s cubic-bezier(.2, .8, .2, 1); }
 .case-study-sheet::backdrop { background: rgba(47, 39, 31, .42); backdrop-filter: blur(6px); animation: cs-fade-in .28s ease; }
 @keyframes cs-rise-in { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes cs-fade-in { from { opacity: 0; } to { opacity: 1; } }
-.cs-panel { height: 100%; position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-lg); background: var(--canvas); box-shadow: 0 24px 70px rgba(48, 38, 28, .22); }
+.cs-panel { width: min(620px, 100%); height: min(880px, 100%); position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-lg); background: var(--canvas); box-shadow: 0 24px 70px rgba(48, 38, 28, .22); }
 .cs-panel::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--project-accent, var(--clay)); }
 .cs-close { width: 38px; height: 38px; position: absolute; top: 14px; right: 16px; z-index: 2; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--paper); box-shadow: var(--shadow-sm); cursor: pointer; }
 .cs-close span { font-size: 22px; line-height: 1; transform: translateY(-1px); }
@@ -309,8 +309,8 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
 
 /* Narrow windows show the case study full screen. */
 @media (max-width: 700px) {
-  .case-study-sheet { width: 100vw; height: 100dvh; margin: 0; }
-  .cs-panel { border-radius: 0; }
+  .case-study-sheet { padding: 0; }
+  .cs-panel { width: 100%; height: 100%; border-radius: 0; }
 }
 
 @media (max-width: 600px) {
