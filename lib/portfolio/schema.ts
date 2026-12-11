@@ -103,6 +103,14 @@ export const SiteCopySchema = z.object({
     title: RequiredCopySchema,
     pageTitleTemplate: RequiredCopySchema.includes("%s"),
     description: RequiredCopySchema,
+    /** schema.org Person fields that have no visible copy elsewhere. */
+    person: z.object({
+      jobTitle: RequiredCopySchema,
+      affiliation: RequiredCopySchema,
+      alumniOf: CopyListSchema,
+      /** Profile pages other than LinkedIn and GitHub, which come from the profile. */
+      sameAs: z.array(HttpUrlSchema),
+    }),
   }),
   home: z.object({
     resumeLabel: RequiredCopySchema,

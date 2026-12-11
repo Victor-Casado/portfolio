@@ -288,7 +288,13 @@
     "metadata": {
       "title": "Victor Casado",
       "pageTitleTemplate": "%s · Victor Casado",
-      "description": "Victor Casado studies Computer Engineering at UMD. See the AI tools he built for engineering and lending at Saaf Finance, plus his web and robotics projects."
+      "description": "Victor Casado studies Computer Engineering at UMD. See the AI tools he built for engineering and lending at Saaf Finance, plus his web and robotics projects.",
+      "person": {
+        "jobTitle": "Computer Engineering Student & Software Engineer",
+        "affiliation": "University of Maryland",
+        "alumniOf": ["University of Maryland", "Stuyvesant High School"],
+        "sameAs": ["https://electricboat.umd.edu/team/victor-casado/"]
+      }
     },
     "home": {
       "resumeLabel": "Résumé",
