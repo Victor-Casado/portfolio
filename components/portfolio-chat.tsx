@@ -288,25 +288,25 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         content: result.message,
         followUps: result.followUps,
       };
-      if (result.surface) {
-        // Let visitors read the answer while the first set of cards loads.
-        if (!runtime) setMessages([...turn, reply]);
-        const loaded = runtime ?? await pendingRuntime;
-        if (requestRef.current !== controller) return;
-        if (!loaded) return;
-        if (!runtime) setRuntime(loaded);
-        const target = processor ?? loaded.createPortfolioProcessor((action) => actionRef.current(action));
-        if (!processor) setProcessor(target);
-        target.process(result.surface.messages);
-      }
+      // Let visitors read the answer while the first set of cards loads.
+      if (!result.surface || !runtime) setMessages([...turn, reply]);
+      const loaded = result.surface && (runtime ?? await pendingRuntime);
+      if (requestRef.current !== controller) return;
+
+      const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
+      if (selectedProject) setActiveProject(selectedProject);
+      if (!result.surface || !loaded) return;
+
+      if (!runtime) setRuntime(loaded);
+      const target = processor ?? loaded.createPortfolioProcessor((action) => actionRef.current(action));
+      if (!processor) setProcessor(target);
+      target.process(result.surface.messages);
       setMessages([...turn, {
         ...reply,
-        surfaceId: result.surface?.surfaceId,
+        surfaceId: result.surface.surfaceId,
         cardIds: result.cardIds,
         hasRoleForm: result.hasRoleForm,
       }]);
-      const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
-      if (selectedProject) setActiveProject(selectedProject);
     } catch {
       if (controller.signal.aborted || requestRef.current !== controller) return;
       // A rendering error shouldn't discard a delivered answer or claim we showed its cards.
