@@ -5,7 +5,7 @@ import { ArrowUpRight } from "./icons";
 
 type ProjectCaseStudyContentProps = {
   project: Project;
-  copy: SiteCopy;
+  copy: Pick<SiteCopy, "caseStudy" | "chat">;
   titleId?: string;
 };
 

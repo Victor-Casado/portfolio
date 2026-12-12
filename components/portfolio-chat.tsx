@@ -4,10 +4,10 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import type { ActionPayload } from "@a2ui/web_core/v0_9";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
-import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat/input";
 import { ASSESS_ROLE_FIT_ACTION, OPEN_CASE_STUDY_ACTION } from "@/lib/a2ui/protocol";
 import { formatCopy } from "@/lib/portfolio/copy";
-import type { PortfolioDocument, Project } from "@/lib/portfolio/schema";
+import type { ChatContent } from "@/lib/portfolio/repo-content";
+import type { Project } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "./compact-project-card";
 import { ContactButton } from "./contact-dialog";
 import { Reset, Send } from "./icons";
@@ -17,8 +17,6 @@ import type { PortfolioA2uiProcessor } from "./a2ui/runtime";
 import { useMoreBelow } from "./use-more-below";
 
 type A2uiRuntime = typeof import("./a2ui/runtime");
-let runtimePromise: Promise<A2uiRuntime> | null = null;
-const loadRuntime = () => (runtimePromise ??= import("./a2ui/runtime"));
 
 type ChatEntry = {
   id: string;
@@ -103,7 +101,8 @@ function followAnswer(container: HTMLElement, entryId: string) {
 }
 
 type PortfolioChatProps = {
-  portfolio: PortfolioDocument;
+  portfolio: ChatContent;
+  maxMessageLength: number;
 };
 
 function initialMessages(welcome: string): ChatEntry[] {
@@ -114,7 +113,7 @@ function initialMessages(welcome: string): ChatEntry[] {
   }];
 }
 
-export function PortfolioChat({ portfolio }: PortfolioChatProps) {
+export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProps) {
   const ownerName = portfolio.profile.name;
   const { welcome } = portfolio.chat;
   const copy = portfolio.copy.chat;
@@ -152,16 +151,6 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
       mounted = false;
       requestRef.current?.abort();
     };
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    void loadRuntime().then((loaded) => {
-      if (!active) return;
-      setRuntime(loaded);
-      setProcessor(loaded.createPortfolioProcessor((action) => actionRef.current(action)));
-    });
-    return () => { active = false; };
   }, []);
 
   useEffect(() => () => processor?.dispose(), [processor]);
@@ -224,8 +213,8 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     const message = rawMessage.trim();
     const displayMessage = rawDisplayMessage.trim();
     if (!message || requestRef.current) return;
-    if (message.length > MAX_CHAT_MESSAGE_LENGTH) {
-      setInputError(formatCopy(copy.inputTooLong, { limit: MAX_CHAT_MESSAGE_LENGTH.toLocaleString("en-US") }));
+    if (message.length > maxMessageLength) {
+      setInputError(formatCopy(copy.inputTooLong, { limit: maxMessageLength.toLocaleString("en-US") }));
       return;
     }
     setInputError("");
@@ -233,7 +222,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     const controller = new AbortController();
     requestRef.current = controller;
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: displayMessage };
-    const history = messages.filter(({ id }) => id !== "welcome").slice(-10).map(({ role, content, cardIds }) => ({
+    const history = messages.slice(-10).filter(({ id }) => id !== "welcome").map(({ role, content, cardIds }) => ({
       role,
       content,
       presentedProjectIds: (cardIds ?? []).slice(0, 4),
@@ -243,6 +232,8 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     setLoading(true);
 
     try {
+      // Overlap the renderer download with the request. Plain replies work even if it fails.
+      const pendingRuntime = runtime ?? import("./a2ui/runtime").catch(() => null);
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -253,8 +244,10 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current !== controller) return;
       if (result.surface) {
-        // The runtime normally loads long before the first answer arrives.
-        const loaded = runtime ?? await loadRuntime();
+        const loaded = await pendingRuntime;
+        if (requestRef.current !== controller) return;
+        if (!loaded) throw new Error("Could not load the chat renderer");
+        if (!runtime) setRuntime(loaded);
         const target = processor ?? loaded.createPortfolioProcessor((action) => actionRef.current(action));
         if (!processor) setProcessor(target);
         target.process(result.surface.messages);
@@ -290,7 +283,7 @@ export function PortfolioChat({ portfolio }: PortfolioChatProps) {
     requestRef.current = null;
     setLoading(false);
     setMessages(initialMessages(welcome));
-    if (runtime) setProcessor(runtime.createPortfolioProcessor((action) => actionRef.current(action)));
+    setProcessor(null);
     setActiveProject(null);
     setInput("");
     setRetryRequest(null);
