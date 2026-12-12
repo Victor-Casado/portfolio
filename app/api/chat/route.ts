@@ -7,6 +7,10 @@ import { isCompletePortfolio } from "@/lib/portfolio/schema";
 
 export const runtime = "nodejs";
 
+const portfolio = getPortfolioContent();
+const copy = portfolio.copy.api;
+const published = isCompletePortfolio(portfolio);
+
 function noStoreJson(body: unknown, init: { status?: number; headers?: HeadersInit } = {}) {
   const headers = new Headers(init.headers);
   headers.set("Cache-Control", "no-store, max-age=0");
@@ -14,12 +18,10 @@ function noStoreJson(body: unknown, init: { status?: number; headers?: HeadersIn
 }
 
 export async function POST(request: NextRequest) {
-  const portfolio = getPortfolioContent();
-  const copy = portfolio.copy.api;
   const parsed = ChatInputSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return noStoreJson({ error: copy.invalidRequest }, { status: 400 });
 
-  if (!isCompletePortfolio(portfolio)) {
+  if (!published) {
     return noStoreJson({ error: copy.incompleteContent }, { status: 503 });
   }
   const apiKey = process.env.OPENROUTER_API_KEY;
