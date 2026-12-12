@@ -17,6 +17,13 @@ import type { PortfolioA2uiProcessor } from "./a2ui/runtime";
 import { useMoreBelow } from "./use-more-below";
 
 type A2uiRuntime = typeof import("./a2ui/runtime");
+let runtimePromise: Promise<A2uiRuntime | null> | undefined;
+function loadRuntime() {
+  return runtimePromise ??= import("./a2ui/runtime").catch(() => {
+    runtimePromise = undefined;
+    return null;
+  });
+}
 
 type ChatEntry = {
   id: string;
@@ -29,6 +36,7 @@ type ChatEntry = {
 };
 
 const COMPOSER_MAX_LINES = 6;
+const supportsFieldSizing = typeof CSS !== "undefined" && CSS.supports("field-sizing: content");
 
 function fitComposer(textarea: HTMLTextAreaElement) {
   const style = getComputedStyle(textarea);
@@ -113,11 +121,27 @@ function initialMessages(welcome: string): ChatEntry[] {
   }];
 }
 
+function EarlierEvidence({ copy, count, children }: {
+  copy: ChatContent["copy"]["chat"];
+  count: number;
+  children: React.ReactNode;
+}) {
+  // Mount the compact cards only when someone expands this answer.
+  const [hasOpened, setHasOpened] = useState(false);
+  return <details className="chat-earlier-evidence" onToggle={() => setHasOpened(true)}>
+    <summary>
+      <span className="evidence-show">{formatCopy(copy.previousEvidence, { count })}</span>
+      <span className="evidence-hide">{formatCopy(copy.hidePreviousEvidence, { count })}</span>
+    </summary>
+    {hasOpened && children}
+  </details>;
+}
+
 export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProps) {
   const ownerName = portfolio.profile.name;
   const { welcome } = portfolio.chat;
   const copy = portfolio.copy.chat;
-  const [input, setInput] = useState("");
+  const [hasInput, setHasInput] = useState(false);
   const [retryRequest, setRetryRequest] = useState<string | null>(null);
   const [inputError, setInputError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -150,6 +174,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     return () => {
       mounted = false;
       requestRef.current?.abort();
+      requestRef.current = null;
     };
   }, []);
 
@@ -168,17 +193,15 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     composerRef.current?.focus({ preventScroll: true });
   }, [loading, activeProject, messages]);
 
-  // Grow the composer with its text (or its placeholder when empty) so it
-  // never shows a scrollbar for ordinary questions.
+  // Older browsers need help fitting the text and placeholder when the width changes.
   useEffect(() => {
     const textarea = composerRef.current;
-    if (!textarea) return;
+    if (!textarea || supportsFieldSizing) return;
     const resize = () => fitComposer(textarea);
-    resize();
     const observer = new ResizeObserver(resize);
     observer.observe(textarea.parentElement ?? textarea);
     return () => observer.disconnect();
-  }, [input]);
+  }, []);
 
   useEffect(() => {
     actionRef.current = (action) => {
@@ -208,6 +231,15 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
+  // Keep the draft in the field so typing doesn't re-render the conversation.
+  function setInput(value: string) {
+    const textarea = composerRef.current;
+    if (!textarea) return;
+    if (textarea.value !== value) textarea.value = value;
+    setHasInput(Boolean(value.trim()));
+    if (!supportsFieldSizing) fitComposer(textarea);
+  }
+
   /** `closedProjectId` is a case study the visitor just left; the answer won't reopen it over itself. */
   async function sendMessage(rawMessage: string, rawDisplayMessage = rawMessage, closedProjectId?: string) {
     const message = rawMessage.trim();
@@ -233,7 +265,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
 
     try {
       // Overlap the renderer download with the request. Plain replies work even if it fails.
-      const pendingRuntime = runtime ?? import("./a2ui/runtime").catch(() => null);
+      const pendingRuntime = loadRuntime();
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -243,17 +275,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (!response.ok) throw new Error(`Chat request failed (${response.status})`);
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current !== controller) return;
-      if (result.surface) {
-        const loaded = await pendingRuntime;
-        if (requestRef.current !== controller) return;
-        if (!loaded) throw new Error("Could not load the chat renderer");
-        if (!runtime) setRuntime(loaded);
-        const target = processor ?? loaded.createPortfolioProcessor((action) => actionRef.current(action));
-        if (!processor) setProcessor(target);
-        target.process(result.surface.messages);
-      }
-      const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
-      if (selectedProject) setActiveProject(selectedProject);
+      // On a slow connection the text can arrive before the first set of cards is ready.
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
         role: "assistant",
@@ -263,10 +285,21 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         hasRoleForm: result.hasRoleForm,
         followUps: result.followUps,
       }]);
+      if (result.surface) {
+        const loaded = runtime ?? await pendingRuntime;
+        if (requestRef.current !== controller) return;
+        if (!loaded) throw new Error("Could not load the chat renderer");
+        if (!runtime) setRuntime(loaded);
+        const target = processor ?? loaded.createPortfolioProcessor((action) => actionRef.current(action));
+        if (!processor) setProcessor(target);
+        target.process(result.surface.messages);
+      }
+      const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
+      if (selectedProject) setActiveProject(selectedProject);
     } catch {
       if (controller.signal.aborted || requestRef.current !== controller) return;
       // Put the question back in the box so Enter retries it.
-      setMessages((current) => current.filter((entry) => entry.id !== userEntry.id));
+      setMessages(messages);
       setInput(displayMessage);
       setRetryRequest(message === displayMessage ? null : message);
       setInputError(copy.errorMessage);
@@ -301,7 +334,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     <section id="portfolio-chat" className={moreBelow ? "portfolio-chat-panel has-more-below" : "portfolio-chat-panel"} aria-labelledby="chat-name" aria-busy={loading}>
       <header>
         <div>
-          <Image className="chat-profile-photo" src={portfolio.profile.photoUrl} alt="" width={42} height={42} priority />
+          <Image className="chat-profile-photo" src={portfolio.profile.photoUrl} alt="" width={42} height={42} preload />
           <div>
             <h1 id="chat-name">{copy.title}</h1>
             <p className="chat-role-line">{portfolio.profile.roleLine}</p>
@@ -330,7 +363,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id} data-entry-id={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
             {entry.id === "welcome" && messages.length === 1 ? (
-              <div className="chat-starter-prompts">
+              <div className="chat-starter-prompts" onPointerEnter={loadRuntime} onFocus={loadRuntime}>
                 {portfolio.chat.starterPrompts.map((prompt) => (
                   <button key={prompt} type="button" onClick={() => void sendMessage(prompt)}>{prompt}</button>
                 ))}
@@ -347,9 +380,9 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
               </section>
             ) : null}
             {entry.surfaceId && runtime && processor ? entryIndex < messages.length - 1 ? entry.hasRoleForm ? null : (
-              <details className="chat-earlier-evidence"><summary><span className="evidence-show">{formatCopy(copy.previousEvidence, { count: entry.cardIds?.length ?? 0 })}</span><span className="evidence-hide">{formatCopy(copy.hidePreviousEvidence, { count: entry.cardIds?.length ?? 0 })}</span></summary>
+              <EarlierEvidence copy={copy} count={entry.cardIds?.length ?? 0}>
                 <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={earlierEnvironment} />
-              </details>
+              </EarlierEvidence>
             ) : <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={environment} /> : null}
             {entry.followUps?.length && entryIndex === messages.length - 1 && !loading ? (
               <div className="chat-follow-ups" aria-label={copy.followUpsLabel}>
@@ -360,12 +393,31 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
             ) : null}
           </div>
         ))}
-        {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
+        {loading && messages.at(-1)?.role === "user" && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
       </div>
-      <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(retryRequest ?? input, input); }}>
+      <form className="chat-composer" onSubmit={(event) => {
+        event.preventDefault();
+        const input = composerRef.current?.value ?? "";
+        void sendMessage(retryRequest ?? input, input);
+      }}>
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
-        <textarea ref={composerRef} id="portfolio-question" value={input} onChange={(event) => { setInput(event.target.value); setRetryRequest(null); setInputError(""); }} aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "chat-input-error" : undefined} placeholder={copy.placeholder} rows={1} disabled={!interactive || loading} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(retryRequest ?? input, input); } }} />
-        <button type="submit" disabled={!interactive || loading || !input.trim()} aria-label={copy.sendLabel}><Send /></button>
+        <textarea
+          ref={composerRef}
+          id="portfolio-question"
+          onFocus={loadRuntime}
+          onChange={(event) => { setInput(event.target.value); setRetryRequest(null); setInputError(""); }}
+          aria-invalid={Boolean(inputError)}
+          aria-describedby={inputError ? "chat-input-error" : undefined}
+          placeholder={copy.placeholder}
+          rows={1}
+          disabled={!interactive || loading}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.shiftKey) return;
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }}
+        />
+        <button type="submit" disabled={!interactive || loading || !hasInput} aria-label={copy.sendLabel}><Send /></button>
       </form>
       {inputError ? <div id="chat-input-error" className="chat-input-error" role="alert">
         {inputError.split("{contact}").map((part, index) => <Fragment key={index}>
