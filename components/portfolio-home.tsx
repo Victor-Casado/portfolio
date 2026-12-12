@@ -1,3 +1,5 @@
+import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat/input";
+import { getChatContent } from "@/lib/portfolio/repo-content";
 import type { PortfolioDocument } from "@/lib/portfolio/schema";
 import { ContactButton } from "./contact-dialog";
 import { ArrowUpRight } from "./icons";
@@ -18,7 +20,7 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
   return (
     <main className="soft-page portfolio-home">
         <section className="soft-hero focused-hero chat-first-hero">
-          <PortfolioChat portfolio={portfolio} />
+          <PortfolioChat portfolio={getChatContent(portfolio)} maxMessageLength={MAX_CHAT_MESSAGE_LENGTH} />
         </section>
 
         {socialLinks.length ? <section className="social-links-section" aria-label={home.socialLinksLabel}>

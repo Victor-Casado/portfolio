@@ -8,7 +8,7 @@ import { useMoreBelow } from "./use-more-below";
 
 type ProjectCaseStudyDialogProps = {
   project: Project;
-  copy: SiteCopy;
+  copy: Pick<SiteCopy, "caseStudy" | "chat">;
   onClose: () => void;
   /** Closes the sheet and asks the chat a follow-up about this project. */
   onAsk?: (project: Project) => void;

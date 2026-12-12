@@ -8,7 +8,8 @@ import { createComponentImplementation, type ReactComponentImplementation } from
 import { PORTFOLIO_CATALOG_ID } from "@/lib/a2ui/protocol";
 import { ROLE_FIT_PRIORITY_MAX_LENGTH, ROLE_FIT_ROLE_MAX_LENGTH } from "@/lib/chat/role-fit";
 import { formatProjectMeta } from "@/lib/portfolio/format";
-import type { Experience, Profile, Project, SiteCopy } from "@/lib/portfolio/schema";
+import type { ChatContent } from "@/lib/portfolio/repo-content";
+import type { Project, SiteCopy } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "../compact-project-card";
 import { ContactButton, ContactDetails } from "../contact-dialog";
 import { ArrowRight, ArrowUpRight } from "../icons";
@@ -20,8 +21,8 @@ import { ArrowRight, ArrowUpRight } from "../icons";
 
 export type PortfolioA2uiEnvironment = {
   projects: ReadonlyMap<string, Project>;
-  experience: ReadonlyMap<string, Experience>;
-  profile: Profile;
+  experience: ReadonlyMap<string, ChatContent["experience"][number]>;
+  profile: ChatContent["profile"];
   copy: SiteCopy["chat"];
   homeCopy: SiteCopy["home"];
   /** Earlier answers render their cards in the compact style. */
