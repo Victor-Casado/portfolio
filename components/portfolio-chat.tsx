@@ -183,6 +183,17 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     };
   }, []);
 
+  useEffect(() => {
+    // Touchscreens can't start loading the role-fit form by hovering over a prompt.
+    if (!interactive || window.matchMedia("(hover: hover)").matches) return;
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(loadRuntime, { timeout: 1500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(loadRuntime, 1000);
+    return () => window.clearTimeout(id);
+  }, [interactive]);
+
   useEffect(() => () => processor?.dispose(), [processor]);
 
   // The composer is disabled while a request runs, which drops focus. Give it
