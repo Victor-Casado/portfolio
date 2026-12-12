@@ -170,7 +170,12 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
 
   useEffect(() => {
     let mounted = true;
-    queueMicrotask(() => mounted && setInteractive(true));
+    queueMicrotask(() => {
+      if (!mounted) return;
+      // Back navigation can restore the draft before hydration.
+      setHasInput(Boolean(composerRef.current?.value.trim()));
+      setInteractive(true);
+    });
     return () => {
       mounted = false;
       requestRef.current?.abort();
@@ -393,7 +398,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
             ) : null}
           </div>
         ))}
-        {loading && messages.at(-1)?.role === "user" && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
+        {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
       </div>
       <form className="chat-composer" onSubmit={(event) => {
         event.preventDefault();
