@@ -264,10 +264,12 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       content,
       presentedProjectIds: (cardIds ?? []).slice(0, 4),
     }));
-    setMessages((current) => [...current, userEntry]);
+    const turn = [...messages, userEntry];
+    setMessages(turn);
     setInput("");
     setLoading(true);
 
+    let reply: ChatEntry | undefined;
     try {
       // Overlap the renderer download with the request. Plain replies work even if it fails.
       const pendingRuntime = loadRuntime();
@@ -280,29 +282,38 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (!response.ok) throw new Error(`Chat request failed (${response.status})`);
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current !== controller) return;
-      // On a slow connection the text can arrive before the first set of cards is ready.
-      setMessages((current) => [...current, {
+      reply = {
         id: crypto.randomUUID(),
         role: "assistant",
         content: result.message,
-        surfaceId: result.surface?.surfaceId,
-        cardIds: result.cardIds,
-        hasRoleForm: result.hasRoleForm,
         followUps: result.followUps,
-      }]);
+      };
       if (result.surface) {
+        // Let visitors read the answer while the first set of cards loads.
+        if (!runtime) setMessages([...turn, reply]);
         const loaded = runtime ?? await pendingRuntime;
         if (requestRef.current !== controller) return;
-        if (!loaded) throw new Error("Could not load the chat renderer");
+        if (!loaded) return;
         if (!runtime) setRuntime(loaded);
         const target = processor ?? loaded.createPortfolioProcessor((action) => actionRef.current(action));
         if (!processor) setProcessor(target);
         target.process(result.surface.messages);
       }
+      setMessages([...turn, {
+        ...reply,
+        surfaceId: result.surface?.surfaceId,
+        cardIds: result.cardIds,
+        hasRoleForm: result.hasRoleForm,
+      }]);
       const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
       if (selectedProject) setActiveProject(selectedProject);
     } catch {
       if (controller.signal.aborted || requestRef.current !== controller) return;
+      // A rendering error shouldn't discard a delivered answer or claim we showed its cards.
+      if (reply) {
+        setMessages([...turn, reply]);
+        return;
+      }
       // Put the question back in the box so Enter retries it.
       setMessages(messages);
       setInput(displayMessage);
