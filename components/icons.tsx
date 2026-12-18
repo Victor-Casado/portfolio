@@ -16,6 +16,14 @@ export const ArrowUpRight = (props: IconProps) => (
   <svg {...base} {...props}><path d="M7 17 17 7M7 7h10v10" /></svg>
 );
 
+export const Play = (props: IconProps) => (
+  <svg {...base} {...props}><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" /></svg>
+);
+
+export const ArrowLeft = (props: IconProps) => (
+  <svg {...base} {...props}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+);
+
 export const ArrowRight = (props: IconProps) => (
   <svg {...base} {...props}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 );

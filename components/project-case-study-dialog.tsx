@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { formatCopy } from "@/lib/portfolio/copy";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
-import { ArrowRight, ArrowUpRight } from "./icons";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "./icons";
 import { ProjectCaseStudyContent } from "./project-case-study";
 import { useMoreBelow } from "./use-more-below";
 
@@ -23,6 +24,8 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
   const pressedOutsideRef = useRef(false);
   // The bar repeats the title only once the heading has scrolled away.
   const [headingVisible, setHeadingVisible] = useState(true);
+  // The demo widens the sheet and covers the text, which stays mounted so its scroll position survives.
+  const [demoOpen, setDemoOpen] = useState(false);
 
   useEffect(() => {
     const heading = document.getElementById(titleId);
@@ -68,14 +71,16 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
         if (event.detail < 2 && pressedOutsideRef.current && event.target === event.currentTarget) closeDialog();
       }}
     >
-      <article className={moreBelow ? "cs-panel has-more-below" : "cs-panel"} style={{ "--project-accent": project.accent } as React.CSSProperties}>
-        <p className={headingVisible ? "cs-bar-title" : "cs-bar-title is-shown"} aria-hidden="true">{project.title}</p>
+      <article className={`cs-panel${moreBelow ? " has-more-below" : ""}${demoOpen ? " is-demo" : ""}`} style={{ "--project-accent": project.accent } as React.CSSProperties}>
+        {demoOpen ? <button type="button" className="cs-demo-back" onClick={() => setDemoOpen(false)}><ArrowLeft />{copy.caseStudy.closeDemoLabel}</button>
+          : <p className={headingVisible ? "cs-bar-title" : "cs-bar-title is-shown"} aria-hidden="true">{project.title}</p>}
         <button className="cs-close" type="button" aria-label={copy.caseStudy.closeLabel} onClick={closeDialog}>
           <span aria-hidden="true">×</span>
         </button>
         <div ref={scrollRef} className="cs-scroll" tabIndex={-1}>
-          <ProjectCaseStudyContent project={project} copy={copy} titleId={titleId} />
+          <ProjectCaseStudyContent project={project} copy={copy} titleId={titleId} onTryDemo={() => setDemoOpen(true)} />
         </div>
+        {demoOpen && project.demo ? <iframe className="cs-demo-frame" src={project.demo.pageUrl} title={formatCopy(copy.caseStudy.demoTitle, { project: project.title })} /> : null}
         {onAsk || project.repoUrl ? <footer className="cs-footer">
           {onAsk ? <button type="button" onClick={() => { closeDialog(); onAsk(project); }}>
             {copy.caseStudy.askLabel} <ArrowRight />

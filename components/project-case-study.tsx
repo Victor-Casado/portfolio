@@ -1,12 +1,14 @@
 import Image from "next/image";
 import { formatCopy } from "@/lib/portfolio/copy";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
-import { ArrowUpRight } from "./icons";
+import { ArrowUpRight, Play } from "./icons";
 
 type ProjectCaseStudyContentProps = {
   project: Project;
   copy: Pick<SiteCopy, "caseStudy" | "chat">;
   titleId?: string;
+  /** Opens the project's demo over the sheet. */
+  onTryDemo?: () => void;
 };
 
 const Check = () => (
@@ -15,7 +17,7 @@ const Check = () => (
   </svg>
 );
 
-export function ProjectCaseStudyContent({ project, copy, titleId }: ProjectCaseStudyContentProps) {
+export function ProjectCaseStudyContent({ project, copy, titleId, onTryDemo }: ProjectCaseStudyContentProps) {
   const labels = copy.caseStudy;
   const visibilityLabels: Record<Project["visibility"], string> = {
     public: labels.visibility.public,
@@ -36,6 +38,9 @@ export function ProjectCaseStudyContent({ project, copy, titleId }: ProjectCaseS
       </p>
       <h1 id={titleId}>{project.title}</h1>
       <p className="cs-summary">{project.summary}</p>
+      {project.demo && onTryDemo ? <div className="cs-links">
+        <button type="button" className="cs-demo-button" onClick={onTryDemo}><Play />{labels.tryDemoLabel}</button>
+      </div> : null}
       {project.imageUrl ? <Image className="cs-image" src={project.imageUrl} alt="" width={800} height={450}
         sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 700px) calc(100vw - 68px), 552px" /> : null}
       <ul className="cs-tech" aria-label={formatCopy(copy.chat.technologiesLabel, { project: project.title })}>

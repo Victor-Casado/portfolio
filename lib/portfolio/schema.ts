@@ -64,6 +64,8 @@ export const ProjectSchema = z.object({
   /** Short label on the accent-color cover a chat card shows when the project has no image. */
   coverLabel: z.string().optional(),
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  /** An interactive demo: a self-contained page in public/demos that the case study opens in a frame. */
+  demo: z.object({ pageUrl: AssetUrlSchema }).optional(),
 });
 
 const RequiredCopySchema = z.string().min(1);
@@ -143,6 +145,7 @@ export const SiteCopySchema = z.object({
     technologiesLabel: templateCopy("project"),
     openCaseStudyLabel: RequiredCopySchema,
     repositoryLabel: RequiredCopySchema,
+    demoLabel: RequiredCopySchema,
     roleFit: RoleFitCopySchema,
     cards: z.object({
       kinds: z.object({
@@ -194,6 +197,9 @@ export const SiteCopySchema = z.object({
     evidenceHeading: RequiredCopySchema,
     repositoryLabel: RequiredCopySchema,
     liveProductLabel: RequiredCopySchema,
+    tryDemoLabel: RequiredCopySchema,
+    closeDemoLabel: RequiredCopySchema,
+    demoTitle: templateCopy("project"),
     askLabel: RequiredCopySchema,
     askPrompt: templateCopy("project"),
   }),

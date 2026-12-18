@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<html>
+    <head>
+
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+        <title>DEVOROYALE</title>
+        <script src="pixi.min.js"></script>
+        <script>(() => {
+  const P = parent.__DEVO;
+  let vAbs = 0;
+  performance.now = () => vAbs; Date.now = () => Math.round(1.7e12 + vAbs);
+  const raf = new Map(); let rid = 0;
+  window.requestAnimationFrame = (cb) => { raf.set(++rid, cb); return rid; };
+  window.cancelAnimationFrame = (id) => raf.delete(id);
+  let ws = null;
+  window.WebSocket = class { constructor(u) { this.url = u; this.readyState = 0; ws = this; setTimeout(() => { this.readyState = 1; this.onopen && this.onopen({}); window.__wsReady = true; }, 0); } send() {} close() {} };
+  window.WebSocket.OPEN = 1;
+  const realFetch = window.fetch.bind(window);
+  window.fetch = (u, o) => /\/devo\/me$/.test(String(u)) ? Promise.resolve(new Response(JSON.stringify({ username: P.name }), { headers: { 'content-type': 'application/json' } })) : realFetch(u, o);
+  const at = (arr, t) => { let lo = 0, hi = arr.length - 1, r = -1; while (lo <= hi) { const k = (lo + hi) >> 1; if (arr[k].t <= t) { r = k; lo = k + 1; } else hi = k - 1; } return r; };
+  const pos = (arr, t) => { const i = at(arr, t); if (i < 0) return null; const a = arr[i], b = arr[i + 1]; if (!b || b.t - a.t > 200) return a.p; const k = (t - a.t) / (b.t - a.t); return { ...a.p, x: a.p.x + (b.p.x - a.p.x) * k, y: a.p.y + (b.p.y - a.p.y) * k }; };
+  const hp = (name, t) => { let h = null; for (const e of P.health) { if (e.t > t) break; if (e.id === name) h = e.h; } return h; };
+  const dispatch = (e) => {
+    if (e.ty === 'keydown' || e.ty === 'keyup') window.dispatchEvent(new KeyboardEvent(e.ty, { code: e.code, key: e.key, bubbles: true }));
+    else window.dispatchEvent(new MouseEvent(e.ty, { clientX: e.x, clientY: e.y, button: e.button, buttons: e.ty === 'mousedown' ? 1 : 0, bubbles: true }));
+  };
+  let hooked = false;
+  // Pin both players to where their own pages said they were, so the replay matches the match.
+  const after = (g) => {
+    const lp = g.localPlayer, me = pos(P.moves, vAbs);
+    if (lp && lp.alive && me) {
+      lp.position.x = me.x; lp.position.y = me.y; lp.hitbox.x = me.x; lp.hitbox.y = me.y; lp.sprite.position.set(me.x, me.y); lp.updateTextPos();
+      g.container.x = g.app.screen.width / 2 - me.x * g.zoomLevel; g.container.y = g.app.screen.height / 2 - me.y * g.zoomLevel;
+    }
+    const rp = g.players.find(p => p.username === P.opp), them = pos(P.oppMoves, vAbs);
+    // the server only forwards moves within 800 px, so a far player stays where it was last seen
+    if (rp && them && them.alive !== false && me && Math.hypot(them.x - me.x, them.y - me.y) <= 800) rp.refresh(them);
+    for (const p of g.players) { const h = hp(p.username, vAbs); if (h != null) p.health = h; }
+  };
+  let ii = 0, mi = 0;
+  window.__step = (t) => {
+    if (!hooked && window.__game) { hooked = true; window.__game.app.ticker.add(() => after(window.__game), null, -10); }
+    for (;;) {
+      const a = P.input[ii], b = P.in[mi], ta = a ? a.t : Infinity, tb = b && ws && ws.onmessage ? b.t : Infinity;
+      if (Math.min(ta, tb) > t) break;
+      if (ta <= tb) { vAbs = ta; dispatch(a); ii++; } else { vAbs = tb; ws.onmessage({ data: b.d }); mi++; }
+    }
+    vAbs = t;
+    const cbs = [...raf.values()]; raf.clear(); for (const cb of cbs) cb(vAbs);
+  };
+  window.__now = () => vAbs;
+})();</script>
+        <style>
+          #playerCountDisplay {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            margin: 0 auto;
+            text-align: center;
+            font-size: 1.2em;
+            color: white;
+            background: rgba(0,0,0,0.4);
+            padding: 0.7em;
+            z-index: 1000;
+            pointer-events: none;
+            user-select: none;
+          }
+        </style>
+    </head>
+    <body>
+        <script type="module" src="public/js/game.js"></script>
+        <div id="playerCountDisplay" style="display:none">0/2 players in room</div>
+    </body>
+</html>
