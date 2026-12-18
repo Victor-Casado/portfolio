@@ -12,7 +12,7 @@ import type { ChatContent } from "@/lib/portfolio/repo-content";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "../compact-project-card";
 import { ContactButton, ContactDetails } from "../contact-dialog";
-import { ArrowRight, ArrowUpRight } from "../icons";
+import { ArrowRight, ArrowUpRight, Play } from "../icons";
 
 /**
  * The portfolio's A2UI catalog. The agent can only ask for these components;
@@ -137,7 +137,7 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
       : <div className="chat-card-media chat-card-cover" aria-hidden="true">{project.coverLabel || project.tech[0]}</div>}
     <div className="chat-card-body">
       <h2>{project.title}</h2>
-      <p>{formatProjectMeta(project.kicker, project.year)}</p>
+      <p>{formatProjectMeta(project.kicker, project.year)}{project.demo ? <span className="chat-card-demo-tag"><Play />{copy.demoLabel}</span> : null}</p>
       <p className="chat-card-summary">{project.summary}</p>
       <div className="chat-card-actions">
         <button type="button" className="chat-card-primary-link" onClick={open} aria-label={label}>{copy.openCaseStudyLabel} <ArrowRight /></button>

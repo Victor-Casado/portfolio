@@ -71,7 +71,8 @@
       "imageUrl": "/projects/saaf-ai-knowledge-platform.webp",
       "imageAlt": "Diagram of the ticket research system.",
       "coverLabel": "Ticket research and code review",
-      "accent": "#965d3c"
+      "accent": "#965d3c",
+      "demo": { "pageUrl": "/demos/saaf-ai-knowledge-platform.html" }
     },
     {
       "id": "saaf-loan-document-ai",
@@ -95,7 +96,8 @@
       "imageUrl": "/projects/saaf-loan-document-ai.webp",
       "imageAlt": "Two loan documents with different addresses.",
       "coverLabel": "Loan screening prototype",
-      "accent": "#59664a"
+      "accent": "#59664a",
+      "demo": { "pageUrl": "/demos/saaf-loan-document-ai.html" }
     },
     {
       "id": "enes100-autonomous-vehicle",
@@ -117,7 +119,8 @@
       "liveUrl": "",
       "imageUrl": "/projects/enes100-autonomous-vehicle.webp",
       "imageAlt": "Students holding the robot.",
-      "accent": "#786f62"
+      "accent": "#786f62",
+      "demo": { "pageUrl": "/demos/enes100-autonomous-vehicle.html" }
     },
     {
       "id": "rasterization-graphics-engine",
@@ -139,7 +142,8 @@
       "liveUrl": "",
       "imageUrl": "/projects/rasterization-graphics-engine.webp",
       "imageAlt": "A 3D shape in three stages of rendering.",
-      "accent": "#b07a56"
+      "accent": "#b07a56",
+      "demo": { "pageUrl": "/demos/rasterization-graphics-engine.html" }
     },
     {
       "id": "developerroyale-multiplayer-game",
@@ -161,7 +165,8 @@
       "liveUrl": "",
       "imageUrl": "/projects/developerroyale-multiplayer-game.webp",
       "imageAlt": "Screenshot of the game.",
-      "accent": "#9a6644"
+      "accent": "#9a6644",
+      "demo": { "pageUrl": "/demos/developerroyale-multiplayer-game/index.html" }
     },
     {
       "id": "atreides-scrabble-bot",
@@ -184,7 +189,8 @@
       "imageUrl": "/projects/atreides-scrabble-bot.webp",
       "imageAlt": "Letter tiles spelling ATREIDES.",
       "coverLabel": "Game AI",
-      "accent": "#5d6b76"
+      "accent": "#5d6b76",
+      "demo": { "pageUrl": "/demos/atreides-scrabble-bot.html" }
     }
   ],
   "experience": [
@@ -333,6 +339,7 @@
       "technologiesLabel": "Technologies in {project}",
       "openCaseStudyLabel": "Open case study",
       "repositoryLabel": "GitHub",
+      "demoLabel": "Demo",
       "roleFit": {
         "roleLabel": "Role",
         "priorityLabel": "What matters most",
@@ -414,6 +421,9 @@
       "evidenceHeading": "Results",
       "repositoryLabel": "GitHub",
       "liveProductLabel": "Live product",
+      "tryDemoLabel": "Try the demo",
+      "closeDemoLabel": "Back to the case study",
+      "demoTitle": "Demo of {project}",
       "askLabel": "Ask about this project",
       "askPrompt": "Tell me more about how Victor built {project}."
     },
