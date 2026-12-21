@@ -41,173 +41,138 @@ body {
 .gate { animation: gate-pulse 1.8s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .gate { animation: none; } }
 
+/* One player's screen from a real match, replayed in the game's own client. The screen is the one thing to look at. */
 html, body { height: 100%; }
-body { overflow: hidden; font-size: 14px; line-height: 1.45; }
-.demo { height: 100vh; height: 100dvh; max-width: 1100px; margin: 0 auto; padding: 18px 20px 10px; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 14px; }
-.top { display: flex; align-items: center; gap: 12px; }
-.segs { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
-.segs button { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border: 0; border-radius: 999px; background: var(--paper-soft); color: var(--ink-soft); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
-.segs button:hover { background: var(--clay-soft); color: var(--clay-dark); }
-.segs button.on { background: var(--clay-dark); color: #fff; }
-.segs .tm { font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; }
-.say { margin: 0; min-height: 30px; font-family: var(--font-display); font-size: 22px; font-weight: 560; letter-spacing: -.025em; line-height: 1.3; }
-.nextRow { display: flex; align-items: center; gap: 10px; min-height: 38px; }
-.nextRow .clock { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.foot { margin: 0; color: var(--muted); font-size: 11.5px; text-align: center; }
-.stage { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 14px; align-content: start; justify-items: center; }
-.stage > .hud, .stage > .more { width: 100%; }
-.stage { overflow-y: auto; overscroll-behavior: contain; }
+body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height: 1.45; }
+.demo { height: 100vh; height: 100dvh; padding: 12px 20px 16px; display: grid; align-content: center; justify-items: center; }
+.wrap { width: min(100%, 1120px); display: grid; gap: 10px; }
+.note { justify-self: end; margin: 0; color: var(--muted); font-size: 12px; }
 /* the player's screen, exactly as the game drew it, scaled to fit */
-.screen { position: relative; overflow: hidden; padding: 0; border-radius: 16px; background: #78852b; }
+.screen { position: relative; justify-self: center; width: min(100%, calc((100dvh - 130px) * 1.6)); aspect-ratio: 8 / 5; overflow: hidden; border-radius: 14px; background: #78852b; }
 .screen iframe { position: absolute; left: 0; top: 0; width: 800px; height: 500px; border: 0; transform-origin: 0 0; pointer-events: none; }
-.screen .tag { position: absolute; left: 12px; top: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(52, 47, 41, .72); color: #fff; font-size: 12px; font-weight: 650; }
-.screen .veil { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(52, 47, 41, .45); color: #fff; font-weight: 650; opacity: 0; transition: opacity .2s; pointer-events: none; }
-.screen .veil.on { opacity: 1; }
-.screen .ban { position: absolute; left: 0; right: 0; top: 30%; text-align: center; color: #fff; font-family: var(--font-display); font-size: 40px; font-weight: 700; letter-spacing: -.02em; text-shadow: 0 3px 18px rgba(0, 0, 0, .55); opacity: 0; transition: opacity .4s; pointer-events: none; }
-.screen .ban small { display: block; margin-top: 2px; font-family: var(--font-body); font-size: 15px; font-weight: 600; letter-spacing: 0; }
-.screen .ban.on { opacity: 1; }
-/* who's who */
-.hud { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.who { padding: 10px 14px; }
-.who .nm { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-.who .nm small { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 600; }
-.dot { width: 9px; height: 9px; border-radius: 50%; }
-.bar { height: 7px; margin: 8px 0 6px; border-radius: 4px; background: var(--paper-soft); overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 4px; background: var(--sage); transition: width .25s, background .25s; }
-.who .row { display: flex; gap: 14px; color: var(--muted); font-size: 12.5px; }
-.who .row b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
-/* version B: the map and what happened */
-.more { display: none; grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
-body.v-b .more { display: grid; }
-.mapc { padding: 10px 12px; }
-.mapc canvas { display: block; border-radius: 8px; width: 100%; height: auto; }
-.feed { padding: 10px 14px; }
-.feed .ln { display: flex; gap: 10px; padding: 2px 0; color: var(--ink-soft); font-size: 13px; }
-.feed .ln .t { width: 34px; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
-.feed .ln.new { color: var(--ink); font-weight: 600; }
-.eyebrow { display: block; margin-bottom: 6px; }
-@media (max-width: 760px) {
-  .demo { padding: 12px 12px 8px; gap: 10px; }
-  .say { font-size: 18px; min-height: 48px; }
-  .segs button { padding: 5px 10px; font-size: 12px; }
-  .segs .tm { display: none; }
-  .hud { gap: 8px; }
-  .who { padding: 8px 10px; }
-  .who .row { gap: 8px; font-size: 12px; }
-  .who .row .shots { display: none; }
-  .more { grid-template-columns: minmax(0, 1fr); }
-  .screen .ban { font-size: 26px; }
+.veil { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(52, 47, 41, .55); color: #fff; font-family: var(--font-display); font-size: 30px; font-weight: 650; letter-spacing: -.02em; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.veil.on { opacity: 1; }
+.ban { position: absolute; left: 0; right: 0; top: 30%; text-align: center; color: #fff; font-family: var(--font-display); font-size: 40px; font-weight: 700; letter-spacing: -.02em; text-shadow: 0 3px 18px rgba(0, 0, 0, .55); opacity: 0; transition: opacity .4s; pointer-events: none; }
+.ban small { display: block; margin-top: 2px; font-family: var(--font-body); font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.ban.on { opacity: 1; }
+.play { position: absolute; left: 50%; top: 74%; transform: translate(-50%, -50%); min-height: 48px; padding: 10px 22px 10px 18px; border-radius: 12px; font-size: 16px; box-shadow: 0 6px 22px rgba(0, 0, 0, .3); }
+.play[hidden] { display: none; }
+/* controls: pause, the four moments of the match, the match clock */
+.ctl { display: flex; align-items: flex-start; gap: 12px; }
+.pp { width: 34px; height: 34px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--clay-dark); }
+.pp:hover { background: var(--paper-soft); }
+.chs { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.chs button { min-width: 0; padding: 15px 0 0; border: 0; background: linear-gradient(var(--clay), var(--clay)) 0 6px / var(--p, 0%) 4px no-repeat, linear-gradient(var(--line-strong), var(--line-strong)) 0 6px / 100% 4px no-repeat; color: var(--muted); font-size: 12.5px; font-weight: 600; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chs button.on { color: var(--ink); font-weight: 700; }
+.chs button:hover { color: var(--clay-dark); }
+.clock { padding-top: 7px; color: var(--muted); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.pre .ctl { visibility: hidden; }
+/* Phones show the middle of the screen, where the two players fight, at twice the size. */
+.crop .screen { width: min(100%, calc((100dvh - 130px) * .82)); aspect-ratio: 410 / 500; }
+@media (max-width: 640px) {
+  .demo { padding: 10px 12px 14px; }
+  .ban { font-size: 24px; }
+  .ban small { font-size: 12px; }
+  .veil { font-size: 22px; }
+  .chs button { font-size: 12px; }
 }
 </style>
 </head>
-<body class="v-a">
-<div class="demo">
-  <div class="top"><div class="segs" id="segs"></div></div>
-  <p class="say" id="say"></p>
-  <div class="nextRow" id="nextRow"></div>
-  <div class="stage" id="stage">
-    <div class="card screen" id="screen"><iframe id="game" title="The game, replayed" tabindex="-1"></iframe><span class="tag" id="tag"></span><div class="ban" id="ban"></div><div class="veil" id="veil"></div></div>
-    <div class="hud" id="hud"></div>
-    <div class="more"><div class="card mapc"><span class="eyebrow" id="mapHead"></span><canvas id="map" width="380" height="166"></canvas></div><div class="card feed"><span class="eyebrow" id="feedHead"></span><div id="feed"></div></div></div>
-  </div>
-  <p class="foot" id="foot"></p>
-</div>
+<body class="pre">
+<main class="demo"><div class="wrap">
+  <p class="note" id="note"></p>
+  <div class="screen" id="screen"><iframe id="game" title="The game, replayed" tabindex="-1"></iframe><div class="ban" id="ban"></div><div class="veil" id="veil"></div><button class="btn pri play" id="play" hidden></button></div>
+  <div class="ctl"><button class="pp" id="pp"></button><div class="chs" id="chs"></div><span class="clock" id="clock"></span></div>
+</div></main>
 <script src="data.js"></script>
 <script>
 const P = window.__DEVO, $ = (s) => document.querySelector(s);
 const sec = (s) => P.spawn + s * 1000;
 // ---------- every visible word ----------
-const C = {
-  segs: [
-    { k: 'grab', l: 'Grab a gun', a: 0.05, b: 5.2, say: `${P.name} spawns, runs to a chest and picks up a gun.` },
-    { k: 'fight', l: 'First fight', a: 3.6, b: 12, say: 'Both players are armed. The first shots land.' },
-    { k: 'chase', l: 'The chase', a: 35.5, b: 48, say: `${P.name} chases ${P.opp} around the trees, still firing.` },
-    { k: 'finish', l: 'The finish', a: 86, b: 99.4, say: `The last hits. ${P.opp} is eliminated.` },
-  ],
-  play: 'Play', again: 'Play again', loading: 'Loading…', watching: 'Whose screen this is', tag: `${P.name}’s screen`,
-  you: 'screen shown', health: 'Health', gun: 'Gun', shots: 'Shots',
-  won: ['Victory Royale!', 'Congratulations, you successfully slimed your opponent out!'], lost: ['Eliminated', ''],
-  mapHead: 'Whole map', feedHead: 'What happened',
-  foot: 'Two scripted players in one real match, replayed in the game’s own client from one player’s recorded keys, mouse and server messages.',
+const ICON = {
+  play: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg>',
+  pause: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor"/></svg>',
+  again: '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 1.5v3.2H9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
-const COL = ['var(--clay)', 'var(--sage)'];
+const C = {
+  // The four moments of the match, in seconds after spawning. Play runs them back to back and jumps the quiet stretches.
+  chs: [{ l: 'Grab a gun', a: 0.05, b: 3.6 }, { l: 'First fight', a: 3.6, b: 12 }, { l: 'The chase', a: 35.5, b: 48 }, { l: 'The finish', a: 86, b: 99.4 }],
+  play: 'Play the match', pause: 'Pause', resume: 'Play', again: 'Watch again',
+  note: 'Two bots, one real match',
+  won: ['Victory Royale!', 'Congratulations, you successfully slimed your opponent out!'], lost: ['Eliminated', ''],
+};
+const REEL = [[0.05, 12], [35.5, 48], [86, 99.4]].map(([a, b]) => [sec(a), sec(b)]);
 
 // ---------- the game page ----------
 const frameEl = $('#game');
-let seg = 0, t = 0, mode = 'idle', lastTs = 0, gen = 0;
+let t = 0, target = 0, mode = 'idle', lastTs = 0, gen = 0, veil = '';
 const win = () => frameEl.contentWindow;
-// The screen keeps the game's own 800 x 500 view, scaled to fit what's left of the stage.
+const mq = matchMedia('(max-width: 640px) and (orientation: portrait)');
 const fit = () => {
-  const st = $('#stage'), rest = [...st.children].filter(e => e.id !== 'screen' && getComputedStyle(e).display !== 'none').reduce((h, e) => h + e.offsetHeight + 14, 0);
-  const k = Math.min(st.clientWidth / 800, Math.max(160, st.clientHeight - rest) / 500);
-  frameEl.style.transform = `scale(${k})`; $('#screen').style.width = (800 * k) + 'px'; $('#screen').style.height = (500 * k) + 'px';
+  document.body.classList.toggle('crop', mq.matches);
+  const view = mq.matches ? 410 : 800, k = $('#screen').clientWidth / view;
+  frameEl.style.transform = `translateX(${-(800 - view) / 2 * k}px) scale(${k})`;
 };
-new ResizeObserver(fit).observe($('#stage'));
+mq.addEventListener('change', fit);
+new ResizeObserver(fit).observe($('#screen'));
 const nextFrame = () => new Promise(requestAnimationFrame);
-// Load the game fresh and fast-forward it to the start of a segment; the game has to see everything before it.
-async function load(i, autoplay) {
-  const my = ++gen; seg = i; mode = 'loading'; render();
-  frameEl.src = 'game/room.html';
-  await new Promise(r => frameEl.onload = r);
-  while (!(win().__game && win().__wsReady)) { await new Promise(r => setTimeout(r, 30)); if (my !== gen) return; }
-  const to = sec(C.segs[i].a);
-  for (t = 0; t < to;) { for (let k = 0; k < 40 && t < to; k++) win().__step(t = Math.min(to, t + 50)); await nextFrame(); if (my !== gen) return; }
+// Moving forward feeds the game everything in between, quickly, under a title card. Moving back loads the game fresh first.
+async function goTo(to, autoplay) {
+  const my = ++gen, ch = chAt(to); target = to;
+  veil = t > 0 || to > REEL[0][0] ? C.chs[ch].l : '';
+  if (to < t || !(win() && win().__game)) {
+    mode = 'loading'; render();
+    frameEl.src = 'game/room.html';
+    await new Promise(r => frameEl.onload = r);
+    while (!(win().__game && win().__wsReady)) { await new Promise(r => setTimeout(r, 30)); if (my !== gen) return; }
+    t = 0;
+  }
+  mode = 'loading'; render();
+  while (t < to) { for (let k = 0; k < 40 && t < to; k++) win().__step(t = Math.min(to, t + 50)); await nextFrame(); if (my !== gen) return; }
   win().__step(t);
-  mode = autoplay ? 'play' : 'ready'; lastTs = 0; render();
+  if (veil) await new Promise(r => setTimeout(r, 350));
+  if (my !== gen) return;
+  mode = autoplay ? 'play' : 'ready'; veil = ''; lastTs = 0; render();
 }
 function frame(ts) {
   const dt = Math.min(0.1, (ts - (lastTs || ts)) / 1000); lastTs = ts;
-  if (mode === 'play') { const end = sec(C.segs[seg].b); t = Math.min(end, t + dt * 1000); win().__step(t); if (t >= end) mode = 'done'; }
+  if (mode === 'play') {
+    const r = REEL.findIndex(([, b]) => t < b), end = r < 0 ? t : REEL[r][1];
+    t = Math.min(end, t + dt * 1000); win().__step(t);
+    if (t >= end) { if (r >= 0 && r + 1 < REEL.length) goTo(REEL[r + 1][0], true); else mode = 'done'; }
+  }
   render();
   requestAnimationFrame(frame);
 }
+function chAt(time) { let k = 0; C.chs.forEach((c, i) => { if (time >= sec(c.a) - 1) k = i; }); return k; }
 
 // ---------- what's on screen ----------
 const memo = new WeakMap();
-function set(el, key, val) { let m = memo.get(el); if (!m) memo.set(el, m = {}); if (m[key] === val) return; m[key] = val; if (key === 'html') el.innerHTML = val; else if (key === 'text') el.textContent = val; else if (key === 'class') el.className = val; else el.style[key] = val; }
-const at = (arr, t) => { let lo = 0, hi = arr.length - 1, r = -1; while (lo <= hi) { const k = (lo + hi) >> 1; if (arr[k].t <= t) { r = k; lo = k + 1; } else hi = k - 1; } return r; };
-const posOf = (arr, t) => { const i = at(arr, t); return i < 0 ? null : arr[i].p; };
-const hp = (name, t) => { let h = 100; for (const e of P.health) { if (e.t > t) break; if (e.id === name) h = e.h; } return Math.max(0, h); };
-const count = (arr, t) => { let n = 0; for (const x of arr) { if (x > t) break; n++; } return n; };
+function set(el, key, val) { let m = memo.get(el); if (!m) memo.set(el, m = {}); if (m[key] === val) return; m[key] = val; if (key === 'html') el.innerHTML = val; else if (key === 'text') el.textContent = val; else if (key === 'class') el.className = val; else el.style.setProperty(key, val); }
 const clock = (ms) => { const s = Math.max(0, ms / 1000); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
-function who(i, name, moves, fires) {
-  const h = hp(name, t), p = posOf(moves, t), gun = p && p.inventory.inventory[0];
-  return `<div class="card who"><div class="nm"><span class="dot" style="background:${COL[i]}"></span>${name}${i === 0 ? `<small>${C.you}</small>` : ''}</div><div class="bar"><i style="width:${h}%;background:${h > 50 ? 'var(--sage)' : h > 25 ? 'var(--warn)' : 'var(--bad)'}"></i></div><div class="row"><span>${C.health} <b>${Math.round(h)}</b></span><span>${C.gun} <b>${gun ? gun.gunName : '—'}</b></span><span class="shots">${C.shots} <b>${count(fires, t)}</b></span></div></div>`;
-}
+const chBtns = C.chs.map((c, i) => { const b = document.createElement('button'); b.textContent = c.l; b.dataset.ch = i; $('#chs').append(b); return b; });
 function render() {
-  const S = C.segs[seg];
-  set($('#segs'), 'html', C.segs.map((s, i) => `<button class="${i === seg ? 'on' : ''}" data-seg="${i}">${s.l}<span class="tm">${clock(Math.max(0, s.a * 1000))}</span></button>`).join(''));
-  set($('#say'), 'text', S.say);
-  const btn = mode === 'ready' ? `<button class="btn pri gate" data-play>${C.play} ▶</button>` : mode === 'done' ? `<button class="btn" data-play>${C.again} ↺</button>` : '';
-  set($('#nextRow'), 'html', btn + `<span class="clock">${mode === 'loading' ? '' : clock(t - P.spawn)}</span>`);
-  set($('#veil'), 'class', 'veil' + (mode === 'loading' ? ' on' : '')); set($('#veil'), 'text', C.loading);
+  const cur = chAt(mode === 'loading' ? target : t), busy = mode === 'play' || (mode === 'loading' && !document.body.classList.contains('pre'));
+  chBtns.forEach((b, i) => { const c = C.chs[i], u = Math.max(0, Math.min(1, (t - sec(c.a)) / (sec(c.b) - sec(c.a)))); set(b, '--p', (u * 100).toFixed(1) + '%'); set(b, 'class', i === cur && mode !== 'idle' ? 'on' : ''); });
+  set($('#clock'), 'text', clock(t - P.spawn));
+  set($('#veil'), 'class', 'veil' + (mode === 'loading' && veil ? ' on' : '')); set($('#veil'), 'text', veil);
   const ended = win() && win().__ended, words = ended === 'won' ? C.won : ended === 'lost' ? C.lost : null;
   set($('#ban'), 'class', 'ban' + (words && mode !== 'loading' ? ' on' : '')); set($('#ban'), 'html', words ? `${words[0]}<small>${words[1]}</small>` : '');
-  set($('#hud'), 'html', who(0, P.name, P.moves, P.fires) + who(1, P.opp, P.oppMoves, P.oppFires));
-  if (document.body.classList.contains('v-b')) { drawMap(); set($('#feed'), 'html', P.feed.filter(e => e.t <= t).slice(-5).map(e => `<div class="ln${t - e.t < 1500 ? ' new' : ''}"><span class="t">${clock(e.t - P.spawn)}</span><span>${e.text}</span></div>`).join('')); }
-}
-// version B: the whole map, with the box this screen shows
-const youMsg = JSON.parse(P.in.find(m => m.d.startsWith('{"type":"you"')).d).gameState;
-const cv = $('#map'), cx = cv.getContext('2d'), SC = 370 / 1900;
-let mapKey = '';
-function drawMap() {
-  const me = posOf(P.moves, t), them = posOf(P.oppMoves, t), key = [Math.round(t / 50)].join();
-  if (key === mapKey) return; mapKey = key;
-  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#78852b'; cx.fillRect(0, 0, 380, 166); cx.setTransform(1, 0, 0, 1, 5, 5);
-  cx.fillStyle = '#5f6b25'; for (const s of youMsg.structures) if (s.type === 'bush') { cx.beginPath(); cx.arc(s.x * SC, s.y * SC, 2.5, 0, 7); cx.fill(); }
-  cx.fillStyle = '#3d521f'; for (const s of youMsg.structures) if (s.type === 'tree') { cx.beginPath(); cx.arc(s.x * SC, s.y * SC, 4, 0, 7); cx.fill(); }
-  [[me, '#965d3c'], [them, '#59664a']].forEach(([p, c], i) => { if (!p) return;
-    if (i === 0) { cx.strokeStyle = '#fff'; cx.globalAlpha = .8; cx.lineWidth = 1.2; cx.strokeRect((p.x - 333) * SC, (p.y - 208) * SC, 667 * SC, 417 * SC); cx.globalAlpha = 1; }
-    cx.fillStyle = c; cx.strokeStyle = '#fff'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(p.x * SC, p.y * SC, 4.5, 0, 7); cx.fill(); cx.stroke(); });
+  $('#play').hidden = !(mode === 'ready' && document.body.classList.contains('pre'));
+  set($('#pp'), 'html', busy ? ICON.pause : mode === 'done' ? ICON.again : ICON.play);
+  $('#pp').setAttribute('aria-label', busy ? C.pause : mode === 'done' ? C.again : C.resume);
 }
 
-document.addEventListener('click', (e) => {
-  const s = e.target.closest('[data-seg]'); if (s) { load(+s.dataset.seg, true); return; }
-  if (e.target.closest('[data-play]')) { if (mode === 'ready') { mode = 'play'; lastTs = 0; } else if (mode === 'done') load(seg, true); }
-});
-$('#tag').textContent = C.tag; $('#mapHead').textContent = C.mapHead; $('#feedHead').textContent = C.feedHead; $('#foot').textContent = C.foot;
-window.__demo = { C, load, state: () => ({ mode, t, seg, ended: win() && win().__ended }) };
-document.fonts.ready.then(() => { fit(); load(0, false); requestAnimationFrame(frame); window.__demoReady = true; });
+$('#play').onclick = () => { document.body.classList.remove('pre'); mode = 'play'; lastTs = 0; };
+$('#pp').onclick = () => {
+  if (mode === 'play') mode = 'paused';
+  else if (mode === 'paused' || mode === 'ready') { document.body.classList.remove('pre'); mode = 'play'; lastTs = 0; }
+  else if (mode === 'done') goTo(REEL[0][0], true);
+};
+$('#chs').onclick = (e) => { const b = e.target.closest('[data-ch]'); if (b) { document.body.classList.remove('pre'); goTo(sec(C.chs[+b.dataset.ch].a), true); } };
+$('#note').textContent = C.note; $('#play').innerHTML = ICON.play + C.play;
+window.__demo = { C, sec, goTo, state: () => ({ mode, t, ch: chAt(t), ended: win() && win().__ended }) };
+document.fonts.ready.then(() => { fit(); goTo(REEL[0][0], false); requestAnimationFrame(frame); window.__demoReady = true; });
 </script>
 </body>
 </html>

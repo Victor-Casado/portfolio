@@ -41,334 +41,177 @@ body {
 .gate { animation: gate-pulse 1.8s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .gate { animation: none; } }
 
+/* One flat page. The only loud thing is the thread from 1 to 2. */
 html, body { height: 100%; }
-body { overflow: hidden; font-size: 14px; line-height: 1.45; }
-.demo { height: 100vh; height: 100dvh; max-width: 1100px; margin: 0 auto; padding: 18px 20px 10px; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 14px; }
-.top { display: flex; align-items: center; gap: 12px; }
-.steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.steps li { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 6px; border-radius: 999px; background: var(--paper-soft); color: var(--muted); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
-.steps li i { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; background: var(--paper); }
-.steps li.on { background: var(--clay-dark); color: #fff; }
-.steps li.on i { background: rgba(255, 255, 255, .2); }
-.steps li.done { color: var(--ink); }
-.steps li.done i { background: var(--sage); color: #fff; }
-.top .btn { margin-left: auto; white-space: nowrap; }
-.say { margin: 0; min-height: 30px; font-family: var(--font-display); font-size: 22px; font-weight: 560; letter-spacing: -.025em; line-height: 1.3; }
-/* diagram */
-.stripCard { position: relative; padding: 8px 10px 0; z-index: 2; }
-#svg { display: block; width: 100%; height: auto; }
-.gbox { fill: var(--paper-soft); pointer-events: none; }
-.grp { font: 800 9.5px var(--font-body); letter-spacing: .15em; fill: var(--muted); text-transform: uppercase; }
-.node { cursor: pointer; }
-.node .bg { fill: #fcf8f2; stroke: var(--line-strong); stroke-width: 1; transition: fill .25s, stroke .25s; }
-.node text.l { font: 600 13.5px var(--font-body); fill: var(--ink-soft); pointer-events: none; }
-.node:hover .bg { stroke: var(--ink-soft); }
-.node.on .bg { fill: var(--clay-soft); stroke: var(--clay); stroke-width: 1.6; }
-.node.on text.l { fill: var(--clay-dark); }
-.node.done .bg { stroke: rgba(89, 102, 74, .6); }
-.node.done text.l { fill: var(--ink); }
-.node.sel .bg { stroke: var(--ink); stroke-width: 2; }
-.pb { stroke: var(--clay); stroke-width: 3; stroke-linecap: round; }
-.bd circle { fill: var(--sage); stroke: var(--paper); stroke-width: 2; }
-.bd text { fill: #fff; font: 800 9.5px var(--font-body); }
-.bd.warn circle { fill: var(--warn); } .bd.bad circle { fill: var(--bad); } .bd.note circle { fill: var(--ink-soft); }
-.edge { fill: none; stroke: var(--line-strong); stroke-width: 1.3; }
-.edge.dash { stroke-dasharray: 3 4; }
-.edge.on { stroke: var(--clay); stroke-width: 1.8; }
-.pk { fill: var(--clay); }
-.pop { position: absolute; width: 270px; padding: 12px 14px 13px; background: #fffaf3; border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity .15s, transform .15s; z-index: 5; }
-.pop.open { opacity: 1; pointer-events: auto; transform: none; }
-.pop h3 { margin: 0 0 3px; font-size: 15px; font-weight: 650; }
-.pop p { margin: 0; color: var(--ink-soft); font-size: 13px; }
-.pop ul { margin: 8px 0 0; padding: 8px 0 0 16px; border-top: 1px solid var(--line); font-size: 12.5px; }
-/* the ticket or pull request */
-.doc { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 24px; }
-.id { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12px; font-weight: 650; }
-.pill { padding: 2px 8px; border-radius: 999px; background: var(--paper-soft); color: var(--ink-soft); font-size: 11.5px; font-weight: 700; }
-.pill.go { background: var(--sage-soft); color: var(--sage); }
-h2 { margin: 4px 0 12px; font-size: 22px; font-weight: 640; letter-spacing: -.03em; line-height: 1.2; }
-h4 { margin: 0 0 4px; color: var(--clay); font-family: var(--font-body); font-size: 10px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
-.crit ul { margin: 0; padding-left: 18px; }
-.crit li { margin: 2px 0; }
-.crit li.add { color: var(--sage); font-weight: 600; }
-.crit li.add::marker { content: "+  "; font-weight: 800; }
-.src { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: var(--paper-soft); color: var(--clay-dark); font-size: 11px; font-weight: 750; vertical-align: 1px; }
-.gateRow { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-.who { color: var(--muted); font-size: 12.5px; }
-.act { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-.ev { display: flex; gap: 9px; align-items: center; margin: 8px 0; color: var(--muted); font-size: 13px; }
-.ev b { color: var(--ink); font-weight: 650; }
-.av { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 800; }
-.av.mc { background: var(--clay-soft); color: var(--clay-dark); } .av.rb { background: var(--sage-soft); color: var(--sage); } .av.so { background: #e7e1f0; color: #5a4a78; }
-.spin { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--clay); border-right-color: transparent; display: inline-block; }
-.sug { margin: 4px 0 4px 33px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fcf8f2; }
-.sug ul { margin: 0; padding-left: 18px; }
-.sug li { margin: 3px 0; }
-.checks { display: grid; gap: 8px; margin-top: 4px; }
-.ck { display: grid; grid-template-columns: 22px 116px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fcf8f2; transition: background .3s, border-color .3s; }
-.ck .ic { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 800; }
-.ck .ic.warn { background: var(--warn); } .ck .ic.bad { background: var(--bad); } .ck .ic.note { background: var(--ink-soft); }
-.ck b { font-weight: 700; }
-.ck .r { color: var(--ink-soft); }
-.ck .r.wait { color: var(--muted); }
-.ck.key { background: var(--clay-soft); border-color: rgba(150, 93, 60, .35); }
-.ck .tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: var(--paper); color: var(--clay-dark); font-size: 11px; font-weight: 750; }
-.foot { margin: 0; color: var(--muted); font-size: 11.5px; text-align: center; }
-/* Variant B: one button under the caption instead of buttons in the ticket. */
-.nextRow { display: none; }
-body.v-b .gateRow { display: none; }
-body.v-b .nextRow { display: flex; align-items: center; gap: 10px; min-height: 38px; }
-body.v-b .demo { grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; }
+body { background: var(--canvas); font-size: 14px; line-height: 1.5; overflow: hidden; }
+.page { height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; padding: 10px 20px 16px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+.note { justify-self: end; color: var(--muted); font-size: 12px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; min-height: 0; }
+.doc { align-self: start; max-height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); scrollbar-width: thin; }
+
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--muted); font-size: 12.5px; }
+.mono, code { font-family: var(--font-mono); font-size: .92em; }
+.status { color: var(--ink); font-weight: 650; }
+.status::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 2px solid var(--warn); border-radius: 50%; vertical-align: -1px; }
+.status.open::before { border-color: var(--sage); background: var(--sage); }
+.add-n { color: var(--sage); } .del-n { color: var(--bad); }
+h1 { margin: 6px 0 8px; font-size: 21px; font-weight: 650; letter-spacing: -.025em; line-height: 1.2; }
+h3 { margin: 18px 0 6px; font-family: var(--font-body); font-size: 13px; font-weight: 750; letter-spacing: 0; color: var(--ink); }
+p { margin: 0 0 8px; }
+.desc { color: var(--ink-soft); }
+
+/* The thread: one highlighted line on each side, each with a numbered label. */
+.sel { background: var(--warn-soft); }
+.hov { background: var(--paper-soft); }
+.mark { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--clay-dark); font-size: 13.5px; font-weight: 750; white-space: nowrap; }
+.mark b { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--clay-dark); color: #fff; font-size: 11.5px; }
+
+.crit { margin: 0; padding: 0; list-style: none; }
+.crit li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; padding: 5px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; }
+.crit li::before { content: ""; width: 11px; height: 11px; margin-top: 5px; border: 1.5px solid var(--line-strong); border-radius: 3px; }
+.crit li .from { color: var(--sage); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+.crit + details { margin-top: 14px; }
+.crit li > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+
+/* Folded parts: the bot's comment and each check's comment open on tap. */
+details { border-top: 1px solid var(--line); }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 12px; gap: 10px; align-items: center; padding: 9px 0; cursor: pointer; list-style: none; color: var(--ink-soft); font-size: 13px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
+details[open] > summary::after { transform: rotate(-135deg); }
+summary b { color: var(--ink); font-weight: 650; }
+summary .t { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-size: 10px; font-weight: 800; }
+.ic { width: 18px; height: 18px; margin: 0 3px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 10px; font-weight: 900; line-height: 1; }
+.ic.pass { background: var(--sage); } .ic.block { background: var(--bad); }
+.v { font-size: 12.5px; color: var(--muted); }
+.v.block { color: var(--bad); font-weight: 650; }
+.cmt { margin: 0 0 12px 34px; padding: 0 0 0 14px; border-left: 2px solid var(--line-strong); }
+.cmt h4 { margin: 10px 0 4px; font-family: var(--font-body); font-size: 13.5px; font-weight: 750; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.cmt h4:first-child { margin-top: 0; }
+.cmt ol, .cmt ul { margin: 0; padding-left: 20px; }
+.cmt li { margin: 5px 0; }
+.cmt .why { display: block; color: var(--ink-soft); font-size: 13px; }
+.cmt .why i { font-style: normal; color: var(--muted); }
+.cmt .sev { font-weight: 750; }
+.cmt .verdict { margin: 8px 0 2px; }
+.cmt .verdict code { padding: 2px 6px; border-radius: 5px; background: var(--paper-soft); }
+
+table { width: 100%; margin: 2px 0 6px; border-collapse: collapse; font-size: 13px; }
+th { padding: 5px 12px 5px 0; color: var(--muted); font-size: 12px; font-weight: 650; text-align: left; border-bottom: 1px solid var(--line-strong); }
+td { padding: 6px 12px 6px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+td:first-child { padding-left: 6px; }
+td.n { width: 22px; color: var(--muted); }
+td.r { white-space: nowrap; font-weight: 650; }
+td.r.fail { color: var(--bad); } td.r.pass { color: var(--sage); }
+td .mark { display: flex; }
+tr[data-c] { cursor: pointer; }
+
+/* Phones: one column, ticket then pull request, the page scrolls. */
 @media (max-width: 760px) {
-  .demo { padding: 12px 12px 8px; gap: 10px; }
-  .say { font-size: 18px; min-height: 48px; }
-  .doc { padding: 16px 16px 20px; }
-  h2 { font-size: 19px; }
-  .steps li { padding-right: 9px; font-size: 12px; }
-  .steps li:not(.on) { padding-right: 6px; }
-  .steps li:not(.on) span { display: none; }
-  .top .btn { min-height: 32px; padding: 5px 10px; font-size: 12px; }
-  .sug { margin-left: 0; }
-  .ck { grid-template-columns: 22px minmax(0, 1fr); }
-  .ck .r { grid-column: 2; }
+  body { overflow: auto; }
+  .page { height: auto; padding: 8px 10px 14px; gap: 6px; }
+  .cols { display: block; }
+  .doc { overflow: visible; padding: 14px 14px 16px; margin-bottom: 10px; }
+  h1 { font-size: 18px; }
+  /* Keep 1 and 2 on the first screen: drop what repeats or can wait. */
+  .desc, .ev2, .crit .from, .meta .opt, .cmt.ac h4 { display: none; }
+  .note { font-size: 11px; }
+  .crit li { padding: 3px 8px; }
+  h3 { margin-top: 12px; }
+  .cmt { margin-left: 0; }
 }
 </style>
 </head>
-<body class="v-b">
-<div class="demo">
-  <div class="top"><ol class="steps" id="steps"></ol><button class="btn" id="restart">Start over</button></div>
-  <p class="say" id="say"></p>
-  <div class="nextRow" id="nextRow"></div>
-  <div class="card stripCard" id="stripCard"><svg id="svg" viewBox="0 0 1100 190"></svg><div class="pop" id="pop"></div></div>
-  <div class="card doc" id="doc"></div>
-  <p class="foot" id="foot"></p>
-</div>
+<body>
+<div class="page" id="page"></div>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
-// ---------- every visible word ----------
-const C = {
-  steps: ['Ticket', 'Research', 'Code review'],
-  say: ['A product manager writes a ticket.', 'Four agents research it in Slack, Linear, Notion, meeting notes and the web.', 'They suggest three acceptance criteria the ticket was missing.', 'An engineer picks up the ticket and writes the code.', 'Four checks review the pull request.', 'The check caught a criterion the research added.'],
-  gates: [['Create ticket', 'as Maya, product manager'], ['Add to ticket', 'as Maya'], ['Open pull request', 'as Sam, engineer']],
-  nodes: { ticket: 'New ticket', prior: 'Prior work', people: 'Who to ask', build: 'Build or buy', outside: 'Outside context', comment: 'Suggestions', pr: 'Pull request', acc: 'Acceptance', corr: 'Correctness', sec: 'Security', docs: 'Docs', sum: 'Review summary' },
-  groups: ['When a ticket is created', 'When a pull request opens'],
-  status: ['Draft', 'Triage', 'In progress'],
-  ticketId: 'ENG-412', ticketTitle: 'Let borrowers upload documents with their phone camera',
-  critHead: 'Acceptance criteria', crit: ['The camera opens from the upload page', 'Photos upload like any other file'],
-  suggestHead: 'Suggested criteria', suggest: [['Rotate photos upright using EXIF orientation', 'Web'], ['Ask for a retake under 1000 px', 'Meeting'], ['Compress with the ENG-198 helper', 'Linear']],
-  hits: ['Slack · #ops-borrower-help', 'Meeting · Ops sync', 'Linear · ENG-198', 'Web · EXIF orientation'],
-  ev: { rb: 'Research bot', searching: 'is searching', searched: 'searched', mc: 'Maya Chen', added: 'added 3 suggested criteria', so: 'Sam Ortiz', picked: 'picked up the ticket', rv: 'Review bot', posted: 'posted 4 findings before anyone reviewed' },
-  prId: '#873', prLinked: 'Linked to ENG-412', prTitle: 'Add camera capture to the upload page', checksHead: 'Checks', checking: 'Checking…', waiting: 'Waiting', fromResearch: 'from the research',
-  checks: { acc: ['Acceptance', 'Photos aren’t rotated using EXIF orientation.'], corr: ['Correctness', 'One small photo drops the whole upload.'], sec: ['Security', 'The server stopped checking file types.'], docs: ['Docs', 'The README still says to scan photos.'] },
-  tips: {
-    ticket: 'Creating a ticket starts four research agents.',
-    prior: 'Searches Slack, Linear, Notion and meeting notes for earlier work on the same problem.', people: 'Finds who worked on that earlier work.',
-    build: 'Compares building, buying and reusing.', outside: 'Searches the web for platform support and known pitfalls.',
-    comment: 'Posts what the agents found on the ticket, with criteria to add.',
-    pr: 'A pull request linked to the ticket starts four checks.',
-    acc: 'Checks the code against each acceptance criterion on the ticket.', corr: 'Looks for bugs.', sec: 'Looks for security problems.', docs: 'Checks that the docs still match the code.',
-    sum: 'Posts every finding as one comment, before a person reviews.',
+// ---------- every visible word (made up, in the formats the real bots posted) ----------
+const D = {
+  note: 'Made-up ticket and code',
+  marks: ['Bot added this', 'Caught here'],
+  ticket: {
+    id: 'ENG-412', status: 'Human Review',
+    title: 'Let borrowers upload documents with their phone camera',
+    body: 'Borrowers email us phone photos of their documents, and ops uploads them by hand. Let borrowers take the photo on the upload page instead.',
+    critHead: 'Acceptance criteria', from: 'from research',
+    crit: ['The camera opens from the upload page', 'Photos upload like any other file', 'Photos are rotated upright using EXIF orientation', 'A photo under 1000 px asks for a retake', 'Photos are compressed with the ENG-198 helper'],
+    research: [false, false, true, true, true],
   },
-  notes: { prior: ['ENG-198 already compresses images', 'Ops: 30% of re-requests are unreadable photos'], people: ['Sam Ortiz built the compression helper', 'Lee Park owns the upload designs'], build: ['Start with the phone’s own camera input', 'A scanning SDK means a new vendor'], outside: ['Phone photos store their rotation as EXIF orientation'] },
-  foot: 'Tap a box for details. The ticket, people and code are made up.',
+  bot: { av: 'RB', name: 'Research bot', did: 'commented', t: 'Tue 10:06' },
+  research: {
+    heads: ['Summary', 'Improvements', 'Next steps'], evidence: 'Evidence:', impact: 'Impact:',
+    summary: 'Internal research found earlier image-upload work in ENG-198 and ENG-301. Market research compared the phone’s own camera with two scanning SDKs. Confidence: high.',
+    improvements: [
+      ['Add a criterion: rotate photos upright using EXIF orientation.', 'ENG-301 shipped sideways profile photos from iPhones.', 'Sideways pages fail text extraction.'],
+      ['Add a criterion: ask for a retake when a photo is under 1000 px.', 'Ops sync, Nov 12: about 30% of re-requested documents are unreadable photos.', 'Fewer re-requests.'],
+      ['Add a criterion: compress photos with the ENG-198 helper.', 'ENG-198 already compresses uploads over 5 MB.', 'No new image library.'],
+    ],
+    next: ['Sam Ortiz built ENG-198. Ask him to pick this up.', 'Lee Park owns the upload designs (Notion: Upload flow v2).', 'Use the phone’s camera input. A scanning SDK would be a new vendor.'],
+  },
+  pr: { id: '#873', status: 'Open', by: 'by Sam Ortiz', linked: 'Linked to ENG-412', add: '+212', del: '−38', title: 'Add camera capture to the upload page', checksHead: 'Checks', bot: 'CI', t: 'Thu 15:47' },
+  fix: 'Fix:',
+  // In the order shown: the acceptance check first, since that is where the thread ends.
+  checks: [
+    { name: 'PR - Visual / AC', head: 'Visual / AC Testing', verdict: 'block', open: true,
+      table: ['#', 'Acceptance criterion', 'Evidence', 'Result'],
+      rows: [['CameraButton.tsx:14', 'pass'], ['upload/batch.ts:40', 'pass'], ['CameraButton.tsx:31', 'fail'], ['upload/batch.ts:52', 'pass'], ['upload/batch.ts:12', 'pass']] },
+    { name: 'PR - Code Review', head: 'Code Review', verdict: 'block', find: ['high', 'upload/batch.ts:58', 'One failed photo cancels the whole batch.', 'Failing input:', '6 files where the 4th times out.', 'Retry or drop only that photo.'] },
+    { name: 'PR - Security Review', head: 'Security Review', verdict: 'block', find: ['high', 'api/upload.ts:22', 'The file-type check was removed, so the server stores any file.', 'Exploit:', 'upload an .html file, which ops then opens from the loan’s documents.', 'Restore the image and PDF allowlist.'] },
+    { name: 'PR - Documentation', head: 'Documentation', verdict: 'pass', text: 'Docs accurate for this change; no update required — the upload page’s help text is updated in this PR.' },
+  ],
 };
-const merge = (a, b) => { for (const k in b) a[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) ? merge(a[k] || {}, b[k]) : b[k]; return a; }; merge(C, {"steps":["Request","Research","Review"],"say":["Someone asks for a feature.","AI agents look up what the team already knows.","They find three things the request missed.","An engineer builds it.","AI checks review the code.","One check caught something the research found."],"gates":[["Send request"],["Add them"],["Submit the code"]],"nodes":{"ticket":"Request","prior":"Past work","outside":"The web","comment":"Findings","pr":"Code","acc":"Matches request","corr":"Bugs","sum":"Summary"},"groups":["When someone asks for a feature","When the code is ready"],"status":["Draft","New","Building"],"ticketTitle":"Let customers upload documents with their phone camera","critHead":"Must have","crit":["Opens the camera","Uploads the photos"],"suggestHead":"Also needed","suggest":[["Turn sideways photos upright","Web"],["Ask for a retake if a photo is too small","Meeting notes"],["Shrink big photos","Past work"]],"hits":["Slack","Meeting notes","Past work","Web"],"ev":{"searching":"is looking","searched":"checked 4 sources","mc":"Maya","added":"added them","so":"Sam","picked":"started building","rv":"Review bot","posted":"flagged 4 things before a person looked"},"prId":"Code","prLinked":"For the request above","prTitle":"Camera upload","fromResearch":"from the research","checks":{"acc":["Matches request","Sideways photos aren’t turned upright."],"corr":["Bugs","One small photo breaks the whole upload."],"sec":["Security","Anyone could upload any type of file."],"docs":["Help docs","Still say to scan photos."]},"foot":"A made-up example. Tap a box for details.","ticketId":"Request","tips":{"ticket":"A new request starts four AI agents.","prior":"Searches the team’s chat, past tickets, docs and meeting notes for earlier work on the same problem.","people":"Finds who worked on that earlier work.","build":"Compares building it, buying it and reusing something.","outside":"Searches the web for known problems.","comment":"Posts what the agents found on the request.","pr":"Finished code starts four checks.","acc":"Checks that the code does everything the request asks.","corr":"Looks for bugs.","sec":"Looks for security holes.","docs":"Checks that the help docs still match.","sum":"Posts everything the checks found, before a person reviews it."},"notes":{"prior":["Past work already shrinks big images","Ops: 30% of re-requested documents are unreadable photos"],"people":["Sam built the image shrinker","Lee owns the upload designs"],"build":["Start with the phone’s own camera","A scanning service would be a new vendor"],"outside":["Phone photos can be saved sideways"]}});
+const THREAD = 2; // the criterion the research added and the acceptance check failed
 
-// ---------- the system ----------
-const N = {
-  ticket: [24, 67, 100, 32, C.nodes.ticket],
-  prior: [176, 18, 140, 28, C.nodes.prior], people: [176, 52, 140, 28, C.nodes.people], build: [176, 86, 140, 28, C.nodes.build], outside: [176, 120, 140, 28, C.nodes.outside],
-  comment: [370, 67, 148, 32, C.nodes.comment],
-  pr: [582, 67, 112, 32, C.nodes.pr],
-  acc: [744, 18, 140, 28, C.nodes.acc], corr: [744, 52, 140, 28, C.nodes.corr], sec: [744, 86, 140, 28, C.nodes.sec], docs: [744, 120, 140, 28, C.nodes.docs],
-  sum: [934, 67, 146, 32, C.nodes.sum],
-};
-const GROUPS = [[8, 528, C.groups[0]], [564, 528, C.groups[1]]];
-const E = [
-  ['ticket', 'prior'], ['ticket', 'people'], ['ticket', 'build'], ['ticket', 'outside'],
-  ['prior', 'comment'], ['people', 'comment'], ['build', 'comment'], ['outside', 'comment'],
-  ['pr', 'acc'], ['pr', 'corr'], ['pr', 'sec'], ['pr', 'docs'], ['acc', 'comment', 'reads'],
-  ['acc', 'sum'], ['corr', 'sum'], ['sec', 'sum'], ['docs', 'sum'],
-];
-const TIPS = C.tips;
-const svg = $('#svg');
-const L = (k) => N[k][0], R = (k) => N[k][0] + N[k][2], CX = (k) => N[k][0] + N[k][2] / 2, CY = (k) => N[k][1] + N[k][3] / 2, TOP = (k) => N[k][1];
-function edgePath([a, b, kind = '']) {
-  if (kind === 'reads') { const gx = 550; return `M${CX(a)} ${TOP(a)} C ${CX(a)} 10, ${CX(a) - 10} 9, ${CX(a) - 24} 9 L ${gx + 10} 9 Q ${gx} 9, ${gx} 19 L ${gx} ${CY(b) - 10} Q ${gx} ${CY(b)}, ${R(b)} ${CY(b)}`; }
-  const dx = (L(b) - R(a)) / 2;
-  return `M${R(a)} ${CY(a)} C ${R(a) + dx} ${CY(a)}, ${L(b) - dx} ${CY(b)}, ${L(b)} ${CY(b)}`;
-}
-svg.innerHTML = GROUPS.map(([x, w, l]) => `<rect class="gbox" x="${x}" y="2" width="${w}" height="160" rx="14"/><text class="grp" x="${x + 6}" y="180">${l}</text>`).join('')
-  + E.map((e, i) => `<path class="edge${e[2] ? ' dash' : ''}" id="e${i}" d="${edgePath(e)}"/>`).join('')
-  + Object.entries(N).map(([k, [x, y, w, h, l]]) => `<g class="node" id="n-${k}" data-k="${k}"><rect class="bg" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text class="l" x="${x + w / 2}" y="${y + h / 2 + 4.6}" text-anchor="middle">${l}</text><line class="pb" x1="${x + 7}" x2="${x + 7}" y1="${y + h - 4}" y2="${y + h - 4}" opacity="0"/><g class="bd" transform="translate(${x + w - 3} ${y + 2})" opacity="0"><circle r="7.5"/><text y="3.4" text-anchor="middle"></text></g></g>`).join('')
-  + `<g id="pks"></g>`;
+// ---------- pieces ----------
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const mark = (n) => `<span class="mark"><b>${n}</b>${D.marks[n - 1]}</span>`;
+let hov = null;
+const cls = (i) => i === THREAD ? 'sel' : i === hov ? 'hov' : '';
 
-// ---------- the script ----------
-const AG = [
-  { k: 'prior', d: 2.2 }, { k: 'people', d: 3.0 }, { k: 'build', d: 4.0 }, { k: 'outside', d: 3.4 },
-];
-const HITS = [0.5, 1.1, 1.8, 3.1].map((at, i) => [at, C.hits[i]]);
-const SUGGEST = C.suggest;
-const CK = [
-  { k: 'acc', d: 4.0, v: ['warn', '!'] }, { k: 'corr', d: 3.2, v: ['warn', '!'] }, { k: 'sec', d: 2.5, v: ['bad', '!'] }, { k: 'docs', d: 1.8, v: ['note', 'i'] },
-].map(c => ({ ...c, name: C.checks[c.k][0], r: C.checks[c.k][1] }));
-const T = { startR: 0.6 };
-T.endR = T.startR + Math.max(...AG.map(a => a.d)); T.post = T.endR + 0.4; T.G1 = T.post + 0.35 * SUGGEST.length + 0.2;
-T.assign = T.G1 + 1.4; T.G2 = T.assign + 0.3;
-T.prOpen = T.G2 + 0.05; T.startC = T.prOpen + 0.7; T.endC = T.startC + Math.max(...CK.map(c => c.d)); T.sum = T.endC + 0.3; T.end = T.sum + 0.8;
-const GATES = [0, T.G1, T.G2];
-const GATE_BTN = C.gates;
-const STEPS = C.steps;
-
-// ---------- state ----------
-let t = 0, passed = 0, selNode = null, lastTs = 0;
-function state() {
-  const started = passed >= 1, pr = passed >= 3;
-  const run = (list, t0, ok) => list.map(a => { const el = ok ? t - t0 : -1; return { ...a, el, started: el >= 0, run: el >= 0 && el < a.d, done: el >= a.d }; });
-  return { s: t, started, pr, research: run(AG, T.startR, started), checks: run(CK, T.startC, pr), posted: started && t >= T.post };
+function ticket() {
+  const T = D.ticket, R = D.research, H = R.heads;
+  const crit = T.crit.map((c, i) => `<li data-c="${i}" class="${cls(i)}"><span>${c}${i === THREAD ? mark(1) : T.research[i] ? `<span class="from">${T.from}</span>` : ''}</span></li>`).join('');
+  const comment = `<h4>${H[0]}</h4><p>${R.summary}</p><h4>${H[1]}</h4><ol>${R.improvements.map(([t, e, m]) => `<li>${t}<span class="why"><i>${R.evidence}</i> ${e} <i>${R.impact}</i> ${m}</span></li>`).join('')}</ol><h4>${H[2]}</h4><ul>${R.next.map(n => `<li>${n}</li>`).join('')}</ul>`;
+  return `<div class="meta"><span class="mono">${T.id}</span><span class="status">${T.status}</span></div><h1>${T.title}</h1><p class="desc">${T.body}</p>`
+    + `<h3>${T.critHead}</h3><ul class="crit">${crit}</ul>`
+    + `<details data-k="bot"><summary><span class="av">${D.bot.av}</span><span><b>${D.bot.name}</b> ${D.bot.did}</span><span class="t">${D.bot.t}</span></summary><div class="cmt">${comment}</div></details>`;
 }
-const step = () => passed >= 3 ? 2 : passed >= 1 ? 1 : 0;
-function nodeState(st) {
-  const s = st.s, on = new Set(), done = new Set(), prog = {}, badge = {};
-  (st.started && s >= T.startR ? done : on).add('ticket');
-  st.research.forEach(a => { if (a.run) { on.add(a.k); prog[a.k] = a.el / a.d; } else if (a.done) { done.add(a.k); badge[a.k] = ['ok', '✓']; } });
-  if (st.posted) (s < T.G1 && passed < 2 ? on : done).add('comment');
-  if (st.pr) (s < T.startC ? on : done).add('pr');
-  st.checks.forEach(c => { if (c.run) { on.add(c.k); prog[c.k] = c.el / c.d; } else if (c.done) { done.add(c.k); badge[c.k] = c.v; } });
-  if (st.checks[0].run) on.add('comment');
-  if (st.pr && s >= T.sum) (s < T.end ? on : done).add('sum');
-  return { on, done, prog, badge };
-}
-function edgeOn(st, [a, b]) {
-  const s = st.s, ag = st.research.find(x => x.k === a), ck = st.checks.find(x => x.k === a);
-  if (a === 'ticket') return st.started && s < T.startR + 0.5;
-  if (ag) return ag.done && s < T.post + 0.3;
-  if (a === 'pr') return st.pr && s < T.startC + 0.5;
-  if (ck && b === 'comment') return ck.run;
-  if (ck) return ck.done && s < T.sum + 0.4;
-  return false;
-}
-function say(st) {
-  const s = st.s;
-  return C.say[!st.started ? 0 : !st.posted ? 1 : passed < 2 ? 2 : !st.pr ? 3 : s < T.sum ? 4 : 5];
+function pr() {
+  const P = D.pr;
+  const body = (c) => {
+    let h = `<h4>${c.head}</h4>`;
+    if (c.table) h += `<table><thead><tr>${c.table.map((t, k) => `<th${k === 2 ? ' class="ev2"' : ''}>${t}</th>`).join('')}</tr></thead><tbody>${c.rows.map(([ev, r], i) => `<tr data-c="${i}" class="${cls(i)}"><td class="n">${i + 1}</td><td>${D.ticket.crit[i]}${i === THREAD ? mark(2) : ''}</td><td class="ev2"><code>${ev}</code></td><td class="r ${r}">${r}</td></tr>`).join('')}</tbody></table>`;
+    if (c.find) { const [sev, at, what, k, v, fix] = c.find; h += `<ul><li><span class="sev">[${sev}]</span> <code>${at}</code> — ${what} ${k} ${esc(v)} ${D.fix} ${fix}</li></ul>`; }
+    if (c.text) h += `<p>${c.text}</p>`;
+    return h + `<p class="verdict"><code>VERDICT: ${c.verdict}</code></p>`;
+  };
+  return `<div class="meta"><span class="mono">${P.id}</span><span class="status open">${P.status}</span><span>${P.by}</span><span class="opt">${P.linked}</span><span class="mono opt"><span class="add-n">${P.add}</span> <span class="del-n">${P.del}</span></span></div><h1>${P.title}</h1>`
+    + `<h3>${P.checksHead}</h3>`
+    + D.checks.map((c, i) => `<details data-k="ck${i}"${c.open ? ' open' : ''}><summary><span class="ic ${c.verdict}">${c.verdict === 'pass' ? '✓' : '✕'}</span><span><b>${c.name}</b></span><span class="v ${c.verdict}">${c.verdict}</span></summary><div class="cmt${c.table ? ' ac' : ''}">${body(c)}</div></details>`).join('');
 }
 
-// ---------- render ----------
-const memo = new WeakMap();
-function set(el, key, val) {
-  if (!el) return; let m = memo.get(el); if (!m) memo.set(el, m = {}); if (m[key] === val) return; m[key] = val;
-  if (key === 'html') el.innerHTML = val; else if (key === 'text') el.textContent = val; else if (key === 'class') el.setAttribute('class', val);
-  else if (key.startsWith('@')) el.setAttribute(key.slice(1), val); else el.style[key] = val;
-}
-const spin = () => `<span class="spin" style="transform:rotate(${((t * 400) % 360).toFixed(0)}deg)"></span>`;
-const fade = (at, d = 0.3) => { const a = clamp((t - at) / d); return `opacity:${a.toFixed(2)};transform:translateY(${((1 - a) * 4).toFixed(1)}px)`; };
-const gateRow = (i) => `<div class="gateRow"><button class="btn pri gate" data-gate="${i}">${GATE_BTN[i][0]}</button><span class="who">${GATE_BTN[i][1] || ''}</span></div>`;
-const ev = (av, who, what, at) => `<div class="ev" style="${fade(at)}"><span class="av ${av.toLowerCase()}">${av}</span><span><b>${who}</b> ${what}</span></div>`;
-
+// ---------- page ----------
 function render() {
-  const st = state(), s = st.s;
-  set($('#steps'), 'html', STEPS.map((l, i) => `<li class="${i === step() ? 'on' : i < step() ? 'done' : ''}"><i>${i < step() ? '✓' : i + 1}</i><span>${l}</span></li>`).join(''));
-  set($('#say'), 'text', say(st));
-  const waiting = passed < 3 && t >= GATES[passed];
-  set($('#nextRow'), 'html', waiting ? `<button class="btn pri gate" data-gate="${passed}">${GATE_BTN[passed][0]} →</button><span class="who">${GATE_BTN[passed][1] || ''}</span>` : '');
-
-  const { on, done, prog, badge } = nodeState(st);
-  for (const k of Object.keys(N)) {
-    const g = $('#n-' + k);
-    set(g, 'class', 'node' + (on.has(k) ? ' on' : done.has(k) ? ' done' : '') + (selNode === k ? ' sel' : ''));
-    const pb = g.querySelector('.pb'), p = prog[k];
-    set(pb, '@opacity', p != null ? '1' : '0'); if (p != null) set(pb, '@x2', (N[k][0] + 7 + (N[k][2] - 14) * clamp(p)).toFixed(1));
-    const bd = g.querySelector('.bd'), b = badge[k];
-    set(bd, '@opacity', b ? '1' : '0'); if (b) { set(bd, 'class', 'bd ' + b[0]); set(bd.querySelector('text'), 'text', b[1]); }
-  }
-  let pk = '';
-  E.forEach((e, i) => {
-    const a = edgeOn(st, e), p = $('#e' + i);
-    set(p, 'class', 'edge' + (e[2] ? ' dash' : '') + (a ? ' on' : ''));
-    if (a) { const len = p.getTotalLength(); for (let j = 0; j < 2; j++) { const pt = p.getPointAtLength(((s / 0.9 + j * .5 + i * .13) % 1) * len); pk += `<circle class="pk" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3"/>`; } }
-  });
-  set($('#pks'), 'html', pk);
-  // Narrow screens show one half of the diagram: the half the story is in.
-  set(svg, '@viewBox', innerWidth <= 760 ? (st.pr ? '556 0 544 190' : '0 0 544 190') : '0 0 1100 190');
-  renderPop(st);
-  set($('#doc'), 'html', st.pr ? prCard(st) : ticketCard(st));
-  autoScroll(st);
+  $('#page').innerHTML = `<span class="note">${D.note}</span><div class="cols"><div class="doc">${ticket()}</div><div class="doc">${pr()}</div></div>`;
 }
-
-function ticketCard(st) {
-  const s = st.s, added = passed >= 2;
-  const status = !st.started ? `<span class="pill">${C.status[0]}</span>` : s >= T.assign ? `<span class="pill go">${C.status[2]}</span>` : `<span class="pill">${C.status[1]}</span>`;
-  let h = `<div class="id"><span>${C.ticketId}</span>${status}</div><h2>${C.ticketTitle}</h2>
-  <div class="crit"><h4>${C.critHead}</h4><ul>${C.crit.map(c => `<li>${c}</li>`).join('')}${added ? SUGGEST.map(([c, src], i) => `<li class="add" style="${fade(T.G1 + 0.1 + i * 0.25)}">${c}<span class="src">${src}</span></li>`).join('') : ''}</ul></div>`;
-  if (!st.started) return h + gateRow(0);
-  h += '<div class="act">';
-  const hits = HITS.filter(([at]) => s >= T.startR + at);
-  h += (C.ev.rb ? ev('RB', C.ev.rb, st.posted ? C.ev.searched : `${C.ev.searching} ${spin()}`, 0) : '') + (hits.length ? ` ${hits.map(([at, l]) => `<span class="src" style="${fade(T.startR + at)}">${l}</span>`).join('')}` : '');
-  if (st.posted && !added) {
-    h += `<div class="sug" id="sug" style="${fade(T.post)}"><h4>${C.suggestHead}</h4><ul>${SUGGEST.map(([c, src], i) => s >= T.post + 0.2 + i * 0.35 ? `<li style="${fade(T.post + 0.2 + i * 0.35)}">${c}<span class="src">${src}</span></li>` : '').join('')}</ul>${s >= T.G1 ? gateRow(1) : ''}</div>`;
-  }
-  if (added && C.ev.added) h += ev('MC', C.ev.mc, C.ev.added, T.G1);
-  if (s >= T.assign) h += (C.ev.picked ? ev('SO', C.ev.so, C.ev.picked, T.assign) : '') + gateRow(2);
-  return h + '</div>';
-}
-function prCard(st) {
-  const s = st.s, all = st.checks.every(c => c.done);
-  let h = `<div class="id"><span>${C.prId}</span><span class="pill">${C.prLinked}</span></div><h2>${C.prTitle}</h2><h4>${C.checksHead}</h4><div class="checks">`;
-  for (const c of st.checks) {
-    const key = c.k === 'acc' && s >= T.sum;
-    h += `<div class="ck${key ? ' key' : ''}"><span class="ic ${c.done ? c.v[0] : ''}">${c.done ? c.v[1] : c.run ? spin() : ''}</span><b>${c.name}</b><span class="r${c.done ? '' : ' wait'}">${c.done ? c.r + (key ? `<span class="tag">${C.fromResearch}</span>` : '') : c.run ? C.checking : C.waiting}</span></div>`;
-  }
-  h += '</div>';
-  if (all && s >= T.sum && C.ev.posted) h += `<div class="act">${ev('RB', C.ev.rv, C.ev.posted, T.sum)}</div>`;
-  return h;
-}
-
-// ---------- popover ----------
-function renderPop(st) {
-  const pop = $('#pop');
-  if (!selNode) { set(pop, 'class', 'pop'); return; }
-  const k = selNode, ag = st.research.find(a => a.k === k), ck = st.checks.find(c => c.k === k);
-  let h = `<h3>${N[k][4]}</h3><p>${TIPS[k]}</p>`;
-  if (ag && ag.done) h += `<ul>${C.notes[k].map(x => `<li>${x}</li>`).join('')}</ul>`;
-  if (ck && ck.done) h += `<ul><li>${ck.r}</li></ul>`;
-  set(pop, 'html', h);
-  const card = $('#stripCard').getBoundingClientRect(), r = $('#n-' + k + ' .bg').getBoundingClientRect();
-  const w = Math.min(270, card.width - 16);
-  set(pop, 'width', w + 'px');
-  set(pop, 'left', clamp(r.left + r.width / 2 - w / 2 - card.left, 8, card.width - w - 8).toFixed(0) + 'px');
-  set(pop, 'top', (r.bottom - card.top + 8).toFixed(0) + 'px');
-  set(pop, 'class', 'pop open');
-}
-
-// Keep the newest thing in the card in view.
-let focusKey = '';
-function autoScroll(st) {
-  const doc = $('#doc'), key = [st.pr, passed, st.posted, t >= T.G1, t >= T.assign].join();
-  if (key === focusKey) return; focusKey = key;
-  requestAnimationFrame(() => doc.scrollTo({ top: st.pr ? 0 : doc.scrollHeight, behavior: 'smooth' }));
-}
-
-// ---------- clock and input ----------
-function frame(ts) {
-  const dt = Math.min(0.1, (ts - (lastTs || ts)) / 1000); lastTs = ts;
-  const hold = passed < 3 ? GATES[passed] : T.end;
-  if (passed >= 1 && t < hold) t = Math.min(hold, t + dt);
-  render();
-  requestAnimationFrame(frame);
-}
-function pass(i) { if (passed !== i) return; passed = i + 1; if (i === 0) t = 0; render(); }
-document.addEventListener('click', (e) => {
-  const g = e.target.closest('[data-gate]'); if (g) { pass(+g.dataset.gate); return; }
-  const n = e.target.closest('.node'); if (n) { selNode = selNode === n.dataset.k ? null : n.dataset.k; render(); return; }
-  if (!e.target.closest('#pop') && selNode) { selNode = null; render(); }
+// Hovering any criterion lights its row in the acceptance check, and the other way round.
+const paint = () => document.querySelectorAll('[data-c]').forEach(el => { const i = +el.dataset.c; el.classList.toggle('hov', i === hov && i !== THREAD); });
+if (!matchMedia('(hover: none)').matches) document.addEventListener('mouseover', (e) => {
+  const c = e.target.closest('[data-c]'), i = c ? +c.dataset.c : null;
+  if (i !== hov) { hov = i; paint(); }
 });
-$('#restart').onclick = (e) => { e.stopPropagation(); t = 0; passed = 0; selNode = null; focusKey = ''; render(); };
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && selNode) { selNode = null; render(); } });
-window.__demo = { T, GATES, set(time, gates, sel = null) { passed = gates; t = time; selNode = sel; focusKey = ''; render(); } };
-$('#foot').textContent = C.foot;
-document.fonts.ready.then(() => { render(); requestAnimationFrame(frame); window.__demoReady = true; });
+// Tapping one shows its partner on the other side.
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('[data-c]'); if (!c) return;
+  const other = [...document.querySelectorAll(`[data-c="${c.dataset.c}"]`)].find(el => el !== c);
+  if (other) { other.closest('details')?.setAttribute('open', ''); other.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+});
+window.__demo = { open(k, on = true) { const d = $(`details[data-k="${k}"]`); if (d) d.open = on; } };
+document.fonts.ready.then(() => { render(); window.__demoReady = true; });
 </script>
 </body>
 </html>

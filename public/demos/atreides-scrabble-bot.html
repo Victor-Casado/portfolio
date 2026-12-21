@@ -41,51 +41,54 @@ body {
 .gate { animation: gate-pulse 1.8s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .gate { animation: none; } }
 
-/* A guided match: you and Atreides (my bot, running its own code) against the game's three server bots. No clock. */
+/* A guided match: you and Atreides (my bot, running its own code) against the game's three server bots. No clock.
+   One screen at a time: the letter and your bid, then the bids and why Atreides bid what it did, then the scores. */
 html, body { height: 100%; }
-body { overflow: hidden; font-size: 14px; line-height: 1.45; }
-.demo { height: 100vh; height: 100dvh; max-width: 1100px; margin: 0 auto; padding: 18px 20px 10px; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 14px; }
-.top { display: flex; align-items: center; gap: 12px; }
-.steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.steps li { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 6px; border-radius: 999px; background: var(--paper-soft); color: var(--muted); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
-.steps li i { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; background: var(--paper); }
-.steps li.on { background: var(--clay-dark); color: #fff; }
-.steps li.on i { background: rgba(255, 255, 255, .2); }
-.steps li.done { color: var(--ink); }
-.steps li.done i { background: var(--sage); color: #fff; }
-.top > .btn { margin-left: auto; white-space: nowrap; }
-.say { margin: 0; min-height: 30px; font-family: var(--font-display); font-size: 22px; font-weight: 560; letter-spacing: -.025em; line-height: 1.3; }
-.nextRow { display: flex; align-items: center; gap: 10px; min-height: 38px; flex-wrap: wrap; }
-.foot { margin: 0; color: var(--muted); font-size: 11.5px; text-align: center; }
-.wait { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
-.spin { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--clay); border-right-color: transparent; display: inline-block; animation: spin .8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes rise { from { opacity: 0; transform: translateY(5px); } }
+body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height: 1.45; }
+.demo { height: 100vh; height: 100dvh; max-width: 1100px; margin: 0 auto; padding: 12px 20px 16px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+.top { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12.5px; }
+.top b { color: var(--ink-soft); font-weight: 650; }
+.body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 18px; align-content: center; }
+.head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 22px; }
+.say { margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 620; letter-spacing: -.025em; line-height: 1.15; }
+.sub { margin: 4px 0 0; min-height: 21px; color: var(--muted); font-size: 14px; }
+.nextRow { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 12px; flex-wrap: wrap; }
+.wait { color: var(--muted); font-size: 13px; }
 .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; background: #fffaf3; }
-.stepper button { width: 36px; height: 36px; border: 0; background: transparent; color: var(--clay-dark); font-size: 18px; font-weight: 700; }
+.stepper button { width: 38px; height: 38px; border: 0; background: transparent; color: var(--clay-dark); font-size: 18px; font-weight: 700; }
 .stepper button:disabled { color: var(--line-strong); cursor: default; }
 .stepper b { min-width: 40px; text-align: center; font-family: var(--font-display); font-size: 19px; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .stepper button:not(:disabled):hover { background: var(--paper-soft); } }
+.nextRow .btn { min-height: 40px; padding: 8px 16px; font-size: 14px; }
 
-/* the table */
-.stage { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: minmax(230px, 1fr) auto; gap: 18px 26px; padding: 18px 22px 20px; }
-.lot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 0; }
+/* the letter up for auction, or the word just spelled */
+.lot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 100px; }
 .lot .lab { color: var(--muted); font-size: 13px; }
 .lot .empty { width: 100px; height: 108px; border-radius: 20px; border: 2px dashed var(--line-strong); }
-.recap { align-self: stretch; display: grid; gap: 7px; align-content: center; }
-.recap .eyebrow { margin-bottom: 2px; }
-.recap div { display: flex; align-items: center; gap: 9px; font-size: 13px; animation: rise .3s ease-out both; }
-.recap span { color: var(--muted); }
 .t { --s: 26px; position: relative; flex: none; width: var(--s); height: calc(var(--s) * 1.08); display: inline-grid; place-items: center; border-radius: calc(var(--s) * .2); background: #f6e7cc; box-shadow: inset 0 -2px 0 #dcc396, 0 1px 2px rgba(76, 59, 40, .18); color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: calc(var(--s) * .56); line-height: 1; }
 .t i { position: absolute; right: calc(var(--s) * .08); bottom: calc(var(--s) * .07); font-style: normal; font-family: var(--font-body); font-size: max(8px, calc(var(--s) * .28)); font-weight: 750; color: var(--ink-soft); }
 .t.back { background: repeating-linear-gradient(45deg, #e6d7c0 0 4px, #efe4d2 4px 8px); box-shadow: inset 0 -2px 0 #d2bf9e; color: transparent; }
-.t.lg { --s: 100px; box-shadow: inset 0 -6px 0 #dcc396, 0 16px 30px -14px rgba(76, 59, 40, .5); transition: opacity .4s, transform .4s; }
-.t.lg.gone { opacity: .3; transform: scale(.9); }
-.t.in { animation: rise .25s ease-out both; }
+.t.lg { --s: 120px; box-shadow: inset 0 -7px 0 #dcc396, 0 16px 30px -14px rgba(76, 59, 40, .5); transition: opacity .4s; }
+.t.lg.gone { opacity: .35; }
 .tiles { display: inline-flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
+.played { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.played .t { --s: 30px; }
+.played .lab b { color: var(--sage); font-family: var(--font-display); font-size: 17px; }
+
+/* your letters, while you bid; Atreides's, after the reveal */
+.side { display: grid; gap: 4px; align-content: start; }
+.side .hd { display: flex; align-items: baseline; gap: 10px; font-weight: 700; margin-bottom: 2px; }
+.side .hd small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.wr { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 32px; }
+.wr > span:first-child { color: var(--muted); font-size: 13px; }
+.wr .pts { font-family: var(--font-display); font-weight: 650; font-variant-numeric: tabular-nums; }
+.wr .no { color: var(--muted); font-size: 12.5px; }
+.side .note { margin: 4px 0 0; color: var(--ink-soft); font-size: 14px; }
+.side .note b { color: var(--ink); }
+.you { max-width: 460px; }
 
 /* the bid ladder: one column per player */
-.ladder { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.ladder { min-width: 0; min-height: 300px; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .plot { position: relative; min-height: 0; margin: 0 66px 0 28px; }
 .gl { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
 .gl.zero { border-top-color: transparent; }
@@ -108,10 +111,6 @@ body { overflow: hidden; font-size: 14px; line-height: 1.45; }
 .price { position: absolute; left: 0; right: 0; opacity: 0; border-top: 2px dashed var(--ink); transition: width .3s ease-out; }
 .price span { position: absolute; left: 100%; top: -12px; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
 .price b { font-weight: 800; }
-.played { display: flex; flex-direction: column; align-items: center; gap: 10px; animation: rise .3s ease-out both; }
-.played .tiles { justify-content: center; }
-.played .t { --s: 30px; }
-.played .lab b { color: var(--sage); font-family: var(--font-display); font-size: 17px; }
 .names { margin: 0 66px 0 28px; border-top: 1.5px solid var(--line-strong); padding-top: 7px; text-align: center; }
 .nm { min-width: 0; padding: 0 2px; }
 .nm > b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -122,40 +121,43 @@ body { overflow: hidden; font-size: 14px; line-height: 1.45; }
 .nm .co { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dl { margin-left: 4px; font-weight: 800; }
 .dl.up { color: var(--sage); } .dl.down { color: var(--bad); }
+.recap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.recap div { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.recap span { color: var(--muted); }
 
-/* what each side could spell */
-.cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--cards), minmax(0, 1fr)); gap: 14px; }
-.pc { border: 1px solid var(--line); border-radius: 14px; background: #fcf8f2; padding: 11px 14px 12px; display: grid; gap: 6px; align-content: start; }
-.pc .hd { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-.pc .hd i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-.pc .hd small { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 600; }
-.wr { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 31px; }
-.wr > span:first-child { color: var(--muted); font-size: 12.5px; }
-.wr .pts { font-family: var(--font-display); font-weight: 650; font-variant-numeric: tabular-nums; }
-.wr .no { color: var(--muted); font-size: 12.5px; }
-.pc .note { min-height: 19px; color: var(--ink-soft); font-size: 13px; }
-.pc .note b { color: var(--ink); }
-
-@media (prefers-reduced-motion: reduce) { .recap div, .t.in, .played { animation: none; } .price, .bar, .t.lg { transition: none; } }
+/* which pieces each screen shows */
+.v-bid .ladder, .v-bid .atr, .v-bid .recap, .v-reveal .you, .v-reveal .recap, .v-end .you, .v-end .atr, .v-end .lot { display: none; }
+.v-reveal .body, .v-end .body { align-content: stretch; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto minmax(0, 1fr); }
+.v-reveal .head, .v-end .head, .v-end .recap { grid-column: 1 / -1; }
+.v-end .body { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+.v-reveal .t.lg { --s: 64px; box-shadow: inset 0 -4px 0 #dcc396, 0 8px 18px -10px rgba(76, 59, 40, .5); }
+.v-reveal .lot .lab { display: none; }
+.v-reveal .lot { min-width: 64px; }
+.v-reveal .say { font-size: 26px; }
+.v-reveal .nextRow { margin-top: 8px; }
+.v-bid .you { margin-left: 142px; }
+.v-bid .body { justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .price, .bar, .t.lg { transition: none; } }
 @media (max-width: 760px) {
-  .demo { padding: 12px 12px 8px; gap: 10px; }
-  .say { font-size: 18px; min-height: 48px; }
-  .steps li { padding-right: 9px; font-size: 12px; }
-  .steps li:not(.on) { padding-right: 6px; }
-  .steps li:not(.on) span { display: none; }
-  .top > .btn { min-height: 32px; padding: 5px 10px; font-size: 12px; }
-  .nextRow { gap: 8px; }
-  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(200px, 1fr) auto; gap: 12px; padding: 12px; }
-  .lot { flex-direction: row; justify-content: flex-start; gap: 12px; }
-  .t.lg { --s: 50px; box-shadow: inset 0 -4px 0 #dcc396, 0 8px 18px -10px rgba(76, 59, 40, .5); }
-  .lot .empty { width: 50px; height: 54px; border-radius: 11px; }
-  .recap { grid-template-columns: 1fr 1fr; gap: 6px 12px; }
-  .recap .eyebrow { grid-column: 1 / -1; }
+  .demo { padding: 10px 12px 12px; }
+  .body { gap: 14px; align-content: start; }
+  .head { gap: 14px; }
+  .say { font-size: 24px; }
+  .sub { font-size: 13px; }
+  .nextRow { gap: 8px; margin-top: 10px; }
+  .t.lg { --s: 76px; }
+  .lot { min-width: 76px; }
+  .v-bid .you { margin-left: 0; }
+  .v-bid .body { align-content: center; justify-content: stretch; }
+  .v-reveal .body, .v-end .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(280px, 1fr) auto; }
+  .v-reveal .t.lg { --s: 46px; }
+  .v-reveal .lot { min-width: 46px; }
+  .v-reveal .say { font-size: 21px; }
+  .played { gap: 4px; }
+  .played .t { --s: 22px; }
   .plot, .names { margin: 0 38px 0 22px; }
   .price span { width: 34px; top: -16px; margin-left: 4px; padding: 2px 4px; border-radius: 7px; white-space: normal; text-align: center; font-size: 10px; line-height: 1.15; }
   .price b { display: block; font-size: 12px; }
-  .played { flex-direction: row; gap: 10px; }
-  .played .t { --s: 26px; }
   .gl span { left: -24px; width: 18px; }
   .bar, .ghost { left: 20%; right: 20%; }
   .chip { min-width: 32px; height: 24px; padding: 0 5px; font-size: 13px; }
@@ -165,26 +167,22 @@ body { overflow: hidden; font-size: 14px; line-height: 1.45; }
   .nm small { font-size: 10px; }
   .nm .sc b { font-size: 14px; }
   .nm .sc, .nm .co { font-size: 10.5px; }
-  .cards { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .pc { padding: 9px 11px 10px; gap: 4px; }
-  .wr { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 8px; min-height: 27px; }
-  .wr .t { --s: 21px; }
-  .pc .note { font-size: 12.5px; }
+  .wr { grid-template-columns: 92px minmax(0, 1fr) auto; gap: 8px; min-height: 28px; }
+  .wr .t { --s: 22px; }
 }
 </style>
 </head>
-<body>
-<div class="demo">
-  <div class="top"><ol class="steps" id="steps"></ol><button class="btn" id="restart">Start over</button></div>
-  <p class="say" id="say"></p>
-  <div class="nextRow" id="nextRow"></div>
-  <div class="card stage" id="stage">
-    <div class="lot" id="lot"></div>
-    <div class="ladder"><div class="plot" id="plot"><div id="grid"></div><div class="cols" id="cols"></div><div class="price" id="price"><span></span></div></div><div class="names" id="names"></div></div>
-    <div class="cards" id="cards"></div>
+<body class="v-bid">
+<main class="demo">
+  <div class="top"><b id="round"></b><span id="note"></span></div>
+  <div class="body">
+    <div class="head"><div class="lot" id="lot"></div><div><p class="say" id="say" aria-live="polite"></p><p class="sub" id="sub"></p><div class="nextRow" id="nextRow"></div></div></div>
+    <div class="side you" id="you"></div>
+    <div class="ladder" id="ladder"><div class="plot" id="plot"><div id="grid"></div><div class="cols" id="cols"></div><div class="price" id="price"><span></span></div></div><div class="names" id="names"></div></div>
+    <div class="side atr" id="atr"></div>
+    <div class="recap" id="recap"></div>
   </div>
-  <p class="foot" id="foot"></p>
-</div>
+</main>
 <script id="engine">var process = { env: {} };
 var AtreidesGame = (() => {
   var __defProp = Object.defineProperty;
@@ -174496,24 +174494,24 @@ const T = { colGap: 110, grow: 450, verdict: 750, think: 1000, word: 1900, wordG
 
 // ---------- every visible word ----------
 const C = {
-  steps: [...Array(ROUNDS)].map((_, i) => `Round ${i + 1}`).concat('Scores'),
   rules: ['', 'my bot', 'value − 1', 'value', 'value + 2 to 4'],
-  loading: 'Loading the word list…', deciding: 'Atreides is deciding…',
-  bid: (L, first) => PLAY ? (first ? `${L} is up for auction. Everyone bids in secret.` : `Next up: ${L}. Everyone bids in secret.`)
-    : (first ? `${L} is up for auction. Each bot bids in secret.` : `Next up: ${L}. Each bot bids in secret.`),
-  nobody: (L) => `Nobody bid on ${L}. It goes back in the bag.`,
-  won: (p, L, paid, alone) => `${NAMES[p]} ${p ? 'wins' : 'win'} ${L} and ${p ? 'pays' : 'pay'} ${paid}${alone ? ', since nobody else bid.' : ', the second-highest bid.'}`,
-  word: (p, w, n) => `${p ? NAMES[p] + ' spells' : 'You spell'} ${w}: +${n} points, and +${n} coins to bid with.`,
-  end: (p, n) => p ? `After ${ROUNDS} rounds, ${NAMES[p]} leads with ${n} points.` : `You lead after ${ROUNDS} rounds, with ${n} points.`,
-  bidBtn: (n) => `Bid ${n} →`, pass: 'Pass', reveal: 'Reveal bids →', next: 'Next letter →', last: 'See the scores →', again: 'Play again with new letters →',
-  spell: (w, n) => `Spell ${w} · +${n}`,
+  note: 'Atreides runs its own code here',
+  round: (n) => `Round ${n} of ${ROUNDS}`, final: 'Final scores',
+  loading: 'Loading the word list',
+  bid: (L) => `Bid for ${L}`, secret: 'Five players bid in secret.', bids: (L) => `The bids for ${L}`,
+  nobody: (L) => `Nobody bid on ${L}`,
+  won: (p, L, paid) => p ? `${NAMES[p]} wins ${L}, pays ${paid}` : `You win ${L}, pay ${paid}`,
+  second: 'The winner pays the second-highest bid.', alone: 'Nobody else bid.',
+  word: (p, w) => p ? `${NAMES[p]} spells ${w}` : `You spell ${w}`, reward: (n) => `+${n} points, and +${n} coins to bid with.`,
+  end: (p, n) => p ? `${NAMES[p]} leads with ${n}` : `You lead with ${n}`, after: `Points after ${ROUNDS} rounds.`,
+  bidBtn: (n) => `Bid ${n}`, pass: 'Pass', reveal: 'Reveal bids', next: 'Next letter', last: 'See the scores', again: 'Play again',
+  spell: (w, n) => `Spell ${w} +${n}`,
   worth: (v) => `worth ${v} point${v === 1 ? '' : 's'}`, pays: (n) => `pays <b>${n}</b>`, pts: 'pts', coins: 'coins',
-  you: 'You', atr: 'Atreides', letters: 'Letters', now: 'Best word now', withL: (L) => `With ${L}`, none: 'no word yet',
-  sealed: (ms) => `bid sealed in ${ms < 1 ? '<1' : Math.round(ms)} ms`, hidden: 'Shown after the reveal.',
+  atr: 'Atreides', letters: 'Letters', now: 'Best word now', withL: (L) => `With ${L}`, none: 'no word yet',
+  sealed: (ms) => `bid sealed in ${ms < 1 ? '<1' : Math.round(ms)} ms`,
   youGain: (L, g) => g > 0 ? `${L} adds <b>${g}</b> to your best word.` : `${L} doesn’t improve your best word.`,
   atrGain: (L, g, amt, open) => amt === 0 ? (open ? `It passes on ${L}.` : `${L} adds nothing to its best word.`) : g > 0 ? `${L} adds <b>${g}</b> to its best word.` + (open ? ` It bids <b>${amt}</b>.` : '') : open ? `No better word yet. It bids <b>${amt}</b> on how useful ${L} usually is.` : `No better word yet, but ${L} is often useful.`,
-  recap: 'Who won each letter', noLetters: 'none', nobodyShort: 'nobody', paid: (n) => `paid ${n}`,
-  foot: 'Atreides runs its own code in your browser. The other three are the game’s server bots.',
+  nobodyShort: 'nobody', paid: (n) => `paid ${n}`,
 };
 
 // ---------- the engine runs in a worker ----------
@@ -174630,49 +174628,51 @@ const nice = (v) => Math.max(20, Math.ceil((v + 3) / 5) * 5);
 
 $('#cols').innerHTML = COLS.map(p => `<div class="col" style="--c:${COLOR[p]}"><div class="ghost"></div><div class="bar"></div><div class="badge"></div><div class="chip"></div></div>`).join('');
 $('#names').innerHTML = COLS.map(p => `<div class="nm" style="--c:${COLOR[p]}"><b><i></i>${LABELS[p]}</b><small>${C.rules[p] || '&nbsp;'}</small><span class="sc"></span><span class="co"></span></div>`).join('');
-$('#stage').style.setProperty('--n', COLS.length);
+$('#ladder').style.setProperty('--n', COLS.length);
 const colEls = [...$('#cols').children], nameEls = [...$('#names').children];
 
 function render() {
   const t = now(), ph = S.phase, o = S.open, L = o && o.letter, out = S.out;
   const rt = ph === 'reveal' ? t - S.r0 : -1;
   const verdict = rt >= T.verdict;
-  // steps
-  const sp = ph === 'end' ? ROUNDS : Math.max(0, S.round - 1);
-  set($('#steps'), 'html', C.steps.map((l, i) => `<li class="${i === sp ? 'on' : i < sp ? 'done' : ''}"><i>${i < sp ? '✓' : i + 1}</i><span>${l}</span></li>`).join(''));
+  const view = ph === 'end' ? 'end' : ph === 'reveal' ? 'reveal' : 'bid';
+  set(document.body, 'class', 'v-' + view);
+  set($('#round'), 'html', ph === 'end' ? C.final : S.round ? C.round(S.round) : '');
   // caption
-  let say = S.say;
-  if (ph === 'bid' || ph === 'closing' || (ph === 'reveal' && !verdict)) say = C.bid(L, S.round === 1);
+  let say = '', sub = '';
+  if (ph === 'load') say = '';
+  else if (ph === 'bid' || ph === 'closing' || ph === 'opening') { say = L && ph !== 'opening' ? C.bid(L) : ''; sub = say ? C.secret : ''; }
+  else if (ph === 'reveal' && !verdict) say = C.bids(L);
   else if (ph === 'reveal') {
     const w = S.shown.filter(x => x.at <= t && x.at >= S.r0).pop();
-    say = w ? C.word(w.player, w.word, w.reward) : out.winner === null ? C.nobody(L) : C.won(out.winner, L, out.paid, out.bids.length < 2);
-  } else if (ph === 'end') { const lead = S.snap.players.map((p, i) => ({ ...p, i })).filter(p => COLS.includes(p.i)).sort((a, b) => b.score - a.score || b.balance - a.balance)[0]; say = C.end(lead.i, lead.score); }
-  S.say = say;
-  set($('#say'), 'text', say);
-  // next row
+    if (w) { say = C.word(w.player, w.word); sub = C.reward(w.reward); }
+    else if (out.winner === null) say = C.nobody(L);
+    else { say = C.won(out.winner, L, out.paid); sub = out.bids.length < 2 ? C.alone : C.second; }
+  } else if (ph === 'end') { const lead = S.snap.players.map((p, i) => ({ ...p, i })).filter(p => COLS.includes(p.i)).sort((a, b) => b.score - a.score || b.balance - a.balance)[0]; say = C.end(lead.i, lead.score); sub = C.after; }
+  set($('#say'), 'text', say); set($('#sub'), 'text', sub);
+  // the one thing to do
   let nx = '';
-  if (ph === 'load') nx = `<span class="wait"><span class="spin"></span>${C.loading}</span>`;
-  else if (ph === 'opening') nx = `<span class="wait"><span class="spin"></span>${C.deciding}</span>`;
+  if (ph === 'load') nx = `<span class="wait">${C.loading}</span>`;
   else if (ph === 'bid') {
     const coins = S.snap.players[0].balance;
-    nx = PLAY ? `<span class="stepper"><button data-d="-1" aria-label="Lower"${S.bid <= 0 ? ' disabled' : ''}>−</button><b>${S.bid}</b><button data-d="1" aria-label="Raise"${S.bid >= coins ? ' disabled' : ''}>+</button></span><button class="btn pri gate" data-act="bid">${C.bidBtn(S.bid)}</button><button class="btn" data-act="pass">${C.pass}</button>`
-      : `<button class="btn pri gate" data-act="bid">${C.reveal}</button>`;
+    nx = PLAY ? `<span class="stepper"><button data-d="-1" aria-label="Lower"${S.bid <= 0 ? ' disabled' : ''}>−</button><b>${S.bid}</b><button data-d="1" aria-label="Raise"${S.bid >= coins ? ' disabled' : ''}>+</button></span><button class="btn pri" data-act="bid">${C.bidBtn(S.bid)}</button><button class="btn" data-act="pass">${C.pass}</button>`
+      : `<button class="btn pri" data-act="bid">${C.reveal}</button>`;
   } else if (ph === 'reveal' && t >= revealDone()) {
     const yb = PLAY && S.yourBest;
-    nx = (yb ? `<button class="btn" data-act="spell">${C.spell(yb.word, yb.pts)}</button>` : '') + `<button class="btn pri gate" data-act="next">${S.round >= ROUNDS ? C.last : C.next}</button>`;
-  } else if (ph === 'end') nx = `<button class="btn pri gate" data-act="again">${C.again}</button>`;
+    nx = `<button class="btn pri" data-act="next">${S.round >= ROUNDS ? C.last : C.next}</button>` + (yb ? `<button class="btn" data-act="spell">${C.spell(yb.word, yb.pts)}</button>` : '');
+  } else if (ph === 'end') nx = `<button class="btn pri" data-act="again">${C.again}</button>`;
   set($('#nextRow'), 'html', nx);
 
-  // the letter up for auction, or the recap
+  // the letter up for auction, or the word just spelled
   let lot = '', pw;
-  if (ph === 'end') lot = `<div class="recap"><span class="eyebrow">${C.recap}</span>${S.history.map(h => `<div>${tile(h.letter)}<b>${h.winner === null ? C.nobodyShort : NAMES[h.winner]}</b><span>${h.winner === null ? '' : C.paid(h.paid)}</span></div>`).join('')}</div>`;
-  else if (ph === 'reveal' && (pw = S.shown.filter(x => x.at <= t && x.at >= S.r0).pop())) lot = `<div class="played" data-k="${pw.word}${pw.at}">${tiles(pw.word)}<span class="lab"><b>+${pw.reward}</b> ${NAMES[pw.player]}</span></div>`;
+  if (ph === 'reveal' && (pw = S.shown.filter(x => x.at <= t && x.at >= S.r0).pop())) lot = `<div class="played">${tiles(pw.word)}<span class="lab"><b>+${pw.reward}</b> ${NAMES[pw.player]}</span></div>`;
   else if (o && ph !== 'opening') lot = `${tile(L, 'lg' + (verdict && out.winner !== null ? ' gone' : ''))}<span class="lab">${C.worth(VAL[L])}</span>`;
   else if (ph !== 'load') lot = `<span class="empty"></span>`;
   set($('#lot'), 'html', lot);
+  set($('#recap'), 'html', ph === 'end' ? S.history.map(h => `<div>${tile(h.letter)}<b>${h.winner === null ? C.nobodyShort : NAMES[h.winner]}</b><span>${h.winner === null ? '' : C.paid(h.paid)}</span></div>`).join('') : '');
 
   renderLadder(t, rt, verdict);
-  renderCards(t, rt);
+  renderSide(t, rt);
 }
 
 function renderLadder(t, rt, verdict) {
@@ -174723,25 +174723,15 @@ function renderLadder(t, rt, verdict) {
 }
 
 function wordRow(label, w) { return `<div class="wr"><span>${label}</span>${w ? tiles(w.word) : `<span class="no">${C.none}</span>`}<span class="pts">${w ? '+' + w.pts : ''}</span></div>`; }
-function renderCards(t, rt) {
-  const ph = S.phase, h = S.hint, L = S.open && S.open.letter, cards = [];
-  if (ph === 'end' || ph === 'load' || !h) { set($('#cards'), 'html', ''); return; }
+// While you bid: what the letter does for you. After the reveal: what it did for Atreides, and what it bid.
+function renderSide(t, rt) {
+  const ph = S.phase, h = S.hint, L = S.open && S.open.letter;
+  if (!h || ph === 'load' || ph === 'end') { set($('#you'), 'html', ''); set($('#atr'), 'html', ''); return; }
   const live = ph === 'bid' || ph === 'closing';
-  if (PLAY) {
-    const rack = live ? h.you.rack : S.snap.players[0].rack;
-    cards.push(`<div class="pc" style="--c:${COLOR[0]}"><div class="hd"><i></i>${C.you}</div>
-      <div class="wr"><span>${C.letters}</span>${rackTiles(rack)}<span></span></div>
-      ${live ? wordRow(C.now, h.you.now) + wordRow(C.withL(L), h.you.with) + `<div class="note">${C.youGain(L, (h.you.with ? h.you.with.pts : 0) - (h.you.now ? h.you.now.pts : 0))}</div>` : wordRow(C.now, S.yourBest)}</div>`);
-  }
-  const d = S.open && S.open.decided.find(x => x.player === 1);
-  const shown = !PLAY || (ph === 'reveal' && rt >= T.think) || ph === 'opening';
-  const a = h.atr, gain = (a.with ? a.with.pts : 0) - (a.now ? a.now.pts : 0);
-  cards.push(`<div class="pc" style="--c:${COLOR[1]}"><div class="hd"><i></i>${C.atr}<small>${d ? C.sealed(d.ms) : ''}</small></div>
-    <div class="wr"><span>${C.letters}</span>${rackTiles(a.rack, !shown)}<span></span></div>
-    ${shown ? wordRow(C.now, a.now) + wordRow(C.withL(L), a.with) + `<div class="note">${C.atrGain(L, gain, d.amount, !live)}</div>`
-      : `<div class="wr"><span>${C.now}</span>${backs(3)}<span></span></div><div class="wr"><span>${C.withL(L)}</span>${backs(4)}<span></span></div><div class="note">${C.hidden}</div>`}</div>`);
-  $('#stage').style.setProperty('--cards', cards.length);
-  set($('#cards'), 'html', cards.join(''));
+  set($('#you'), 'html', PLAY && live ? `<div class="wr"><span>${C.letters}</span>${rackTiles(h.you.rack)}<span></span></div>${wordRow(C.now, h.you.now)}${wordRow(C.withL(L), h.you.with)}<p class="note">${C.youGain(L, (h.you.with ? h.you.with.pts : 0) - (h.you.now ? h.you.now.pts : 0))}</p>` : '');
+  const d = S.open && S.open.decided.find(x => x.player === 1), a = h.atr, gain = (a.with ? a.with.pts : 0) - (a.now ? a.now.pts : 0);
+  const shown = ph === 'reveal' && rt >= T.think;
+  set($('#atr'), 'html', shown ? `<div class="hd">${C.atr}<small>${d ? C.sealed(d.ms) : ''}</small></div><div class="wr"><span>${C.letters}</span>${rackTiles(a.rack)}<span></span></div>${wordRow(C.now, a.now)}${wordRow(C.withL(L), a.with)}<p class="note">${C.atrGain(L, gain, d.amount, true)}</p>` : '');
 }
 
 // ---------- input ----------
@@ -174765,8 +174755,7 @@ window.addEventListener('keydown', (e) => {
   else if (/^[0-9]$/.test(e.key) && PLAY) { typed = (typed + e.key).slice(-3); setBid(+typed); }
   else if (e.key === 'Enter') { typed = ''; e.preventDefault(); placeBid(S.bid); }
 });
-$('#restart').onclick = () => start(SEED);
-$('#foot').textContent = C.foot;
+$('#note').textContent = C.note;
 window.__demo = { get S() { return S; }, T, ROUNDS };
 function loop() { requestAnimationFrame(loop); render(); }
 startWorker();
