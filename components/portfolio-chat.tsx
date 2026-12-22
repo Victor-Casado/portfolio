@@ -168,8 +168,13 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     });
   }
   // A sheet in view: an answer that arrives late doesn't replace the one the visitor went back to.
+  // A parked sheet of the project an answer opens comes back where it was, as the chip would bring it.
   const sheetShownRef = useRef(false);
-  useEffect(() => { sheetShownRef.current = Boolean(activeProject) && !parked; });
+  const parkedIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    sheetShownRef.current = Boolean(activeProject) && !parked;
+    parkedIdRef.current = parked ? (activeProject?.id ?? null) : null;
+  });
   const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -346,7 +351,10 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (requestRef.current !== controller) return;
 
       const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
-      if (selectedProject && !sheetShownRef.current) openProject(selectedProject);
+      if (selectedProject && !sheetShownRef.current) {
+        if (parkedIdRef.current === selectedProject.id) setParked(null);
+        else openProject(selectedProject);
+      }
       if (!result.surface || !loaded) return;
 
       if (!runtime) setRuntime(loaded);

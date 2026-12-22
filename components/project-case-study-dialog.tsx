@@ -114,7 +114,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
       className="case-study-sheet"
       aria-labelledby={titleId}
       onCancel={(event) => {
-        // Escape inside the demo goes back to the text first.
+        // Escape inside the demo leaves it the way Back does: to the text, or to the chat when a card opened the demo.
         if (!demoOpen) return;
         event.preventDefault();
         leaveDemo();
