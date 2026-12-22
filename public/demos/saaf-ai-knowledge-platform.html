@@ -89,6 +89,9 @@ p { margin: 0 0 8px; }
 .crit li .from { color: var(--sage); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
 .crit + details { margin-top: 14px; }
 .crit li > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+/* each criterion is a button, so the keyboard can follow it to its check and back */
+.jump { all: unset; cursor: pointer; }
+.jump:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; border-radius: 3px; }
 
 /* Folded parts: the bot's comment and each check's comment open on tap. */
 details { border-top: 1px solid var(--line); }
@@ -197,7 +200,7 @@ const cls = (i) => i === THREAD ? 'sel' : i === hov ? 'hov' : '';
 
 function ticket() {
   const T = D.ticket, R = D.research, H = R.heads;
-  const crit = T.crit.map((c, i) => `<li data-c="${i}" class="${cls(i)}"><span>${c}${i === THREAD ? mark(1) : T.research[i] ? `<span class="from">${T.from}</span>` : ''}</span></li>`).join('');
+  const crit = T.crit.map((c, i) => `<li data-c="${i}" class="${cls(i)}"><span><button type="button" class="jump">${c}</button>${i === THREAD ? mark(1) : T.research[i] ? `<span class="from">${T.from}</span>` : ''}</span></li>`).join('');
   const comment = `<h4>${H[0]}</h4><p>${R.summary}</p><h4>${H[1]}</h4><ol>${R.improvements.map(([t, e, m]) => `<li>${t}<span class="why"><i>${R.evidence}</i> ${e} <i>${R.impact}</i> ${m}</span></li>`).join('')}</ol><h4>${H[2]}</h4><ul>${R.next.map(n => `<li>${n}</li>`).join('')}</ul>`;
   return `<div class="meta"><span class="mono">${T.id}</span><span class="status">${T.status}</span></div><h1>${T.title}</h1><p class="desc">${T.body}</p>`
     + `<h3>${T.critHead}</h3><ul class="crit">${crit}</ul>`
@@ -207,7 +210,7 @@ function pr() {
   const P = D.pr;
   const body = (c) => {
     let h = `<h4>${c.head}</h4>`;
-    if (c.table) h += `<table><thead><tr>${c.table.map((t, k) => `<th${k === 2 ? ' class="ev2"' : ''}>${t}</th>`).join('')}</tr></thead><tbody>${c.rows.map(([ev, r], i) => `<tr data-c="${i}" class="${cls(i)}"><td class="n">${i + 1}</td><td>${D.ticket.crit[i]}${i === THREAD ? mark(2) : ''}</td><td class="ev2"><code>${ev}</code></td><td class="r ${r}">${r}</td></tr>`).join('')}</tbody></table>`;
+    if (c.table) h += `<table><thead><tr>${c.table.map((t, k) => `<th${k === 2 ? ' class="ev2"' : ''}>${t}</th>`).join('')}</tr></thead><tbody>${c.rows.map(([ev, r], i) => `<tr data-c="${i}" class="${cls(i)}"><td class="n">${i + 1}</td><td><button type="button" class="jump">${D.ticket.crit[i]}</button>${i === THREAD ? mark(2) : ''}</td><td class="ev2"><code>${ev}</code></td><td class="r ${r}">${r}</td></tr>`).join('')}</tbody></table>`;
     if (c.find) { const [sev, at, what, k, v, fix] = c.find; h += `<ul><li><span class="sev">[${sev}]</span> <code>${at}</code> — ${what} ${k} ${esc(v)} ${D.fix} ${fix}</li></ul>`; }
     if (c.text) h += `<p>${c.text}</p>`;
     return h + `<p class="verdict"><code>VERDICT: ${c.verdict}</code></p>`;
@@ -221,17 +224,17 @@ function pr() {
 function render() {
   $('#page').innerHTML = `<span class="note">${D.note}</span><div class="cols"><div class="doc">${ticket()}</div><div class="doc">${pr()}</div></div>`;
 }
-// Hovering any criterion lights its row in the acceptance check, and the other way round.
+// Hovering or focusing any criterion lights its row in the acceptance check, and the other way round.
 const paint = () => document.querySelectorAll('[data-c]').forEach(el => { const i = +el.dataset.c; el.classList.toggle('hov', i === hov && i !== THREAD); });
-if (!matchMedia('(hover: none)').matches) document.addEventListener('mouseover', (e) => {
-  const c = e.target.closest('[data-c]'), i = c ? +c.dataset.c : null;
-  if (i !== hov) { hov = i; paint(); }
-});
-// Tapping one shows its partner on the other side.
+const light = (c) => { const i = c ? +c.dataset.c : null; if (i !== hov) { hov = i; paint(); } };
+if (!matchMedia('(hover: none)').matches) document.addEventListener('mouseover', (e) => light(e.target.closest('[data-c]')));
+document.addEventListener('focusin', (e) => light(e.target.closest('[data-c]')));
+// Tapping one lights both ends and shows its partner on the other side, where the keyboard lands too.
 document.addEventListener('click', (e) => {
   const c = e.target.closest('[data-c]'); if (!c) return;
+  light(c);
   const other = [...document.querySelectorAll(`[data-c="${c.dataset.c}"]`)].find(el => el !== c);
-  if (other) { other.closest('details')?.setAttribute('open', ''); other.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  if (other) { other.closest('details')?.setAttribute('open', ''); other.scrollIntoView({ block: 'center', behavior: 'smooth' }); other.querySelector('.jump')?.focus({ preventScroll: true }); }
 });
 // ---------- the line from 1 to 2 ----------
 // A row inside a collapsed check keeps its old box (the browser skips its layout), so ask the details first.

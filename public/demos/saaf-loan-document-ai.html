@@ -212,8 +212,8 @@ function render() {
   $('#chat').className = 'chat' + (view ? ' open' : '');
   $('#log').innerHTML = `<div class="intro"><p class="hd">${C.head}</p><p>${C.intro}</p><p class="pri">★ ${C.priority}</p><ul>${C.priorityList.map(x => `<li>${x}</li>`).join('')}</ul><p class="fmt">${C.formats}</p></div>`
     + `<div class="me">${FILES.map(f => `<span>${fileIco}${f}</span>`).join('')}</div>`
-    + `<div class="files">${FILES.map(f => `<div class="doc${open.has(f) ? ' open' : ''}${f === FOCUS ? ' focus' : ''}"><button class="dh" data-row="${f}">${fileIco}<span class="fn">${f}</span><span class="ty">${f === FOCUS ? '' : typeOf(f)}</span><span class="end">${status(f)}${bad(f) ? '<span class="okdot no">✕</span>' : '<span class="okdot">✓</span>'}</span></button>`
-      + `<div class="db">${f === FOCUS ? `<p class="mark">${C.mark}</p>` : ''}<span class="eyebrow">${typeOf(f)}</span>${fields(f)}${lowNote(f) ? `<div class="lc">${lowNote(f)}</div>` : ''}<button class="btn" data-open="${f}">${C.open}</button></div></div>`).join('')}</div>`;
+    + `<div class="files">${FILES.map((f, i) => `<div class="doc${open.has(f) ? ' open' : ''}${f === FOCUS ? ' focus' : ''}"><button class="dh" data-row="${f}" aria-expanded="${open.has(f)}" aria-controls="db${i}">${fileIco}<span class="fn">${f}</span><span class="ty">${f === FOCUS ? '' : typeOf(f)}</span><span class="end">${status(f)}${bad(f) ? '<span class="okdot no">✕</span>' : '<span class="okdot">✓</span>'}</span></button>`
+      + `<div class="db" id="db${i}">${f === FOCUS ? `<p class="mark">${C.mark}</p>` : ''}<span class="eyebrow">${typeOf(f)}</span>${fields(f)}${lowNote(f) ? `<div class="lc">${lowNote(f)}</div>` : ''}<button class="btn" data-open="${f}">${C.open}</button></div></div>`).join('')}</div>`;
   if (!view) { $('#panel').innerHTML = ''; return; }
   const f = view;
   $('#panel').innerHTML = `<div class="pbar"><button class="btn" data-back>${C.back}</button><span class="fn">${f}</span>${status(f)}</div>
@@ -235,12 +235,14 @@ const toBottom = () => { const l = $('#log'), top = l.getBoundingClientRect().to
   // Near the end the log can't scroll that far, so it gets a little empty space below the last file.
   if (s > max) l.style.setProperty('--tail', `${Math.ceil(s - max)}px`);
   l.scrollTop = s; };
+// render() rebuilds the list, so keyboard focus returns to the control that was used, or moves to where it leads.
+const refocus = (el, scroll) => el?.focus({ preventScroll: !scroll });
 document.addEventListener('click', (e) => {
   const r = e.target.closest('[data-row]');
-  if (r) { const f = r.dataset.row, keep = $('#log').scrollTop; open.has(f) ? open.delete(f) : open.add(f); render(); $('#log').scrollTop = keep; return; }
-  const o = e.target.closest('[data-open]'); if (o) { view = o.dataset.open; render(); return; }
-  if (e.target.closest('[data-back]')) { view = null; render(); toBottom(); return; }
-  const a = e.target.closest('[data-act]'); if (a) { acted[a.dataset.act] = true; render(); }
+  if (r) { const f = r.dataset.row, keep = $('#log').scrollTop; open.has(f) ? open.delete(f) : open.add(f); render(); $('#log').scrollTop = keep; refocus($(`[data-row="${f}"]`)); return; }
+  const o = e.target.closest('[data-open]'); if (o) { view = o.dataset.open; render(); refocus($('[data-back]')); return; }
+  if (e.target.closest('[data-back]')) { const f = view; view = null; render(); toBottom(); refocus($(`[data-open="${f}"]`), true); return; }
+  const a = e.target.closest('[data-act]'); if (a) { const k = [...document.querySelectorAll('[data-act]')].indexOf(a); acted[a.dataset.act] = true; render(); refocus(document.querySelectorAll('[data-act]')[k]); }
 });
 $('#note').textContent = C.note; $('#head').textContent = C.head; $('#sub').textContent = C.sub; $('#field').textContent = C.placeholder;
 document.fonts.ready.then(() => { render(); toBottom(); window.__demoReady = true; });
