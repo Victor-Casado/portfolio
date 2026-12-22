@@ -437,6 +437,7 @@ function shownNums(p, t) {
 // ---------- render ----------
 const memo = new WeakMap();
 let rowFocus = null;
+document.addEventListener('focusin', (e) => { if (!$('#nextRow').contains(e.target)) rowFocus = null; });
 function set(el, key, val) {
   if (!el) return; let m = memo.get(el); if (!m) memo.set(el, m = {}); if (m[key] === val) return; m[key] = val;
   if (key === 'html') el.innerHTML = val; else if (key === 'text') el.textContent = val; else if (key === 'class') el.setAttribute('class', val); else if (key[0] === '-') el.style.setProperty(key, val); else el.style[key] = val;
