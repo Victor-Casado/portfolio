@@ -578,7 +578,7 @@ function renderSide(t, rt) {
 const coinsNow = () => S.snap ? S.snap.players[0].balance : 100;
 const setBid = (v) => { if (S.phase === 'bid') S.bid = clamp(Math.round(v), 0, coinsNow()); };
 document.addEventListener('click', (e) => {
-  const d = e.target.closest('[data-d]'); if (d) { setBid(S.bid + +d.dataset.d); return; }
+  const d = e.target.closest('[data-d]'); if (d) { typed = ''; setBid(S.bid + +d.dataset.d); return; }
   const len = e.target.closest('[data-len]');
   if (len) { ROUNDS = +len.dataset.len; document.querySelectorAll('[data-len]').forEach((b) => b.setAttribute('aria-pressed', String(b === len))); return; }
   const a = e.target.closest('[data-act]'); if (!a) return;
@@ -599,8 +599,8 @@ window.addEventListener('keydown', (e) => {
   if (intro && e.key === 'Escape' && again) { e.preventDefault(); intro = false; return; }
   if (intro) return;
   if (!S || S.phase !== 'bid' || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === 'ArrowUp') { setBid(S.bid + 1); e.preventDefault(); }
-  else if (e.key === 'ArrowDown') { setBid(S.bid - 1); e.preventDefault(); }
+  if (e.key === 'ArrowUp') { typed = ''; setBid(S.bid + 1); e.preventDefault(); }
+  else if (e.key === 'ArrowDown') { typed = ''; setBid(S.bid - 1); e.preventDefault(); }
   else if (/^[0-9]$/.test(e.key)) { typed = (typed + e.key).slice(-3); setBid(+typed); }
   else if (e.key === 'Enter' && !e.target.closest('button')) { typed = ''; e.preventDefault(); placeBid(S.bid); }
 });
