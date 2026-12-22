@@ -29,11 +29,14 @@ export function ProjectCaseStudyContent({ project, copy, titleId, onTryDemo }: P
     { heading: labels.buildHeading, body: project.solution },
     { heading: labels.systemHeading, body: project.architecture },
   ];
+  const startsDemo = Boolean(project.demo && onTryDemo);
   return <>
     <header className="cs-header">
-      {project.imageUrl ? <Image className="cs-image" src={project.imageUrl} alt={project.imageAlt} width={800} height={450}
+      {/* A shortcut for the pointer; the button under the picture serves the keyboard and screen readers. */}
+      {project.imageUrl ? <Image className={startsDemo ? "cs-image starts-demo" : "cs-image"} src={project.imageUrl} alt={project.imageAlt} width={800} height={450}
+        onClick={startsDemo ? onTryDemo : undefined}
         sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 700px) calc(100vw - 68px), 552px" /> : null}
-      {project.demo && onTryDemo ? <div className="cs-links">
+      {startsDemo ? <div className="cs-links">
         <button type="button" className="cs-demo-button" onClick={onTryDemo}><Play />{labels.tryDemoLabel}</button>
       </div> : null}
       <p className="cs-meta">

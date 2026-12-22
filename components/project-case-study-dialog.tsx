@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { formatCopy } from "@/lib/portfolio/copy";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Message } from "./icons";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Message, Play } from "./icons";
 import { ProjectCaseStudyContent } from "./project-case-study";
 import { useMoreBelow } from "./use-more-below";
 
@@ -30,7 +30,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   const pressedOutsideRef = useRef(false);
   const parkingRef = useRef(false);
   const demoRef = useRef<HTMLIFrameElement>(null);
-  // The bar repeats the title only once the heading has scrolled away.
+  // The bar repeats the title, and the way into the demo, only once they have scrolled away.
   const [headingVisible, setHeadingVisible] = useState(true);
   // The demo widens the sheet and covers the text, which stays mounted so its scroll position survives.
   const [demoOpen, setDemoOpen] = useState(startInDemo && Boolean(project.demo));
@@ -77,13 +77,17 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     return () => window.removeEventListener("popstate", onPopState);
   }, [project.id, parked]);
 
-  // Keyboard focus follows the view: into the demo when it opens, back to its button when it closes.
+  // Keyboard focus follows the view: into the demo when it opens, back to its button (the bar's, once the text is scrolled) when it closes.
   const demoShownRef = useRef(demoOpen);
   useEffect(() => {
     if (demoShownRef.current === demoOpen) return;
     demoShownRef.current = demoOpen;
     if (demoOpen) demoRef.current?.focus();
-    else scrollRef.current?.querySelector<HTMLElement>(".cs-demo-button")?.focus({ preventScroll: true });
+    else {
+      const button = scrollRef.current?.querySelector(".cs-demo-button");
+      const scrolledAway = button && button.getBoundingClientRect().bottom < scrollRef.current!.getBoundingClientRect().top;
+      dialogRef.current?.querySelector<HTMLElement>(scrolledAway ? ".cs-bar-demo" : ".cs-demo-button")?.focus({ preventScroll: true });
+    }
   }, [demoOpen]);
 
   const closeDialog = () => dialogRef.current?.close();
@@ -138,6 +142,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
         {demoOpen ? <button type="button" className="cs-demo-back" aria-label={copy.caseStudy.closeDemoLabel} onClick={showCaseStudy}><ArrowLeft /></button> : null}
         <p className={headingVisible && !demoOpen ? "cs-bar-title" : "cs-bar-title is-shown"} aria-hidden="true">{project.title}</p>
         {demoOpen && onAsk ? <button type="button" className="cs-demo-ask" disabled={answering} onClick={ask}><Message />{copy.caseStudy.askLabel}</button> : null}
+        {!demoOpen && !headingVisible && project.demo ? <button type="button" className="cs-bar-demo" aria-label={copy.caseStudy.tryDemoLabel} onClick={openDemo}><Play /></button> : null}
         <button className="cs-close" type="button" aria-label={copy.caseStudy.closeLabel} onClick={closeDialog}>
           <span aria-hidden="true">×</span>
         </button>
