@@ -235,15 +235,17 @@ document.addEventListener('click', (e) => {
 });
 // ---------- the line from 1 to 2 ----------
 // A row inside a collapsed check keeps its old box (the browser skips its layout), so ask the details first.
-const shown = (el) => { if (el.closest('details:not([open])')) return false; const r = el.getBoundingClientRect(), d = el.closest('.doc').getBoundingClientRect(), y = r.top + r.height / 2; return r.height > 0 && y > d.top + 8 && y < d.bottom - 8; };
+// Whether the point the thread touches at y is inside its card, not scrolled away or folded shut.
+const shown = (el, y) => { if (el.closest('details:not([open])')) return false; const r = el.getBoundingClientRect(), d = el.closest('.doc').getBoundingClientRect(); return r.height > 0 && y > d.top + 8 && y < d.bottom - 8; };
 function drawThread(animate) {
   let svg = $('#thread');
   if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'thread'; svg.setAttribute('class', 'thread'); svg.setAttribute('aria-hidden', 'true'); svg.innerHTML = '<path class="ln"/><path class="hd"/>'; document.body.append(svg); }
-  const a = $('.crit li.sel'), b = $('tr.sel'), ok = a && b && matchMedia('(min-width: 761px)').matches && shown(a) && shown(b);
+  const a = $('.crit li.sel'), b = $('tr.sel'), ra = a && a.getBoundingClientRect(), rb = b && b.getBoundingClientRect();
+  const y1 = ra && ra.top + ra.height / 2, y2 = rb && rb.top + Math.min(rb.height / 2, 17);
+  const ok = a && b && matchMedia('(min-width: 761px)').matches && shown(a, y1) && shown(b, y2);
   svg.style.display = ok ? '' : 'none';
   if (!ok) return;
-  const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-  const x1 = ra.right + 3, y1 = ra.top + ra.height / 2, x2 = rb.left - 9, y2 = rb.top + Math.min(rb.height / 2, 17), dx = Math.max(24, (x2 - x1) / 2);
+  const x1 = ra.right + 3, x2 = rb.left - 9, dx = Math.max(24, (x2 - x1) / 2);
   const ln = svg.querySelector('.ln'), hd = svg.querySelector('.hd');
   ln.setAttribute('d', `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`);
   hd.setAttribute('d', `M${x2 + 8},${y2} L${x2},${y2 - 5} L${x2},${y2 + 5} Z`);
