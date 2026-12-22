@@ -239,12 +239,14 @@ const toBottom = () => { const l = $('#log'), top = l.getBoundingClientRect().to
   l.scrollTop = s; };
 // render() rebuilds the list, so keyboard focus returns to the control that was used, or moves to where it leads.
 const refocus = (el, scroll) => el?.focus({ preventScroll: !scroll });
+// Screen readers only speak a status line when its text changes, so clear it first and the same words are read again.
+const announce = (msg) => { $('#said').textContent = ''; setTimeout(() => { $('#said').textContent = msg; }, 100); };
 document.addEventListener('click', (e) => {
   const r = e.target.closest('[data-row]');
   if (r) { const f = r.dataset.row, keep = $('#log').scrollTop; open.has(f) ? open.delete(f) : open.add(f); render(); $('#log').scrollTop = keep; refocus($(`[data-row="${f}"]`)); return; }
   const o = e.target.closest('[data-open]'); if (o) { view = o.dataset.open; render(); refocus($('[data-back]')); return; }
   if (e.target.closest('[data-back]')) { const f = view; view = null; render(); toBottom(); refocus($(`[data-open="${f}"]`), true); return; }
-  const a = e.target.closest('[data-act]'); if (a) { const k = [...document.querySelectorAll('[data-act]')].indexOf(a); acted[a.dataset.act] = true; render(); $('#said').textContent = C.taken; refocus(document.querySelectorAll('[data-act]')[k]); }
+  const a = e.target.closest('[data-act]'); if (a) { const k = [...document.querySelectorAll('[data-act]')].indexOf(a); acted[a.dataset.act] = true; render(); announce(C.taken); refocus(document.querySelectorAll('[data-act]')[k]); }
 });
 $('#note').textContent = C.note; $('#head').textContent = C.head; $('#sub').textContent = C.sub; $('#field').textContent = C.placeholder;
 document.fonts.ready.then(() => { render(); toBottom(); });
