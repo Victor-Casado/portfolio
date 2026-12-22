@@ -121,6 +121,9 @@ button { color: inherit; }
   .chat-messages { padding-top: 14px; }
   .chat-featured { margin-top: 10px; }
   .chat-project-compact > img { aspect-ratio: 2.4 / 1; }
+  /* The wide crop keeps the words in each picture: the diagram's labels, the loan flag, the renderer's captions. */
+  [data-project="saaf-ai-knowledge-platform"] > img { object-position: 50% 35%; }
+  [data-project="saaf-loan-document-ai"] > img, [data-project="rasterization-graphics-engine"] > img { object-position: 50% 100%; }
 }
 .chat-project-card h2 { margin: 9px 0 6px; font-size: 17px; line-height: 1.12; letter-spacing: -.025em; }
 .chat-project-card p { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.55; }
@@ -161,6 +164,12 @@ button { color: inherit; }
 .chat-card-demo-tag { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 0; border-radius: 999px; cursor: pointer; background: color-mix(in srgb, var(--project-accent, var(--clay)) 14%, transparent); color: var(--clay-dark); font-size: 11.5px; font-weight: 650; vertical-align: 1px; }
 .chat-card-demo-tag svg { width: 12px; height: 12px; }
 .chat-card-demo-tag:hover { background: color-mix(in srgb, var(--project-accent, var(--clay)) 24%, transparent); }
+/* Small to look at, but a full fingertip to hit. */
+@media (pointer: coarse) {
+  .chat-card-demo-tag::after, .chat-dock-close::after { content: ""; position: absolute; inset: -13px -8px; }
+  .chat-dock-close { position: relative; }
+  .chat-dock-close::after { inset: -5px; }
+}
 .role-fit-form { margin-top: 10px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: end; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
 .role-fit-mad-lib { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 7px; color: var(--ink-soft); font-size: 14px; line-height: 1.7; }
 .role-fit-mad-lib label { min-width: 12rem; flex: 1 1 12rem; }
@@ -430,6 +439,11 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
   .cs-footer button { gap: 6px; font-size: 13px; }
   .cs-footer a { padding: 0 12px; }
   .social-links-section { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+}
+
+/* Two tiles across leave no room for the arrow beside a long one-word title like DeveloperRoyale; the picture already says "tap". */
+@media (max-width: 340px) {
+  .chat-project-compact.has-picture > button svg { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

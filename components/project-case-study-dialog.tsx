@@ -34,6 +34,8 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   const [demoOpen, setDemoOpen] = useState(startInDemo && Boolean(project.demo));
   const demoOpenRef = useRef(demoOpen);
   useEffect(() => { demoOpenRef.current = demoOpen; });
+  // Opened straight into the demo from a chat card: one history step, so Back returns to the chat.
+  const directRef = useRef(demoOpen);
 
   useEffect(() => {
     const heading = document.getElementById(titleId);
@@ -51,8 +53,12 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     // Start on the text, not Close, so Page Down and the arrow keys scroll it.
     if (!demoOpenRef.current) scrollRef.current?.focus();
     // History steps of their own let Back leave the demo, then close the sheet, instead of leaving the site.
-    if (history.state?.caseStudy !== project.id) history.pushState({ caseStudy: project.id }, "");
-    if (demoOpenRef.current && !history.state?.demo) history.pushState({ caseStudy: project.id, demo: true }, "");
+    if (directRef.current && demoOpenRef.current) {
+      if (history.state?.caseStudy !== project.id) history.pushState({ caseStudy: project.id, demo: true, direct: true }, "");
+    } else {
+      if (history.state?.caseStudy !== project.id) history.pushState({ caseStudy: project.id }, "");
+      if (demoOpenRef.current && !history.state?.demo) history.pushState({ caseStudy: project.id, demo: true }, "");
+    }
     const onPopState = () => {
       if (history.state?.caseStudy === project.id) {
         setDemoOpen(Boolean(history.state.demo));
@@ -79,8 +85,15 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     history.pushState({ caseStudy: project.id, demo: true }, "");
     setDemoOpen(true);
   };
-  // Leaving the demo is a Back step, so the browser's Back and this one agree.
+  // Escape leaves the demo the way the browser's Back does.
   const leaveDemo = () => history.back();
+  // The bar's back arrow always shows the case study, even when the visitor came straight to the demo.
+  const showCaseStudy = () => {
+    if (!directRef.current) return leaveDemo();
+    directRef.current = false;
+    history.replaceState({ caseStudy: project.id }, "");
+    setDemoOpen(false);
+  };
   const ask = () => {
     parkingRef.current = true;
     // A replay would keep running while hidden; the demo pauses itself on this message.
@@ -102,7 +115,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
       }}
       onClose={() => {
         // Closed with the button, Escape or the backdrop: drop the sheet's history steps.
-        if (!poppedRef.current && history.state?.caseStudy === project.id) history.go(history.state.demo ? -2 : -1);
+        if (!poppedRef.current && history.state?.caseStudy === project.id) history.go(history.state.demo && !history.state.direct ? -2 : -1);
         if (parkingRef.current) parkingRef.current = false;
         else onClose();
       }}
@@ -116,7 +129,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
       }}
     >
       <article className={`cs-panel${moreBelow ? " has-more-below" : ""}${demoOpen ? " is-demo" : ""}`} style={{ "--project-accent": project.accent } as React.CSSProperties}>
-        {demoOpen ? <button type="button" className="cs-demo-back" aria-label={copy.caseStudy.closeDemoLabel} onClick={leaveDemo}><ArrowLeft /></button> : null}
+        {demoOpen ? <button type="button" className="cs-demo-back" aria-label={copy.caseStudy.closeDemoLabel} onClick={showCaseStudy}><ArrowLeft /></button> : null}
         <p className={headingVisible && !demoOpen ? "cs-bar-title" : "cs-bar-title is-shown"} aria-hidden="true">{project.title}</p>
         {demoOpen && onAsk ? <button type="button" className="cs-demo-ask" onClick={ask}><Message />{copy.caseStudy.askLabel}</button> : null}
         <button className="cs-close" type="button" aria-label={copy.caseStudy.closeLabel} onClick={closeDialog}>
