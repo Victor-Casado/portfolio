@@ -77,19 +77,18 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     return () => window.removeEventListener("popstate", onPopState);
   }, [project.id, parked]);
 
-  // Keyboard focus follows the view: into the demo when it opens, back to its button (the bar's, once the text is scrolled) when it closes.
+  // Keyboard focus follows the view: into the demo when it opens, back to its button (the bar's, once the title is scrolled past) when it closes.
   const demoShownRef = useRef(demoOpen);
   useEffect(() => {
     if (demoShownRef.current === demoOpen) return;
     demoShownRef.current = demoOpen;
     if (demoOpen) demoRef.current?.focus();
     else {
-      const button = scrollRef.current?.querySelector<HTMLElement>(".cs-demo-button");
-      const scrolledAway = button && button.getBoundingClientRect().bottom < scrollRef.current!.getBoundingClientRect().top;
-      const barButton = scrolledAway ? dialogRef.current?.querySelector<HTMLElement>(".cs-bar-demo") : null;
-      (barButton ?? button)?.focus({ preventScroll: true });
+      const title = document.getElementById(titleId)?.getBoundingClientRect(), text = scrollRef.current?.getBoundingClientRect();
+      const scrolledPast = title && text && title.bottom < text.top;
+      dialogRef.current?.querySelector<HTMLElement>(scrolledPast ? ".cs-bar-demo" : ".cs-demo-button")?.focus({ preventScroll: true });
     }
-  }, [demoOpen]);
+  }, [demoOpen, titleId]);
 
   const closeDialog = () => dialogRef.current?.close();
   const openDemo = () => {
