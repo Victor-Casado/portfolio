@@ -84,9 +84,10 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     demoShownRef.current = demoOpen;
     if (demoOpen) demoRef.current?.focus();
     else {
-      const button = scrollRef.current?.querySelector(".cs-demo-button");
+      const button = scrollRef.current?.querySelector<HTMLElement>(".cs-demo-button");
       const scrolledAway = button && button.getBoundingClientRect().bottom < scrollRef.current!.getBoundingClientRect().top;
-      dialogRef.current?.querySelector<HTMLElement>(scrolledAway ? ".cs-bar-demo" : ".cs-demo-button")?.focus({ preventScroll: true });
+      const barButton = scrolledAway ? dialogRef.current?.querySelector<HTMLElement>(".cs-bar-demo") : null;
+      (barButton ?? button)?.focus({ preventScroll: true });
     }
   }, [demoOpen]);
 

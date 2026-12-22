@@ -155,17 +155,14 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   // even after another project has been opened and closed.
   const [parked, setParked] = useState<Sheet | null>(null);
   const sheetIdRef = useRef(0);
-  // Opening from a card starts the sheet fresh, even over a parked copy of the same project; the chip keeps its place.
   function openProject(project: Project, startInDemo = false) {
-    setSheet({ id: ++sheetIdRef.current, project, startInDemo });
-    setParked((current) => current?.project.id === project.id ? null : current);
-  }
-  function reopenParked() {
-    setSheet(parkedRef.current);
-    setParked(null);
+    const parkedCopy = parkedRef.current?.project.id === project.id ? parkedRef.current : null;
+    // A parked project comes back where it was, from the chip, a card or an answer. Only ▶ on one parked at its text starts its demo.
+    const comesBack = parkedCopy && (parkedCopy.askedFromDemo || !startInDemo);
+    setSheet(comesBack ? parkedCopy : { id: ++sheetIdRef.current, project, startInDemo });
+    if (parkedCopy) setParked(null);
   }
   // A sheet in view: an answer that arrives late doesn't replace the one the visitor went back to.
-  // A parked sheet of the project an answer opens comes back where it was, as the chip would bring it.
   const sheetShownRef = useRef(false);
   const parkedRef = useRef<Sheet | null>(null);
   useEffect(() => {
@@ -347,10 +344,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (requestRef.current !== controller) return;
 
       const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
-      if (selectedProject && !sheetShownRef.current) {
-        if (parkedRef.current?.project.id === selectedProject.id) reopenParked();
-        else openProject(selectedProject);
-      }
+      if (selectedProject && !sheetShownRef.current) openProject(selectedProject);
       if (!result.surface || !loaded) return;
 
       if (!runtime) setRuntime(loaded);
@@ -483,7 +477,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
           </div>
         ) : null}
         {parked ? <div className="chat-dock">
-          <button type="button" className="chat-dock-open" onClick={reopenParked} aria-label={`${copy.reopenLabel}: ${parked.project.title}`}>
+          <button type="button" className="chat-dock-open" onClick={() => openProject(parked.project)} aria-label={`${copy.reopenLabel}: ${parked.project.title}`}>
             <span className="chat-dock-picture">
               {parked.project.imageUrl ? <Image src={parked.project.imageUrl} alt="" width={1280} height={720} sizes="64px" /> : null}
               {parked.askedFromDemo ? <Play /> : null}
