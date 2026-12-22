@@ -163,6 +163,9 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     setActiveProject(null);
     setParked(null);
   }
+  // A sheet in view: an answer that arrives late doesn't replace the one the visitor went back to.
+  const sheetShownRef = useRef(false);
+  useEffect(() => { sheetShownRef.current = Boolean(activeProject) && !parked; });
   const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -217,6 +220,17 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   }, [interactive]);
 
   useEffect(() => () => processor?.dispose(), [processor]);
+
+  // A reload inside a case study keeps its history steps. Reopen it, so Back leaves it instead of stepping through them unseen.
+  useEffect(() => {
+    const state = history.state as { caseStudy?: string; demo?: boolean } | null;
+    const project = state?.caseStudy ? projects.get(state.caseStudy) : undefined;
+    if (!project) return;
+    queueMicrotask(() => {
+      setActiveProject(project);
+      setStartInDemo(Boolean(state?.demo && project.demo));
+    });
+  }, [projects]);
 
   // The composer is disabled while a request runs, which drops focus. Give it
   // back when the request ends so the next question can be typed right away,
@@ -328,7 +342,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (requestRef.current !== controller) return;
 
       const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
-      if (selectedProject) openProject(selectedProject);
+      if (selectedProject && !sheetShownRef.current) openProject(selectedProject);
       if (!result.surface || !loaded) return;
 
       if (!runtime) setRuntime(loaded);
@@ -506,6 +520,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         copy={portfolio.copy}
         onClose={() => { closeProject(); keepFocusInChat(); }}
         parked={Boolean(parked)}
+        answering={loading}
         startInDemo={startInDemo}
         onAsk={(project, fromDemo) => {
           setParked(fromDemo ? "demo" : "case");

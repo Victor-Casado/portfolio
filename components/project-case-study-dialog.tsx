@@ -15,11 +15,13 @@ type ProjectCaseStudyDialogProps = {
   onAsk?: (project: Project, fromDemo: boolean) => void;
   /** Hidden after an ask, until the visitor brings it back. */
   parked?: boolean;
+  /** An earlier answer is still loading. The chat takes one question at a time, so Ask waits. */
+  answering?: boolean;
   /** Opens straight into the demo, as the ▶ on a chat card does. */
   startInDemo?: boolean;
 };
 
-export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked = false, startInDemo = false }: ProjectCaseStudyDialogProps) {
+export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked = false, answering = false, startInDemo = false }: ProjectCaseStudyDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -35,7 +37,8 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   const demoOpenRef = useRef(demoOpen);
   useEffect(() => { demoOpenRef.current = demoOpen; });
   // Opened straight into the demo from a chat card: one history step, so Back returns to the chat.
-  const directRef = useRef(demoOpen);
+  // A reload reopens the sheet on its own history step, so it keeps whichever kind that step was.
+  const directRef = useRef(demoOpen && (history.state?.caseStudy !== project.id || Boolean(history.state.direct)));
 
   useEffect(() => {
     const heading = document.getElementById(titleId);
@@ -132,7 +135,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
       <article className={`cs-panel${moreBelow ? " has-more-below" : ""}${demoOpen ? " is-demo" : ""}`} style={{ "--project-accent": project.accent } as React.CSSProperties}>
         {demoOpen ? <button type="button" className="cs-demo-back" aria-label={copy.caseStudy.closeDemoLabel} onClick={showCaseStudy}><ArrowLeft /></button> : null}
         <p className={headingVisible && !demoOpen ? "cs-bar-title" : "cs-bar-title is-shown"} aria-hidden="true">{project.title}</p>
-        {demoOpen && onAsk ? <button type="button" className="cs-demo-ask" onClick={ask}><Message />{copy.caseStudy.askLabel}</button> : null}
+        {demoOpen && onAsk ? <button type="button" className="cs-demo-ask" disabled={answering} onClick={ask}><Message />{copy.caseStudy.askLabel}</button> : null}
         <button className="cs-close" type="button" aria-label={copy.caseStudy.closeLabel} onClick={closeDialog}>
           <span aria-hidden="true">×</span>
         </button>
@@ -155,7 +158,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
           }}
         /> : null}
         {onAsk || project.repoUrl ? <footer className="cs-footer">
-          {onAsk ? <button type="button" onClick={ask}>
+          {onAsk ? <button type="button" disabled={answering} onClick={ask}>
             {copy.caseStudy.askLabel} <ArrowRight />
           </button> : null}
           {project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noreferrer">{copy.caseStudy.repositoryLabel} <ArrowUpRight /></a> : null}

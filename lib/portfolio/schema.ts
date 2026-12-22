@@ -6,8 +6,9 @@ const HttpUrlSchema = z.string().url().refine(
   "URL must use HTTP or HTTPS",
 );
 const OptionalHttpUrlSchema = HttpUrlSchema.or(z.literal(""));
+const ROOT_PATH = /^\/(?!\/)[^\s]+$/;
 const AssetUrlSchema = HttpUrlSchema.or(
-  z.string().regex(/^\/(?!\/)[^\s]+$/, "URL must use HTTP, HTTPS, or a root-relative path"),
+  z.string().regex(ROOT_PATH, "URL must use HTTP, HTTPS, or a root-relative path"),
 );
 const OptionalAssetUrlSchema = AssetUrlSchema.or(z.literal(""));
 
@@ -66,8 +67,9 @@ export const ProjectSchema = z.object({
   /** Short label on the accent-color cover a chat card shows when the project has no image. */
   coverLabel: z.string().optional(),
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  /** An interactive demo: a self-contained page in public/demos that the case study opens in a frame. */
-  demo: z.object({ pageUrl: AssetUrlSchema }).optional(),
+  /** An interactive demo: a self-contained page in public/demos that the case study opens in a frame. It must be on
+   * this site, so the sheet can pause it and hear Escape. */
+  demo: z.object({ pageUrl: z.string().regex(ROOT_PATH, "A demo must be a root-relative path on this site") }).optional(),
 });
 
 const RequiredCopySchema = z.string().min(1);

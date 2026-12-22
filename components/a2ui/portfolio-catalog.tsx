@@ -138,7 +138,7 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
       : <div className="chat-card-media chat-card-cover" aria-hidden="true">{project.coverLabel || project.tech[0]}</div>}
     <div className="chat-card-body">
       <h2>{project.title}</h2>
-      {project.demo && openDemo ? <p><button type="button" className="chat-card-demo-tag" onClick={() => openDemo(project.id)}><Play />{copy.demoLabel}</button></p> : null}
+      {project.demo && openDemo ? <p><button type="button" className="chat-card-demo-tag" aria-label={`${copy.demoLabel}: ${project.title}`} onClick={() => openDemo(project.id)}><Play />{copy.demoLabel}</button></p> : null}
       <p className="chat-card-summary">{project.summary}</p>
       <div className="chat-card-actions">
         <button type="button" className="chat-card-primary-link" onClick={open} aria-label={label}>{copy.openCaseStudyLabel} <ArrowRight /></button>
