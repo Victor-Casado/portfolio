@@ -162,6 +162,10 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   function closeProject() {
     setActiveProject(null);
     setParked(null);
+    // The chip that reopened the sheet is gone, so keyboard focus would fall to the page. Carry on in the message box.
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body && window.matchMedia("(pointer: fine)").matches) composerRef.current?.focus({ preventScroll: true });
+    });
   }
   // A sheet in view: an answer that arrives late doesn't replace the one the visitor went back to.
   const sheetShownRef = useRef(false);
