@@ -150,7 +150,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
           src={project.demo.pageUrl}
           title={formatCopy(copy.caseStudy.demoTitle, { project: project.title })}
           // The project picture holds the space until the demo draws its first frame.
-          style={project.imageUrl ? { backgroundImage: `url(${project.imageUrl})` } : undefined}
+          style={project.imageUrl ? { backgroundImage: `url("${project.imageUrl}")` } : undefined}
           onLoad={(event) => {
             // Escape pressed inside the demo never reaches the sheet. The demo is same-origin, so listen there too,
             // unless the demo used Escape itself (Atreides closes its rules with it).
