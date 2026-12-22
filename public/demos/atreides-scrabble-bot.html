@@ -379,7 +379,8 @@ async function openNext() {
   S.phase = 'opening';
   const r = await call('open');
   if (!r.open) { S.snap = r.snap; toEnd(); return; }
-  Object.assign(S, { open: r.open, round: r.open.round, hint: r.hint, snap: r.snap, prev: r.snap, bid: VAL[r.open.letter], out: null, pay: null, phase: 'bid', early: r.words });
+  typed = '';
+  Object.assign(S, { open: r.open, round: r.open.round, hint: r.hint, snap: r.snap, prev: r.snap, bid: Math.min(VAL[r.open.letter], r.snap.players[0].balance), out: null, pay: null, phase: 'bid', early: r.words });
 }
 async function placeBid(amount) {
   if (S.phase !== 'bid') return;
@@ -571,7 +572,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowUp') { setBid(S.bid + 1); e.preventDefault(); }
   else if (e.key === 'ArrowDown') { setBid(S.bid - 1); e.preventDefault(); }
   else if (/^[0-9]$/.test(e.key) && PLAY) { typed = (typed + e.key).slice(-3); setBid(+typed); }
-  else if (e.key === 'Enter') { typed = ''; e.preventDefault(); placeBid(S.bid); }
+  else if (e.key === 'Enter' && !e.target.closest('button')) { typed = ''; e.preventDefault(); placeBid(S.bid); }
 });
 // How to play, the same pictures the game uses: a letter and your bid, the bids with the price line, a word and its points.
 let intro = true, again = false;

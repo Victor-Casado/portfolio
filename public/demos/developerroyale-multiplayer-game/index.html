@@ -122,7 +122,7 @@ const COVER = sec(6);
 
 // ---------- the game page ----------
 const frameEl = $('#game');
-let t = 0, target = 0, mode = 'idle', lastTs = 0, gen = 0, veil = '';
+let t = 0, target = 0, mode = 'idle', lastTs = 0, gen = 0, veil = '', held = false;
 const win = () => frameEl.contentWindow;
 const mq = matchMedia('(max-width: 640px) and (orientation: portrait)');
 const fit = () => {
@@ -149,7 +149,7 @@ async function goTo(to, autoplay, quiet = false) {
   win().__step(t);
   if (veil) await new Promise(r => setTimeout(r, 350));
   if (my !== gen) return;
-  mode = autoplay ? 'play' : 'ready'; veil = ''; lastTs = 0; render();
+  mode = autoplay ? (held ? 'paused' : 'play') : 'ready'; held = false; veil = ''; lastTs = 0; render();
 }
 function frame(ts) {
   const dt = Math.min(0.1, (ts - (lastTs || ts)) / 1000); lastTs = ts;
@@ -180,14 +180,14 @@ function render() {
 }
 
 $('#play').onclick = () => { document.body.classList.remove('pre'); mode = 'play'; lastTs = 0; };
-// The site hides the demo while the visitor asks the chat about it; the match waits for them.
-addEventListener('message', (e) => { if (e.origin === location.origin && e.data === 'demo:pause' && mode === 'play') mode = 'paused'; });
+// The site hides the demo while the visitor asks the chat about it; the match waits for them, even mid-skip.
+addEventListener('message', (e) => { if (e.origin === location.origin && e.data === 'demo:pause') { if (mode === 'play') mode = 'paused'; else if (mode === 'loading') held = true; } });
 $('#pp').onclick = () => {
   if (mode === 'play') mode = 'paused';
   else if (mode === 'paused' || mode === 'ready') { document.body.classList.remove('pre'); mode = 'play'; lastTs = 0; }
   else if (mode === 'done') goTo(REEL[0][0], true);
 };
-$('#chs').onclick = (e) => { const b = e.target.closest('[data-ch]'); if (b) { document.body.classList.remove('pre'); goTo(sec(C.chs[+b.dataset.ch].a), true); } };
+$('#chs').onclick = (e) => { const b = e.target.closest('[data-ch]'); if (b) { document.body.classList.remove('pre'); held = false; goTo(sec(C.chs[+b.dataset.ch].a), true); } };
 $('#play').innerHTML = ICON.play + C.play;
 window.__demo = { C, sec, goTo, state: () => ({ mode, t, ch: chAt(t), ended: win() && win().__ended }) };
 document.fonts.ready.then(() => { fit(); goTo(COVER, false, true); requestAnimationFrame(frame); window.__demoReady = true; });

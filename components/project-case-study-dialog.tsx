@@ -50,8 +50,9 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     if (parked) return;
     poppedRef.current = false;
     if (dialog && !dialog.open) dialog.showModal();
-    // Start on the text, not Close, so Page Down and the arrow keys scroll it.
-    if (!demoOpenRef.current) scrollRef.current?.focus();
+    // Start on the text, not Close, so Page Down and the arrow keys scroll it; a demo gets the keys itself.
+    if (demoOpenRef.current) demoRef.current?.focus();
+    else scrollRef.current?.focus();
     // History steps of their own let Back leave the demo, then close the sheet, instead of leaving the site.
     if (directRef.current && demoOpenRef.current) {
       if (history.state?.caseStudy !== project.id) history.pushState({ caseStudy: project.id, demo: true, direct: true }, "");

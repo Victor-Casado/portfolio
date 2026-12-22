@@ -174,7 +174,7 @@ function readAt(t) {
   const id = stepAt(t);
   if (id === 'start' || id === 'site') { const p = poseAt(t); return C.toGo(Math.hypot(p.x - SITE.x, p.y - SITE.y)); }
   if (D.target[id]) { const i = lastBefore(D.pings, t); return i < 0 ? '' : C.sonar(Math.round(D.pings[i][1]), D.target[id]); }
-  if (id === 'm4' || id === 'm7') { const s = startOf(id); return C.wobble(Math.min(60, D.wobbles.filter((w) => w >= s - 50 && w <= t).length)); }
+  if (id === 'm4' || id === 'm7') { const s = startOf(id); return C.wobble(Math.min(60, D.wobbles.filter((w) => w >= s - 100 && w <= t).length)); }
   if (id === 'm8') { const m = valuesAt(t).m8; return m ? m.split(' · ')[1] || '' : ''; }
   return '';
 }

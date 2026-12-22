@@ -36,7 +36,7 @@
     }
     const rp = g.players.find(p => p.username === P.opp), them = pos(P.oppMoves, vAbs);
     // the server only forwards moves within 800 px, so a far player stays where it was last seen
-    if (rp && them && them.alive !== false && me && Math.hypot(them.x - me.x, them.y - me.y) <= 800) rp.refresh(them);
+    if (rp && them && them.alive !== false && me && Math.hypot(them.x - me.x, them.y - me.y) <= 800) rp.refresh({ health: rp.health, ...them });
     for (const p of g.players) { const h = hp(p.username, vAbs); if (h != null) p.health = h; }
   };
   let ii = 0, mi = 0;

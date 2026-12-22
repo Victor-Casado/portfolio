@@ -76,13 +76,16 @@ export function createMatch(dictionary: string[], opts: { seed: number; letters?
     return { ok: true, reward };
   }
 
-  // Atreides: tryCashInBestWord from index.ts
+  // Atreides: tryCashInBestWord from index.ts. The server opens the next auction in the step that closes one, so the
+  // bot cashes in with that auction open and its letter already out of the bag.
   function atreidesCashIn(why: string) {
     const ai = 1, p = players[ai];
+    const match = { ...matchView(), currentAuctionId: BigInt(round + 1), bagTotal: bagTotal - 1 };
+    const auction = { id: BigInt(round + 1), matchId: 1n, status: { tag: "Open" } };
     for (let guard = 0; guard < 8; guard++) {
       const word = chooseWord({ myRack: rackCopy(p), dictionary });
       if (!word) return;
-      if (!shouldSubmitWordNow(matchView() as never, auctionView() as never, scoreWord(word), p.balance, p.score)) return;
+      if (!shouldSubmitWordNow(match as never, auction as never, scoreWord(word), p.balance, p.score)) return;
       play(ai, word, why);
     }
   }
