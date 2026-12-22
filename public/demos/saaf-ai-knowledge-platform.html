@@ -128,12 +128,10 @@ td.r.fail { color: var(--bad); } td.r.pass { color: var(--sage); }
 td .mark { display: flex; }
 tr[data-c] { cursor: pointer; }
 .crit li:not(.sel), tr[data-c]:not(.sel) td:not(.r) { color: var(--ink-soft); }
-/* The thread drawn as a line from 1 to 2, while both columns show it. */
+/* The thread drawn as a line from 1 to 2: across the columns, or down the left margin on a phone. */
 .thread { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .thread .ln { fill: none; stroke: var(--clay-dark); stroke-width: 2; stroke-linecap: round; }
 .thread .hd { fill: var(--clay-dark); }
-@media (max-width: 760px) { .thread { display: none; } }
-
 /* Phones: one column, ticket then pull request, the page scrolls. */
 @media (max-width: 760px) {
   body { overflow: auto; }
@@ -245,12 +243,14 @@ function drawThread(animate) {
   if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'thread'; svg.setAttribute('class', 'thread'); svg.setAttribute('aria-hidden', 'true'); svg.innerHTML = '<path class="ln"/><path class="hd"/>'; document.body.append(svg); }
   const a = $('.crit li.sel'), b = $('tr.sel'), ra = a && a.getBoundingClientRect(), rb = b && b.getBoundingClientRect();
   const y1 = ra && ra.top + ra.height / 2, y2 = rb && rb.top + Math.min(rb.height / 2, 17);
-  const ok = a && b && matchMedia('(min-width: 761px)').matches && shown(a, y1) && shown(b, y2);
+  // On a phone the columns stack and the page scrolls, so the line runs down past the fold and leads to 2.
+  const phone = matchMedia('(max-width: 760px)').matches;
+  const ok = a && b && (phone ? !b.closest('details:not([open])') : shown(a, y1) && shown(b, y2));
   svg.style.display = ok ? '' : 'none';
   if (!ok) return;
-  const x1 = ra.right + 3, x2 = rb.left - 9, dx = Math.max(24, (x2 - x1) / 2);
+  const x1 = phone ? ra.left - 1 : ra.right + 3, x2 = rb.left - 9, dx = Math.max(24, (x2 - x1) / 2), m = 5;
   const ln = svg.querySelector('.ln'), hd = svg.querySelector('.hd');
-  ln.setAttribute('d', `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`);
+  ln.setAttribute('d', phone ? `M${x1},${y1} H${m + 8} Q${m},${y1} ${m},${y1 + 8} V${y2 - 8} Q${m},${y2} ${m + 8},${y2} H${x2}` : `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`);
   hd.setAttribute('d', `M${x2 + 8},${y2} L${x2},${y2 - 5} L${x2},${y2 + 5} Z`);
   if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const L = ln.getTotalLength(); ln.style.strokeDasharray = L;
