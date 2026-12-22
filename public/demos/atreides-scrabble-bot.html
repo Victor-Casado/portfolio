@@ -437,6 +437,7 @@ function shownNums(p, t) {
 
 // ---------- render ----------
 const memo = new WeakMap();
+let rowFocus = null;
 function set(el, key, val) {
   if (!el) return; let m = memo.get(el); if (!m) memo.set(el, m = {}); if (m[key] === val) return; m[key] = val;
   if (key === 'html') el.innerHTML = val; else if (key === 'text') el.textContent = val; else if (key === 'class') el.setAttribute('class', val); else if (key[0] === '-') el.style.setProperty(key, val); else el.style[key] = val;
@@ -489,7 +490,15 @@ function render() {
     // Spelling scores, so when a word is ready it is the main button and moving on is the second.
     nx = (yb ? `<button class="btn pri" data-act="spell">${C.spell(yb.word, yb.pts)}</button>` : '') + `<button class="btn${yb ? '' : ' pri'}" data-act="next">${over ? C.last : C.next}</button>`;
   } else if (ph === 'end') nx = `<button class="btn pri" data-act="again">${C.again}</button>`;
-  set($('#nextRow'), 'html', nx);
+  // Rebuilding the row drops the focused button, so put the keyboard back on the same one, or on the main one.
+  const row = $('#nextRow'), a = document.activeElement;
+  if (row.contains(a)) rowFocus = a.dataset.act ? `[data-act="${a.dataset.act}"]` : `[data-d="${a.dataset.d}"]`;
+  else if (a !== document.body) rowFocus = null;
+  set(row, 'html', nx);
+  if (rowFocus && !row.contains(document.activeElement) && document.hasFocus()) {
+    const b = row.querySelector(rowFocus + ':not([disabled])') || (rowFocus.startsWith('[data-d') && row.querySelector('[data-d]:not([disabled])')) || row.querySelector('.pri');
+    if (b) { b.focus({ preventScroll: true }); rowFocus = null; }
+  }
 
   // the letter up for auction, or the word just spelled
   let lot = '', pw;
