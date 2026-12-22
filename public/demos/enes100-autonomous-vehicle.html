@@ -343,8 +343,7 @@ $('#play').innerHTML = ICON.play + C.play;
 $('#zones').innerHTML = C.zones.map(([l], i) => `<span class="zl" data-i="${i}">${l}</span>`).join('');
 mq.addEventListener('change', orient); addEventListener('resize', () => requestAnimationFrame(placeZones));
 orient();
-window.__demo = { END, startOf, play, set(time) { t = time; document.body.classList.remove('pre'); dirty = true; }, pause() { playing = false; dirty = true; }, get t() { return t; }, get playing() { return playing; } };
-document.fonts.ready.then(() => { placeZones(); render(); requestAnimationFrame(frame); window.__demoReady = true; });
+document.fonts.ready.then(() => { placeZones(); render(); requestAnimationFrame(frame); });
 </script>
 </body>
 </html>

@@ -359,15 +359,17 @@ self.onmessage = (e) => { const { id, type, data } = e.data; let r;
   postMessage({ id, r });
 };`;
   const engine = new URL('atreides/engine.js', location.href).href;
-  worker = new Worker(URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(engine)});\n`, glue], { type: 'text/javascript' })));
-  worker.onmessage = (e) => { const f = rpcs.get(e.data.id); if (!f) return; rpcs.delete(e.data.id); if (e.data.r && e.data.r.error) console.error(e.data.r.error); f(e.data.r); };
+  // This load's own worker: after Try again, a late reply from the old load can't reach the new one.
+  const url = URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(engine)});\n`, glue], { type: 'text/javascript' }));
+  const w = worker = new Worker(url);
+  w.onmessage = (e) => { const f = rpcs.get(e.data.id); if (!f) return; rpcs.delete(e.data.id); if (e.data.r && e.data.r.error) console.error(e.data.r.error); f(e.data.r); };
   wordsReady = new Promise((res, rej) => {
-    worker.onerror = rej; // engine.js didn't load
+    w.onerror = rej; // engine.js didn't load
     rpcs.set(0, (r) => (r === true ? res() : rej(r)));
     fetch('atreides/words.txt').then((r) => { if (!r.ok) throw new Error(`words.txt ${r.status}`); return r.text(); })
-      .then((text) => worker.postMessage({ id: 0, type: 'words', data: text }), rej);
+      .then((text) => w.postMessage({ id: 0, type: 'words', data: text }), rej);
   });
-  wordsReady.catch(() => {}); // start() shows the failure
+  wordsReady.catch(() => {}).finally(() => URL.revokeObjectURL(url)); // start() shows a failure
 }
 
 // ---------- the match ----------

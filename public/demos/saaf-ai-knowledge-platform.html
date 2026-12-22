@@ -260,8 +260,7 @@ function drawThread(animate) {
 document.addEventListener('scroll', () => drawThread(), true);
 document.addEventListener('toggle', () => drawThread(), true);
 addEventListener('resize', () => drawThread());
-window.__demo = { open(k, on = true) { const d = $(`details[data-k="${k}"]`); if (d) d.open = on; } };
-document.fonts.ready.then(() => { render(); drawThread(true); window.__demoReady = true; });
+document.fonts.ready.then(() => { render(); drawThread(true); });
 </script>
 </body>
 </html>

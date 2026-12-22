@@ -192,8 +192,7 @@ $('#pp').onclick = () => {
 };
 $('#chs').onclick = (e) => { const b = e.target.closest('[data-ch]'); if (b) { document.body.classList.remove('pre'); held = false; goTo(sec(C.chs[+b.dataset.ch].a), true); } };
 $('#play').innerHTML = ICON.play + C.play;
-window.__demo = { C, sec, goTo, state: () => ({ mode, t, ch: chAt(t), ended: win() && win().__ended }) };
-document.fonts.ready.then(() => { fit(); goTo(COVER, false, true); requestAnimationFrame(frame); window.__demoReady = true; });
+document.fonts.ready.then(() => { fit(); goTo(COVER, false, true); requestAnimationFrame(frame); });
 </script>
 </body>
 </html>
