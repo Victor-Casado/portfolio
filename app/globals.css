@@ -152,7 +152,7 @@ button { color: inherit; }
 .chat-card-actions button:not(.chat-card-primary-link), .chat-card-actions a:not(.chat-card-primary-link) { position: relative; z-index: 1; }
 .chat-card-actions a:hover, .chat-card-actions button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .chat-card-actions svg { width: 14px; height: 14px; }
-.chat-card-demo-tag { margin-left: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--project-accent, var(--clay)) 14%, transparent); color: var(--clay-dark); font-size: 11.5px; font-weight: 650; vertical-align: 1px; }
+.chat-card-demo-tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--project-accent, var(--clay)) 14%, transparent); color: var(--clay-dark); font-size: 11.5px; font-weight: 650; vertical-align: 1px; }
 .chat-card-demo-tag svg { width: 12px; height: 12px; }
 .role-fit-form { margin-top: 10px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: end; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
 .role-fit-mad-lib { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 7px; color: var(--ink-soft); font-size: 14px; line-height: 1.7; }
@@ -332,7 +332,8 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
 .skills-card h2 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .skills-card .chat-card-tech { margin: 0; }
 
-@media (max-width: 899px) {
+/* Picture tiles stay three across on tablets; two across only on narrow screens. */
+@media (max-width: 699px) {
   .chat-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

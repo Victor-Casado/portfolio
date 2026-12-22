@@ -7,7 +7,6 @@ import { Catalog, CommonSchemas } from "@a2ui/web_core/v0_9";
 import { createComponentImplementation, type ReactComponentImplementation } from "@a2ui/react/v0_9";
 import { PORTFOLIO_CATALOG_ID } from "@/lib/a2ui/protocol";
 import { ROLE_FIT_PRIORITY_MAX_LENGTH, ROLE_FIT_ROLE_MAX_LENGTH } from "@/lib/chat/role-fit";
-import { formatProjectMeta } from "@/lib/portfolio/format";
 import type { ChatContent } from "@/lib/portfolio/repo-content";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "../compact-project-card";
@@ -137,7 +136,7 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
       : <div className="chat-card-media chat-card-cover" aria-hidden="true">{project.coverLabel || project.tech[0]}</div>}
     <div className="chat-card-body">
       <h2>{project.title}</h2>
-      <p>{formatProjectMeta(project.kicker, project.year)}{project.demo ? <span className="chat-card-demo-tag"><Play />{copy.demoLabel}</span> : null}</p>
+      {project.demo ? <p><span className="chat-card-demo-tag"><Play />{copy.demoLabel}</span></p> : null}
       <p className="chat-card-summary">{project.summary}</p>
       <div className="chat-card-actions">
         <button type="button" className="chat-card-primary-link" onClick={open} aria-label={label}>{copy.openCaseStudyLabel} <ArrowRight /></button>
