@@ -57,9 +57,8 @@ html, body { height: 100%; }
 body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height: 1.45; }
 .demo { height: 100vh; height: 100dvh; padding: 12px 20px 16px; display: grid; align-content: center; justify-items: center; }
 .wrap { width: min(100%, 1120px); display: grid; gap: 10px; }
-.note { justify-self: end; margin: 0; color: var(--muted); font-size: 12px; }
 /* the player's screen, exactly as the game drew it, scaled to fit */
-.screen { position: relative; justify-self: center; width: min(100%, calc((100dvh - 130px) * 1.6)); aspect-ratio: 8 / 5; overflow: hidden; border-radius: 14px; background: #78852b; }
+.screen { position: relative; justify-self: center; width: min(100%, calc((100dvh - 104px) * 1.6)); aspect-ratio: 8 / 5; overflow: hidden; border-radius: 14px; background: #78852b; }
 .screen iframe { position: absolute; left: 0; top: 0; width: 800px; height: 500px; border: 0; transform-origin: 0 0; pointer-events: none; }
 .veil { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(52, 47, 41, .55); color: #fff; font-family: var(--font-display); font-size: 30px; font-weight: 650; letter-spacing: -.02em; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .veil.on { opacity: 1; }
@@ -78,7 +77,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .clock { padding-top: 7px; color: var(--muted); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .pre .ctl { visibility: hidden; }
 /* Phones show the middle of the screen, where the two players fight, at twice the size. */
-.crop .screen { width: min(100%, calc((100dvh - 130px) * .82)); aspect-ratio: 410 / 500; }
+.crop .screen { width: min(100%, calc((100dvh - 104px) * .82)); aspect-ratio: 410 / 500; }
 @media (max-width: 640px) {
   .demo { padding: 10px 12px 14px; }
   .ban { font-size: 24px; }
@@ -90,7 +89,6 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 </head>
 <body class="pre">
 <main class="demo"><div class="wrap">
-  <p class="note" id="note"></p>
   <div class="screen" id="screen"><iframe id="game" title="The game, replayed" tabindex="-1"></iframe><div class="ban" id="ban"></div><div class="veil" id="veil"></div><button class="bigplay play" id="play" hidden></button></div>
   <div class="ctl"><button class="pp" id="pp"></button><div class="chs" id="chs"></div><span class="clock" id="clock"></span></div>
 </div></main>
@@ -108,7 +106,6 @@ const C = {
   // The four moments of the match, in seconds after spawning. Play runs them back to back and jumps the quiet stretches.
   chs: [{ l: 'Grab a gun', a: 0.05, b: 3.6 }, { l: 'First fight', a: 3.6, b: 12 }, { l: 'The chase', a: 35.5, b: 48 }, { l: 'The finish', a: 86, b: 99.4 }],
   play: 'Play the match', pause: 'Pause', resume: 'Play', again: 'Watch again',
-  note: 'Two bots, one real match',
   won: ['Victory Royale!', 'Congratulations, you successfully slimed your opponent out!'], lost: ['Eliminated', ''],
 };
 const REEL = [[0.05, 12], [35.5, 48], [86, 99.4]].map(([a, b]) => [sec(a), sec(b)]);
@@ -174,13 +171,15 @@ function render() {
 }
 
 $('#play').onclick = () => { document.body.classList.remove('pre'); mode = 'play'; lastTs = 0; };
+// The site hides the demo while the visitor asks the chat about it; the match waits for them.
+addEventListener('message', (e) => { if (e.origin === location.origin && e.data === 'demo:pause' && mode === 'play') mode = 'paused'; });
 $('#pp').onclick = () => {
   if (mode === 'play') mode = 'paused';
   else if (mode === 'paused' || mode === 'ready') { document.body.classList.remove('pre'); mode = 'play'; lastTs = 0; }
   else if (mode === 'done') goTo(REEL[0][0], true);
 };
 $('#chs').onclick = (e) => { const b = e.target.closest('[data-ch]'); if (b) { document.body.classList.remove('pre'); goTo(sec(C.chs[+b.dataset.ch].a), true); } };
-$('#note').textContent = C.note; $('#play').innerHTML = ICON.play; $('#play').setAttribute('aria-label', C.play);
+$('#play').innerHTML = ICON.play; $('#play').setAttribute('aria-label', C.play);
 window.__demo = { C, sec, goTo, state: () => ({ mode, t, ch: chAt(t), ended: win() && win().__ended }) };
 document.fonts.ready.then(() => { fit(); goTo(REEL[0][0], false); requestAnimationFrame(frame); window.__demoReady = true; });
 </script>

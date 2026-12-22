@@ -57,8 +57,7 @@ html, body { height: 100%; }
 body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height: 1.45; }
 .demo { height: 100vh; height: 100dvh; padding: 12px 20px 16px; display: grid; align-content: center; justify-items: center; }
 .wrap { width: min(100%, 1120px); display: grid; gap: 10px; }
-.note { justify-self: end; margin: 0; color: var(--muted); font-size: 12px; }
-.arena { position: relative; justify-self: center; width: min(100%, calc((100dvh - 150px) * 2)); }
+.arena { position: relative; justify-self: center; width: min(100%, calc((100dvh - 124px) * 2)); }
 .arena canvas { display: block; width: 100%; aspect-ratio: 2 / 1; border: 1px solid var(--line-strong); border-radius: 12px; background: #f1e9dc; }
 .zl { position: absolute; transform: translate(-50%, -50%); padding: 1px 8px; border-radius: 999px; background: rgba(247, 241, 232, .9); color: var(--ink-soft); font-size: 12px; font-weight: 700; white-space: nowrap; pointer-events: none; }
 .play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
@@ -79,7 +78,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 
 /* Phones see the arena turned upright, so it can be big. */
 .portrait .demo { padding: 10px 12px 14px; }
-.portrait .arena { width: min(100%, calc((100dvh - 185px) / 2)); }
+.portrait .arena { width: min(100%, calc((100dvh - 159px) / 2)); }
 .portrait .arena canvas { aspect-ratio: 1 / 2; }
 .portrait .row { flex-direction: column; align-items: flex-start; gap: 2px; min-height: 50px; }
 .portrait .say { font-size: 14px; }
@@ -87,7 +86,6 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 </head>
 <body class="pre">
 <main class="demo"><div class="wrap">
-  <p class="note" id="note"></p>
   <div class="arena" id="arena">
     <canvas id="cv" width="1600" height="800" aria-label="Top-down view of the course arena"></canvas>
     <span id="zones"></span>
@@ -110,7 +108,6 @@ const ICON = {
 };
 const C = {
   play: 'Play the run', again: 'Watch again', pause: 'Pause', resume: 'Play',
-  note: 'Simulator replay, sped up',
   say: {
     site: 'Driving to the candles',
     read: 'Checking which candles are lit',
@@ -334,8 +331,9 @@ function play() {
 }
 $('#play').onclick = play;
 $('#pp').onclick = () => { if (playing) { playing = false; dirty = true; } else play(); };
+// The site hides the demo while the visitor asks the chat about it; the replay waits for them.
+addEventListener('message', (e) => { if (e.origin === location.origin && e.data === 'demo:pause') { playing = false; dirty = true; } });
 seek.oninput = () => { t = +seek.value; v = SPEED[stepAt(t)] || 6; document.body.classList.remove('pre'); dirty = true; };
-$('#note').textContent = C.note;
 $('#play').innerHTML = ICON.play; $('#play').setAttribute('aria-label', C.play);
 $('#zones').innerHTML = C.zones.map(([l], i) => `<span class="zl" data-i="${i}">${l}</span>`).join('');
 mq.addEventListener('change', orient); addEventListener('resize', () => requestAnimationFrame(placeZones));
