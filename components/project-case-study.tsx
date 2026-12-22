@@ -38,7 +38,8 @@ export function ProjectCaseStudyContent({ project, copy, titleId, onTryDemo }: P
       </div> : null}
       <p className="cs-meta">
         {project.year ? <span>{project.year}</span> : null}
-        <span>{visibilityLabels[project.visibility]}</span>
+        {/* Every project here is a case study, so only Public or Private says anything. */}
+        {project.visibility !== "case-study" ? <span>{visibilityLabels[project.visibility]}</span> : null}
       </p>
       <h1 id={titleId}>{project.title}</h1>
       <p className="cs-summary">{project.summary}</p>

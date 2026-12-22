@@ -10,7 +10,7 @@ import type { ChatContent } from "@/lib/portfolio/repo-content";
 import type { Project } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "./compact-project-card";
 import { ContactButton } from "./contact-dialog";
-import { ArrowUpRight, Play, Reset, Send } from "./icons";
+import { ArrowRight, Play, Reset, Send } from "./icons";
 import { ProjectCaseStudyDialog } from "./project-case-study-dialog";
 import type { PortfolioA2uiEnvironment } from "./a2ui/portfolio-catalog";
 import type { PortfolioA2uiProcessor } from "./a2ui/runtime";
@@ -150,9 +150,14 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   // After an ask, the sheet hides but stays mounted; the chip above the box brings it back where it was.
   const [parked, setParked] = useState<"case" | "demo" | null>(null);
-  function openProject(project: Project) {
+  const [startInDemo, setStartInDemo] = useState(false);
+  // Opening from a card starts the sheet fresh, even over a parked copy of the same project; the chip keeps its place.
+  const [opens, setOpens] = useState(0);
+  function openProject(project: Project, demo = false) {
     setActiveProject(project);
     setParked(null);
+    setStartInDemo(demo);
+    setOpens((count) => count + 1);
   }
   function closeProject() {
     setActiveProject(null);
@@ -175,6 +180,10 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     copy,
     homeCopy: portfolio.copy.home,
     compact: false,
+    openDemo: (projectId) => {
+      const project = projects.get(projectId);
+      if (project) openProject(project, true);
+    },
   }), [projects, portfolio.experience, portfolio.profile, portfolio.copy.home, copy]);
   const moreBelow = useMoreBelow(messagesRef, [messages, loading]);
   const earlierEnvironment = useMemo<PortfolioA2uiEnvironment>(() => ({ ...environment, compact: true }), [environment]);
@@ -352,6 +361,24 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     }
   }
 
+  // The starters on the welcome screen, then the latest answer's follow-ups.
+  const lastEntry = messages.at(-1);
+  const suggestions = messages.length === 1 && lastEntry?.id === "welcome" ? portfolio.chat.starterPrompts
+    : !loading && lastEntry?.role === "assistant" ? lastEntry.followUps ?? [] : [];
+  const hasSuggestions = suggestions.length > 0;
+  const suggestionsRef = useRef<HTMLDivElement>(null);
+  // The row floats over the conversation, so the log grows by its height and the last message can scroll clear of it.
+  useEffect(() => {
+    const row = suggestionsRef.current, log = messagesRef.current;
+    if (!row || !log) return;
+    const observer = new ResizeObserver(() => log.style.setProperty("--suggestions-height", `${row.offsetHeight}px`));
+    observer.observe(row);
+    return () => {
+      observer.disconnect();
+      log.style.removeProperty("--suggestions-height");
+    };
+  }, [hasSuggestions]);
+
   function resetConversation() {
     requestRef.current?.abort();
     requestRef.current = null;
@@ -410,25 +437,11 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
                 </div>
               </section>
             ) : null}
-            {entry.id === "welcome" && messages.length === 1 ? (
-              <div className="chat-starter-prompts" onPointerEnter={loadRuntime} onFocus={loadRuntime}>
-                {portfolio.chat.starterPrompts.map((prompt) => (
-                  <button key={prompt} type="button" onClick={() => void sendMessage(prompt)}>{prompt}</button>
-                ))}
-              </div>
-            ) : null}
             {entry.surfaceId && runtime && processor ? entryIndex < messages.length - 1 ? entry.hasRoleForm ? null : (
               <EarlierEvidence copy={copy} count={entry.cardIds?.length ?? 0}>
                 <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={earlierEnvironment} />
               </EarlierEvidence>
             ) : <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={environment} /> : null}
-            {entry.followUps?.length && entryIndex === messages.length - 1 && !loading ? (
-              <div className="chat-follow-ups" aria-label={copy.followUpsLabel}>
-                {entry.followUps.map((question) => (
-                  <button key={question} type="button" onClick={() => void sendMessage(question)}>{question}</button>
-                ))}
-              </div>
-            ) : null}
           </div>
         ))}
         {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
@@ -438,6 +451,14 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         const input = composerRef.current?.value ?? "";
         void sendMessage(retryRequest ?? input, input);
       }}>
+        {/* Suggested questions ride on the composer, over the end of the conversation, so they stay in view. */}
+        {suggestions.length ? (
+          <div ref={suggestionsRef} className="chat-suggestions" role="group" aria-label={copy.followUpsLabel} onPointerEnter={loadRuntime} onFocus={loadRuntime}>
+            {suggestions.map((question) => (
+              <button key={question} type="button" onClick={() => void sendMessage(question)}>{question}</button>
+            ))}
+          </div>
+        ) : null}
         {activeProject && parked ? <div className="chat-dock">
           <button type="button" className="chat-dock-open" onClick={() => setParked(null)} aria-label={`${copy.reopenLabel}: ${activeProject.title}`}>
             <span className="chat-dock-picture">
@@ -445,7 +466,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
               {parked === "demo" ? <Play /> : null}
             </span>
             <span className="chat-dock-title">{activeProject.title}</span>
-            <ArrowUpRight />
+            <ArrowRight />
           </button>
           <button type="button" className="chat-dock-close" aria-label={copy.dismissReopenLabel} onClick={closeProject}><span aria-hidden="true">×</span></button>
         </div> : null}
@@ -480,11 +501,12 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     </section>
     {activeProject ? (
       <ProjectCaseStudyDialog
-        key={activeProject.id}
+        key={`${activeProject.id}-${opens}`}
         project={activeProject}
         copy={portfolio.copy}
         onClose={() => { closeProject(); keepFocusInChat(); }}
         parked={Boolean(parked)}
+        startInDemo={startInDemo}
         onAsk={(project, fromDemo) => {
           setParked(fromDemo ? "demo" : "case");
           const prompt = formatCopy(portfolio.copy.caseStudy.askPrompt, { project: project.title });

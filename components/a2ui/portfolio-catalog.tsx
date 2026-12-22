@@ -26,6 +26,8 @@ export type PortfolioA2uiEnvironment = {
   homeCopy: SiteCopy["home"];
   /** Earlier answers render their cards in the compact style. */
   compact: boolean;
+  /** Opens a project's case study straight into its demo. */
+  openDemo?: (projectId: string) => void;
 };
 
 export const PortfolioA2uiContext = createContext<PortfolioA2uiEnvironment | null>(null);
@@ -121,7 +123,7 @@ const Text = createComponentImplementation(TextApi, ({ props }) => (
 ));
 
 const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) => {
-  const { projects, copy, compact } = useEnvironment();
+  const { projects, copy, compact, openDemo } = useEnvironment();
   const project = projects.get(props.projectId);
   if (!project) return null;
   const accent = { "--project-accent": project.accent } as React.CSSProperties;
@@ -136,7 +138,7 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
       : <div className="chat-card-media chat-card-cover" aria-hidden="true">{project.coverLabel || project.tech[0]}</div>}
     <div className="chat-card-body">
       <h2>{project.title}</h2>
-      {project.demo ? <p><span className="chat-card-demo-tag"><Play />{copy.demoLabel}</span></p> : null}
+      {project.demo && openDemo ? <p><button type="button" className="chat-card-demo-tag" onClick={() => openDemo(project.id)}><Play />{copy.demoLabel}</button></p> : null}
       <p className="chat-card-summary">{project.summary}</p>
       <div className="chat-card-actions">
         <button type="button" className="chat-card-primary-link" onClick={open} aria-label={label}>{copy.openCaseStudyLabel} <ArrowRight /></button>

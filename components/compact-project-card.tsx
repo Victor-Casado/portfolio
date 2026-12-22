@@ -14,7 +14,7 @@ type CompactProjectCardProps = {
 export function CompactProjectCard({ project, openLabel, onOpen, picture = false }: CompactProjectCardProps) {
   const showPicture = picture && Boolean(project.imageUrl);
   return <article className={showPicture ? "chat-project-card chat-project-compact has-picture" : "chat-project-card chat-project-compact"} style={{ "--project-accent": project.accent } as React.CSSProperties}>
-    {showPicture ? <Image src={project.imageUrl} alt={project.imageAlt} width={1280} height={720} sizes="(max-width: 600px) 46vw, 300px" />
+    {showPicture ? <Image src={project.imageUrl} alt={project.imageAlt} width={1280} height={720} sizes="(max-width: 600px) 46vw, 300px" loading="eager" />
       : <span>{formatProjectMeta(project.kicker, project.year)}</span>}
     <button type="button" className="chat-card-primary-link" onClick={onOpen} aria-label={`${openLabel}: ${project.title}`}>{project.title} <ArrowRight /></button>
   </article>;
