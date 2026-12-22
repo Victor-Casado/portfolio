@@ -45,6 +45,12 @@ body {
 .bigplay:hover { background: #613a26; scale: 1.05; }
 .bigplay svg { width: 26px; height: 26px; margin-left: 4px; }
 .bigplay[hidden] { display: none; }
+/* With its word: a pill, the icon then the word. */
+.bigplay.word { width: auto; height: 58px; padding: 0 28px 0 24px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.bigplay.word svg { width: 17px; height: 17px; margin: 0; }
+.bigplay.word[hidden] { display: none; }
+/* The small play / pause control under a replay, with its word. */
+.pp.word { width: auto; padding: 0 14px 0 11px; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; font-size: 13px; font-weight: 650; white-space: nowrap; }
 /* Round icon buttons for back and forward. */
 .rbtn { width: 40px; height: 40px; flex: none; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--clay-dark); }
 .rbtn:hover { background: var(--paper-soft); }
@@ -228,7 +234,8 @@ document.addEventListener('click', (e) => {
   if (other) { other.closest('details')?.setAttribute('open', ''); other.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 });
 // ---------- the line from 1 to 2 ----------
-const shown = (el) => { const r = el.getBoundingClientRect(), d = el.closest('.doc').getBoundingClientRect(), y = r.top + r.height / 2; return r.height > 0 && y > d.top + 8 && y < d.bottom - 8; };
+// A row inside a collapsed check keeps its old box (the browser skips its layout), so ask the details first.
+const shown = (el) => { if (el.closest('details:not([open])')) return false; const r = el.getBoundingClientRect(), d = el.closest('.doc').getBoundingClientRect(), y = r.top + r.height / 2; return r.height > 0 && y > d.top + 8 && y < d.bottom - 8; };
 function drawThread(animate) {
   let svg = $('#thread');
   if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'thread'; svg.setAttribute('class', 'thread'); svg.setAttribute('aria-hidden', 'true'); svg.innerHTML = '<path class="ln"/><path class="hd"/>'; document.body.append(svg); }

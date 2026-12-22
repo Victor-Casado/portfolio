@@ -45,6 +45,12 @@ body {
 .bigplay:hover { background: #613a26; scale: 1.05; }
 .bigplay svg { width: 26px; height: 26px; margin-left: 4px; }
 .bigplay[hidden] { display: none; }
+/* With its word: a pill, the icon then the word. */
+.bigplay.word { width: auto; height: 58px; padding: 0 28px 0 24px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.bigplay.word svg { width: 17px; height: 17px; margin: 0; }
+.bigplay.word[hidden] { display: none; }
+/* The small play / pause control under a replay, with its word. */
+.pp.word { width: auto; padding: 0 14px 0 11px; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; font-size: 13px; font-weight: 650; white-space: nowrap; }
 /* Round icon buttons for back and forward. */
 .rbtn { width: 40px; height: 40px; flex: none; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--clay-dark); }
 .rbtn:hover { background: var(--paper-soft); }
@@ -85,12 +91,14 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .veil { font-size: 22px; }
   .chs button { font-size: 12px; }
 }
+/* The smallest phones fit the four bars but not their names. */
+@media (max-width: 380px) { .chs button { min-height: 30px; font-size: 0; } }
 </style>
 </head>
 <body class="pre">
 <main class="demo"><div class="wrap">
-  <div class="screen" id="screen"><iframe id="game" title="The game, replayed" tabindex="-1"></iframe><div class="ban" id="ban"></div><div class="veil" id="veil"></div><button class="bigplay play" id="play" hidden></button></div>
-  <div class="ctl"><button class="pp" id="pp"></button><div class="chs" id="chs"></div><span class="clock" id="clock"></span></div>
+  <div class="screen" id="screen"><iframe id="game" title="The game, replayed" tabindex="-1"></iframe><div class="ban" id="ban"></div><div class="veil" id="veil"></div><button class="bigplay word play" id="play" hidden></button></div>
+  <div class="ctl"><button class="pp word" id="pp"></button><div class="chs" id="chs"></div><span class="clock" id="clock"></span></div>
 </div></main>
 <script src="data.js"></script>
 <script>
@@ -105,10 +113,12 @@ const ICON = {
 const C = {
   // The four moments of the match, in seconds after spawning. Play runs them back to back and jumps the quiet stretches.
   chs: [{ l: 'Grab a gun', a: 0.05, b: 3.6 }, { l: 'First fight', a: 3.6, b: 12 }, { l: 'The chase', a: 35.5, b: 48 }, { l: 'The finish', a: 86, b: 99.4 }],
-  play: 'Play the match', pause: 'Pause', resume: 'Play', again: 'Watch again',
+  play: 'Play', pause: 'Pause', resume: 'Continue', again: 'Replay',
   won: ['Victory Royale!', 'Congratulations, you successfully slimed your opponent out!'], lost: ['Eliminated', ''],
 };
 const REEL = [[0.05, 12], [35.5, 48], [86, 99.4]].map(([a, b]) => [sec(a), sec(b)]);
+// The cover, and where Play starts: both players in view at the first fight, not the empty field at spawn.
+const COVER = sec(6);
 
 // ---------- the game page ----------
 const frameEl = $('#game');
@@ -124,9 +134,9 @@ mq.addEventListener('change', fit);
 new ResizeObserver(fit).observe($('#screen'));
 const nextFrame = () => new Promise(requestAnimationFrame);
 // Moving forward feeds the game everything in between, quickly, under a title card. Moving back loads the game fresh first.
-async function goTo(to, autoplay) {
+async function goTo(to, autoplay, quiet = false) {
   const my = ++gen, ch = chAt(to); target = to;
-  veil = t > 0 || to > REEL[0][0] ? C.chs[ch].l : '';
+  veil = !quiet && (t > 0 || to > REEL[0][0]) ? C.chs[ch].l : '';
   if (to < t || !(win() && win().__game)) {
     mode = 'loading'; render();
     frameEl.src = 'game/room.html';
@@ -166,8 +176,7 @@ function render() {
   const ended = win() && win().__ended, words = ended === 'won' ? C.won : ended === 'lost' ? C.lost : null;
   set($('#ban'), 'class', 'ban' + (words && mode !== 'loading' ? ' on' : '')); set($('#ban'), 'html', words ? `${words[0]}<small>${words[1]}</small>` : '');
   $('#play').hidden = !(mode === 'ready' && document.body.classList.contains('pre'));
-  set($('#pp'), 'html', busy ? ICON.pause : mode === 'done' ? ICON.again : ICON.play);
-  $('#pp').setAttribute('aria-label', busy ? C.pause : mode === 'done' ? C.again : C.resume);
+  set($('#pp'), 'html', busy ? ICON.pause + C.pause : mode === 'done' ? ICON.again + C.again : ICON.play + (mode === 'paused' ? C.resume : C.play));
 }
 
 $('#play').onclick = () => { document.body.classList.remove('pre'); mode = 'play'; lastTs = 0; };
@@ -179,9 +188,9 @@ $('#pp').onclick = () => {
   else if (mode === 'done') goTo(REEL[0][0], true);
 };
 $('#chs').onclick = (e) => { const b = e.target.closest('[data-ch]'); if (b) { document.body.classList.remove('pre'); goTo(sec(C.chs[+b.dataset.ch].a), true); } };
-$('#play').innerHTML = ICON.play; $('#play').setAttribute('aria-label', C.play);
+$('#play').innerHTML = ICON.play + C.play;
 window.__demo = { C, sec, goTo, state: () => ({ mode, t, ch: chAt(t), ended: win() && win().__ended }) };
-document.fonts.ready.then(() => { fit(); goTo(REEL[0][0], false); requestAnimationFrame(frame); window.__demoReady = true; });
+document.fonts.ready.then(() => { fit(); goTo(COVER, false, true); requestAnimationFrame(frame); window.__demoReady = true; });
 </script>
 </body>
 </html>

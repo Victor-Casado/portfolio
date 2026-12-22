@@ -45,6 +45,12 @@ body {
 .bigplay:hover { background: #613a26; scale: 1.05; }
 .bigplay svg { width: 26px; height: 26px; margin-left: 4px; }
 .bigplay[hidden] { display: none; }
+/* With its word: a pill, the icon then the word. */
+.bigplay.word { width: auto; height: 58px; padding: 0 28px 0 24px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.bigplay.word svg { width: 17px; height: 17px; margin: 0; }
+.bigplay.word[hidden] { display: none; }
+/* The small play / pause control under a replay, with its word. */
+.pp.word { width: auto; padding: 0 14px 0 11px; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; font-size: 13px; font-weight: 650; white-space: nowrap; }
 /* Round icon buttons for back and forward. */
 .rbtn { width: 40px; height: 40px; flex: none; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--clay-dark); }
 .rbtn:hover { background: var(--paper-soft); }
@@ -106,7 +112,10 @@ body { background: var(--canvas); font-size: 14px; line-height: 1.45; overflow: 
 .mark::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--clay-dark); }
 
 /* Composer */
+.log::after { content: ""; flex: none; height: var(--tail, 0px); }
+/* The real app's message box, shown but switched off: the demo has no one to answer. */
 .comp { border-top: 1px solid var(--line); padding: 10px 14px 12px; }
+.irow { opacity: .5; cursor: not-allowed; }
 .irow { display: grid; grid-template-columns: 34px minmax(0, 1fr) 34px; gap: 8px; align-items: center; }
 .ib { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line-strong); display: grid; place-items: center; color: var(--ink-soft); }
 .ib.send { border: 0; background: var(--paper-soft); color: var(--muted); }
@@ -215,9 +224,17 @@ function render() {
       <span class="eyebrow">${C.actions}</span><div class="acts">${(bad(f) ? C.actsBad : C.actsOk).map((a, i) => `<button class="btn${i === 0 && bad(f) ? ' pri' : ''}" data-act="${f}">${a}</button>`).join('')}</div>
       <div class="taken">${acted[f] ? C.taken : ''}</div></div></div>`;
 }
-// Start on the upload itself: the six files, and the marked one fully in view.
+// Start on the upload itself, with the marked file fully in view. The top edge lands on the upload message if it fits,
+// otherwise on a whole file row, never halfway through a message.
 const toBottom = () => { const l = $('#log'), top = l.getBoundingClientRect().top - l.scrollTop, y = (el, edge) => el.getBoundingClientRect()[edge] - top;
-  l.scrollTop = Math.max(y($('.doc.focus'), 'bottom') - l.clientHeight + 12, y($('.me'), 'top') - 12); };
+  l.style.removeProperty('--tail');
+  const need = y($('.doc.focus'), 'bottom') - l.clientHeight + 12;
+  const meTop = y($('.me'), 'top'), gap = meTop - y($('.intro'), 'bottom');
+  const stops = [meTop - gap / 2, ...[...document.querySelectorAll('.doc')].map((d) => y(d, 'top'))];
+  const s = stops.find((v) => v >= need) ?? need, max = l.scrollHeight - l.clientHeight;
+  // Near the end the log can't scroll that far, so it gets a little empty space below the last file.
+  if (s > max) l.style.setProperty('--tail', `${Math.ceil(s - max)}px`);
+  l.scrollTop = s; };
 document.addEventListener('click', (e) => {
   const r = e.target.closest('[data-row]');
   if (r) { const f = r.dataset.row, keep = $('#log').scrollTop; open.has(f) ? open.delete(f) : open.add(f); render(); $('#log').scrollTop = keep; return; }

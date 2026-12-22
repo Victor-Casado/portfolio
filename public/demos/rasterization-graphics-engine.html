@@ -45,6 +45,12 @@ body {
 .bigplay:hover { background: #613a26; scale: 1.05; }
 .bigplay svg { width: 26px; height: 26px; margin-left: 4px; }
 .bigplay[hidden] { display: none; }
+/* With its word: a pill, the icon then the word. */
+.bigplay.word { width: auto; height: 58px; padding: 0 28px 0 24px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.bigplay.word svg { width: 17px; height: 17px; margin: 0; }
+.bigplay.word[hidden] { display: none; }
+/* The small play / pause control under a replay, with its word. */
+.pp.word { width: auto; padding: 0 14px 0 11px; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; font-size: 13px; font-weight: 650; white-space: nowrap; }
 /* Round icon buttons for back and forward. */
 .rbtn { width: 40px; height: 40px; flex: none; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--clay-dark); }
 .rbtn:hover { background: var(--paper-soft); }
@@ -98,9 +104,11 @@ body { overflow: hidden; font-size: 14px; line-height: 1.45; }
 .rows button { opacity: 0; }
 /* matrices */
 .mchips { display: flex; flex-wrap: wrap; gap: .55cqw; }
-.mchips span { padding: .3cqw .85cqw; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--s-ink) 28%, transparent); color: var(--s-soft); font-size: max(11px, 1.12cqw); }
-.mchips span.done { background: color-mix(in srgb, var(--s-ink) 9%, transparent); color: var(--s-ink); }
-.mchips span.on { background: var(--s-ink); border-color: var(--s-ink); color: var(--s-bg); }
+/* The seven steps read as progress, not tabs: a line of names, the current one in ink and underlined. */
+.mchips span { padding: .2cqw 0; border-bottom: 2px solid transparent; color: color-mix(in srgb, var(--s-soft) 70%, transparent); font-size: max(11px, 1.12cqw); }
+.mchips span + span::before { content: '›'; margin: 0 .55cqw 0 0; color: color-mix(in srgb, var(--s-soft) 50%, transparent); }
+.mchips span.done { color: var(--s-soft); }
+.mchips span.on { color: var(--s-ink); font-weight: 700; border-bottom-color: var(--s-ink); }
 .mx { align-self: flex-start; min-height: 5.2em; display: grid; grid-template-columns: repeat(4, auto); gap: .1cqw 1.5cqw; padding: .2cqw 1cqw; border-left: 2px solid var(--s-ink); border-right: 2px solid var(--s-ink); border-radius: 5px; font-family: var(--font-mono); font-size: max(10.5px, 1.05cqw); }
 .mx span { text-align: right; font-variant-numeric: tabular-nums; }
 .mx.f { display: block; border: 0; padding: .2cqw 0; font-family: "Cambria Math", "Times New Roman", serif; font-style: italic; font-size: max(13px, 1.5cqw); }
@@ -164,7 +172,7 @@ body.focus { background: var(--canvas); }
   .title .by { font-size: 13px; }
   .title .sub { margin-top: 10px; }
   .rows .n { font-size: 16px; padding: 4px 0 5px; } .rows .l { font-size: 13px; margin-top: 5px; } .rows button { padding-bottom: 8px; }
-  .mchips { gap: 4px; } .mchips span { padding: 2px 7px; font-size: 11px; }
+  .mchips { gap: 4px; } .mchips span { padding: 2px 0; font-size: 11px; }
   .flow { flex-direction: column; align-items: stretch; gap: 6px; }
   .flow > .fg { flex: none; }
   .fg { gap: 4px; padding: 6px; border-radius: 8px; }
@@ -833,10 +841,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
   const P = window.Pipe, R = window.Raster, SC = window.SCENES;
   const $ = (id) => document.getElementById(id);
   // F: back and forward are arrows on either side of the progress line.
+  // On the last slide F's forward arrow turns into a way back to the first, so the deck has no dead end.
+  const AGAIN = '<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 1.5v3.2H9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  let NEXT = '';
   if (VARIANT === 'f') {
     const arrow = (d) => `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     $('prev').className = 'rbtn'; $('prev').innerHTML = arrow('M11 3.5 5.5 9l5.5 5.5'); $('prev').setAttribute('aria-label', 'Previous slide');
-    $('next').className = 'rbtn pri'; $('next').innerHTML = arrow('M7 3.5 12.5 9 7 14.5'); $('next').setAttribute('aria-label', 'Next slide');
+    NEXT = arrow('M7 3.5 12.5 9 7 14.5');
+    $('next').className = 'rbtn pri'; $('next').innerHTML = NEXT; $('next').setAttribute('aria-label', 'Next slide');
     $('prog').after($('next'));
   }
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
@@ -1318,11 +1330,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
     tabs.forEach((d, j) => { d.classList.toggle('on', j === cur); d.classList.toggle('seen', seen.has(j)); });
     ticks.forEach((d, j) => d.classList.toggle('on', j <= cur));
     $('count').textContent = `${cur + 1} / ${SLIDES.length}`;
-    $('prev').disabled = cur === 0; $('next').disabled = cur === SLIDES.length - 1;
+    const atEnd = cur === SLIDES.length - 1;
+    $('prev').disabled = cur === 0;
+    if (VARIANT === 'f') { $('next').innerHTML = atEnd ? AGAIN : NEXT; $('next').setAttribute('aria-label', atEnd ? 'Back to the first slide' : 'Next slide'); }
+    else $('next').disabled = atEnd;
   }
   function redraw() { if (draw) draw(cl(t / SLIDES[cur].anim)); }
   $('prev').onclick = () => go(cur - 1);
-  $('next').onclick = () => { if (!started) { started = true; $('next').classList.remove('gate'); } go(cur + 1); };
+  $('next').onclick = () => { if (!started) { started = true; $('next').classList.remove('gate'); } go(VARIANT === 'f' && cur === SLIDES.length - 1 ? 0 : cur + 1); };
   $('replay').onclick = () => go(cur, 0);
   document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); $('next').onclick(); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); } });
   new ResizeObserver(() => redraw()).observe(document.querySelector('.stagebox'));

@@ -45,6 +45,12 @@ body {
 .bigplay:hover { background: #613a26; scale: 1.05; }
 .bigplay svg { width: 26px; height: 26px; margin-left: 4px; }
 .bigplay[hidden] { display: none; }
+/* With its word: a pill, the icon then the word. */
+.bigplay.word { width: auto; height: 58px; padding: 0 28px 0 24px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.bigplay.word svg { width: 17px; height: 17px; margin: 0; }
+.bigplay.word[hidden] { display: none; }
+/* The small play / pause control under a replay, with its word. */
+.pp.word { width: auto; padding: 0 14px 0 11px; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; font-size: 13px; font-weight: 650; white-space: nowrap; }
 /* Round icon buttons for back and forward. */
 .rbtn { width: 40px; height: 40px; flex: none; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--clay-dark); }
 .rbtn:hover { background: var(--paper-soft); }
@@ -192,16 +198,6 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .mini > i { width: 16px; }
   .mini > i .t { --s: 18px; }
   .mini .pr span { padding: 2px 6px; font-size: 10.5px; }
-}
-@media (max-width: 360px) {
-  .step { grid-template-columns: 140px minmax(0, 1fr); gap: 12px; }
-  .step p { font-size: 16px; }
-  .vis { height: 104px; gap: 8px; }
-  .vis .t.big { --s: 40px; }
-  .vis .stepper span { width: 22px; }
-  .vis .stepper b { min-width: 24px; }
-  .vis .tiles .t { --s: 22px; }
-  .mini { width: 76px; height: 76px; }
   .body { gap: 14px; align-content: start; }
   .head { gap: 14px; }
   .say { font-size: 24px; }
@@ -231,6 +227,16 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .nm .sc, .nm .co { font-size: 10.5px; }
   .wr { grid-template-columns: 92px minmax(0, 1fr) auto; gap: 8px; min-height: 28px; }
   .wr .t { --s: 22px; }
+}
+@media (max-width: 360px) {
+  .step { grid-template-columns: 140px minmax(0, 1fr); gap: 12px; }
+  .step p { font-size: 16px; }
+  .vis { height: 104px; gap: 8px; }
+  .vis .t.big { --s: 40px; }
+  .vis .stepper span { width: 22px; }
+  .vis .stepper b { min-width: 24px; }
+  .vis .tiles .t { --s: 22px; }
+  .mini { width: 76px; height: 76px; }
 }
 </style>
 </head>
@@ -174726,7 +174732,8 @@ function render() {
       : `<button class="btn pri" data-act="bid">${C.reveal}</button>`;
   } else if (ph === 'reveal' && t >= revealDone()) {
     const yb = PLAY && S.yourBest;
-    nx = `<button class="btn pri" data-act="next">${S.round >= ROUNDS ? C.last : C.next}</button>` + (yb ? `<button class="btn" data-act="spell">${C.spell(yb.word, yb.pts)}</button>` : '');
+    // Spelling scores, so when a word is ready it is the main button and moving on is the second.
+    nx = (yb ? `<button class="btn pri" data-act="spell">${C.spell(yb.word, yb.pts)}</button>` : '') + `<button class="btn${yb ? '' : ' pri'}" data-act="next">${S.round >= ROUNDS ? C.last : C.next}</button>`;
   } else if (ph === 'end') nx = `<button class="btn pri" data-act="again">${C.again}</button>`;
   set($('#nextRow'), 'html', nx);
 
