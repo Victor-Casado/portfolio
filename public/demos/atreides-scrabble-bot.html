@@ -340,6 +340,7 @@ function best(rack) {
   return b < 0 ? null : { word: W[b], pts: bs };
 }
 const mine = () => best(snap().players[0].rack);
+const hint = (s, L) => { const you = s.players[0].rack, atr = s.players[1].rack; return { you: { rack: you, now: best(you), with: best(you + L) }, atr: { rack: atr, now: best(atr), with: best(atr + L) } }; };
 self.onmessage = (e) => { const { id, type, data } = e.data; let r;
   try {
     if (type === 'words') { W = data.split('\\n'); SC = W.map(w => AtreidesGame.wordReward(w)); r = true; }
@@ -347,12 +348,11 @@ self.onmessage = (e) => { const { id, type, data } = e.data; let r;
     else if (type === 'open') {
       const o = M.open(); const s = snap();
       if (!o) r = { snap: s };
-      else { const you = s.players[0].rack, atr = s.players[1].rack, L = o.letter;
-        r = { open: o, snap: s, words: fresh(), hint: { you: { rack: you, now: best(you), with: best(you + L) }, atr: { rack: atr, now: best(atr), with: best(atr + L) } } }; }
+      else r = { open: o, snap: s, words: fresh(), hint: hint(s, o.letter) };
     }
     else if (type === 'close') { M.humanBid(data.amount, 0); r = { outcome: M.close(), snap: snap() }; }
     else if (type === 'after') { M.afterClose(); r = { snap: snap(), words: fresh(), yourBest: mine() }; }
-    else if (type === 'play') { const res = M.play(data.word); r = { result: res, snap: snap(), words: fresh(), yourBest: mine() }; }
+    else if (type === 'play') { const res = M.play(data.word), s = snap(); r = { result: res, snap: s, words: fresh(), yourBest: mine(), hint: M.letter ? hint(s, M.letter) : null }; }
   } catch (err) { r = { error: String(err && err.stack || err) }; }
   postMessage({ id, r });
 };`;
@@ -397,13 +397,13 @@ async function placeBid(amount) {
   [...S.early, ...a.words].forEach((w, i) => S.shown.push({ ...w, at: t2 + i * T.wordGap }));
 }
 async function spell() {
-  const w = S.yourBest; if (!w || S.busy || S.phase !== 'reveal') return;
+  const w = S.yourBest; if (!w || S.busy || !(S.phase === 'reveal' || (S.phase === 'bid' && S.snap.bag === 0))) return;
   S.busy = true;
   const r = await call('play', { word: w.word });
   S.busy = false;
   if (!r.result.ok) return;
   const t = now();
-  S.snap = r.snap; S.yourBest = r.yourBest;
+  S.snap = r.snap; S.yourBest = r.yourBest; if (r.hint) S.hint = r.hint;
   r.words.forEach((x) => S.shown.push({ ...x, at: t }));
 }
 function toEnd() { S.phase = 'end'; S.endAt = now(); }
@@ -467,6 +467,9 @@ function render() {
     const coins = S.snap.players[0].balance;
     nx = PLAY ? `<span class="stepper"><button data-d="-1" aria-label="Lower"${S.bid <= 0 ? ' disabled' : ''}>−</button><b>${S.bid}</b><button data-d="1" aria-label="Raise"${S.bid >= coins ? ' disabled' : ''}>+</button></span><span class="of">${C.of(coins)}</span><button class="btn pri" data-act="bid">${C.bidBtn(S.bid)}</button><button class="btn" data-act="pass">${C.pass}</button>`
       : `<button class="btn pri" data-act="bid">${C.reveal}</button>`;
+    // Words can still be spelled while the last letter is up, as on the server; once it closes the match is over.
+    const last = PLAY && S.snap.bag === 0 && S.yourBest;
+    if (last) nx += `<button class="btn" data-act="spell">${C.spell(last.word, last.pts)}</button>`;
   } else if (ph === 'reveal' && t >= revealDone()) {
     const over = S.snap.status !== 'running', yb = PLAY && !over && S.yourBest;
     // Spelling scores, so when a word is ready it is the main button and moving on is the second.
