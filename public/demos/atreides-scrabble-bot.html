@@ -79,6 +79,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .nextRow .btn { min-height: 40px; padding: 8px 16px; font-size: 14px; }
 .top { align-items: center; min-height: 28px; }
 .help { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: transparent; color: var(--clay-dark); font-size: 14px; font-weight: 750; line-height: 1; }
+.help:empty { display: none; }
 @media (hover: hover) { .help:hover { background: var(--paper-soft); } }
 
 /* how to play: three pictures and Play, before the first letter and from the ? */
@@ -279,7 +280,8 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   </div>
   <div class="intro" id="intro"></div>
 </main>
-<script src="atreides/engine.js"></script>
+<!-- Without the engine nothing below can run, so this line stands on its own. -->
+<script src="atreides/engine.js" onerror="document.getElementById('nextRow').innerHTML = '<span class=wait>The game didn’t load.</span><button class=btn onclick=location.reload()>Try again</button>'"></script>
 <script>
 const VAL = AtreidesGame.LETTER_VALUES;
 // A match is the last letters of a full one (a whole match auctions 73: 98 tiles less five starting racks of 5).
@@ -301,7 +303,7 @@ const C = {
   steps: ['Bid coins on a letter', 'Highest bid wins, pays second-highest', 'Spell words for points'],
   play: 'Play', help: 'How to play', rounds: 'Rounds', of: (n) => `of ${n}`,
   round: (n) => `Round ${n} of ${ROUNDS}`, final: 'Final scores',
-  loading: 'Loading the word list', failed: 'The word list didn’t load.', retry: 'Try again',
+  loading: 'Loading the word list', failed: 'The game didn’t load.', retry: 'Try again',
   bid: (L) => `Bid for ${L}`, bids: (L) => `The bids for ${L}`,
   nobody: (L) => `Nobody bid on ${L}`,
   won: (p, L, paid) => p ? `${NAMES[p]} wins ${L}, pays ${paid}` : `You win ${L}, pay ${paid}`,
