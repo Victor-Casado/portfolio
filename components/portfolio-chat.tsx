@@ -391,21 +391,21 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id} data-entry-id={entry.id}>
             <div className="chat-bubble">{entry.content}</div>
             {entry.id === "welcome" && messages.length === 1 ? (
-              <div className="chat-starter-prompts" onPointerEnter={loadRuntime} onFocus={loadRuntime}>
-                {portfolio.chat.starterPrompts.map((prompt) => (
-                  <button key={prompt} type="button" onClick={() => void sendMessage(prompt)}>{prompt}</button>
-                ))}
-              </div>
-            ) : null}
-            {entry.id === "welcome" && messages.length === 1 ? (
               <section className="chat-featured" aria-labelledby="chat-featured-title">
-                <h2 id="chat-featured-title">{copy.featuredLabel}</h2>
+                <h2 id="chat-featured-title" className="sr-only">{copy.featuredLabel}</h2>
                 <div className="chat-featured-grid">
                   {portfolio.projects.map((project) => (
                     <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => setActiveProject(project)} picture />
                   ))}
                 </div>
               </section>
+            ) : null}
+            {entry.id === "welcome" && messages.length === 1 ? (
+              <div className="chat-starter-prompts" onPointerEnter={loadRuntime} onFocus={loadRuntime}>
+                {portfolio.chat.starterPrompts.map((prompt) => (
+                  <button key={prompt} type="button" onClick={() => void sendMessage(prompt)}>{prompt}</button>
+                ))}
+              </div>
             ) : null}
             {entry.surfaceId && runtime && processor ? entryIndex < messages.length - 1 ? entry.hasRoleForm ? null : (
               <EarlierEvidence copy={copy} count={entry.cardIds?.length ?? 0}>

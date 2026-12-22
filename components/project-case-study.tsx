@@ -31,21 +31,17 @@ export function ProjectCaseStudyContent({ project, copy, titleId, onTryDemo }: P
   ];
   return <>
     <header className="cs-header">
+      {project.imageUrl ? <Image className="cs-image" src={project.imageUrl} alt={project.imageAlt} width={800} height={450}
+        sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 700px) calc(100vw - 68px), 552px" /> : null}
+      {project.demo && onTryDemo ? <div className="cs-links">
+        <button type="button" className="cs-demo-button" onClick={onTryDemo}><Play />{labels.tryDemoLabel}</button>
+      </div> : null}
       <p className="cs-meta">
-        <span>{project.kicker}</span>
         {project.year ? <span>{project.year}</span> : null}
         <span>{visibilityLabels[project.visibility]}</span>
       </p>
       <h1 id={titleId}>{project.title}</h1>
       <p className="cs-summary">{project.summary}</p>
-      {project.demo && onTryDemo ? <div className="cs-links">
-        <button type="button" className="cs-demo-button" onClick={onTryDemo}><Play />{labels.tryDemoLabel}</button>
-      </div> : null}
-      {project.imageUrl ? <Image className="cs-image" src={project.imageUrl} alt={project.imageAlt} width={800} height={450}
-        sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 700px) calc(100vw - 68px), 552px" /> : null}
-      <ul className="cs-tech" aria-label={formatCopy(copy.chat.technologiesLabel, { project: project.title })}>
-        {project.tech.map((tech) => <li key={tech}>{tech}</li>)}
-      </ul>
       {project.liveUrl ? <div className="cs-links">
         <a href={project.liveUrl} target="_blank" rel="noreferrer">{labels.liveProductLabel} <ArrowUpRight /></a>
       </div> : null}
@@ -60,5 +56,8 @@ export function ProjectCaseStudyContent({ project, copy, titleId, onTryDemo }: P
         <p>{body}</p>
       </section>)}
     </div>
+    <ul className="cs-tech" aria-label={formatCopy(copy.chat.technologiesLabel, { project: project.title })}>
+      {project.tech.map((tech) => <li key={tech}>{tech}</li>)}
+    </ul>
   </>;
 }

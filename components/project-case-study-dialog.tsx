@@ -72,7 +72,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
       }}
     >
       <article className={`cs-panel${moreBelow ? " has-more-below" : ""}${demoOpen ? " is-demo" : ""}`} style={{ "--project-accent": project.accent } as React.CSSProperties}>
-        {demoOpen ? <button type="button" className="cs-demo-back" onClick={() => setDemoOpen(false)}><ArrowLeft />{copy.caseStudy.closeDemoLabel}</button>
+        {demoOpen ? <button type="button" className="cs-demo-back" aria-label={copy.caseStudy.closeDemoLabel} onClick={() => setDemoOpen(false)}><ArrowLeft /></button>
           : <p className={headingVisible ? "cs-bar-title" : "cs-bar-title is-shown"} aria-hidden="true">{project.title}</p>}
         <button className="cs-close" type="button" aria-label={copy.caseStudy.closeLabel} onClick={closeDialog}>
           <span aria-hidden="true">×</span>
