@@ -64,7 +64,9 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .demo { height: 100vh; height: 100dvh; padding: 12px 20px 16px; display: grid; align-content: center; justify-items: center; }
 .wrap { width: min(100%, 1120px); display: grid; gap: 10px; }
 /* the player's screen, exactly as the game drew it, scaled to fit */
-.screen { position: relative; justify-self: center; width: min(100%, calc((100dvh - 104px) * 1.6)); aspect-ratio: 8 / 5; overflow: hidden; border-radius: 14px; background: #78852b; }
+.screen { position: relative; justify-self: center; width: min(100%, calc((100dvh - 104px) * 1.6)); aspect-ratio: 8 / 5; overflow: hidden; border-radius: 14px; background: #78852b url(/projects/developerroyale-multiplayer-game.webp) center / cover; }
+/* the project picture holds the screen until the replay reaches its opening shot */
+.wait .screen iframe { visibility: hidden; }
 .screen iframe { position: absolute; left: 0; top: 0; width: 800px; height: 500px; border: 0; transform-origin: 0 0; pointer-events: none; }
 .veil { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(52, 47, 41, .55); color: #fff; font-family: var(--font-display); font-size: 30px; font-weight: 650; letter-spacing: -.02em; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .veil.on { opacity: 1; }
@@ -95,7 +97,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 @media (max-width: 420px) { .chs button { min-height: 30px; font-size: 0; } }
 </style>
 </head>
-<body class="pre">
+<body class="pre wait">
 <main class="demo"><div class="wrap">
   <div class="screen" id="screen"><iframe id="game" title="The game, replayed" tabindex="-1"></iframe><div class="ban" id="ban"></div><div class="veil" id="veil"></div><button class="bigplay word play" id="play" hidden></button></div>
   <div class="ctl"><button class="pp word" id="pp"></button><div class="chs" id="chs"></div><span class="clock" id="clock"></span></div>
@@ -149,6 +151,7 @@ async function goTo(to, autoplay, quiet = false) {
   win().__step(t);
   if (veil) await new Promise(r => setTimeout(r, 350));
   if (my !== gen) return;
+  document.body.classList.remove('wait');
   mode = autoplay ? (held ? 'paused' : 'play') : 'ready'; held = false; veil = ''; lastTs = 0; render();
 }
 function frame(ts) {

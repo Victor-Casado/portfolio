@@ -1024,8 +1024,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
             faces.push({ z: (Q[a][2] + Q[bb][2] + Q[cc][2]) / 3, p: [Q[a], Q[bb], Q[cc]], s: 0.25 + 0.75 * lam });
           }
           faces.sort((p, q) => q.z - p.z);
+          // Points on the far side go under the faces, so the mesh hides them as it fills in.
+          const zc = F([0, 0, 0])[2], far = (i) => Q[i][2] > zc;
+          for (let i = 0; i < kv; i++) if (far(i)) dot(x, Q[i], 2.2, C.ink);
           for (const f of faces) poly(x, f.p, rgb(C.meshLo.map((lo, j) => Math.round(lerp(lo, C.meshHi[j], f.s)))), C.edge, 1);
-          for (let i = 0; i < kv; i++) dot(x, Q[i], 2.2, C.ink);
+          for (let i = 0; i < kv; i++) if (!far(i)) dot(x, Q[i], 2.2, C.ink);
           cap(`sphere(): <b>${kv}</b> points, <b>${kt}</b> triangles`);
         };
       },
@@ -1345,6 +1348,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
   let last = performance.now();
   function frame(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; if (playing && !window.__deckRecording) { t += dt; if (t >= SLIDES[cur].anim) { t = SLIDES[cur].anim; playing = false; } redraw(); } requestAnimationFrame(frame); }
   go(0); requestAnimationFrame(frame);
+  // Asking about the project hides the deck. It holds its place, and picks up again when it's shown.
+  let held = false;
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin) return;
+    if (e.data === 'demo:pause') { held = playing; playing = false; } else if (e.data === 'demo:resume' && held) { held = false; playing = true; }
+  });
   const HOLD = 1.5, starts = []; let acc = 0; for (const S of SLIDES) { starts.push(acc); acc += S.anim + HOLD; }
   window.__deck = { total: acc, starts, anims: SLIDES.map(S => S.anim), names: SLIDES.map(S => S.dot), get cur() { return cur; }, go, setT(gt) { let i = 0; while (i + 1 < SLIDES.length && starts[i + 1] <= gt) i++; if (i !== cur) go(i); t = Math.min(SLIDES[i].anim, gt - starts[i]); playing = false; redraw(); } };
   window.__deckReady = true;
