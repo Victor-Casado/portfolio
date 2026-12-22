@@ -10,7 +10,7 @@ import type { ChatContent } from "@/lib/portfolio/repo-content";
 import type { Project } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "./compact-project-card";
 import { ContactButton } from "./contact-dialog";
-import { Reset, Send } from "./icons";
+import { ArrowUpRight, Play, Reset, Send } from "./icons";
 import { ProjectCaseStudyDialog } from "./project-case-study-dialog";
 import type { PortfolioA2uiEnvironment } from "./a2ui/portfolio-catalog";
 import type { PortfolioA2uiProcessor } from "./a2ui/runtime";
@@ -148,6 +148,16 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome));
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  // After an ask, the sheet hides but stays mounted; the chip above the box brings it back where it was.
+  const [parked, setParked] = useState<"case" | "demo" | null>(null);
+  function openProject(project: Project) {
+    setActiveProject(project);
+    setParked(null);
+  }
+  function closeProject() {
+    setActiveProject(null);
+    setParked(null);
+  }
   const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -207,10 +217,10 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   useEffect(() => {
     const finished = wasLoadingRef.current && !loading;
     wasLoadingRef.current = loading;
-    if (!finished || activeProject || messages.at(-1)?.hasRoleForm) return;
+    if (!finished || (activeProject && !parked) || messages.at(-1)?.hasRoleForm) return;
     if (!window.matchMedia("(pointer: fine)").matches) return;
     composerRef.current?.focus({ preventScroll: true });
-  }, [loading, activeProject, messages]);
+  }, [loading, activeProject, parked, messages]);
 
   // Older browsers need help fitting the text and placeholder when the width changes.
   useEffect(() => {
@@ -226,7 +236,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     actionRef.current = (action) => {
       if (action.name === OPEN_CASE_STUDY_ACTION) {
         const project = projects.get(String(action.context.projectId ?? ""));
-        if (project) setActiveProject(project);
+        if (project) openProject(project);
         return;
       }
       if (action.name === ASSESS_ROLE_FIT_ACTION) {
@@ -309,7 +319,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (requestRef.current !== controller) return;
 
       const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
-      if (selectedProject) setActiveProject(selectedProject);
+      if (selectedProject) openProject(selectedProject);
       if (!result.surface || !loaded) return;
 
       if (!runtime) setRuntime(loaded);
@@ -348,7 +358,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     setLoading(false);
     setMessages(initialMessages(welcome));
     setProcessor(null);
-    setActiveProject(null);
+    closeProject();
     setInput("");
     setRetryRequest(null);
     setInputError("");
@@ -395,7 +405,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
                 <h2 id="chat-featured-title" className="sr-only">{copy.featuredLabel}</h2>
                 <div className="chat-featured-grid">
                   {portfolio.projects.map((project) => (
-                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => setActiveProject(project)} picture />
+                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => openProject(project)} picture />
                   ))}
                 </div>
               </section>
@@ -428,6 +438,17 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         const input = composerRef.current?.value ?? "";
         void sendMessage(retryRequest ?? input, input);
       }}>
+        {activeProject && parked ? <div className="chat-dock">
+          <button type="button" className="chat-dock-open" onClick={() => setParked(null)} aria-label={`${copy.reopenLabel}: ${activeProject.title}`}>
+            <span className="chat-dock-picture">
+              {activeProject.imageUrl ? <Image src={activeProject.imageUrl} alt="" width={1280} height={720} sizes="64px" /> : null}
+              {parked === "demo" ? <Play /> : null}
+            </span>
+            <span className="chat-dock-title">{activeProject.title}</span>
+            <ArrowUpRight />
+          </button>
+          <button type="button" className="chat-dock-close" aria-label={copy.dismissReopenLabel} onClick={closeProject}><span aria-hidden="true">×</span></button>
+        </div> : null}
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
         <textarea
           ref={composerRef}
@@ -462,8 +483,10 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         key={activeProject.id}
         project={activeProject}
         copy={portfolio.copy}
-        onClose={() => { setActiveProject(null); keepFocusInChat(); }}
-        onAsk={(project) => {
+        onClose={() => { closeProject(); keepFocusInChat(); }}
+        parked={Boolean(parked)}
+        onAsk={(project, fromDemo) => {
+          setParked(fromDemo ? "demo" : "case");
           const prompt = formatCopy(portfolio.copy.caseStudy.askPrompt, { project: project.title });
           void sendMessage(prompt, prompt, project.id);
         }}

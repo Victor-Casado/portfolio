@@ -148,6 +148,8 @@ export const SiteCopySchema = z.object({
     openCaseStudyLabel: RequiredCopySchema,
     repositoryLabel: RequiredCopySchema,
     demoLabel: RequiredCopySchema,
+    reopenLabel: RequiredCopySchema,
+    dismissReopenLabel: RequiredCopySchema,
     roleFit: RoleFitCopySchema,
     cards: z.object({
       kinds: z.object({

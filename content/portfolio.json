@@ -340,6 +340,8 @@
       "openCaseStudyLabel": "Open case study",
       "repositoryLabel": "GitHub",
       "demoLabel": "Demo",
+      "reopenLabel": "Reopen",
+      "dismissReopenLabel": "Dismiss",
       "roleFit": {
         "roleLabel": "Role",
         "priorityLabel": "What matters most",

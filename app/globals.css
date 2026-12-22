@@ -184,8 +184,21 @@ button { color: inherit; }
 .chat-composer textarea:focus { border-color: rgba(89, 102, 74, .5); box-shadow: 0 0 0 3px rgba(89, 102, 74, .08); }
 .chat-composer textarea:focus-visible { outline: 2px solid var(--sage); outline-offset: 0; }
 .chat-composer textarea::placeholder { color: #71675a; font-size: clamp(12.5px, 3.9cqi, 16px); line-height: 1.4; }
-.chat-composer button { width: 46px; height: 46px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 12px; color: #fff; background: var(--clay); box-shadow: 0 5px 12px rgba(116, 69, 46, .2); cursor: pointer; }
-.chat-composer button:disabled { opacity: .32; box-shadow: none; cursor: default; }
+.chat-composer > button { width: 46px; height: 46px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 12px; color: #fff; background: var(--clay); box-shadow: 0 5px 12px rgba(116, 69, 46, .2); cursor: pointer; }
+.chat-composer > button:disabled { opacity: .32; box-shadow: none; cursor: default; }
+/* After an ask: the case study or demo the question came from, one tap from coming back. */
+.chat-composer:has(.chat-dock) { flex-wrap: wrap; }
+.chat-dock { flex: 1 0 100%; min-width: 0; display: flex; align-items: center; gap: 4px; }
+.chat-dock-open { min-width: 0; height: 44px; padding: 4px 12px 4px 4px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--paper-soft); cursor: pointer; }
+.chat-dock-open:hover { border-color: var(--line-strong); }
+.chat-dock-picture { position: relative; flex: none; width: 60px; height: 34px; overflow: hidden; display: grid; place-items: center; border-radius: 8px; background: var(--canvas); }
+.chat-dock-picture img { width: 100%; height: 100%; object-fit: cover; }
+.chat-dock-picture svg { position: absolute; width: 22px; height: 22px; padding: 5px 4px 5px 6px; border-radius: 50%; color: #fff; background: var(--clay-dark); }
+.chat-dock-title { min-width: 0; overflow: hidden; font-size: 14px; font-weight: 650; white-space: nowrap; text-overflow: ellipsis; }
+.chat-dock-open > svg { flex: none; width: 15px; height: 15px; color: var(--clay-dark); }
+.chat-dock-close { width: 34px; height: 34px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--muted); background: none; cursor: pointer; }
+.chat-dock-close:hover { color: var(--ink); background: var(--paper-soft); }
+.chat-dock-close span { font-size: 20px; line-height: 1; transform: translateY(-1px); }
 .chat-input-error { margin: 0 13px 10px; padding: 10px 12px; border: 1px solid rgba(150, 93, 60, .28); border-radius: 10px; color: var(--clay-dark); background: rgba(150, 93, 60, .08); font-size: 13px; font-weight: 600; line-height: 1.5; text-wrap: balance; }
 /* The error has its own contact link, so the disclaimer drops its copy. */
 .chat-input-error:has(.chat-error-contact) + .chat-disclaimer .chat-disclaimer-contact { display: none; }
@@ -273,6 +286,10 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
 .cs-demo-back { width: 38px; height: 38px; position: absolute; top: 14px; left: 22px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--clay-dark); background: var(--paper); box-shadow: var(--shadow-sm); cursor: pointer; }
 .cs-demo-back:hover { border-color: var(--line-strong); }
 .cs-demo-back svg { width: 18px; height: 18px; }
+.cs-panel.is-demo .cs-bar-title { left: 74px; right: 290px; }
+.cs-demo-ask { height: 38px; position: absolute; top: 14px; right: 64px; padding: 0 15px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--clay-dark); background: var(--paper); box-shadow: var(--shadow-sm); font-size: 14px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.cs-demo-ask:hover { border-color: var(--line-strong); }
+.cs-demo-ask svg { width: 16px; height: 16px; }
 .cs-results { margin-top: 26px; padding: 18px 20px; border-radius: 16px; background: var(--paper); box-shadow: var(--shadow-sm); }
 .cs-results h2, .cs-story h2 { margin: 0 0 10px; color: var(--ink-soft); font-size: 12px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
 .cs-results ul { margin: 0; padding: 0; display: grid; gap: 10px; list-style: none; }
@@ -348,6 +365,8 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
   .cs-scroll { margin-top: 58px; padding: 18px 18px 22px; }
   .cs-demo-frame { margin-top: 58px; }
   .cs-demo-back { top: 10px; left: 12px; }
+  .cs-demo-ask { top: 10px; right: 58px; padding: 0 12px; gap: 6px; font-size: 13px; }
+  .cs-panel.is-demo .cs-bar-title { left: 60px; right: 262px; }
   .cs-close { top: 10px; right: 12px; }
   .cs-bar-title { top: 10px; left: 18px; right: 62px; }
   .cs-footer { padding-left: 18px; padding-right: 18px; }
@@ -406,4 +425,9 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+/* Phones: the demo bar keeps Back, Ask and Close; the title would only fit as a few letters. */
+@media (max-width: 520px) {
+  .cs-panel.is-demo .cs-bar-title { display: none; }
 }
