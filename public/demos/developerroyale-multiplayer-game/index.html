@@ -172,14 +172,14 @@ function set(el, key, val) { let m = memo.get(el); if (!m) memo.set(el, m = {});
 const clock = (ms) => { const s = Math.max(0, ms / 1000); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
 const chBtns = C.chs.map((c, i) => { const b = document.createElement('button'); b.textContent = c.l; b.dataset.ch = i; $('#chs').append(b); return b; });
 function render() {
-  const cur = chAt(mode === 'loading' ? target : t), busy = mode === 'play' || (mode === 'loading' && !document.body.classList.contains('pre'));
+  const cur = chAt(mode === 'loading' ? target : t), busy = mode === 'play' || (mode === 'loading' && !held && !document.body.classList.contains('pre'));
   chBtns.forEach((b, i) => { const c = C.chs[i], u = Math.max(0, Math.min(1, (t - sec(c.a)) / (sec(c.b) - sec(c.a)))); set(b, '--p', (u * 100).toFixed(1) + '%'); set(b, 'class', i === cur && mode !== 'idle' ? 'on' : ''); });
   set($('#clock'), 'text', clock(t - P.spawn));
   set($('#veil'), 'class', 'veil' + (mode === 'loading' && veil ? ' on' : '')); set($('#veil'), 'text', veil);
   const ended = win() && win().__ended, words = ended === 'won' ? C.won : ended === 'lost' ? C.lost : null;
   set($('#ban'), 'class', 'ban' + (words && mode !== 'loading' ? ' on' : '')); set($('#ban'), 'html', words ? `${words[0]}<small>${words[1]}</small>` : '');
   $('#play').hidden = !(mode === 'ready' && document.body.classList.contains('pre'));
-  set($('#pp'), 'html', busy ? ICON.pause + C.pause : mode === 'done' ? ICON.again + C.again : ICON.play + (mode === 'paused' ? C.resume : C.play));
+  set($('#pp'), 'html', busy ? ICON.pause + C.pause : mode === 'done' ? ICON.again + C.again : ICON.play + (mode === 'paused' || held ? C.resume : C.play));
 }
 
 $('#play').onclick = () => { document.body.classList.remove('pre'); mode = 'play'; lastTs = 0; };
@@ -189,6 +189,8 @@ $('#pp').onclick = () => {
   if (mode === 'play') mode = 'paused';
   else if (mode === 'paused' || mode === 'ready') { document.body.classList.remove('pre'); mode = 'play'; lastTs = 0; }
   else if (mode === 'done') goTo(REEL[0][0], true);
+  // Mid-skip, the press decides whether the next chapter plays or waits.
+  else if (mode === 'loading' && !document.body.classList.contains('pre')) held = !held;
 };
 $('#chs').onclick = (e) => { const b = e.target.closest('[data-ch]'); if (b) { document.body.classList.remove('pre'); held = false; goTo(sec(C.chs[+b.dataset.ch].a), true); } };
 $('#play').innerHTML = ICON.play + C.play;
