@@ -491,13 +491,16 @@ function render() {
     nx = (yb ? `<button class="btn pri" data-act="spell">${C.spell(yb.word, yb.pts)}</button>` : '') + `<button class="btn${yb ? '' : ' pri'}" data-act="next">${over ? C.last : C.next}</button>`;
   } else if (ph === 'end') nx = `<button class="btn pri" data-act="again">${C.again}</button>`;
   // Rebuilding the row drops the focused button, so put the keyboard back on the same one, or on the main one.
-  const row = $('#nextRow'), a = document.activeElement;
-  if (row.contains(a)) rowFocus = a.dataset.act ? `[data-act="${a.dataset.act}"]` : `[data-d="${a.dataset.d}"]`;
-  else if (a !== document.body) rowFocus = null;
-  set(row, 'html', nx);
-  if (rowFocus && !row.contains(document.activeElement) && document.hasFocus()) {
-    const b = row.querySelector(rowFocus + ':not([disabled])') || (rowFocus.startsWith('[data-d') && row.querySelector('[data-d]:not([disabled])')) || row.querySelector('.pri');
-    if (b) { b.focus({ preventScroll: true }); rowFocus = null; }
+  const row = $('#nextRow');
+  if (memo.get(row)?.html !== nx) {
+    const a = document.activeElement;
+    if (row.contains(a)) rowFocus = a.dataset.act ? `[data-act="${a.dataset.act}"]` : `[data-d="${a.dataset.d}"]`;
+    else if (a !== document.body) rowFocus = null;
+    set(row, 'html', nx);
+    if (rowFocus && document.activeElement === document.body && document.hasFocus()) {
+      const b = row.querySelector(rowFocus + ':not([disabled])') || (rowFocus.startsWith('[data-d') && row.querySelector('[data-d]:not([disabled])')) || row.querySelector('.pri');
+      if (b) { b.focus({ preventScroll: true }); rowFocus = null; }
+    }
   }
 
   // the letter up for auction, or the word just spelled
