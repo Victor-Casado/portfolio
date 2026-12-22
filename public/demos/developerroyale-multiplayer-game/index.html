@@ -40,6 +40,17 @@ body {
 @keyframes gate-pulse { 0% { box-shadow: 0 0 0 0 rgba(150, 93, 60, .45); } 70% { box-shadow: 0 0 0 11px rgba(150, 93, 60, 0); } 100% { box-shadow: 0 0 0 0 rgba(150, 93, 60, 0); } }
 .gate { animation: gate-pulse 1.8s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .gate { animation: none; } }
+/* The one Play on a screen: round, so it reads without a label. */
+.bigplay { width: 76px; height: 76px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--clay-dark); color: #fff; box-shadow: 0 8px 28px rgba(52, 47, 41, .32); transition: scale .15s, background .15s; }
+.bigplay:hover { background: #613a26; scale: 1.05; }
+.bigplay svg { width: 26px; height: 26px; margin-left: 4px; }
+.bigplay[hidden] { display: none; }
+/* Round icon buttons for back and forward. */
+.rbtn { width: 40px; height: 40px; flex: none; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--clay-dark); }
+.rbtn:hover { background: var(--paper-soft); }
+.rbtn.pri { border-color: transparent; background: var(--clay-dark); color: #fff; }
+.rbtn.pri:hover { background: #613a26; }
+.rbtn:disabled { opacity: .35; cursor: default; }
 
 /* One player's screen from a real match, replayed in the game's own client. The screen is the one thing to look at. */
 html, body { height: 100%; }
@@ -55,8 +66,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .ban { position: absolute; left: 0; right: 0; top: 30%; text-align: center; color: #fff; font-family: var(--font-display); font-size: 40px; font-weight: 700; letter-spacing: -.02em; text-shadow: 0 3px 18px rgba(0, 0, 0, .55); opacity: 0; transition: opacity .4s; pointer-events: none; }
 .ban small { display: block; margin-top: 2px; font-family: var(--font-body); font-size: 15px; font-weight: 600; letter-spacing: 0; }
 .ban.on { opacity: 1; }
-.play { position: absolute; left: 50%; top: 74%; transform: translate(-50%, -50%); min-height: 48px; padding: 10px 22px 10px 18px; border-radius: 12px; font-size: 16px; box-shadow: 0 6px 22px rgba(0, 0, 0, .3); }
-.play[hidden] { display: none; }
+.play { position: absolute; left: 50%; top: 74%; translate: -50% -50%; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
 /* controls: pause, the four moments of the match, the match clock */
 .ctl { display: flex; align-items: flex-start; gap: 12px; }
 .pp { width: 34px; height: 34px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--clay-dark); }
@@ -81,7 +91,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 <body class="pre">
 <main class="demo"><div class="wrap">
   <p class="note" id="note"></p>
-  <div class="screen" id="screen"><iframe id="game" title="The game, replayed" tabindex="-1"></iframe><div class="ban" id="ban"></div><div class="veil" id="veil"></div><button class="btn pri play" id="play" hidden></button></div>
+  <div class="screen" id="screen"><iframe id="game" title="The game, replayed" tabindex="-1"></iframe><div class="ban" id="ban"></div><div class="veil" id="veil"></div><button class="bigplay play" id="play" hidden></button></div>
   <div class="ctl"><button class="pp" id="pp"></button><div class="chs" id="chs"></div><span class="clock" id="clock"></span></div>
 </div></main>
 <script src="data.js"></script>
@@ -170,7 +180,7 @@ $('#pp').onclick = () => {
   else if (mode === 'done') goTo(REEL[0][0], true);
 };
 $('#chs').onclick = (e) => { const b = e.target.closest('[data-ch]'); if (b) { document.body.classList.remove('pre'); goTo(sec(C.chs[+b.dataset.ch].a), true); } };
-$('#note').textContent = C.note; $('#play').innerHTML = ICON.play + C.play;
+$('#note').textContent = C.note; $('#play').innerHTML = ICON.play; $('#play').setAttribute('aria-label', C.play);
 window.__demo = { C, sec, goTo, state: () => ({ mode, t, ch: chAt(t), ended: win() && win().__ended }) };
 document.fonts.ready.then(() => { fit(); goTo(REEL[0][0], false); requestAnimationFrame(frame); window.__demoReady = true; });
 </script>

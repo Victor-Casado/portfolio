@@ -40,6 +40,17 @@ body {
 @keyframes gate-pulse { 0% { box-shadow: 0 0 0 0 rgba(150, 93, 60, .45); } 70% { box-shadow: 0 0 0 11px rgba(150, 93, 60, 0); } 100% { box-shadow: 0 0 0 0 rgba(150, 93, 60, 0); } }
 .gate { animation: gate-pulse 1.8s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .gate { animation: none; } }
+/* The one Play on a screen: round, so it reads without a label. */
+.bigplay { width: 76px; height: 76px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--clay-dark); color: #fff; box-shadow: 0 8px 28px rgba(52, 47, 41, .32); transition: scale .15s, background .15s; }
+.bigplay:hover { background: #613a26; scale: 1.05; }
+.bigplay svg { width: 26px; height: 26px; margin-left: 4px; }
+.bigplay[hidden] { display: none; }
+/* Round icon buttons for back and forward. */
+.rbtn { width: 40px; height: 40px; flex: none; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--clay-dark); }
+.rbtn:hover { background: var(--paper-soft); }
+.rbtn.pri { border-color: transparent; background: var(--clay-dark); color: #fff; }
+.rbtn.pri:hover { background: #613a26; }
+.rbtn:disabled { opacity: .35; cursor: default; }
 
 /* The Saaf document assistant after a six-file upload, in the site's look. The one thing to look at is marked. */
 html, body { height: 100%; }
@@ -76,6 +87,7 @@ body { background: var(--canvas); font-size: 14px; line-height: 1.45; overflow: 
 .st::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .st.ok { color: var(--sage); } .st.bad { color: var(--bad); }
 .okdot { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--sage); color: #fff; font-size: 10px; font-weight: 800; }
+.okdot.no { background: var(--bad); font-size: 9px; }
 .db { display: none; padding: 0 6px 14px 27px; }
 .doc.open .db { display: block; }
 .db .eyebrow { display: block; margin-bottom: 4px; }
@@ -191,7 +203,7 @@ function render() {
   $('#chat').className = 'chat' + (view ? ' open' : '');
   $('#log').innerHTML = `<div class="intro"><p class="hd">${C.head}</p><p>${C.intro}</p><p class="pri">★ ${C.priority}</p><ul>${C.priorityList.map(x => `<li>${x}</li>`).join('')}</ul><p class="fmt">${C.formats}</p></div>`
     + `<div class="me">${FILES.map(f => `<span>${fileIco}${f}</span>`).join('')}</div>`
-    + `<div class="files">${FILES.map(f => `<div class="doc${open.has(f) ? ' open' : ''}${f === FOCUS ? ' focus' : ''}"><button class="dh" data-row="${f}">${fileIco}<span class="fn">${f}</span><span class="ty">${f === FOCUS ? '' : typeOf(f)}</span><span class="end">${status(f)}${bad(f) ? '' : '<span class="okdot">✓</span>'}</span></button>`
+    + `<div class="files">${FILES.map(f => `<div class="doc${open.has(f) ? ' open' : ''}${f === FOCUS ? ' focus' : ''}"><button class="dh" data-row="${f}">${fileIco}<span class="fn">${f}</span><span class="ty">${f === FOCUS ? '' : typeOf(f)}</span><span class="end">${status(f)}${bad(f) ? '<span class="okdot no">✕</span>' : '<span class="okdot">✓</span>'}</span></button>`
       + `<div class="db">${f === FOCUS ? `<p class="mark">${C.mark}</p>` : ''}<span class="eyebrow">${typeOf(f)}</span>${fields(f)}${lowNote(f) ? `<div class="lc">${lowNote(f)}</div>` : ''}<button class="btn" data-open="${f}">${C.open}</button></div></div>`).join('')}</div>`;
   if (!view) { $('#panel').innerHTML = ''; return; }
   const f = view;
@@ -203,7 +215,9 @@ function render() {
       <span class="eyebrow">${C.actions}</span><div class="acts">${(bad(f) ? C.actsBad : C.actsOk).map((a, i) => `<button class="btn${i === 0 && bad(f) ? ' pri' : ''}" data-act="${f}">${a}</button>`).join('')}</div>
       <div class="taken">${acted[f] ? C.taken : ''}</div></div></div>`;
 }
-const toBottom = () => { const l = $('#log'); l.scrollTop = l.scrollHeight; };
+// Start on the upload itself: the six files, and the marked one fully in view.
+const toBottom = () => { const l = $('#log'), top = l.getBoundingClientRect().top - l.scrollTop, y = (el, edge) => el.getBoundingClientRect()[edge] - top;
+  l.scrollTop = Math.max(y($('.doc.focus'), 'bottom') - l.clientHeight + 12, y($('.me'), 'top') - 12); };
 document.addEventListener('click', (e) => {
   const r = e.target.closest('[data-row]');
   if (r) { const f = r.dataset.row, keep = $('#log').scrollTop; open.has(f) ? open.delete(f) : open.add(f); render(); $('#log').scrollTop = keep; return; }

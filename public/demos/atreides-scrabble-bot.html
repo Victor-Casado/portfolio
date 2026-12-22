@@ -40,6 +40,17 @@ body {
 @keyframes gate-pulse { 0% { box-shadow: 0 0 0 0 rgba(150, 93, 60, .45); } 70% { box-shadow: 0 0 0 11px rgba(150, 93, 60, 0); } 100% { box-shadow: 0 0 0 0 rgba(150, 93, 60, 0); } }
 .gate { animation: gate-pulse 1.8s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .gate { animation: none; } }
+/* The one Play on a screen: round, so it reads without a label. */
+.bigplay { width: 76px; height: 76px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--clay-dark); color: #fff; box-shadow: 0 8px 28px rgba(52, 47, 41, .32); transition: scale .15s, background .15s; }
+.bigplay:hover { background: #613a26; scale: 1.05; }
+.bigplay svg { width: 26px; height: 26px; margin-left: 4px; }
+.bigplay[hidden] { display: none; }
+/* Round icon buttons for back and forward. */
+.rbtn { width: 40px; height: 40px; flex: none; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--clay-dark); }
+.rbtn:hover { background: var(--paper-soft); }
+.rbtn.pri { border-color: transparent; background: var(--clay-dark); color: #fff; }
+.rbtn.pri:hover { background: #613a26; }
+.rbtn:disabled { opacity: .35; cursor: default; }
 
 /* A guided match: you and Atreides (my bot, running its own code) against the game's three server bots. No clock.
    One screen at a time: the letter and your bid, then the bids and why Atreides bid what it did, then the scores. */
@@ -83,6 +94,10 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .wr > span:first-child { color: var(--muted); font-size: 13px; }
 .wr .pts { font-family: var(--font-display); font-weight: 650; font-variant-numeric: tabular-nums; }
 .wr .no { color: var(--muted); font-size: 12.5px; }
+.t.new { box-shadow: inset 0 -2px 0 #dcc396, 0 0 0 2px var(--clay); }
+.rd { display: inline-flex; gap: 5px; vertical-align: middle; }
+.rd i { width: 18px; height: 4px; border-radius: 2px; background: var(--line-strong); }
+.rd i.on { background: var(--clay); }
 .side .note { margin: 4px 0 0; color: var(--ink-soft); font-size: 14px; }
 .side .note b { color: var(--ink); }
 .you { max-width: 460px; }
@@ -174622,6 +174637,9 @@ function set(el, key, val) {
 }
 const tile = (L, cls = '') => `<span class="t${cls ? ' ' + cls : ''}">${L}<i>${VAL[L]}</i></span>`;
 const tiles = (w, cls) => `<span class="tiles">${[...w].map(c => tile(c, cls)).join('')}</span>`;
+// The letter up for bid, ringed where it lands in the word.
+const tilesWith = (w, L) => { const k = w.indexOf(L); return `<span class="tiles">${[...w].map((c, i) => tile(c, i === k ? 'new' : '')).join('')}</span>`; };
+const dots = (n) => `<span class="rd" role="img" aria-label="${C.round(n)}">${Array.from({ length: ROUNDS }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>`;
 const backs = (n) => `<span class="tiles">${'<span class="t back"></span>'.repeat(n)}</span>`;
 const rackTiles = (r, hide) => !r ? `<span class="no">${C.noLetters}</span>` : hide ? backs(r.length) : tiles(r);
 const nice = (v) => Math.max(20, Math.ceil((v + 3) / 5) * 5);
@@ -174637,7 +174655,7 @@ function render() {
   const verdict = rt >= T.verdict;
   const view = ph === 'end' ? 'end' : ph === 'reveal' ? 'reveal' : 'bid';
   set(document.body, 'class', 'v-' + view);
-  set($('#round'), 'html', ph === 'end' ? C.final : S.round ? C.round(S.round) : '');
+  set($('#round'), 'html', ph === 'end' ? C.final : S.round ? dots(S.round) : '');
   // caption
   let say = '', sub = '';
   if (ph === 'load') say = '';
@@ -174666,7 +174684,7 @@ function render() {
   // the letter up for auction, or the word just spelled
   let lot = '', pw;
   if (ph === 'reveal' && (pw = S.shown.filter(x => x.at <= t && x.at >= S.r0).pop())) lot = `<div class="played">${tiles(pw.word)}<span class="lab"><b>+${pw.reward}</b> ${NAMES[pw.player]}</span></div>`;
-  else if (o && ph !== 'opening') lot = `${tile(L, 'lg' + (verdict && out.winner !== null ? ' gone' : ''))}<span class="lab">${C.worth(VAL[L])}</span>`;
+  else if (o && ph !== 'opening') lot = tile(L, 'lg' + (verdict && out.winner !== null ? ' gone' : ''));
   else if (ph !== 'load') lot = `<span class="empty"></span>`;
   set($('#lot'), 'html', lot);
   set($('#recap'), 'html', ph === 'end' ? S.history.map(h => `<div>${tile(h.letter)}<b>${h.winner === null ? C.nobodyShort : NAMES[h.winner]}</b><span>${h.winner === null ? '' : C.paid(h.paid)}</span></div>`).join('') : '');
@@ -174722,16 +174740,16 @@ function renderLadder(t, rt, verdict) {
   } else { set(pr, 'width', '0%'); set(pr, 'opacity', '0'); }
 }
 
-function wordRow(label, w) { return `<div class="wr"><span>${label}</span>${w ? tiles(w.word) : `<span class="no">${C.none}</span>`}<span class="pts">${w ? '+' + w.pts : ''}</span></div>`; }
+function wordRow(label, w, L) { return `<div class="wr"><span>${label}</span>${w ? L ? tilesWith(w.word, L) : tiles(w.word) : `<span class="no">${C.none}</span>`}<span class="pts">${w ? '+' + w.pts : ''}</span></div>`; }
 // While you bid: what the letter does for you. After the reveal: what it did for Atreides, and what it bid.
 function renderSide(t, rt) {
   const ph = S.phase, h = S.hint, L = S.open && S.open.letter;
   if (!h || ph === 'load' || ph === 'end') { set($('#you'), 'html', ''); set($('#atr'), 'html', ''); return; }
   const live = ph === 'bid' || ph === 'closing';
-  set($('#you'), 'html', PLAY && live ? `<div class="wr"><span>${C.letters}</span>${rackTiles(h.you.rack)}<span></span></div>${wordRow(C.now, h.you.now)}${wordRow(C.withL(L), h.you.with)}<p class="note">${C.youGain(L, (h.you.with ? h.you.with.pts : 0) - (h.you.now ? h.you.now.pts : 0))}</p>` : '');
+  set($('#you'), 'html', PLAY && live ? `<div class="wr"><span>${C.letters}</span>${rackTiles(h.you.rack)}<span></span></div>${wordRow(C.now, h.you.now)}${wordRow(C.withL(L), h.you.with, L)}` : '');
   const d = S.open && S.open.decided.find(x => x.player === 1), a = h.atr, gain = (a.with ? a.with.pts : 0) - (a.now ? a.now.pts : 0);
   const shown = ph === 'reveal' && rt >= T.think;
-  set($('#atr'), 'html', shown ? `<div class="hd">${C.atr}<small>${d ? C.sealed(d.ms) : ''}</small></div><div class="wr"><span>${C.letters}</span>${rackTiles(a.rack)}<span></span></div>${wordRow(C.now, a.now)}${wordRow(C.withL(L), a.with)}<p class="note">${C.atrGain(L, gain, d.amount, true)}</p>` : '');
+  set($('#atr'), 'html', shown ? `<div class="hd">${C.atr}<small>${d ? C.sealed(d.ms) : ''}</small></div><div class="wr"><span>${C.letters}</span>${rackTiles(a.rack)}<span></span></div>${wordRow(C.now, a.now)}${wordRow(C.withL(L), a.with, L)}<p class="note">${C.atrGain(L, gain, d.amount, true)}</p>` : '');
 }
 
 // ---------- input ----------
