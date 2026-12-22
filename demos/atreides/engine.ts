@@ -85,13 +85,13 @@ export function createMatch(dictionary: string[], opts: { seed: number; letters?
     for (let guard = 0; guard < 8; guard++) {
       const word = chooseWord({ myRack: rackCopy(p), dictionary });
       if (!word) return;
-      if (!shouldSubmitWordNow(match as never, auction as never, scoreWord(word), p.balance, p.score)) return;
+      if (!shouldSubmitWordNow(match, auction, scoreWord(word), p.balance, p.score)) return;
       play(ai, word, why);
     }
   }
   // Atreides: dumpRackIfFinal from index.ts
   function atreidesFinalDump() {
-    if (finalDumpDone || !isFinalWordWindow(matchView() as never, auctionView() as never)) return;
+    if (finalDumpDone || !isFinalWordWindow(matchView(), auctionView())) return;
     finalDumpDone = true;
     const rem = rackCopy(players[1]);
     for (;;) {
@@ -120,7 +120,7 @@ export function createMatch(dictionary: string[], opts: { seed: number; letters?
     for (let pi = 2; pi < 5; pi++) { const a = simBid(players[pi].kind, L, players[pi].balance); decided.push({ player: pi, amount: a, ms: 0 }); if (a > 0) bids.push({ player: pi, amount: a, seq: seq++, ms: 0 }); }
     atreidesFinalDump();
     const t0 = performance.now();
-    const a = decideBid({ letter: L, myBalance: players[1].balance, myRack: rackCopy(players[1]), round: round + roundOffset, bagTotal, dictionary, useNoBidFloor: true, auctionType: "Vickrey", playerCount: 5 } as never);
+    const a = decideBid({ letter: L, myBalance: players[1].balance, myRack: rackCopy(players[1]), round: round + roundOffset, bagTotal, dictionary, useNoBidFloor: true, auctionType: "Vickrey", playerCount: 5 });
     const ms = performance.now() - t0;
     const amt = Math.max(0, Math.min(a, players[1].balance));
     decided.push({ player: 1, amount: amt, ms });
@@ -165,5 +165,3 @@ export function createMatch(dictionary: string[], opts: { seed: number; letters?
     open, humanBid, close, afterClose, play: (word: string) => play(0, word, "you"), canSpell, scoreWord,
   };
 }
-// for checks only: Atreides's own bid function, as bundled
-export { decideBid as _decideBid };

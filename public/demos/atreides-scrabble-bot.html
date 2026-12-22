@@ -134,10 +134,6 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .wr .pts { font-family: var(--font-display); font-weight: 650; font-variant-numeric: tabular-nums; }
 .wr .no { color: var(--muted); font-size: 12.5px; }
 .t.new { box-shadow: inset 0 -2px 0 #dcc396, 0 0 0 2px var(--clay); }
-.rd { display: inline-flex; gap: 5px; vertical-align: middle; }
-.rd i { width: 18px; height: 4px; border-radius: 2px; background: var(--line-strong); }
-.rd i.on { background: var(--clay); }
-.rd-t { font-weight: 650; }
 .side .note { margin: 4px 0 0; color: var(--ink-soft); font-size: 14px; }
 .side .note b { color: var(--ink); }
 .you { max-width: 460px; }
@@ -248,6 +244,13 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .v-bid .t.lg { --s: 60px; }
   .v-bid .lot { min-width: 60px; }
 }
+@media (max-width: 380px) {
+  /* the bid row takes the full width under the letter, so a bid of 100 still fits on one line */
+  .v-bid .head { row-gap: 0; }
+  .v-bid .head > div:last-child { display: contents; }
+  .v-bid .lot { grid-row: span 2; }
+  .v-bid .nextRow { grid-column: 1 / -1; }
+}
 @media (max-width: 360px) {
   /* five narrow columns: coins go under their number, and Atreides's notes start clear of them */
   .nm .co { white-space: normal; line-height: 1.2; }
@@ -278,7 +281,6 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 </main>
 <script src="atreides/engine.js"></script>
 <script>
-const MODE = 'play', PLAY = MODE !== 'watch';
 const VAL = AtreidesGame.LETTER_VALUES;
 // A match is the last letters of a full one (a whole match auctions 73: 98 tiles less five starting racks of 5).
 // Shorter than 25, 100 coins buy nearly every letter and Atreides is easy to beat.
@@ -289,7 +291,7 @@ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
 const NAMES = ['You', 'Atreides', 'Cheapskate', 'Value Bidder', 'Aggressive'];
 const LABELS = ['You', 'Atreides', 'Cheap\u00adskate', 'Value Bidder', 'Aggres\u00adsive']; // soft hyphens for narrow screens
-const COLS = PLAY ? [0, 1, 2, 3, 4] : [1, 2, 3, 4];
+const COLS = [0, 1, 2, 3, 4];
 const COLOR = ['var(--clay)', 'var(--sage)', '#a39686', '#a39686', '#a39686'];
 const T = { colGap: 110, grow: 450, verdict: 750, think: 1000, word: 1900, wordGap: 1500 };
 
@@ -299,14 +301,14 @@ const C = {
   steps: ['Bid coins on a letter', 'Highest bid wins, pays second-highest', 'Spell words for points'],
   play: 'Play', help: 'How to play', rounds: 'Rounds', of: (n) => `of ${n}`,
   round: (n) => `Round ${n} of ${ROUNDS}`, final: 'Final scores',
-  loading: 'Loading the word list',
+  loading: 'Loading the word list', failed: 'The word list didn’t load.', retry: 'Try again',
   bid: (L) => `Bid for ${L}`, bids: (L) => `The bids for ${L}`,
   nobody: (L) => `Nobody bid on ${L}`,
   won: (p, L, paid) => p ? `${NAMES[p]} wins ${L}, pays ${paid}` : `You win ${L}, pay ${paid}`,
   alone: 'Nobody else bid.',
   word: (p, w) => p ? `${NAMES[p]} spells ${w}` : `You spell ${w}`, reward: (n) => `+${n} points, and +${n} coins to bid with.`,
   end: (p, n) => p ? `${NAMES[p]} wins with ${n}` : `You win with ${n}`, after: (n) => `Points after ${n} rounds.`,
-  bidBtn: (n) => `Bid ${n}`, pass: 'Pass', reveal: 'Reveal bids', next: 'Next letter', last: 'See the scores', again: 'Play again',
+  bidBtn: (n) => `Bid ${n}`, pass: 'Pass', next: 'Next letter', last: 'See the scores', again: 'Play again',
   spell: (w, n) => `Spell ${w} +${n}`,
   worth: (v) => `worth ${v} point${v === 1 ? '' : 's'}`, pays: (n) => `pays <b>${n}</b>`, pts: 'pts', coins: 'coins',
   atr: 'Atreides', letters: 'Letters', now: 'Best word now', withL: (L) => `With ${L}`, none: 'no word yet', noLetters: 'none left',
@@ -359,8 +361,13 @@ self.onmessage = (e) => { const { id, type, data } = e.data; let r;
   const engine = new URL('atreides/engine.js', location.href).href;
   worker = new Worker(URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(engine)});\n`, glue], { type: 'text/javascript' })));
   worker.onmessage = (e) => { const f = rpcs.get(e.data.id); if (!f) return; rpcs.delete(e.data.id); if (e.data.r && e.data.r.error) console.error(e.data.r.error); f(e.data.r); };
-  wordsReady = fetch('atreides/words.txt').then((r) => r.text()).then((text) => new Promise((res) => { rpcs.set(0, res); worker.postMessage({ id: 0, type: 'words', data: text }); }));
-  wordsReady.then(() => { window.__demoReady = true; });
+  wordsReady = new Promise((res, rej) => {
+    worker.onerror = rej; // engine.js didn't load
+    rpcs.set(0, (r) => (r === true ? res() : rej(r)));
+    fetch('atreides/words.txt').then((r) => { if (!r.ok) throw new Error(`words.txt ${r.status}`); return r.text(); })
+      .then((text) => worker.postMessage({ id: 0, type: 'words', data: text }), rej);
+  });
+  wordsReady.catch(() => {}); // start() shows the failure
 }
 
 // ---------- the match ----------
@@ -369,23 +376,27 @@ const now = () => performance.now();
 async function start(seed) {
   const g = ++gen; played = true;
   S = { seed, phase: 'load', round: 0, open: null, hint: null, snap: null, prev: null, bid: 0, out: null, r0: 0, shown: [], pay: null, yourBest: null, history: [], say: '', busy: false, endAt: 0 };
-  await wordsReady;
+  try { await wordsReady; } catch { if (g === gen) S.phase = 'failed'; return; }
   if (g !== gen) return;
   const r = await call('init', { seed, letters: ROUNDS });
   S.snap = r.snap; S.yourBest = r.yourBest;
   openNext();
 }
 async function openNext() {
+  if (S.phase !== 'load' && S.phase !== 'reveal') return;
   S.phase = 'opening';
   const r = await call('open');
   if (!r.open) { S.snap = r.snap; toEnd(); return; }
   typed = '';
-  Object.assign(S, { open: r.open, round: r.open.round, hint: r.hint, snap: r.snap, prev: r.snap, bid: Math.min(VAL[r.open.letter], r.snap.players[0].balance), out: null, pay: null, phase: 'bid', early: r.words });
+  // Atreides's last words land in the snapshot now but show with the reveal, so its score doesn't jump during the bid.
+  const early = r.words.map((w) => ({ ...w, at: Infinity }));
+  S.shown.push(...early);
+  Object.assign(S, { open: r.open, round: ROUNDS - r.snap.bag, hint: r.hint, snap: r.snap, prev: r.snap, bid: Math.min(VAL[r.open.letter], r.snap.players[0].balance), out: null, pay: null, phase: 'bid', early });
 }
 async function placeBid(amount) {
   if (S.phase !== 'bid') return;
   S.phase = 'closing';
-  const r = await call('close', { amount: PLAY ? amount : 0 });
+  const r = await call('close', { amount });
   const t = now(), o = r.outcome;
   Object.assign(S, { out: o, snap: r.snap, r0: t, phase: 'reveal', pending: true });
   if (o.winner !== null) S.pay = { p: o.winner, amt: o.paid, at: t + T.verdict };
@@ -394,7 +405,9 @@ async function placeBid(amount) {
   const a = await call('after');
   const t2 = Math.max(t + T.word, now() + 300);
   Object.assign(S, { snap: a.snap, yourBest: a.yourBest, pending: false });
-  [...S.early, ...a.words].forEach((w, i) => S.shown.push({ ...w, at: t2 + i * T.wordGap }));
+  const late = a.words.map((w) => ({ ...w }));
+  S.shown.push(...late);
+  [...S.early, ...late].forEach((w, i) => { w.at = t2 + i * T.wordGap; });
 }
 async function spell() {
   const w = S.yourBest; if (!w || S.busy || !(S.phase === 'reveal' || (S.phase === 'bid' && S.snap.bag === 0))) return;
@@ -430,7 +443,6 @@ const tile = (L, cls = '') => `<span class="t${cls ? ' ' + cls : ''}">${L}<i>${V
 const tiles = (w, cls) => `<span class="tiles">${[...w].map(c => tile(c, cls)).join('')}</span>`;
 // The letter up for bid, ringed where it lands in the word.
 const tilesWith = (w, L) => { const k = w.indexOf(L); return `<span class="tiles">${[...w].map((c, i) => tile(c, i === k ? 'new' : '')).join('')}</span>`; };
-const dots = (n) => ROUNDS > 10 ? `<span class="rd-t">${C.round(Math.min(n, ROUNDS))}</span>` : `<span class="rd" role="img" aria-label="${C.round(n)}">${Array.from({ length: ROUNDS }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>`;
 const backs = (n) => `<span class="tiles">${'<span class="t back"></span>'.repeat(n)}</span>`;
 const rackTiles = (r, hide) => !r ? `<span class="no">${C.noLetters}</span>` : hide ? backs(r.length) : tiles(r);
 const nice = (v) => Math.max(20, Math.ceil((v + 3) / 5) * 5);
@@ -447,7 +459,7 @@ function render() {
   const view = ph === 'end' ? 'end' : ph === 'reveal' ? 'reveal' : 'bid';
   set(document.body, 'class', 'v-' + (intro ? 'intro' : view));
   set($('#intro'), 'class', again ? 'intro again' : 'intro');
-  set($('#round'), 'html', ph === 'end' ? C.final : S.round ? dots(S.round) : '');
+  set($('#round'), 'text', ph === 'end' ? C.final : S.round ? C.round(S.round) : '');
   // caption
   let say = '', sub = '';
   if (ph === 'load') say = '';
@@ -463,15 +475,15 @@ function render() {
   // the one thing to do
   let nx = '';
   if (ph === 'load') nx = `<span class="wait">${C.loading}</span>`;
+  else if (ph === 'failed') nx = `<span class="wait">${C.failed}</span><button class="btn" data-act="retry">${C.retry}</button>`;
   else if (ph === 'bid') {
     const coins = S.snap.players[0].balance;
-    nx = PLAY ? `<span class="stepper"><button data-d="-1" aria-label="Lower"${S.bid <= 0 ? ' disabled' : ''}>−</button><b>${S.bid}</b><button data-d="1" aria-label="Raise"${S.bid >= coins ? ' disabled' : ''}>+</button></span><span class="of">${C.of(coins)}</span><button class="btn pri" data-act="bid">${C.bidBtn(S.bid)}</button><button class="btn" data-act="pass">${C.pass}</button>`
-      : `<button class="btn pri" data-act="bid">${C.reveal}</button>`;
+    nx = `<span class="stepper"><button data-d="-1" aria-label="Lower"${S.bid <= 0 ? ' disabled' : ''}>−</button><b>${S.bid}</b><button data-d="1" aria-label="Raise"${S.bid >= coins ? ' disabled' : ''}>+</button></span><span class="of">${C.of(coins)}</span><button class="btn pri" data-act="bid">${C.bidBtn(S.bid)}</button><button class="btn" data-act="pass">${C.pass}</button>`;
     // Words can still be spelled while the last letter is up, as on the server; once it closes the match is over.
-    const last = PLAY && S.snap.bag === 0 && S.yourBest;
+    const last = S.snap.bag === 0 && S.yourBest;
     if (last) nx += `<button class="btn" data-act="spell">${C.spell(last.word, last.pts)}</button>`;
   } else if (ph === 'reveal' && t >= revealDone()) {
-    const over = S.snap.status !== 'running', yb = PLAY && !over && S.yourBest;
+    const over = S.snap.status !== 'running', yb = !over && S.yourBest;
     // Spelling scores, so when a word is ready it is the main button and moving on is the second.
     nx = (yb ? `<button class="btn pri" data-act="spell">${C.spell(yb.word, yb.pts)}</button>` : '') + `<button class="btn${yb ? '' : ' pri'}" data-act="next">${over ? C.last : C.next}</button>`;
   } else if (ph === 'end') nx = `<button class="btn pri" data-act="again">${C.again}</button>`;
@@ -494,8 +506,8 @@ function renderLadder(t, rt, verdict) {
   const H = Math.max(60, plot.clientHeight - 44);
   let scale;
   if (ph === 'end') scale = nice(Math.max(...COLS.map(p => S.snap.players[p].score)));
-  else if (ph === 'reveal') { const a = nice(PLAY ? S.bid : 0), b = nice(out.bids.length ? out.bids[0].amount : 0); scale = a + (b - a) * ease(rt / 400); }
-  else scale = nice(PLAY && S.phase !== 'opening' ? S.bid : 0);
+  else if (ph === 'reveal') { const a = nice(S.bid), b = nice(out.bids.length ? out.bids[0].amount : 0); scale = a + (b - a) * ease(rt / 400); }
+  else scale = nice(S.phase !== 'opening' ? S.bid : 0);
   const y = (v) => clamp(v / scale, 0, 1.04) * H;
   const step = scale > 60 ? 20 : scale > 30 ? 10 : 5;
   let g = ''; for (let v = 0; v <= scale + .01; v += step) g += `<div class="gl${v ? '' : ' zero'}" style="bottom:${y(v).toFixed(1)}px"><span>${v}</span></div>`;
@@ -542,7 +554,7 @@ function renderSide(t, rt) {
   const ph = S.phase, h = S.hint, L = S.open && S.open.letter;
   if (!h || ph === 'load' || ph === 'end') { set($('#you'), 'html', ''); set($('#atr'), 'html', ''); return; }
   const live = ph === 'bid' || ph === 'closing';
-  set($('#you'), 'html', PLAY && live ? `<div class="wr"><span>${C.letters}</span>${rackTiles(h.you.rack)}<span></span></div>${wordRow(C.now, h.you.now)}${wordRow(C.withL(L), h.you.with, L)}` : '');
+  set($('#you'), 'html', live ? `<div class="wr"><span>${C.letters}</span>${rackTiles(h.you.rack)}<span></span></div>${wordRow(C.now, h.you.now)}${S.snap.bag ? wordRow(C.withL(L), h.you.with, L) : ''}` : '');
   const d = S.open && S.open.decided.find(x => x.player === 1), a = h.atr, gain = (a.with ? a.with.pts : 0) - (a.now ? a.now.pts : 0);
   const shown = ph === 'reveal' && rt >= T.think;
   set($('#atr'), 'html', shown ? `<div class="hd">${C.atr}<small>${d ? C.sealed(d.ms) : ''}</small></div><div class="wr"><span>${C.letters}</span>${rackTiles(a.rack)}<span></span></div>${wordRow(C.now, a.now)}${wordRow(C.withL(L), a.with, L)}<p class="note">${C.atrGain(L, gain, d.amount, true)}</p>` : '');
@@ -564,6 +576,7 @@ document.addEventListener('click', (e) => {
   else if (k === 'again') { intro = true; again = false; }
   else if (k === 'help') intro = again = true;
   else if (k === 'go') go();
+  else if (k === 'retry') { worker.terminate(); startWorker(); start(S.seed); }
 });
 let typed = '';
 window.addEventListener('keydown', (e) => {
@@ -574,7 +587,7 @@ window.addEventListener('keydown', (e) => {
   if (!S || S.phase !== 'bid' || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'ArrowUp') { setBid(S.bid + 1); e.preventDefault(); }
   else if (e.key === 'ArrowDown') { setBid(S.bid - 1); e.preventDefault(); }
-  else if (/^[0-9]$/.test(e.key) && PLAY) { typed = (typed + e.key).slice(-3); setBid(+typed); }
+  else if (/^[0-9]$/.test(e.key)) { typed = (typed + e.key).slice(-3); setBid(+typed); }
   else if (e.key === 'Enter' && !e.target.closest('button')) { typed = ''; e.preventDefault(); placeBid(S.bid); }
 });
 // How to play, the same pictures the game uses: a letter and your bid, the bids with the price line, a word and its points.
@@ -590,7 +603,6 @@ $('#intro').innerHTML = `<ol class="steps">
   <li class="step"><div class="vis" aria-hidden="true">${tiles(WORD)}<b class="gain">+${AtreidesGame.wordReward(WORD)}</b></div><p>${C.steps[2]}</p></li>
 </ol><div class="pickrow"><span class="seg-l" id="lenL">${C.rounds}</span><span class="seg" role="group" aria-labelledby="lenL">${LENGTHS.map((n) => `<button type="button" data-len="${n}" aria-pressed="${n === ROUNDS}">${n}</button>`).join('')}</span><button class="btn pri go" data-act="go"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg>${C.play}</button></div>`;
 $('#help').textContent = '?'; $('#help').setAttribute('aria-label', C.help);
-window.__demo = { get S() { return S; }, get intro() { return intro; }, T, ROUNDS };
 function loop() { requestAnimationFrame(loop); render(); }
 startWorker();
 S = { phase: 'load', round: 0, bid: 0, shown: [], history: [], snap: null, hint: null, open: null, out: null };
