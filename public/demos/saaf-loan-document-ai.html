@@ -240,7 +240,8 @@ const toBottom = () => { const l = $('#log'), top = l.getBoundingClientRect().to
 // render() rebuilds the list, so keyboard focus returns to the control that was used, or moves to where it leads.
 const refocus = (el, scroll) => el?.focus({ preventScroll: !scroll });
 // Screen readers only speak a status line when its text changes, so clear it first and the same words are read again.
-const announce = (msg) => { $('#said').textContent = ''; setTimeout(() => { $('#said').textContent = msg; }, 100); };
+let saidT;
+const announce = (msg) => { clearTimeout(saidT); $('#said').textContent = ''; saidT = setTimeout(() => { $('#said').textContent = msg; }, 100); };
 document.addEventListener('click', (e) => {
   const r = e.target.closest('[data-row]');
   if (r) { const f = r.dataset.row, keep = $('#log').scrollTop; open.has(f) ? open.delete(f) : open.add(f); render(); $('#log').scrollTop = keep; refocus($(`[data-row="${f}"]`)); return; }

@@ -310,7 +310,7 @@ const C = {
   end: (p, n) => p ? `${NAMES[p]} wins with ${n}` : `You win with ${n}`, after: (n) => `Points after ${n} rounds.`,
   bidBtn: (n) => `Bid ${n}`, pass: 'Pass', next: 'Next letter', last: 'See the scores', again: 'Play again',
   spell: (w, n) => `Spell ${w} +${n}`,
-  worth: (v) => `worth ${v} point${v === 1 ? '' : 's'}`, pays: (n) => `pays <b>${n}</b>`, pts: 'pts', coins: 'coins',
+  pays: (n) => `pays <b>${n}</b>`, pts: 'pts', coins: 'coins',
   atr: 'Atreides', letters: 'Letters', now: 'Best word now', withL: (L) => `With ${L}`, none: 'no word yet', noLetters: 'none left',
   sealed: (ms) => `bid sealed in ${ms < 1 ? '<1' : Math.round(ms)} ms`,
   atrGain: (L, g, amt, open) => amt === 0 ? (open ? `It passes on ${L}.` : `${L} adds nothing to its best word.`) : g > 0 ? `${L} adds <b>${g}</b> to its best word.` + (open ? ` It bids <b>${amt}</b>.` : '') : open ? `No better word yet. It bids <b>${amt}</b>.` : `No better word yet.`,
