@@ -6,7 +6,7 @@ const HttpUrlSchema = z.string().url().refine(
   "URL must use HTTP or HTTPS",
 );
 const OptionalHttpUrlSchema = HttpUrlSchema.or(z.literal(""));
-const ROOT_PATH = /^\/(?!\/)[^\s]+$/;
+const ROOT_PATH = /^\/(?!\/)[^\s\\]+$/;
 const AssetUrlSchema = HttpUrlSchema.or(
   z.string().regex(ROOT_PATH, "URL must use HTTP, HTTPS, or a root-relative path"),
 );
