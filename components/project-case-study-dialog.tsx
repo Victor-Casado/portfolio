@@ -53,7 +53,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     if (parked) return;
     poppedRef.current = false;
     if (dialog && !dialog.open) dialog.showModal();
-    // Back from an ask: a demo that held its place on "demo:pause" picks up again.
+    // Back from an ask: the renderer deck plays on after "demo:resume"; the replays ignore it and wait for Play.
     demoRef.current?.contentWindow?.postMessage("demo:resume", location.origin);
     // Start on the text, not Close, so Page Down and the arrow keys scroll it; a demo gets the keys itself.
     if (demoOpenRef.current) demoRef.current?.focus();
