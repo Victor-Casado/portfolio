@@ -1282,7 +1282,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
   function redraw() { if (draw) draw(cl(t / SLIDES[cur].anim)); }
   $('prev').onclick = () => go(cur - 1);
   $('next').onclick = () => go(cur === SLIDES.length - 1 ? 0 : cur + 1);
-  document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); $('next').onclick(); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); $('next').onclick(); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); if (cur) go(cur - 1); } });
   new ResizeObserver(() => redraw()).observe(document.querySelector('.stagebox'));
   if (document.fonts) document.fonts.ready.then(() => redraw());
   let last = performance.now();
