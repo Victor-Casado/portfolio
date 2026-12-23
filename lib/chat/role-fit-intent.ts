@@ -17,7 +17,7 @@ const ROLE_PATTERNS = [
   /\b(?:considering|evaluating|assessing)\s+victor\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
   /\bis\s+victor(?:\s+casado)?\s+(?:a\s+)?(?:good\s+)?fit\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
   /\b(?:does|would|could|should)\s+victor(?:\s+casado)?\s+fit\s+(?:for\s+)?(?:an?\s+)?(?!this\s+role\b)([^,.!?]+)/i,
-  new RegExp(String.raw`\b(?:hiring|recruiting)(?:\s+for)?\s+(?:an?\s+)?(.+?)${ROLE_END}`, "i"),
+  new RegExp(String.raw`\b(?:hiring|recruiting)(?:\s+for)?\s+(?:an?\s+)?(?!priorit(?:y|ies)(?:\s*:|\s+(?:is|are|to)\b))(.+?)${ROLE_END}`, "i"),
   /\b(?:candidate|fit|suited)\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
   /\bsuitable\s+for\s+(?:an?\s+)?([^,.!?]+)/i,
   /\b(?:role|position)\s+(?:is|:)\s*([^,.!?]+)/i,
@@ -36,7 +36,7 @@ const PRIORITY_PATTERNS = [
 ] as const;
 
 /** "Is Victor a good fit for this role?" doesn't name a role. "The role of data analyst" does. */
-const UNNAMED_ROLE = /^(?:for\s+)?(?:this|that|the)\s+(?:role|position|job)(?=\s+and\b|$)/i;
+export const UNNAMED_ROLE = /^(?:(?:for|in|into)\s+)?(?:this|that|the)\s+(?:role|position|job)(?=\s+and\b|$)/i;
 
 function firstCapture(message: string, patterns: readonly RegExp[], maxLength: number, ignore?: RegExp) {
   for (const pattern of patterns) {
