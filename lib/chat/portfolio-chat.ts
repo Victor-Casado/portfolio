@@ -3,8 +3,8 @@ import type { PortfolioDocument } from "@/lib/portfolio/schema";
 import { answerTool, parseAnswer } from "./answers";
 import { ChatInputSchema, type ChatInput } from "./input";
 import type { ModelAdapter, ModelMessage } from "./model";
-import { compileAnswerSurface, compileRoleFitSurface } from "@/lib/a2ui/compile";
-import { CONTACT_CARD_ID, type A2uiSurfacePayload } from "@/lib/a2ui/protocol";
+import { compileAnswerSurface, compileRoleFitAnswer, compileRoleFitSurface } from "@/lib/a2ui/compile";
+import type { A2uiSurfacePayload } from "@/lib/a2ui/protocol";
 import { incompleteRoleFitDetails } from "./role-fit-intent";
 
 export type ChatResponse = {
@@ -106,11 +106,9 @@ export class PortfolioChatEngine {
         source: "openrouter",
       };
     }
-    // Role-fit checks always end with the contact card, whatever the model lays out.
-    const [ui, evidenceIds] = input.roleFit
-      ? [[], [...draft.evidence_ids.filter((id) => id !== CONTACT_CARD_ID), CONTACT_CARD_ID]]
-      : [draft.ui, draft.evidence_ids];
-    const { surface, cardIds, projectIds } = compileAnswerSurface(surfaceId, ui, evidenceIds, portfolio);
+    const { surface, cardIds, projectIds } = input.roleFit
+      ? compileRoleFitAnswer(surfaceId, draft.evidence_ids, portfolio)
+      : compileAnswerSurface(surfaceId, draft.ui, draft.evidence_ids, portfolio);
     return {
       message: draft.message.replace(/\s*—\s*/g, ", "),
       surface,

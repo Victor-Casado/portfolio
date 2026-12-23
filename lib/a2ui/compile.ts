@@ -130,8 +130,6 @@ function defaultLayout(evidenceIds: string[], portfolio: PortfolioDocument): Dra
     else if (id === CONTACT_CARD_ID) items.push({ id: itemId, component: "ContactCard" });
   }
   if (items.length === 0) return [];
-  // Make room for a closing contact card instead of letting the card limit drop it.
-  if (items.at(-1)?.component === "ContactCard") items.splice(MAX_CARDS - 1, items.length - MAX_CARDS);
   return [{ id: "root", component: "Column", children: items.map(({ id }) => id) }, ...items];
 }
 
@@ -181,6 +179,15 @@ export function compileAnswerSurface(
   const fromModel = compileLayout(surfaceId, rawUi, portfolio);
   if (fromModel.surface) return fromModel;
   return compileLayout(surfaceId, defaultLayout([...new Set(evidenceIds)], portfolio), portfolio);
+}
+
+/** Role-fit answers always end with the contact card, after at most three others. */
+export function compileRoleFitAnswer(surfaceId: string, evidenceIds: string[], portfolio: PortfolioDocument): CompiledAnswerSurface {
+  // Later profile and skills cards would be tidied away, so they don't get to use up a place.
+  const ids = [...new Set(evidenceIds)].filter((id, index) =>
+    id !== CONTACT_CARD_ID && (index === 0 || (id !== PROFILE_CARD_ID && id !== SKILLS_CARD_ID)));
+  const [, ...cards] = defaultLayout(ids, portfolio);
+  return compileLayout(surfaceId, [...cards.slice(0, MAX_CARDS - 1), { id: "contact", component: "ContactCard" }], portfolio);
 }
 
 function compileLayout(surfaceId: string, rawUi: unknown[], portfolio: PortfolioDocument): CompiledAnswerSurface {
