@@ -376,15 +376,6 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         aria-label={copy.historyLabel}
         aria-live="polite"
         tabIndex={0}
-        onWheel={(event) => {
-          const container = event.currentTarget;
-          const atTop = container.scrollTop <= 0;
-          const atBottom = Math.ceil(container.scrollTop + container.clientHeight) >= container.scrollHeight;
-          if ((event.deltaY < 0 && atTop) || (event.deltaY > 0 && atBottom)) {
-            event.preventDefault();
-            window.scrollBy({ top: event.deltaY, behavior: "auto" });
-          }
-        }}
       >
         {messages.map((entry, entryIndex) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id} data-entry-id={entry.id}>
