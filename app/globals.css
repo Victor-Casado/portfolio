@@ -117,6 +117,8 @@ button { color: inherit; }
 .chat-picture-card::before { display: none; }
 /* Capped so a two-card answer at 1366x768 still shows the titles without scrolling. */
 .chat-card-media { width: 100%; height: auto; max-height: 200px; display: block; flex-shrink: 0; aspect-ratio: 16 / 9; object-fit: cover; }
+/* DeveloperRoyale shows "2/2 players in room" along its bottom edge, so its crop comes off the top. */
+.chat-card-media[src*="developerroyale"] { object-position: bottom; }
 .chat-card-cover { padding: 14px 16px; display: flex; align-items: flex-end; color: #fbf6ee; background: linear-gradient(rgba(251, 246, 238, .07) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(251, 246, 238, .07) 1px, transparent 1px) 0 0 / 22px 22px, var(--project-accent, var(--sage)); font-family: var(--font-display), sans-serif; font-size: 30px; font-weight: 650; line-height: .95; letter-spacing: -.04em; }
 .chat-card-body { min-width: 0; flex: 1; padding: 13px 16px 4px; display: flex; flex-direction: column; }
 .chat-picture-card h2 { margin: 0; font-size: 18px; }
