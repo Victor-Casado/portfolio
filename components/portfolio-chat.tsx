@@ -169,6 +169,22 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     sheetShownRef.current = Boolean(sheet);
     parkedRef.current = parked;
   });
+  // The second press of a double-click lands on whatever the first one uncovered, like Start over behind Ask.
+  // It counts only on the control that got the first.
+  useEffect(() => {
+    let pressed: Element | null = null;
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as Element;
+      const control = target.closest("button, a") ?? target;
+      if (event.detail < 2) pressed = control;
+      else if (control !== pressed) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("click", onClick, true);
+    return () => window.removeEventListener("click", onClick, true);
+  }, []);
   const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
