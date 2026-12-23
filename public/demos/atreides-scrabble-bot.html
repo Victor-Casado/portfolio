@@ -605,7 +605,8 @@ window.addEventListener('keydown', (e) => {
   if (!S || S.phase !== 'bid' || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'ArrowUp') { typed = ''; setBid(S.bid + 1); e.preventDefault(); }
   else if (e.key === 'ArrowDown') { typed = ''; setBid(S.bid - 1); e.preventDefault(); }
-  else if (/^[0-9]$/.test(e.key)) { typed = (typed + e.key).slice(-3); setBid(+typed); }
+  // Past the coins left, the bid stops there and the next digit starts a new one.
+  else if (/^[0-9]$/.test(e.key)) { typed = (typed + e.key).slice(-3); setBid(+typed); if (+typed > S.bid) typed = ''; }
   else if (e.key === 'Backspace') { typed = String(S.bid).slice(0, -1); setBid(+typed); }
   else if (e.key === 'Enter' && !e.target.closest('button')) { typed = ''; e.preventDefault(); placeBid(S.bid); }
 });
