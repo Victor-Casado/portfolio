@@ -33,6 +33,12 @@ export function ContactDetails({ profile, copy, phone, resumeUrl }: ContactDetai
   });
 
   return <dl>
+    {/* Phone comes first so it shows without scrolling on small screens.
+        Its link adds the US country code if the number has none. */}
+    {phone ? <div className="contact-row">
+      <dt>{copy.phoneLabel}</dt>
+      <dd><a href={`tel:${phone.replace(/[^\d+]/g, "").replace(/^(?!\+)1?/, "+1")}`}>{phone}</a></dd>
+    </div> : null}
     <div className="contact-row">
       <dt>{copy.emailLabel}</dt>
       <dd>
@@ -42,10 +48,6 @@ export function ContactDetails({ profile, copy, phone, resumeUrl }: ContactDetai
         </button>
       </dd>
     </div>
-    {phone ? <div className="contact-row">
-      <dt>{copy.phoneLabel}</dt>
-      <dd><a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a></dd>
-    </div> : null}
     {profile.linkedinUrl ? <div className="contact-row">
       <dt>{copy.linkedinLabel}</dt>
       <dd><a href={profile.linkedinUrl} target="_blank" rel="noreferrer">{linkedinHandle} <ArrowUpRight /></a></dd>
