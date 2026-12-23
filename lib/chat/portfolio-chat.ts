@@ -88,8 +88,11 @@ export class PortfolioChatEngine {
       tools: [answerTool(agent.tools)],
       toolChoice: { type: "function", function: { name: "answer_question" } },
     });
-    // An incomplete tool call is retried once before giving up.
-    const draft = parseAnswer(await request()) ?? parseAnswer(await request());
+    // A failed call or an incomplete tool call is retried once before giving up.
+    const draft = await request().then(parseAnswer).catch((error: unknown) => {
+      console.warn("[chat.retry]", { message: error instanceof Error ? error.message : "Unknown failure" });
+      return null;
+    }) ?? parseAnswer(await request());
     if (!draft) throw new Error("OpenRouter returned an invalid answer");
 
     if (draft.show_role_form) {
