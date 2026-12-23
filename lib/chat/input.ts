@@ -9,6 +9,8 @@ export const ChatInputSchema = z.object({
     content: z.string().max(MAX_CHAT_MESSAGE_LENGTH),
     presentedProjectIds: z.array(z.string()).max(4).optional(),
   })).max(12).default([]),
+  /** Set when the message comes from the role-fit form. */
+  roleFit: z.boolean().optional(),
 });
 
 export type ChatInput = z.infer<typeof ChatInputSchema>;

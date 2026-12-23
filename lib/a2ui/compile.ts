@@ -130,6 +130,8 @@ function defaultLayout(evidenceIds: string[], portfolio: PortfolioDocument): Dra
     else if (id === CONTACT_CARD_ID) items.push({ id: itemId, component: "ContactCard" });
   }
   if (items.length === 0) return [];
+  // Make room for a closing contact card instead of letting the card limit drop it.
+  if (items.at(-1)?.component === "ContactCard") items.splice(MAX_CARDS - 1, items.length - MAX_CARDS);
   return [{ id: "root", component: "Column", children: items.map(({ id }) => id) }, ...items];
 }
 

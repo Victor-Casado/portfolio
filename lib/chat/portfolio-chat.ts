@@ -4,7 +4,7 @@ import { answerTool, parseAnswer } from "./answers";
 import { ChatInputSchema, type ChatInput } from "./input";
 import type { ModelAdapter, ModelMessage } from "./model";
 import { compileAnswerSurface, compileRoleFitSurface } from "@/lib/a2ui/compile";
-import type { A2uiSurfacePayload } from "@/lib/a2ui/protocol";
+import { CONTACT_CARD_ID, type A2uiSurfacePayload } from "@/lib/a2ui/protocol";
 import { incompleteRoleFitDetails } from "./role-fit-intent";
 
 export type ChatResponse = {
@@ -106,7 +106,11 @@ export class PortfolioChatEngine {
         source: "openrouter",
       };
     }
-    const { surface, cardIds, projectIds } = compileAnswerSurface(surfaceId, draft.ui, draft.evidence_ids, portfolio);
+    // Role-fit checks always end with the contact card, whatever the model lays out.
+    const [ui, evidenceIds] = input.roleFit
+      ? [[], [...draft.evidence_ids.filter((id) => id !== CONTACT_CARD_ID), CONTACT_CARD_ID]]
+      : [draft.ui, draft.evidence_ids];
+    const { surface, cardIds, projectIds } = compileAnswerSurface(surfaceId, ui, evidenceIds, portfolio);
     return {
       message: draft.message.replace(/\s*—\s*/g, ", "),
       surface,

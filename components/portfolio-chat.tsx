@@ -290,7 +290,8 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, history }),
+        // Only role-fit checks, and retries of them, show different text than they send.
+        body: JSON.stringify({ message, history, roleFit: message !== displayMessage }),
         signal: controller.signal,
       });
       if (!response.ok) throw new Error(`Chat request failed (${response.status})`);
