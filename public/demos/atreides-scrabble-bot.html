@@ -604,7 +604,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowUp') { typed = ''; setBid(S.bid + 1); e.preventDefault(); }
   else if (e.key === 'ArrowDown') { typed = ''; setBid(S.bid - 1); e.preventDefault(); }
   else if (/^[0-9]$/.test(e.key)) { typed = (typed + e.key).slice(-3); setBid(+typed); }
-  else if (e.key === 'Backspace') { typed = String(S.bid).slice(0, -1); setBid(+typed); }
+  else if (e.key === 'Backspace') { typed = String(S.bid).slice(0, -1); setBid(+typed); e.preventDefault(); }
   else if (e.key === 'Enter' && !e.target.closest('button')) { typed = ''; e.preventDefault(); placeBid(S.bid); }
 });
 // How to play, the same pictures the game uses: a letter and your bid, the bids with the price line, a word and its points.
