@@ -24,7 +24,7 @@ const ROLE_PATTERNS = [
 ] as const;
 
 const PRIORITY_PATTERNS = [
-  /\bhiring\s+criterion\s+to\s+evaluate\s*:\s*([^.!?]+)/i,
+  /\bhiring\s+priority\s+to\s+evaluate\s*:\s*([^.!?]+)/i,
   /\bcare\s+most\s+about\s+([^.!?]+)/i,
   /\bpriority\s*(?:is|:)\s*([^.!?]+)/i,
   /\bwhat\s+matters\s+most\s*(?:is|:)\s*([^.!?]+)/i,
@@ -35,10 +35,13 @@ const PRIORITY_PATTERNS = [
   /(?:^|[.!?]\s*)([^.!?]+?)\s+is\s+(?:my|our|the)\s+(?:top\s+)?priority\b/i,
 ] as const;
 
-function firstCapture(message: string, patterns: readonly RegExp[], maxLength: number) {
+/** "Is Victor a good fit for this role?" doesn't name a role. "The role of data analyst" does. */
+const UNNAMED_ROLE = /^(?:for\s+)?(?:this|that|the)\s+(?:role|position|job)(?=\s+and\b|$)/i;
+
+function firstCapture(message: string, patterns: readonly RegExp[], maxLength: number, ignore?: RegExp) {
   for (const pattern of patterns) {
     const value = message.match(pattern)?.[1]?.trim();
-    if (value) return value.slice(0, maxLength);
+    if (value && !ignore?.test(value)) return value.slice(0, maxLength);
   }
   return "";
 }
@@ -46,7 +49,7 @@ function firstCapture(message: string, patterns: readonly RegExp[], maxLength: n
 export function incompleteRoleFitDetails(message: string): IncompleteRoleFitDetails | null {
   if (!ROLE_FIT_SIGNAL.test(message)) return null;
 
-  const role = firstCapture(message, ROLE_PATTERNS, ROLE_FIT_ROLE_MAX_LENGTH);
+  const role = firstCapture(message, ROLE_PATTERNS, ROLE_FIT_ROLE_MAX_LENGTH, UNNAMED_ROLE);
   const priority = firstCapture(message, PRIORITY_PATTERNS, ROLE_FIT_PRIORITY_MAX_LENGTH);
   return role && priority ? null : { role, priority };
 }
