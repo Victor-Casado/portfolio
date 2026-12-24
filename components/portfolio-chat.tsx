@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import type { ActionPayload } from "@a2ui/web_core/v0_9";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
@@ -400,10 +400,13 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   const hasSuggestions = suggestions.length > 0;
   const suggestionsRef = useRef<HTMLDivElement>(null);
   // The row floats over the conversation, so the log grows by its height and the last message can scroll clear of it.
-  useEffect(() => {
+  // A layout effect, so the log has grown before followAnswer works out how far to scroll.
+  useLayoutEffect(() => {
     const row = suggestionsRef.current, log = messagesRef.current;
     if (!row || !log) return;
-    const observer = new ResizeObserver(() => log.style.setProperty("--suggestions-height", `${row.offsetHeight}px`));
+    const makeRoom = () => log.style.setProperty("--suggestions-height", `${row.offsetHeight}px`);
+    makeRoom();
+    const observer = new ResizeObserver(makeRoom);
     observer.observe(row);
     return () => {
       observer.disconnect();
