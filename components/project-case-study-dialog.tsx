@@ -31,6 +31,9 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   const parkingRef = useRef(false);
   const leavingRef = useRef(false);
   const demoRef = useRef<HTMLIFrameElement>(null);
+  // The panel holds the keyboard until the demo has loaded: Escape pressed in a frame that is still empty would do nothing.
+  const panelRef = useRef<HTMLElement>(null);
+  const demoLoadedRef = useRef(false);
   // The bar repeats the title, and the way into the demo, only while the title is out of view.
   const [headingVisible, setHeadingVisible] = useState(true);
   // The demo widens the sheet and covers the text, which stays mounted so its scroll position survives.
@@ -58,7 +61,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     // Back from an ask: the renderer deck plays on after "demo:resume"; the replays ignore it and wait for Play.
     demoRef.current?.contentWindow?.postMessage("demo:resume", location.origin);
     // Start on the text, not Close, so Page Down and the arrow keys scroll it; a demo gets the keys itself.
-    if (demoOpenRef.current) demoRef.current?.focus();
+    if (demoOpenRef.current) (demoLoadedRef.current ? demoRef : panelRef).current?.focus();
     else scrollRef.current?.focus();
     // A parked demo reopened by a card's ▶ goes back to the chat too, however it was first opened.
     if (startInDemo && history.state?.caseStudy !== project.id) directRef.current = true;
@@ -87,8 +90,9 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   useEffect(() => {
     if (demoShownRef.current === demoOpen) return;
     demoShownRef.current = demoOpen;
-    if (demoOpen) demoRef.current?.focus();
+    if (demoOpen) (demoLoadedRef.current ? demoRef : panelRef).current?.focus();
     else {
+      demoLoadedRef.current = false;
       const title = document.getElementById(titleId)?.getBoundingClientRect(), text = scrollRef.current?.getBoundingClientRect();
       const scrolledPast = title && text && title.bottom < text.top;
       dialogRef.current?.querySelector<HTMLElement>(scrolledPast ? ".cs-bar-demo" : ".cs-demo-button")?.focus({ preventScroll: true });
@@ -147,7 +151,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
         if (event.detail < 2 && pressedOutsideRef.current && event.target === event.currentTarget) closeDialog();
       }}
     >
-      <article className={`cs-panel${moreBelow ? " has-more-below" : ""}${demoOpen ? " is-demo" : ""}`} style={{ "--project-accent": project.accent } as React.CSSProperties}>
+      <article ref={panelRef} tabIndex={-1} className={`cs-panel${moreBelow ? " has-more-below" : ""}${demoOpen ? " is-demo" : ""}`} style={{ "--project-accent": project.accent } as React.CSSProperties}>
         {demoOpen ? <button type="button" className="cs-demo-back" aria-label={copy.caseStudy.closeDemoLabel} onClick={showCaseStudy}><ArrowLeft /></button> : null}
         <p className={headingVisible && !demoOpen ? "cs-bar-title" : "cs-bar-title is-shown"} aria-hidden="true">{project.title}</p>
         {demoOpen && onAsk ? <button type="button" className="cs-demo-ask" disabled={answering} onClick={ask}><Message />{copy.caseStudy.askLabel}</button> : null}
@@ -166,6 +170,8 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
           // The project picture holds the space until the demo draws its first frame.
           style={project.imageUrl ? { backgroundImage: `url("${project.imageUrl}")` } : undefined}
           onLoad={(event) => {
+            demoLoadedRef.current = true;
+            if (document.activeElement === panelRef.current) event.currentTarget.focus();
             // Escape pressed inside the demo never reaches the sheet. The demo is same-origin, so listen there too,
             // unless the demo used Escape itself (Atreides closes its rules with it).
             event.currentTarget.contentWindow?.addEventListener("keydown", (key) => {
