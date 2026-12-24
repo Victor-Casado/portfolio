@@ -31,7 +31,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   const parkingRef = useRef(false);
   const leavingRef = useRef(false);
   const demoRef = useRef<HTMLIFrameElement>(null);
-  // The bar repeats the title, and the way into the demo, only once they have scrolled away.
+  // The bar repeats the title, and the way into the demo, only while the title is out of view.
   const [headingVisible, setHeadingVisible] = useState(true);
   // The demo widens the sheet and covers the text, which stays mounted so its scroll position survives.
   const [demoOpen, setDemoOpen] = useState(startInDemo && Boolean(project.demo));
