@@ -3,7 +3,7 @@ import type { PortfolioDocument } from "@/lib/portfolio/schema";
 import { answerTool, parseAnswer } from "./answers";
 import { ChatInputSchema, type ChatInput } from "./input";
 import type { ModelAdapter, ModelMessage } from "./model";
-import { compileAnswerSurface, compileRoleFitSurface } from "@/lib/a2ui/compile";
+import { compileAnswerSurface, compileRoleFitAnswer, compileRoleFitSurface } from "@/lib/a2ui/compile";
 import type { A2uiSurfacePayload } from "@/lib/a2ui/protocol";
 import { incompleteRoleFitDetails } from "./role-fit-intent";
 
@@ -106,7 +106,9 @@ export class PortfolioChatEngine {
         source: "openrouter",
       };
     }
-    const { surface, cardIds, projectIds } = compileAnswerSurface(surfaceId, draft.ui, draft.evidence_ids, portfolio);
+    const { surface, cardIds, projectIds } = input.roleFit
+      ? compileRoleFitAnswer(surfaceId, draft.evidence_ids, portfolio)
+      : compileAnswerSurface(surfaceId, draft.ui, draft.evidence_ids, portfolio);
     return {
       message: draft.message.replace(/\s*—\s*/g, ", "),
       surface,

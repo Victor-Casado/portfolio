@@ -181,6 +181,15 @@ export function compileAnswerSurface(
   return compileLayout(surfaceId, defaultLayout([...new Set(evidenceIds)], portfolio), portfolio);
 }
 
+/** Role-fit answers always end with the contact card, after at most three others. */
+export function compileRoleFitAnswer(surfaceId: string, evidenceIds: string[], portfolio: PortfolioDocument): CompiledAnswerSurface {
+  const ids = [...new Set(evidenceIds)].filter((id) => id !== CONTACT_CARD_ID);
+  const [, ...cards] = defaultLayout(ids, portfolio);
+  // Later profile and skills cards would be tidied away, so they don't get to use up a place.
+  const kept = cards.filter(({ component }, index) => index === 0 || (component !== "ProfileCard" && component !== "SkillsCard"));
+  return compileLayout(surfaceId, [...kept.slice(0, MAX_CARDS - 1), { id: "contact", component: "ContactCard" }], portfolio);
+}
+
 function compileLayout(surfaceId: string, rawUi: unknown[], portfolio: PortfolioDocument): CompiledAnswerSurface {
   const projects = new Map(portfolio.projects.map((project) => [project.id, project]));
   const experience = new Map(portfolio.experience.map((entry) => [entry.id, entry]));
