@@ -13,6 +13,8 @@
   const raf = new Map(); let rid = 0;
   window.requestAnimationFrame = (cb) => { raf.set(++rid, cb); return rid; };
   window.cancelAnimationFrame = (id) => raf.delete(id);
+  const failed = () => { window.__failed = true; };
+  window.addEventListener('error', failed, true); window.addEventListener('unhandledrejection', failed);
   let ws = null;
   window.WebSocket = class { constructor(u) { this.url = u; this.readyState = 0; ws = this; setTimeout(() => { this.readyState = 1; this.onopen && this.onopen({}); window.__wsReady = true; }, 0); } send() {} close() {} };
   window.WebSocket.OPEN = 1;
@@ -52,6 +54,7 @@
   window.__now = () => vAbs;
 })();</script>
         <style>
+          html, body { margin: 0; overflow: hidden; } /* the canvas fills the frame, so the page never scrolls */
           #playerCountDisplay {
             position: fixed;
             left: 0;
