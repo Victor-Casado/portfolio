@@ -5,7 +5,7 @@ import { ChatInputSchema, type ChatInput } from "./input";
 import type { ModelAdapter, ModelMessage } from "./model";
 import { compileAnswerSurface, compileRoleFitAnswer, compileRoleFitSurface } from "@/lib/a2ui/compile";
 import type { A2uiSurfacePayload } from "@/lib/a2ui/protocol";
-import { incompleteRoleFitDetails } from "./role-fit-intent";
+import { incompleteRoleFitDetails, UNNAMED_ROLE } from "./role-fit-intent";
 
 export type ChatResponse = {
   message: string;
@@ -96,9 +96,10 @@ export class PortfolioChatEngine {
     if (!draft) throw new Error("OpenRouter returned an invalid answer");
 
     if (draft.show_role_form) {
+      const role = draft.role_fit?.role ?? "";
       return {
         message: portfolio.copy.chat.roleFit.requestMessage,
-        surface: compileRoleFitSurface(surfaceId, draft.role_fit?.role ?? "", draft.role_fit?.priority ?? ""),
+        surface: compileRoleFitSurface(surfaceId, UNNAMED_ROLE.test(role) ? "" : role, draft.role_fit?.priority ?? ""),
         cardIds: [],
         hasRoleForm: true,
         openProjectId: null,

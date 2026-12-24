@@ -24,7 +24,7 @@ const ROLE_PATTERNS = [
 ] as const;
 
 const PRIORITY_PATTERNS = [
-  /\bhiring\s+criterion\s+to\s+evaluate\s*:\s*([^.!?]+)/i,
+  /\bhiring\s+priority\s+to\s+evaluate\s*:\s*([^.!?]+)/i,
   /\bcare\s+most\s+about\s+([^.!?]+)/i,
   /\bpriority\s*(?:is|:)\s*([^.!?]+)/i,
   /\bwhat\s+matters\s+most\s*(?:is|:)\s*([^.!?]+)/i,
@@ -34,6 +34,9 @@ const PRIORITY_PATTERNS = [
   /(?:^|[.!?]\s*)([^.!?]+?)\s+matters\s+most\b/i,
   /(?:^|[.!?]\s*)([^.!?]+?)\s+is\s+(?:my|our|the)\s+(?:top\s+)?priority\b/i,
 ] as const;
+
+/** "Is Victor a good fit for this role?" doesn't name a role. "The role of data analyst" does. */
+export const UNNAMED_ROLE = /^(?:(?:for|in|into)\s+)?(?:(?:this|that)\s+(?:role|position|job)\s+and\b|(?:this|that|the)\s+(?:role|position|job)[^\p{L}\p{N}]*$)/iu;
 
 function firstCapture(message: string, patterns: readonly RegExp[], maxLength: number) {
   for (const pattern of patterns) {
@@ -48,5 +51,6 @@ export function incompleteRoleFitDetails(message: string): IncompleteRoleFitDeta
 
   const role = firstCapture(message, ROLE_PATTERNS, ROLE_FIT_ROLE_MAX_LENGTH);
   const priority = firstCapture(message, PRIORITY_PATTERNS, ROLE_FIT_PRIORITY_MAX_LENGTH);
-  return role && priority ? null : { role, priority };
+  if (role && priority) return null;
+  return { role: UNNAMED_ROLE.test(role) ? "" : role, priority };
 }
