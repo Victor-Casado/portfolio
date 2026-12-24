@@ -69,6 +69,7 @@
       "repoUrl": "",
       "liveUrl": "",
       "imageUrl": "/projects/saaf-ai-knowledge-platform.webp",
+      "imageAlt": "Diagram of the ticket research system.",
       "coverLabel": "Ticket research and code review",
       "accent": "#965d3c"
     },
@@ -92,6 +93,7 @@
       "repoUrl": "",
       "liveUrl": "",
       "imageUrl": "/projects/saaf-loan-document-ai.webp",
+      "imageAlt": "Two loan documents with different addresses.",
       "coverLabel": "Loan screening prototype",
       "accent": "#59664a"
     },
@@ -114,6 +116,7 @@
       "repoUrl": "https://github.com/Victor-Casado/enes100",
       "liveUrl": "",
       "imageUrl": "/projects/enes100-autonomous-vehicle.webp",
+      "imageAlt": "Students holding the robot.",
       "accent": "#786f62"
     },
     {
@@ -135,6 +138,7 @@
       "repoUrl": "https://github.com/Victor-Casado/Graphics-LinAlg",
       "liveUrl": "",
       "imageUrl": "/projects/rasterization-graphics-engine.webp",
+      "imageAlt": "A 3D shape in three stages of rendering.",
       "accent": "#b07a56"
     },
     {
@@ -156,6 +160,7 @@
       "repoUrl": "https://github.com/Victor-Casado/devoroyale",
       "liveUrl": "",
       "imageUrl": "/projects/developerroyale-multiplayer-game.webp",
+      "imageAlt": "Screenshot of the game.",
       "accent": "#9a6644"
     },
     {
@@ -177,6 +182,7 @@
       "repoUrl": "https://github.com/Victor-Casado/atreides",
       "liveUrl": "",
       "imageUrl": "/projects/atreides-scrabble-bot.webp",
+      "imageAlt": "Letter tiles spelling ATREIDES.",
       "coverLabel": "Game AI",
       "accent": "#5d6b76"
     }

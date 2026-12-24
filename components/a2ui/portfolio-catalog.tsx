@@ -133,7 +133,7 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
   }
   return <article className="chat-project-card chat-picture-card" style={accent}>
     {project.imageUrl
-      ? <Image className="chat-card-media" src={project.imageUrl} alt="" width={640} height={360} sizes="(max-width: 600px) 100vw, (max-width: 720px) 50vw, 450px" />
+      ? <Image className="chat-card-media" src={project.imageUrl} alt={project.imageAlt} width={640} height={360} sizes="(max-width: 600px) 100vw, (max-width: 720px) 50vw, 450px" />
       : <div className="chat-card-media chat-card-cover" aria-hidden="true">{project.coverLabel || project.tech[0]}</div>}
     <div className="chat-card-body">
       <h2>{project.title}</h2>
