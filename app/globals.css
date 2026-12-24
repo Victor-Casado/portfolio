@@ -424,9 +424,6 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
   .profile-links { display: grid; grid-template-columns: 1fr 1fr; }
   .profile-links > :is(a, button) { justify-content: center; }
   .a2ui-column:has(.contact-card) .profile-links > a:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
-  .chat-suggestions { padding: 14px 10px 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
-  .chat-suggestions::-webkit-scrollbar { display: none; }
-  .chat-suggestions button { flex: none; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
   .role-fit-form { grid-template-columns: 1fr; }
   .role-fit-mad-lib label { flex-basis: 100%; }
   .role-fit-mad-lib textarea { min-height: 40px; font-size: 16px; }
@@ -434,6 +431,13 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
   .chat-composer textarea { padding: 10px 12px; }
   .social-links-section { margin-top: 20px; gap: 6px 14px; }
   .social-links-section > :is(a, button) { font-size: 16px; }
+}
+
+/* On small screens the suggested questions keep to one row, which scrolls sideways, so they cover less of the chat. */
+@media (max-width: 600px), (max-height: 500px) {
+  .chat-suggestions { padding: 14px 10px 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+  .chat-suggestions::-webkit-scrollbar { display: none; }
+  .chat-suggestions button { flex: none; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
 }
 
 /* Short windows, like a phone held sideways, fit the chat to the window and give the case study the full height. */
