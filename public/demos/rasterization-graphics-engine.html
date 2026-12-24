@@ -1216,10 +1216,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
         <p class="more">Major linear algebraic involvement in nearly every step.</p>`,
       build(vis) {
         const f = el('div', 'flow'); vis.append(f);
-        f.innerHTML = `<div class="fb" data-go="3">Application</div><span class="ar"></span>
-          <div class="fg"><div class="fgt">Geometry</div><div class="fb" data-go="6">Model &amp; View Transformations</div><div class="fb" data-go="10">Vertex Shading &amp; Illumination</div><div class="fb" data-go="5">Projection</div><div class="fb" data-go="7">Clipping (visibility culling)</div><div class="fb" data-go="6">Screen Mapping</div></div><span class="ar"></span>
-          <div class="fg"><div class="fgt">Rasterization</div><div class="fb" data-go="8">Scan Conversion &amp; Pixel Shading</div></div><span class="ar"></span>
-          <div class="fb disp" data-go="12">Display<canvas width="500" height="500"></canvas></div>`;
+        f.innerHTML = `<button class="fb" data-go="3">Application</button><span class="ar"></span>
+          <div class="fg"><div class="fgt">Geometry</div><button class="fb" data-go="6">Model &amp; View Transformations</button><button class="fb" data-go="10">Vertex Shading &amp; Illumination</button><button class="fb" data-go="5">Projection</button><button class="fb" data-go="7">Clipping (visibility culling)</button><button class="fb" data-go="6">Screen Mapping</button></div><span class="ar"></span>
+          <div class="fg"><div class="fgt">Rasterization</div><button class="fb" data-go="8">Scan Conversion &amp; Pixel Shading</button></div><span class="ar"></span>
+          <button class="fb disp" data-go="12">Display<canvas width="500" height="500"></canvas></button>`;
         const boxes = [...f.querySelectorAll('.fb')], sets = boxes.map(setCls);
         boxes.forEach(bx => bx.onclick = () => go(+bx.dataset.go));
         const mini = f.querySelector('canvas'), p = pixPanel(get('main', () => P.buildTrace(SC.main))), mx = mini.getContext('2d');
@@ -1286,6 +1286,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
     if (i !== cur) {
       cur = i;
       const S = SLIDES[i];
+      if ($('slide').contains(document.activeElement)) $('next').focus({ preventScroll: true }); // the box just pressed goes away with its slide
       $('slide').className = 'slide' + (S.split ? ' split' : '') + (S.cls ? ' ' + S.cls : '');
       $('txt').innerHTML = S.text; $('vis').innerHTML = '';
       draw = S.build($('vis'));
