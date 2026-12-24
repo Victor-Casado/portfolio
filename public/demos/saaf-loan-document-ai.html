@@ -235,7 +235,8 @@ const toBottom = () => { const l = $('#log'), top = l.getBoundingClientRect().to
   const need = y($('.doc.focus'), 'bottom') - l.clientHeight + 12;
   const meTop = y($('.me'), 'top'), gap = meTop - y($('.intro'), 'bottom');
   const stops = [meTop - gap / 2, ...[...document.querySelectorAll('.doc')].map((d) => y(d, 'top'))];
-  const s = stops.find((v) => v >= need) ?? need, max = l.scrollHeight - l.clientHeight;
+  // A window too short for the whole marked file starts at its top, where the mark is.
+  const s = stops.find((v) => v >= need) ?? y($('.doc.focus'), 'top'), max = l.scrollHeight - l.clientHeight;
   // Near the end the log can't scroll that far, so it gets a little empty space below the last file.
   if (s > max) l.style.setProperty('--tail', `${Math.ceil(s - max)}px`);
   l.scrollTop = s; };
@@ -249,7 +250,7 @@ document.addEventListener('click', (e) => {
   if (r) { const f = r.dataset.row, keep = $('#log').scrollTop; open.has(f) ? open.delete(f) : open.add(f); render(); $('#log').scrollTop = keep; refocus($(`[data-row="${f}"]`)); return; }
   const o = e.target.closest('[data-open]'); if (o) { view = o.dataset.open; render(); refocus($('[data-back]')); return; }
   if (e.target.closest('[data-back]')) { const f = view; view = null; render(); toBottom(); refocus($(`[data-open="${f}"]`), true); return; }
-  const a = e.target.closest('[data-act]'); if (a) { const k = [...document.querySelectorAll('[data-act]')].indexOf(a); acted[a.dataset.act] = true; render(); announce(C.taken); refocus(document.querySelectorAll('[data-act]')[k]); }
+  const a = e.target.closest('[data-act]'); if (a) { const k = [...document.querySelectorAll('[data-act]')].indexOf(a), keep = $('.pbody').scrollTop; acted[a.dataset.act] = true; render(); $('.pbody').scrollTop = keep; announce(C.taken); refocus(document.querySelectorAll('[data-act]')[k]); $('.taken').scrollIntoView({ block: 'nearest' }); }
 });
 $('#note').textContent = C.note; $('#head').textContent = C.head; $('#sub').textContent = C.sub; $('#field').textContent = C.placeholder;
 document.fonts.ready.then(() => { render(); toBottom(); });
