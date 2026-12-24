@@ -86,6 +86,11 @@ button { color: inherit; }
 /* A clipped bar keeps the accent even; a thick top border tapers into the corners. */
 .chat-project-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--project-accent, var(--sage)); }
 .chat-project-card:has(.chat-card-primary-link:hover) { border-color: color-mix(in srgb, var(--project-accent, var(--sage)) 48%, transparent); box-shadow: 0 4px 9px rgba(76, 59, 40, .1), 0 14px 28px rgba(76, 59, 40, .08); transform: translateY(-1px); }
+/* The link covers the whole card, so its ring goes around the card. */
+.chat-project-card:has(.chat-card-primary-link:focus-visible) { outline: 3px solid var(--sage); outline-offset: 2px; }
+.chat-project-card:has(.chat-card-primary-link:focus-visible) .chat-card-primary-link { outline: none; }
+/* Scrolls far enough to show the whole ring, clear of the fade over the message box. */
+.chat-card-primary-link { scroll-margin-block: 70px 60px; }
 /* A2UI surfaces: layout components from the portfolio catalog. */
 .a2ui-surface { width: 100%; margin-top: 12px; container-type: inline-size; }
 .a2ui-column { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -173,6 +178,7 @@ button { color: inherit; }
 }
 .chat-composer textarea::-webkit-scrollbar { display: none; }
 .chat-composer textarea:focus { border-color: rgba(89, 102, 74, .5); box-shadow: 0 0 0 3px rgba(89, 102, 74, .08); }
+.chat-composer textarea:focus-visible { outline: 2px solid var(--sage); outline-offset: 0; }
 .chat-composer textarea::placeholder { color: #71675a; font-size: clamp(12.5px, 3.9cqi, 16px); line-height: 1.4; }
 .chat-composer button { width: 46px; height: 46px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 12px; color: #fff; background: var(--clay); box-shadow: 0 5px 12px rgba(116, 69, 46, .2); cursor: pointer; }
 .chat-composer button:disabled { opacity: .32; box-shadow: none; cursor: default; }
@@ -348,6 +354,7 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
   .chat-project-grid, .a2ui-column, .chat-starter-prompts, .chat-featured-grid { grid-template-columns: 1fr; }
   .profile-links { display: grid; grid-template-columns: 1fr 1fr; }
   .profile-links > :is(a, button) { justify-content: center; }
+  .a2ui-column:has(.contact-card) .profile-links > a:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
   .chat-starter-prompts button { padding: 8px 12px; font-size: 13px; }
   .role-fit-form { grid-template-columns: 1fr; }
   .role-fit-mad-lib label { flex-basis: 100%; }
