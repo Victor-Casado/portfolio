@@ -140,7 +140,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .you { max-width: 460px; }
 
 /* the bid ladder: one column per player */
-.ladder { min-width: 0; min-height: 300px; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.ladder { min-width: 0; min-height: 260px; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .plot { position: relative; min-height: 0; margin: 0 66px 0 28px; }
 .gl { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
 .gl.zero { border-top-color: transparent; }
@@ -225,7 +225,6 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .v-bid .you { margin-left: 0; }
   .v-bid .body { align-content: center; justify-content: stretch; }
   .v-reveal .body, .v-end .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
-  .ladder { min-height: 280px; }
   .v-reveal .t.lg { --s: 46px; }
   .v-reveal .lot { min-width: 46px; }
   .v-reveal .say { font-size: 21px; }
