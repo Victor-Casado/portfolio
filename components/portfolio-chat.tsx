@@ -159,7 +159,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     const parkedCopy = parkedRef.current?.project.id === project.id ? parkedRef.current : null;
     // A parked project comes back where it was, from the chip, a card or an answer. Only ▶ on one parked at its text starts its demo.
     const comesBack = parkedCopy && (parkedCopy.askedFromDemo || !startInDemo);
-    setSheet(comesBack ? parkedCopy : { id: ++sheetIdRef.current, project, startInDemo });
+    setSheet(comesBack ? { ...parkedCopy, startInDemo } : { id: ++sheetIdRef.current, project, startInDemo });
     if (parkedCopy) setParked(null);
   }
   // A sheet in view: an answer that arrives late doesn't replace the one the visitor went back to.
@@ -546,7 +546,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         answering={loading}
         startInDemo={entry.startInDemo}
         onAsk={(project, askedFromDemo) => {
-          setParked({ ...entry, askedFromDemo });
+          setParked({ ...entry, askedFromDemo, startInDemo: false });
           setSheet(null);
           const prompt = formatCopy(portfolio.copy.caseStudy.askPrompt, { project: project.title });
           void sendMessage(prompt, prompt, project.id);

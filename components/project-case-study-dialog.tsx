@@ -60,6 +60,8 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     // Start on the text, not Close, so Page Down and the arrow keys scroll it; a demo gets the keys itself.
     if (demoOpenRef.current) demoRef.current?.focus();
     else scrollRef.current?.focus();
+    // A parked demo reopened by a card's ▶ goes back to the chat too, however it was first opened.
+    if (startInDemo && history.state?.caseStudy !== project.id) directRef.current = true;
     // History steps of their own let Back leave the demo, then close the sheet, instead of leaving the site.
     if (directRef.current && demoOpenRef.current) {
       if (history.state?.caseStudy !== project.id) history.pushState({ caseStudy: project.id, demo: true, direct: true }, "");
@@ -78,7 +80,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [project.id, parked]);
+  }, [project.id, parked, startInDemo]);
 
   // Keyboard focus follows the view: into the demo when it opens, back to its button (the bar's, once the title is scrolled past) when it closes.
   const demoShownRef = useRef(demoOpen);
