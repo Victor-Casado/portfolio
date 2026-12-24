@@ -375,7 +375,14 @@ self.onmessage = (e) => { const { id, type, data } = e.data; let r;
 
 // ---------- the match ----------
 let S;
-const now = () => performance.now();
+// The match's clock stops while the visitor asks the chat about it, so a reveal waits for them.
+let pausedAt = 0, away = 0;
+const now = () => (pausedAt || performance.now()) - away;
+addEventListener('message', (e) => {
+  if (e.origin !== location.origin) return;
+  if (e.data === 'demo:pause') pausedAt ||= performance.now();
+  else if (e.data === 'demo:resume' && pausedAt) { away += performance.now() - pausedAt; pausedAt = 0; }
+});
 async function start(seed) {
   const g = ++gen; played = true;
   S = { seed, phase: 'load', round: 0, open: null, hint: null, snap: null, prev: null, bid: 0, out: null, r0: 0, shown: [], pay: null, yourBest: null, history: [], say: '', busy: false, endAt: 0 };
