@@ -1,4 +1,5 @@
 import { formatCopy } from "@/lib/portfolio/copy";
+import { formatFullPhone } from "@/lib/portfolio/format";
 import type { PortfolioDocument } from "@/lib/portfolio/schema";
 import { answerTool, parseAnswer } from "./answers";
 import { ChatInputSchema, type ChatInput } from "./input";
@@ -45,7 +46,8 @@ export class PortfolioChatEngine {
     const system = [
       formatCopy(agent.system.role, { name: portfolio.profile.name }),
       `${agent.system.indexLabel} ${JSON.stringify({
-        profile: portfolio.profile,
+        // With its country code, so the model doesn't guess one for visitors calling from abroad.
+        profile: { ...portfolio.profile, phone: formatFullPhone(portfolio.profile.phone) },
         projects: portfolio.projects.map((project) => ({
           id: project.id,
           title: project.title,

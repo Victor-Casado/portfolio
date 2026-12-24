@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { formatFullPhone } from "@/lib/portfolio/format";
 import type { Profile, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowUpRight } from "./icons";
 
@@ -20,8 +21,7 @@ export function ContactDetails({ profile, copy }: ContactProps) {
   // Label of the row copied last, so only one button says "Copied".
   const [copied, setCopied] = useState("");
   const linkedinHandle = profile.linkedinUrl.replace(/\/$/, "").split("/").pop();
-  // Adds the US country code if the number has none, so it works from abroad.
-  const fullPhone = phone.replace(/^(?!\+)1?[\s.-]*/, "+1 ");
+  const fullPhone = formatFullPhone(phone);
 
   const copyText = (label: string, text: string, link: Element | null) => Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(() => setCopied(label), () => {
     // Without clipboard access, select the link and copy the text the older way.
