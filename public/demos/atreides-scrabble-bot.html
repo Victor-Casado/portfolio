@@ -181,7 +181,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .v-bid .ladder, .v-bid .atr, .v-bid .recap, .v-reveal .you, .v-reveal .recap, .v-end .you, .v-end .atr, .v-end .lot { display: none; }
 .v-reveal .body, .v-end .body { align-content: stretch; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto minmax(0, 1fr); }
 .v-reveal .head, .v-end .head, .v-end .recap { grid-column: 1 / -1; }
-.v-end .body { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+.v-end .body { grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
 .v-reveal .t.lg { --s: 64px; box-shadow: inset 0 -4px 0 #dcc396, 0 8px 18px -10px rgba(76, 59, 40, .5); }
 .v-reveal .lot .lab { display: none; }
 .v-reveal .lot { min-width: 64px; }
@@ -190,6 +190,11 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .v-bid .you { margin-left: 142px; }
 .v-bid .body { justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .price, .bar, .t.lg { transition: none; } }
+@media (max-width: 940px) {
+  /* narrow columns: a long name wraps instead of being cut */
+  .nm > b { font-size: 11.5px; hyphens: manual; white-space: normal; line-height: 1.15; min-height: 2.3em; display: flex; align-items: flex-end; justify-content: center; }
+  .nm > b i { display: none; }
+}
 @media (max-width: 760px) {
   .demo { padding: 10px 12px 12px; }
   .v-intro .intro { gap: 26px; }
@@ -219,7 +224,8 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .lot { min-width: 76px; }
   .v-bid .you { margin-left: 0; }
   .v-bid .body { align-content: center; justify-content: stretch; }
-  .v-reveal .body, .v-end .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(280px, 1fr) auto; }
+  .v-reveal .body, .v-end .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+  .ladder { min-height: 280px; }
   .v-reveal .t.lg { --s: 46px; }
   .v-reveal .lot { min-width: 46px; }
   .v-reveal .say { font-size: 21px; }
@@ -231,9 +237,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .gl span { left: -24px; width: 18px; }
   .bar, .ghost { left: 20%; right: 20%; }
   .chip { min-width: 32px; height: 24px; padding: 0 5px; font-size: 13px; }
-  .nm > b { font-size: 11.5px; hyphens: manual; white-space: normal; line-height: 1.15; min-height: 2.3em; display: flex; align-items: flex-end; justify-content: center; }
   .sc:has(.dl) .u, .co:has(.dl) .u { display: none; }
-  .nm > b i { display: none; }
   .nm small { font-size: 10px; }
   .nm .sc b { font-size: 14px; }
   .nm .sc, .nm .co { font-size: 10.5px; }
@@ -252,6 +256,12 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .vis .stepper b { min-width: 24px; }
   .vis .tiles .t { --s: 22px; }
   .mini { width: 76px; height: 60px; }
+  /* Each reveal and the final scores fit too: the buttons move beside the title and the chart takes what's left. */
+  .v-reveal .head > div:last-child, .v-end .head > div:last-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+  .v-reveal .nextRow, .v-end .nextRow { grid-area: 1 / 2 / span 2; margin: 0; }
+  .v-reveal .say, .v-end .say { font-size: 21px; }
+  .v-reveal .body, .v-end .body { gap: 10px; }
+  .ladder { min-height: calc(100vh - 150px); }
 }
 @media (max-width: 420px) {
   /* a smaller letter leaves room for the stepper, your coins, Bid and Pass on one row */
@@ -545,7 +555,8 @@ function renderLadder(t, rt, verdict) {
   else if (ph === 'reveal') { const a = nice(S.bid), b = nice(out.bids.length ? out.bids[0].amount : 0); scale = a + (b - a) * ease(rt / 400); }
   else scale = nice(S.phase !== 'opening' ? S.bid : 0);
   const y = (v) => clamp(v / scale, 0, 1.04) * H;
-  const step = scale > 60 ? 20 : scale > 30 ? 10 : 5;
+  let step = scale > 60 ? 20 : scale > 30 ? 10 : 5;
+  while (y(step) < 12) step *= 2; // the axis numbers are 10 px tall
   let g = ''; for (let v = 0; v <= scale + .01; v += step) g += `<div class="gl${v ? '' : ' zero'}" style="bottom:${y(v).toFixed(1)}px"><span>${v}</span></div>`;
   set($('#grid'), 'html', g);
   COLS.forEach((p, i) => {
