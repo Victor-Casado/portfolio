@@ -174,7 +174,9 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     queueMicrotask(() => {
       if (!mounted) return;
       // Back navigation can restore the draft before hydration.
-      setHasInput(Boolean(composerRef.current?.value.trim()));
+      const draft = composerRef.current?.value.trim() ?? "";
+      setHasInput(Boolean(draft));
+      if (draft.length > maxMessageLength) setInputError(inputTooLong);
       setInteractive(true);
     });
     return () => {
@@ -182,7 +184,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       requestRef.current?.abort();
       requestRef.current = null;
     };
-  }, []);
+  }, [inputTooLong, maxMessageLength]);
 
   useEffect(() => {
     // Touchscreens can't start loading the role-fit form by hovering over a prompt.
