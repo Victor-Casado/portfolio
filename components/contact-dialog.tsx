@@ -36,9 +36,10 @@ export function ContactDetails({ profile, copy }: ContactProps) {
     document.removeEventListener("copy", setText);
   });
   const copyButton = (label: string, text: string) => {
-    const status = copied === label ? copy.copiedLabel : copy.copyLabel;
-    return <button type="button" className="contact-copy" aria-label={`${status} ${label}`} onClick={(event) => void copyText(label, text, event.currentTarget.previousElementSibling)}>
-      <span aria-live="polite">{status}</span>
+    const isCopied = copied === label;
+    return <button type="button" className="contact-copy" aria-label={`${isCopied ? copy.copiedLabel : copy.copyLabel} ${label}`} onClick={(event) => void copyText(label, text, event.currentTarget.previousElementSibling)}>
+      {/* Announces "Copied", but not the other button going back to "Copy". */}
+      {isCopied ? null : copy.copyLabel}<span aria-live="polite">{isCopied ? copy.copiedLabel : null}</span>
     </button>;
   };
 
