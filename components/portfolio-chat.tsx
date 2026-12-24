@@ -175,7 +175,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     let pressed: Element | null = null;
     const onClick = (event: MouseEvent) => {
       const target = event.target as Element;
-      const control = target.closest("button, a") ?? target;
+      const control = target.closest("button, a, summary") ?? target;
       if (event.detail < 2) pressed = control;
       else if (control !== pressed) {
         event.preventDefault();
