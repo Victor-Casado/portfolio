@@ -240,14 +240,17 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
 
   useEffect(() => () => processor?.dispose(), [processor]);
 
-  // A reload inside a case study keeps its history steps. Reopen it, so Back leaves it instead of stepping through them unseen.
+  // A reload inside a case study, or the browser's Forward, lands on one of its history steps. Reopen it there,
+  // so Back leaves it instead of stepping through them unseen.
   useEffect(() => {
-    const state = history.state as { caseStudy?: string; demo?: boolean } | null;
-    const project = state?.caseStudy ? projects.get(state.caseStudy) : undefined;
-    if (!project) return;
-    queueMicrotask(() => {
-      setSheet({ id: ++sheetIdRef.current, project, startInDemo: Boolean(state?.demo && project.demo) });
-    });
+    const reopen = () => {
+      const state = history.state as { caseStudy?: string; demo?: boolean } | null;
+      const project = state?.caseStudy ? projects.get(state.caseStudy) : undefined;
+      if (project && !sheetShownRef.current) openProject(project, Boolean(state?.demo && project.demo));
+    };
+    queueMicrotask(reopen);
+    window.addEventListener("popstate", reopen);
+    return () => window.removeEventListener("popstate", reopen);
   }, [projects]);
 
   // The composer is disabled while a request runs, which drops focus. Give it
