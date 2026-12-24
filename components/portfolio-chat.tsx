@@ -360,7 +360,8 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   // Touch screens get the log instead of the box so the keyboard doesn't cover the conversation.
   function keepFocusInChat() {
     requestAnimationFrame(() => {
-      if (document.activeElement !== document.body) return;
+      // A click in the log while the answer loads leaves focus there, so only a card or button keeps it.
+      if (document.activeElement !== document.body && document.activeElement !== messagesRef.current) return;
       const target = window.matchMedia("(pointer: fine)").matches ? composerRef.current : messagesRef.current;
       target?.focus({ preventScroll: true });
     });
