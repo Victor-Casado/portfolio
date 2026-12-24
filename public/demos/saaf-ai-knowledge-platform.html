@@ -133,7 +133,7 @@ tr[data-c] { cursor: pointer; }
 .thread .ln { fill: none; stroke: var(--clay-dark); stroke-width: 2; stroke-linecap: round; }
 .thread .hd { fill: var(--clay-dark); }
 /* Phones: one column, ticket then pull request, the page scrolls. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 420px) {
   body { overflow: auto; }
   .page { height: auto; padding: 8px 10px 14px; gap: 6px; }
   .cols { display: block; }
@@ -244,7 +244,7 @@ function drawThread(animate) {
   const a = $('.crit li.sel'), b = $('tr.sel'), ra = a && a.getBoundingClientRect(), rb = b && b.getBoundingClientRect();
   const y1 = ra && ra.top + ra.height / 2, y2 = rb && rb.top + Math.min(rb.height / 2, 17);
   // On a phone the columns stack and the page scrolls, so the line runs down past the fold and leads to 2.
-  const phone = matchMedia('(max-width: 760px)').matches;
+  const phone = matchMedia('(max-width: 760px), (max-height: 420px)').matches;
   const ok = a && b && (phone ? !b.closest('details:not([open])') : shown(a, y1) && shown(b, y2));
   svg.style.display = ok ? '' : 'none';
   if (!ok) return;
