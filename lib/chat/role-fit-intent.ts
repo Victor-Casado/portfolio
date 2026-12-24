@@ -36,7 +36,7 @@ const PRIORITY_PATTERNS = [
 ] as const;
 
 /** "Is Victor a good fit for this role?" doesn't name a role. "The role of data analyst" does. */
-export const UNNAMED_ROLE = /^(?:(?:for|in|into)\s+)?(?:this|that|the)\s+(?:role|position|job)(?=\s+and\b|\W*$)/i;
+export const UNNAMED_ROLE = /^(?:(?:for|in|into)\s+)?(?:(?:this|that)\s+(?:role|position|job)\s+and\b|(?:this|that|the)\s+(?:role|position|job)[^\p{L}\p{N}]*$)/iu;
 
 function firstCapture(message: string, patterns: readonly RegExp[], maxLength: number) {
   for (const pattern of patterns) {
