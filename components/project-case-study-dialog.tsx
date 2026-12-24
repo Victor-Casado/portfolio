@@ -29,6 +29,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   const poppedRef = useRef(false);
   const pressedOutsideRef = useRef(false);
   const parkingRef = useRef(false);
+  const leavingRef = useRef(false);
   const demoRef = useRef<HTMLIFrameElement>(null);
   // The bar repeats the title, and the way into the demo, only once they have scrolled away.
   const [headingVisible, setHeadingVisible] = useState(true);
@@ -52,6 +53,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     const dialog = dialogRef.current;
     if (parked) return;
     poppedRef.current = false;
+    leavingRef.current = false;
     if (dialog && !dialog.open) dialog.showModal();
     // Back from an ask: the renderer deck plays on after "demo:resume"; the replays ignore it and wait for Play.
     demoRef.current?.contentWindow?.postMessage("demo:resume", location.origin);
@@ -66,6 +68,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
       if (demoOpenRef.current && !history.state?.demo) history.pushState({ caseStudy: project.id, demo: true }, "");
     }
     const onPopState = () => {
+      leavingRef.current = false;
       if (history.state?.caseStudy === project.id) {
         setDemoOpen(Boolean(history.state.demo));
         return;
@@ -95,8 +98,12 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     history.pushState({ caseStudy: project.id, demo: true }, "");
     setDemoOpen(true);
   };
-  // Escape leaves the demo the way the browser's Back does.
-  const leaveDemo = () => history.back();
+  // Escape leaves the demo the way the browser's Back does. One step at a time: a second press before the first lands would go back twice.
+  const leaveDemo = () => {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+    history.back();
+  };
   // The bar's back arrow always shows the case study, even when the visitor came straight to the demo.
   const showCaseStudy = () => {
     if (!directRef.current) return leaveDemo();
