@@ -361,7 +361,9 @@ body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
 /* Short windows, like a phone held sideways, fit the chat to the window and give the case study the full height. */
 @media (max-height: 500px) {
   .portfolio-home { padding-top: 12px; }
-  .portfolio-chat-panel { height: calc(100svh - 24px); }
+  /* If the message box and an error can't fit, the panel grows and the page scrolls. */
+  .portfolio-chat-panel { height: auto; min-height: max(296px, calc(100svh - 24px)); }
+  .chat-messages { flex-basis: 60px; }
   .case-study-sheet { padding-block: 0; }
   .cs-panel { height: 100%; border-radius: 0; }
 }
