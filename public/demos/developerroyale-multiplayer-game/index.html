@@ -124,7 +124,7 @@ const COVER = sec(6);
 
 // ---------- the game page ----------
 const frameEl = $('#game');
-let t = 0, target = 0, mode = 'idle', lastTs = 0, gen = 0, veil = '', held = false;
+let t = 0, target = 0, mode = 'idle', lastTs = 0, gen = 0, veil = '', held = false, reloading = false;
 const win = () => frameEl.contentWindow;
 const mq = matchMedia('(max-width: 640px) and (orientation: portrait)');
 const fit = () => {
@@ -139,12 +139,14 @@ const nextFrame = () => new Promise(requestAnimationFrame);
 async function goTo(to, autoplay, quiet = false) {
   const my = ++gen, ch = chAt(to); target = to;
   veil = !quiet && (t > 0 || to > REEL[0][0]) ? C.chs[ch].l : '';
-  if (to < t || !(win() && win().__game)) {
-    mode = 'loading'; render();
+  // Another chapter picked before the fresh game is in starts the load over; the old game is on its way out.
+  if (to < t || reloading || !(win() && win().__game)) {
+    mode = 'loading'; reloading = true; render();
     frameEl.src = 'game/room.html';
     await new Promise(r => frameEl.onload = r);
-    while (!(win().__game && win().__wsReady)) { await new Promise(r => setTimeout(r, 30)); if (my !== gen) return; }
-    t = 0;
+    while (my === gen && !(win().__game && win().__wsReady)) await new Promise(r => setTimeout(r, 30));
+    if (my !== gen) return;
+    reloading = false; t = 0;
   }
   mode = 'loading'; render();
   while (t < to) { for (let k = 0; k < 40 && t < to; k++) win().__step(t = Math.min(to, t + 50)); await nextFrame(); if (my !== gen) return; }
