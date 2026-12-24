@@ -141,6 +141,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   const ownerName = portfolio.profile.name;
   const { welcome } = portfolio.chat;
   const copy = portfolio.copy.chat;
+  const inputTooLong = formatCopy(copy.inputTooLong, { limit: maxMessageLength.toLocaleString("en-US") });
   const [hasInput, setHasInput] = useState(false);
   const [retryRequest, setRetryRequest] = useState<string | null>(null);
   const [inputError, setInputError] = useState("");
@@ -173,7 +174,9 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     queueMicrotask(() => {
       if (!mounted) return;
       // Back navigation can restore the draft before hydration.
-      setHasInput(Boolean(composerRef.current?.value.trim()));
+      const draft = composerRef.current?.value.trim() ?? "";
+      setHasInput(Boolean(draft));
+      if (draft.length > maxMessageLength) setInputError(inputTooLong);
       setInteractive(true);
     });
     return () => {
@@ -181,7 +184,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       requestRef.current?.abort();
       requestRef.current = null;
     };
-  }, []);
+  }, [inputTooLong, maxMessageLength]);
 
   useEffect(() => {
     // Touchscreens can't start loading the role-fit form by hovering over a prompt.
@@ -262,7 +265,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     const displayMessage = rawDisplayMessage.trim();
     if (!message || requestRef.current) return;
     if (message.length > maxMessageLength) {
-      setInputError(formatCopy(copy.inputTooLong, { limit: maxMessageLength.toLocaleString("en-US") }));
+      setInputError(inputTooLong);
       return;
     }
     setInputError("");
@@ -423,7 +426,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
           ref={composerRef}
           id="portfolio-question"
           onFocus={loadRuntime}
-          onChange={(event) => { setInput(event.target.value); setRetryRequest(null); setInputError(""); }}
+          onChange={(event) => { setInput(event.target.value); setRetryRequest(null); setInputError(event.target.value.trim().length > maxMessageLength ? inputTooLong : ""); }}
           aria-invalid={Boolean(inputError)}
           aria-describedby={inputError ? "chat-input-error" : undefined}
           placeholder={copy.placeholder}
