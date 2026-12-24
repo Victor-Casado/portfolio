@@ -166,7 +166,7 @@ button { color: inherit; }
 .chat-card-demo-tag:hover { background: color-mix(in srgb, var(--project-accent, var(--clay)) 24%, transparent); }
 /* Small to look at, but a full fingertip to hit. */
 @media (pointer: coarse) {
-  .chat-card-demo-tag::after, .chat-dock-close::after { content: ""; position: absolute; inset: -5px -8px -13px; }
+  .chat-card-demo-tag::after, .chat-dock-close::after { content: ""; position: absolute; inset: -5px -8px -11px; }
   .chat-dock-close { position: relative; }
   .chat-dock-close::after { inset: -5px; }
 }
