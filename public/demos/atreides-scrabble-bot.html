@@ -85,7 +85,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 /* how to play: three pictures and Play, before the first letter and from the ? */
 .intro { display: none; }
 .v-intro .body, .v-intro .help, .v-intro #round { display: none; }
-.v-intro .intro { min-height: 0; overflow-y: auto; display: grid; align-content: center; justify-items: center; gap: 34px; }
+.v-intro .intro { min-height: 0; overflow-y: auto; display: grid; align-content: safe center; justify-items: center; gap: 34px; }
 .steps { width: min(100%, 940px); margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; list-style: none; }
 .step { display: grid; grid-template-rows: 172px auto; gap: 16px; text-align: center; }
 .vis { display: flex; align-items: center; justify-content: center; gap: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
@@ -239,6 +239,19 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .nm .sc, .nm .co { font-size: 10.5px; }
   .wr { grid-template-columns: 92px minmax(0, 1fr) auto; gap: 8px; min-height: 28px; }
   .wr .t { --s: 22px; }
+}
+/* Short windows, like a phone held sideways: the three rules sit side by side, small enough for Play to stay in view. */
+@media (min-width: 560px) and (max-height: 420px) {
+  .v-intro .intro { gap: 10px; }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .step { grid-template-rows: 92px auto; grid-template-columns: none; align-items: stretch; gap: 8px; text-align: center; }
+  .step p { font-size: 15px; }
+  .vis { height: auto; gap: 8px; }
+  .vis .t.big { --s: 40px; }
+  .vis .stepper span { width: 22px; }
+  .vis .stepper b { min-width: 24px; }
+  .vis .tiles .t { --s: 22px; }
+  .mini { width: 76px; height: 60px; }
 }
 @media (max-width: 420px) {
   /* a smaller letter leaves room for the stepper, your coins, Bid and Pass on one row */
