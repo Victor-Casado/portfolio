@@ -231,7 +231,7 @@ button { color: inherit; }
 body:has(.case-study-sheet[open], .contact-dialog[open]) { overflow: hidden; }
 /* The backdrop doesn't cover the space kept for the scrollbar, so this dims it to match. */
 html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix(in srgb, rgb(47, 39, 31) 42%, var(--canvas)); }
-.case-study-sheet { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 24px; border: 0; color: var(--ink); background: transparent; overflow: visible; }
+.case-study-sheet { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 24px; border: 0; color: var(--ink); background: transparent; overflow: visible; }
 .case-study-sheet[open] { display: grid; place-items: center; animation: cs-rise-in .28s cubic-bezier(.2, .8, .2, 1); }
 .case-study-sheet::backdrop { background: rgba(47, 39, 31, .42); backdrop-filter: blur(6px); animation: cs-fade-in .28s ease; }
 @keyframes cs-rise-in { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -324,6 +324,7 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
 
 /* Narrow windows show the case study full screen. */
 @media (max-width: 700px) {
+  html:has(.case-study-sheet[open]) { background: var(--canvas); }
   .case-study-sheet { padding: 0; }
   .cs-panel { width: 100%; height: 100%; border-radius: 0; }
 }
