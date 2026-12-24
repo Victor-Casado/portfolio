@@ -114,7 +114,7 @@ export class PortfolioChatEngine {
       surface,
       cardIds,
       hasRoleForm: false,
-      openProjectId: draft.open_card_id && projectIds.includes(draft.open_card_id) ? draft.open_card_id : null,
+      openProjectId: draft.open_card_id && projectIds.includes(draft.open_card_id) && /\b(open|view|read|see|show)\b/i.test(input.message) ? draft.open_card_id : null,
       followUps: draft.follow_ups,
       source: "openrouter",
     };
