@@ -244,8 +244,8 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
 .cs-bar-title { height: 38px; position: absolute; top: 14px; left: 34px; right: 70px; margin: 0; overflow: hidden; color: var(--ink); font-family: var(--font-display), sans-serif; font-size: 15px; font-weight: 650; line-height: 38px; letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transition: opacity .16s; }
 .cs-bar-title.is-shown { opacity: 1; }
 /* The close button sits in a bar above the scrolling text. */
-/* Focused on open so Page Down scrolls the text; the whole panel is the scroll area, so it gets no ring. */
-.cs-scroll:focus { outline: none; }
+/* Focused on open so Page Down scrolls the text. The panel clips anything outside it, so the ring goes inside. */
+.cs-scroll:focus-visible { outline: 3px solid var(--sage); outline-offset: -3px; }
 .cs-scroll { flex: 1; min-height: 0; margin-top: 66px; padding: 22px 34px 28px; border-top: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(116, 69, 46, .45) transparent; }
 .cs-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--ink-soft); font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
 .cs-meta span:first-child { flex-basis: 100%; }

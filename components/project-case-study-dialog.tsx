@@ -73,7 +73,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk }: Projec
         <button className="cs-close" type="button" aria-label={copy.caseStudy.closeLabel} onClick={closeDialog}>
           <span aria-hidden="true">×</span>
         </button>
-        <div ref={scrollRef} className="cs-scroll" tabIndex={-1}>
+        <div ref={scrollRef} className="cs-scroll" role="region" aria-labelledby={titleId} tabIndex={0}>
           <ProjectCaseStudyContent project={project} copy={copy} titleId={titleId} />
         </div>
         {onAsk || project.repoUrl ? <footer className="cs-footer">

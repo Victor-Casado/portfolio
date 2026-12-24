@@ -353,9 +353,14 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     setRetryRequest(null);
     setInputError("");
     messagesRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-    // Start over disappears, so keep focus in the chat. Touch screens get the
-    // log instead of the box so the keyboard doesn't cover the welcome screen.
+    keepFocusInChat();
+  }
+
+  // Start over disappears when pressed, and a case study the chat opened has no card to return focus to.
+  // Touch screens get the log instead of the box so the keyboard doesn't cover the conversation.
+  function keepFocusInChat() {
     requestAnimationFrame(() => {
+      if (document.activeElement !== document.body) return;
       const target = window.matchMedia("(pointer: fine)").matches ? composerRef.current : messagesRef.current;
       target?.focus({ preventScroll: true });
     });
@@ -456,7 +461,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         key={activeProject.id}
         project={activeProject}
         copy={portfolio.copy}
-        onClose={() => setActiveProject(null)}
+        onClose={() => { setActiveProject(null); keepFocusInChat(); }}
         onAsk={(project) => {
           const prompt = formatCopy(portfolio.copy.caseStudy.askPrompt, { project: project.title });
           void sendMessage(prompt, prompt, project.id);
