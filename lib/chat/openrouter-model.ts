@@ -8,7 +8,10 @@ import type {
 
 export const DEFAULT_OPENROUTER_MODEL = "openai/gpt-4.1-mini";
 
+/** Create one per question: its calls share a deadline, so a retry never adds to the longest wait. */
 export class OpenRouterModelAdapter implements ModelAdapter {
+  private readonly signal: AbortSignal;
+
   constructor(
     private readonly options: {
       apiKey: string;
@@ -17,7 +20,9 @@ export class OpenRouterModelAdapter implements ModelAdapter {
       appName: string;
       timeoutMs?: number;
     },
-  ) {}
+  ) {
+    this.signal = AbortSignal.timeout(options.timeoutMs ?? 20_000);
+  }
 
   async complete(input: {
     messages: ModelMessage[];
@@ -44,7 +49,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
           max_tokens: 1_000,
           provider: { data_collection: "deny", sort: "latency", require_parameters: true },
         }),
-        signal: AbortSignal.timeout(this.options.timeoutMs ?? 20_000),
+        signal: this.signal,
       },
     );
 
