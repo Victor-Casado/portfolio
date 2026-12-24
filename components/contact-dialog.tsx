@@ -5,14 +5,8 @@ import type { Profile, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowUpRight } from "./icons";
 
 type ContactProps = {
-  profile: Pick<Profile, "email" | "linkedinUrl">;
+  profile: Pick<Profile, "email" | "linkedinUrl" | "phone" | "resumeUrl">;
   copy: SiteCopy["home"];
-};
-
-type ContactDetailsProps = ContactProps & {
-  /** Adds phone and résumé rows, for the chat's contact card. */
-  phone?: string;
-  resumeUrl?: string;
 };
 
 type ContactButtonProps = ContactProps & {
@@ -20,32 +14,48 @@ type ContactButtonProps = ContactProps & {
   children: React.ReactNode;
 };
 
-/** Email with a copy button, LinkedIn, and optionally the phone and résumé. Shared by the contact dialog and the chat's contact card. */
-export function ContactDetails({ profile, copy, phone, resumeUrl }: ContactDetailsProps) {
-  const emailRef = useRef<HTMLAnchorElement>(null);
-  const [copied, setCopied] = useState(false);
+/** Phone and email with copy buttons, LinkedIn, and the résumé. Shared by the contact dialog and the chat's contact card. */
+export function ContactDetails({ profile, copy }: ContactProps) {
+  const { email, phone, resumeUrl } = profile;
+  // Label of the row copied last, so only one button says "Copied".
+  const [copied, setCopied] = useState("");
   const linkedinHandle = profile.linkedinUrl.replace(/\/$/, "").split("/").pop();
-  const copyEmail = () => Promise.resolve().then(() => navigator.clipboard.writeText(profile.email)).then(() => setCopied(true), () => {
-    // Without clipboard access, select the address and copy it the older way.
-    if (!emailRef.current) return;
-    getSelection()?.selectAllChildren(emailRef.current);
-    if (document.execCommand("copy")) setCopied(true);
+  // Adds the US country code if the number has none, so it works from abroad.
+  const fullPhone = phone.replace(/^(?!\+)1?[\s.-]*/, "+1 ");
+
+  const copyText = (label: string, text: string, link: Element | null) => Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(() => setCopied(label), () => {
+    // Without clipboard access, select the link and copy the text the older way.
+    if (!link) return;
+    getSelection()?.selectAllChildren(link);
+    const setText = (event: ClipboardEvent) => {
+      event.clipboardData?.setData("text/plain", text);
+      event.preventDefault();
+    };
+    document.addEventListener("copy", setText);
+    if (document.execCommand("copy")) setCopied(label);
+    document.removeEventListener("copy", setText);
   });
+  const copyButton = (label: string, text: string) => {
+    const status = copied === label ? copy.copiedLabel : copy.copyLabel;
+    return <button type="button" className="contact-copy" aria-label={`${status} ${label}`} onClick={(event) => void copyText(label, text, event.currentTarget.previousElementSibling)}>
+      <span aria-live="polite">{status}</span>
+    </button>;
+  };
 
   return <dl>
-    {/* Phone comes first so it shows without scrolling on small screens.
-        Its link adds the US country code if the number has none. */}
+    {/* Phone comes first so it shows without scrolling on small screens. */}
     {phone ? <div className="contact-row">
       <dt>{copy.phoneLabel}</dt>
-      <dd><a href={`tel:${phone.replace(/[^\d+]/g, "").replace(/^(?!\+)1?/, "+1")}`}>{phone}</a></dd>
+      <dd>
+        <a href={`tel:${fullPhone.replace(/[^\d+]/g, "")}`}>{phone}</a>
+        {copyButton(copy.phoneLabel, fullPhone)}
+      </dd>
     </div> : null}
     <div className="contact-row">
       <dt>{copy.emailLabel}</dt>
       <dd>
-        <a ref={emailRef} href={`mailto:${profile.email}`}>{profile.email}</a>
-        <button type="button" className="contact-copy" onClick={() => void copyEmail()}>
-          <span aria-live="polite">{copied ? copy.copiedLabel : copy.copyLabel}</span>
-        </button>
+        <a href={`mailto:${email}`}>{email}</a>
+        {copyButton(copy.emailLabel, email)}
       </dd>
     </div>
     {profile.linkedinUrl ? <div className="contact-row">

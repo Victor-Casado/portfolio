@@ -11,6 +11,7 @@ type PortfolioHomeProps = {
 
 export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
   const { home } = portfolio.copy;
+  const { email, phone, linkedinUrl, resumeUrl } = portfolio.profile;
   const socialLinks = [
     portfolio.profile.linkedinUrl ? { label: home.linkedinLabel, href: portfolio.profile.linkedinUrl } : null,
     portfolio.profile.githubUrl ? { label: home.githubLabel, href: portfolio.profile.githubUrl } : null,
@@ -25,7 +26,7 @@ export function PortfolioHome({ portfolio }: PortfolioHomeProps) {
 
         {socialLinks.length ? <section className="social-links-section" aria-label={home.socialLinksLabel}>
           {socialLinks.map((link) => <a href={link.href} target="_blank" rel="noreferrer" key={link.label}>{link.label} <ArrowUpRight /></a>)}
-          <ContactButton profile={{ email: portfolio.profile.email, linkedinUrl: portfolio.profile.linkedinUrl }} copy={home}>{home.contactLabel}</ContactButton>
+          <ContactButton profile={{ email, phone, linkedinUrl, resumeUrl }} copy={home}>{home.contactLabel}</ContactButton>
         </section> : null}
     </main>
   );
