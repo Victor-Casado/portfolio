@@ -1290,6 +1290,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
       if ($('slide').contains(document.activeElement)) $('next').focus({ preventScroll: true }); // the box just pressed goes away with its slide
       $('slide').className = 'slide' + (S.split ? ' split' : '') + (S.cls ? ' ' + S.cls : '');
       $('txt').innerHTML = S.text; $('vis').innerHTML = '';
+      $('slide').scrollTop = $('txt').scrollTop = 0;
       draw = S.build($('vis'));
     }
     t = startAt; playing = true; redraw();
