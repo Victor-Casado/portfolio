@@ -249,9 +249,9 @@ function keepFormInView(field: HTMLTextAreaElement) {
   const logRect = log.getBoundingClientRect();
   const fieldRect = field.getBoundingClientRect();
   const desired = formRect.bottom - (logRect.bottom - 28);
-  const topEdge = field === form.querySelector("textarea") ? Math.min(formRect.top, fieldRect.top) : fieldRect.top;
-  const headroom = Math.max(0, topEdge - logRect.top - 12);
-  const delta = Math.min(desired, headroom);
+  const needForField = fieldRect.bottom - (logRect.bottom - 28);
+  const headroom = Math.max(0, fieldRect.top - logRect.top - 12);
+  const delta = needForField > headroom ? needForField : Math.min(desired, headroom);
   if (delta > 0) log.scrollBy({ top: delta });
 }
 
