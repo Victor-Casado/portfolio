@@ -109,9 +109,14 @@ function followAnswer(container: HTMLElement, entryId: string, showPhone = false
     lastTarget = target;
     container.scrollTo({ top: target, behavior: "smooth" });
   };
+  return observeScrollTarget(container, [entry], align);
+}
+
+/** Keeps the scroll position updated while cards render or re-expand, stopping as soon as the visitor interacts. */
+function observeScrollTarget(container: HTMLElement, elements: Element[], align: () => void) {
   align();
   const observer = new ResizeObserver(align);
-  observer.observe(entry);
+  for (const el of elements) observer.observe(el);
   const stop = () => {
     observer.disconnect();
     clearTimeout(timeout);
@@ -247,7 +252,8 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (!composerRef.current?.value.trim()) {
         const frame = requestAnimationFrame(() => {
           if (composerRef.current?.value.trim() || !isUnclaimedFocus()) return;
-          messagesRef.current?.querySelector<HTMLTextAreaElement>(".role-fit-mad-lib textarea")?.focus({ preventScroll: true });
+          const fields = Array.from(messagesRef.current?.querySelectorAll<HTMLTextAreaElement>(".role-fit-mad-lib textarea") ?? []);
+          (fields.find((field) => !field.value.trim()) ?? fields[0])?.focus({ preventScroll: true });
         });
         return () => cancelAnimationFrame(frame);
       }
@@ -293,6 +299,14 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     if (!container) return;
     const last = messages.at(-1);
     if (!loading && last?.role === "assistant") return followAnswer(container, last.id, last.showPhone, last.hasRoleForm);
+    if (!loading && last?.failed) {
+      let lastHeight = -1;
+      return observeScrollTarget(container, Array.from(container.children), () => {
+        if (container.scrollHeight === lastHeight) return;
+        lastHeight = container.scrollHeight;
+        container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+      });
+    }
     container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
@@ -454,14 +468,15 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         </div>
         {messages.length > 1 ? <button className="chat-reset" type="button" onClick={resetConversation}><Reset /><span>{copy.resetLabel}</span></button> : null}
       </header>
-      <div
-        ref={messagesRef}
-        className="chat-messages"
-        role="log"
-        aria-label={copy.historyLabel}
-        aria-live="polite"
-        tabIndex={0}
-      >
+      <div className="chat-log-wrap">
+        <div
+          ref={messagesRef}
+          className="chat-messages"
+          role="log"
+          aria-label={copy.historyLabel}
+          aria-live="polite"
+          tabIndex={0}
+        >
         {messages.map((entry, entryIndex) => {
           const isLatestActive = messages.slice(entryIndex + 1).every((next) => Boolean(next.failed));
           return (
@@ -509,6 +524,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
           );
         })}
         {loading && <div className="chat-entry chat-entry-assistant"><div className="chat-bubble chat-thinking" role="status"><span>{copy.thinkingLabel}</span><span className="chat-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div></div>}
+        </div>
       </div>
       <form className="chat-composer" onSubmit={(event) => {
         event.preventDefault();
