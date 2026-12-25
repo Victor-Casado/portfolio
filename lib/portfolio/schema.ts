@@ -159,6 +159,7 @@ export const SiteCopySchema = z.object({
     }),
     errorMessage: templateCopy("contact"),
     errorContactLabel: RequiredCopySchema,
+    retryLabel: RequiredCopySchema,
   }),
   agent: z.object({
     tools: z.object({

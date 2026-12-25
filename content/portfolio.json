@@ -351,7 +351,8 @@
         "linksLabel": "Links"
       },
       "errorMessage": "Couldn't load an answer. Try again, or {contact}.",
-      "errorContactLabel": "contact Victor"
+      "errorContactLabel": "contact Victor",
+      "retryLabel": "Try again"
     },
     "agent": {
       "tools": {
