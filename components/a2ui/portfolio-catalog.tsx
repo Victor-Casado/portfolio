@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useId } from "react";
+import { createContext, useContext, useEffect, useId, useRef } from "react";
 import Image from "next/image";
 import { z } from "zod";
 import { Catalog, CommonSchemas } from "@a2ui/web_core/v0_9";
@@ -233,11 +233,18 @@ const ContactCard = createComponentImplementation(ContactCardApi, () => {
   </article>;
 });
 
-/** Grows a one-row textarea to fit its text, so long answers wrap instead of scrolling sideways. */
+/** Grows a one-row textarea up to a screen-safe height, switching to internal scrolling for very long drafts. */
 function fitField(field: HTMLTextAreaElement | null) {
   if (!field) return;
   field.style.height = "auto";
-  field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
+  const style = getComputedStyle(field);
+  const border = field.offsetHeight - field.clientHeight;
+  const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  const lineHeight = parseFloat(style.lineHeight) || 20;
+  const maxHeight = Math.ceil(lineHeight * (window.innerHeight <= 500 ? 4 : 6) + padding + border);
+  const fullHeight = field.scrollHeight + border;
+  field.style.height = `${Math.min(fullHeight, maxHeight)}px`;
+  field.style.overflowY = fullHeight > maxHeight ? "auto" : "hidden";
 }
 
 /** Keeps the role-fit form and its submit button above the 28 px fade without pushing the active field off the top. */
@@ -251,7 +258,7 @@ function keepFormInView(field: HTMLTextAreaElement) {
   const desired = formRect.bottom - (logRect.bottom - 28);
   const needForField = fieldRect.bottom - (logRect.bottom - 28);
   const headroom = Math.max(0, fieldRect.top - logRect.top - 12);
-  const delta = needForField > headroom ? needForField : Math.min(desired, headroom);
+  const delta = Math.min(Math.max(desired, needForField), headroom);
   if (delta > 0) log.scrollBy({ top: delta });
 }
 
@@ -267,10 +274,24 @@ const RoleFitForm = createComponentImplementation(RoleFitFormApi, ({ props }) =>
   const { copy: chatCopy } = useEnvironment();
   const copy = chatCopy.roleFit;
   const id = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const role = props.role ?? "";
   const priority = props.priority ?? "";
   const complete = Boolean(role.trim() && priority.trim());
-  return <form className="role-fit-form" onSubmit={(event) => {
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    let lastWidth = -1;
+    const observer = new ResizeObserver(() => {
+      const width = form.clientWidth;
+      if (Math.abs(width - lastWidth) < 1) return;
+      lastWidth = width;
+      form.querySelectorAll<HTMLTextAreaElement>(".role-fit-mad-lib textarea").forEach(fitField);
+    });
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, []);
+  return <form ref={formRef} className="role-fit-form" onSubmit={(event) => {
     event.preventDefault();
     if (complete) void props.action?.();
   }}>

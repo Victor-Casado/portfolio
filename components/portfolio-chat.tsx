@@ -99,10 +99,11 @@ function followAnswer(container: HTMLElement, entryId: string, showPhone = false
     const questionTarget = question.getBoundingClientRect().top + top - 12;
     const answerTarget = entry.getBoundingClientRect().top + top - container.clientHeight / 2;
     const form = showForm ? entry.querySelector(".role-fit-form") : null;
+    const firstField = form?.querySelector(".role-fit-mad-lib textarea") ?? form;
     const phone = showPhone ? entry.querySelector(".contact-card a[href^='tel:']") : null;
     const phoneTarget = phone ? phone.getBoundingClientRect().bottom + top - container.clientHeight + 28 : 0;
     const formBottom = form ? form.getBoundingClientRect().bottom + top - container.clientHeight + 28 : 0;
-    const formMaxTop = form ? form.getBoundingClientRect().top + top - 12 : Number.POSITIVE_INFINITY;
+    const formMaxTop = firstField ? firstField.getBoundingClientRect().top + top - 12 : Number.POSITIVE_INFINITY;
     const formTarget = form ? Math.min(formBottom, formMaxTop) : 0;
     const target = Math.min(Math.max(questionTarget, answerTarget, phoneTarget, formTarget), container.scrollHeight - container.clientHeight);
     if (Math.abs(target - lastTarget) < 2) return;
@@ -337,12 +338,12 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       restoredDraftRef.current = null;
       setRetryRequest(null);
     }
-    setRequestError("");
     const controller = new AbortController();
     requestRef.current = controller;
     const baseMessages = retryEntryId
       ? messages.filter((entry) => entry.id !== retryEntryId)
       : messages.filter((entry) => !(entry.failed && entry.content === displayMessage));
+    setRequestError(baseMessages.some((entry) => entry.failed) ? copy.errorMessage : "");
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: displayMessage };
     const history = baseMessages
       .filter(({ id, failed }) => id !== "welcome" && !failed)
