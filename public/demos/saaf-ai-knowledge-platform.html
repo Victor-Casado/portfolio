@@ -58,11 +58,62 @@ body {
 .rbtn.pri:hover { background: #613a26; }
 .rbtn:disabled { opacity: .35; cursor: default; }
 
+/* The opening Atreides has, for every demo: three pictures with a caption each, then one button. The ? brings it back. */
+.howto { display: none; }
+.v-intro .howto { position: fixed; inset: 0; z-index: 20; overflow-y: auto; padding: 16px 20px; display: grid; align-content: safe center; justify-items: center; gap: 34px; background: var(--canvas); }
+.steps { width: min(100%, 940px); margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; list-style: none; }
+.step { min-width: 0; display: grid; grid-template-rows: 172px auto; gap: 16px; text-align: center; }
+.step .pic { position: relative; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.step p { margin: 0; font-family: var(--font-display); font-size: 19px; font-weight: 620; letter-spacing: -.015em; line-height: 1.25; text-wrap: balance; }
+.howto .go { min-height: 46px; padding: 10px 24px; gap: 9px; border-radius: 10px; font-size: 15px; }
+.help { width: 28px; height: 28px; flex: none; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--clay-dark); font-size: 14px; font-weight: 750; line-height: 1; }
+@media (hover: hover) { .help:hover { background: var(--paper-soft); } }
+@media (max-width: 760px) {
+  .v-intro .howto { gap: 26px; padding: 12px; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .step { grid-template-rows: none; grid-template-columns: 172px minmax(0, 1fr); align-items: center; gap: 14px; text-align: left; }
+  .step .pic { height: 118px; gap: 8px; }
+  .step p { font-size: 17px; }
+}
+@media (min-width: 560px) and (max-height: 420px) {
+  .v-intro .howto { gap: 10px; }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .step { grid-template-rows: 104px auto; grid-template-columns: none; align-items: stretch; gap: 8px; text-align: center; }
+  .step .pic { height: auto; }
+  .step p { font-size: 15px; }
+}
+@media (max-width: 360px) { .step { grid-template-columns: 140px minmax(0, 1fr); gap: 12px; } .step p { font-size: 16px; } .step .pic { height: 104px; } }
+
 /* One flat page. The only loud thing is the thread from 1 to 2. */
 html, body { height: 100%; }
 body { background: var(--canvas); font-size: 14px; line-height: 1.5; overflow: hidden; }
 .page { height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; padding: 10px 20px 16px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
-.note { justify-self: end; color: var(--muted); font-size: 12px; }
+.top { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 28px; }
+.note { color: var(--muted); font-size: 12px; }
+/* One thing at a time: the ticket with the bot's line, then the line across, then the check that caught it. */
+.doc { transition: opacity .5s, translate .5s; }
+.doc > *, .crit li, details, .cmt > *, tr { transition: opacity .5s; }
+.t1 .doc:last-child { opacity: 0; translate: 24px 0; }
+.t1 .thread, .t2 .thread { opacity: 0; }
+.spot .doc > :not(.crit):not(details[data-k="ck0"]), .spot .crit li:not(.sel), .spot details:not([data-k="ck0"]), .spot .cmt > :not(table), .spot tr:not(.sel) { opacity: .28; }
+.spot .crit li:not(.sel):hover, .spot tr:hover { opacity: 1; }
+.t1 .crit li.sel { animation: added .7s ease-out both; }
+@keyframes added { from { background: var(--clay-soft); translate: -18px 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .doc, .doc > *, .crit li, details, .cmt > *, tr { transition: none; } .t1 .crit li.sel { animation: none; } }
+/* the opening pictures */
+.src { display: grid; gap: 5px; }
+.src span { padding: 3px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fffaf3; font-size: 13px; font-weight: 650; text-align: center; }
+.pic svg.wires { width: 44px; height: 116px; flex: none; }
+.pic .bot { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 800; }
+.mini { width: min(86%, 218px); padding: 14px 14px 15px; display: grid; gap: 9px; border: 1px solid var(--line-strong); border-radius: 12px; background: #fffaf3; text-align: left; }
+.mini i { height: 7px; border-radius: 4px; background: rgba(75, 63, 49, .16); }
+.mini i:nth-child(1) { width: 82%; } .mini i:nth-child(2) { width: 64%; }
+.mini b { margin: 1px -6px; padding: 6px 8px; display: flex; align-items: center; gap: 7px; border-radius: 7px; background: var(--warn-soft); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.mini b::before { content: "+"; width: 18px; height: 18px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--clay-dark); color: #fff; font-size: 13px; line-height: 1; }
+.mini.pr b::before { content: "\2715"; background: var(--bad); font-size: 9.5px; }
+.mini.pr { gap: 15px; padding-top: 18px; }
+.mini.pr i { position: relative; margin-left: 24px; }
+.mini.pr i::before { content: "\2713"; position: absolute; left: -24px; top: -5px; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; background: var(--sage); color: #fff; font: 800 9.5px var(--font-body); }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; min-height: 0; }
 .doc { align-self: start; max-height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); scrollbar-width: thin; }
 
@@ -142,6 +193,8 @@ tr[data-c] { cursor: pointer; }
   /* Keep 1 and 2 on the first screen: drop what repeats or can wait. */
   .desc, .ev2, .crit .from, .meta .opt, .cmt.ac h4 { display: none; }
   .note { font-size: 11px; }
+  .src { gap: 3px; } .src span { padding: 1px 7px; font-size: 11px; } .pic svg.wires { width: 22px; height: 84px; } .pic .bot { width: 40px; height: 40px; font-size: 14px; }
+  .mini { padding: 10px; gap: 7px; } .mini b { padding: 4px 6px; font-size: 12px; gap: 5px; }
   .crit li { padding: 3px 8px; }
   h3 { margin-top: 12px; }
   .cmt { margin-left: 0; }
@@ -152,6 +205,21 @@ tr[data-c] { cursor: pointer; }
 <div class="page" id="page"></div>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
+// intro({ steps: [[pictureHtml, caption], ...], go: 'Play', start }) draws the three pictures and the button.
+// start() runs when the button is pressed. Put <button class="help"> anywhere in the demo and it reopens the pictures.
+function intro({ steps, go, start }) {
+  const el = document.createElement('section'); el.className = 'howto';
+  el.innerHTML = `<ol class="steps">${steps.map(([pic, cap]) => `<li class="step"><span class="pic" aria-hidden="true">${pic}</span><p>${cap}</p></li>`).join('')}</ol>`
+    + `<button class="btn pri go"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg>${go}</button>`;
+  const main = document.querySelector('main'), btn = el.querySelector('.go');
+  const up = (on) => { document.body.classList.toggle('v-intro', on); if (main) main.inert = on; }; // nothing under the pictures takes the keyboard
+  document.body.append(el); up(true);
+  btn.onclick = () => { up(false); start(); };
+  addEventListener('keydown', (e) => { if (e.key === 'Enter' && document.body.classList.contains('v-intro') && !e.target.closest('button')) { e.preventDefault(); btn.click(); } });
+  for (const h of document.querySelectorAll('.help')) { h.textContent = '?'; h.setAttribute('aria-label', 'How it works'); h.onclick = () => { up(true); el.dispatchEvent(new Event('again')); btn.focus(); }; }
+  return el;
+}
+
 
 // ---------- every visible word (made up, in the formats the real bots posted) ----------
 const D = {
@@ -220,7 +288,7 @@ function pr() {
 
 // ---------- page ----------
 function render() {
-  $('#page').innerHTML = `<span class="note">${D.note}</span><div class="cols"><div class="doc">${ticket()}</div><div class="doc">${pr()}</div></div>`;
+  $('#page').innerHTML = `<div class="top"><span class="note">${D.note}</span><button class="help"></button></div><div class="cols"><div class="doc">${ticket()}</div><div class="doc">${pr()}</div></div>`;
 }
 // Hovering or focusing any criterion lights its row in the acceptance check, and the other way round.
 const paint = () => document.querySelectorAll('[data-c]').forEach(el => { const i = +el.dataset.c; el.classList.toggle('hov', i === hov && i !== THREAD); });
@@ -260,7 +328,26 @@ function drawThread(animate) {
 document.addEventListener('scroll', () => drawThread(), true);
 document.addEventListener('toggle', () => drawThread(), true);
 addEventListener('resize', () => drawThread());
-document.fonts.ready.then(() => { render(); drawThread(true); });
+// ---------- three pictures, then one beat at a time ----------
+const body = document.body.classList; let beats = [];
+function play() {
+  beats.forEach(clearTimeout); body.remove('t1', 't2'); body.add('spot', 't1'); drawThread();
+  const at = (ms, f) => beats.push(setTimeout(f, ms));
+  at(1500, () => { body.remove('t1'); body.add('t2'); });
+  at(1900, () => { body.remove('t2'); drawThread(true); });
+  at(6500, () => body.remove('spot'));
+}
+document.fonts.ready.then(() => {
+  render();
+  intro({
+    steps: [
+      [`<span class="src"><span>Slack</span><span>Linear</span><span>Notion</span><span>Meetings</span></span><svg class="wires" viewBox="0 0 44 116" fill="none" stroke="#5f574d" stroke-width="1.8"><path d="M0 14C26 14 18 58 40 58M0 43C22 43 18 58 40 58M0 73C22 73 18 58 40 58M0 102C26 102 18 58 40 58"/><path d="M36 53.5l7 4.5-7 4.5z" fill="#5f574d" stroke="none"/></svg><span class="bot">RB</span>`, 'A bot reads past work'],
+      ['<span class="mini"><i></i><i></i><b>Rotate photos</b></span>', 'Adds what the ticket missed'],
+      ['<span class="mini pr"><i></i><i></i><b>Rotate photos</b></span>', 'Then checks the code for it'],
+    ],
+    go: 'See it work', start: play,
+  });
+});
 </script>
 </body>
 </html>
