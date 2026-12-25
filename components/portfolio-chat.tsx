@@ -4,8 +4,9 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import Image from "next/image";
 import type { ActionPayload } from "@a2ui/web_core/v0_9";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
-import { ASSESS_ROLE_FIT_ACTION, OPEN_CASE_STUDY_ACTION } from "@/lib/a2ui/protocol";
+import { ASSESS_ROLE_FIT_ACTION, CONTACT_CARD_ID, OPEN_CASE_STUDY_ACTION } from "@/lib/a2ui/protocol";
 import { formatCopy } from "@/lib/portfolio/copy";
+import { phoneHref } from "@/lib/portfolio/format";
 import type { ChatContent } from "@/lib/portfolio/repo-content";
 import type { Project } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "./compact-project-card";
@@ -32,6 +33,8 @@ type ChatEntry = {
   surfaceId?: string;
   cardIds?: string[];
   hasRoleForm?: boolean;
+  /** The answer is only a contact card, so its phone number should be in view. */
+  showPhone?: boolean;
   followUps?: string[];
 };
 
@@ -78,11 +81,13 @@ function fitComposer(textarea: HTMLTextAreaElement) {
 /**
  * Keeps a new answer in view while its cards load and render. The question
  * above it is aligned with the top of the log, unless that would push the
- * answer below the middle of the part the suggested questions leave clear, or the log is scrolled to the end if both are
- * shorter than the space below. Following stops after a few
+ * answer below the middle of the part the suggested questions leave clear, or
+ * the log is scrolled to the end if both are shorter than the space below. With
+ * `showPhone`, it scrolls further if the contact card's phone number would be
+ * cut off or under the suggested questions. Following stops after a few
  * seconds or as soon as the visitor scrolls.
  */
-function followAnswer(container: HTMLElement, entryId: string) {
+function followAnswer(container: HTMLElement, entryId: string, showPhone = false) {
   const entry = container.querySelector<HTMLElement>(`[data-entry-id="${CSS.escape(entryId)}"]`);
   if (!entry) return;
   const question = entry.previousElementSibling?.classList.contains("chat-entry-user") ? entry.previousElementSibling : entry;
@@ -92,7 +97,9 @@ function followAnswer(container: HTMLElement, entryId: string) {
     const questionTarget = question.getBoundingClientRect().top + top - 12;
     const clearHeight = container.clientHeight - parseFloat(getComputedStyle(container).scrollPaddingBottom);
     const answerTarget = entry.getBoundingClientRect().top + top - clearHeight / 2;
-    const target = Math.min(Math.max(questionTarget, answerTarget), container.scrollHeight - container.clientHeight);
+    const phone = showPhone ? entry.querySelector(".contact-card a[href^='tel:']") : null;
+    const phoneTarget = phone ? phone.getBoundingClientRect().bottom + top - clearHeight + 28 : 0;
+    const target = Math.min(Math.max(questionTarget, answerTarget, phoneTarget), container.scrollHeight - container.clientHeight);
     if (Math.abs(target - lastTarget) < 2) return;
     lastTarget = target;
     container.scrollTo({ top: target, behavior: "smooth" });
@@ -110,6 +117,17 @@ function followAnswer(container: HTMLElement, entryId: string) {
   container.addEventListener("wheel", stop, { passive: true });
   container.addEventListener("touchstart", stop, { passive: true });
   return stop;
+}
+
+/** Shows Victor's number in a reply as a link, however the model punctuates it. */
+function ReplyText({ text, phone }: { text: string; phone: string }) {
+  const digits = phone.replace(/\D/g, "").slice(-10);
+  if (digits.length < 10) return text;
+  const area = digits.slice(0, 3);
+  const gap = "[ \\u00a0\\u202f.\\u2010-\\u2015-]*";
+  const pattern = new RegExp(`((?:\\+1${gap}|\\b1[ .\\u00a0\\u202f\\u2010-\\u2015-]?|\\b|(?=\\())(?:\\(${area}\\)|${area})${gap}${digits.slice(3, 6)}${gap}${digits.slice(6)}\\b)`);
+  // The capture group keeps each number in the list, at the odd positions.
+  return text.split(pattern).map((part, index) => index % 2 ? <a key={index} href={phoneHref(phone)}>{part}</a> : part);
 }
 
 type PortfolioChatProps = {
@@ -301,7 +319,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     const container = messagesRef.current;
     if (!container) return;
     const last = messages.at(-1);
-    if (!loading && last?.role === "assistant") return followAnswer(container, last.id);
+    if (!loading && last?.role === "assistant") return followAnswer(container, last.id, last.showPhone);
     container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
@@ -376,6 +394,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         surfaceId: result.surface.surfaceId,
         cardIds: result.cardIds,
         hasRoleForm: result.hasRoleForm,
+        showPhone: message === displayMessage && result.cardIds.join() === CONTACT_CARD_ID,
       }]);
     } catch {
       if (controller.signal.aborted || requestRef.current !== controller) return;
@@ -466,7 +485,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       >
         {messages.map((entry, entryIndex) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id} data-entry-id={entry.id}>
-            <div className="chat-bubble">{entry.content}</div>
+            <div className="chat-bubble">{entry.role === "assistant" ? <ReplyText text={entry.content} phone={portfolio.profile.phone} /> : entry.content}</div>
             {entry.id === "welcome" && messages.length === 1 ? (
               <section className="chat-featured" aria-labelledby="chat-featured-title">
                 <h2 id="chat-featured-title" className="sr-only">{copy.featuredLabel}</h2>
