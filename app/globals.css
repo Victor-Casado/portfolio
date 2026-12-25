@@ -71,8 +71,8 @@ button { color: inherit; }
 .chat-earlier-evidence[open] .evidence-show, .chat-earlier-evidence:not([open]) .evidence-hide { display: none; }
 .chat-bubble { width: fit-content; max-width: 86%; padding: 12px 14px; border: 1px solid rgba(75, 63, 49, .08); border-radius: 16px 16px 16px 5px; color: var(--ink-soft); background: var(--paper); box-shadow: var(--shadow-sm); font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .chat-bubble a { position: relative; color: var(--clay-dark); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
-/* Easier to tap without moving the lines around it. */
-.chat-bubble a::after { content: ""; position: absolute; inset: -12px 0; }
+/* 24px tall, the most that fits without covering the lines around it. */
+.chat-bubble a::after { content: ""; position: absolute; inset: -3px 0; }
 .chat-entry-user .chat-bubble { color: #fffaf3; border: 0; border-radius: 16px 16px 5px 16px; background: var(--clay); box-shadow: 0 6px 16px rgba(116, 69, 46, .16); }
 .chat-starter-prompts { width: 100%; max-width: 620px; margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 900px) { .chat-starter-prompts { max-width: none; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
