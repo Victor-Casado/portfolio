@@ -240,19 +240,25 @@ function fitField(field: HTMLTextAreaElement | null) {
   field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
 }
 
-/** Keeps the role-fit form and its submit button above the 28 px fade at the bottom of the chat. */
+/** Keeps the role-fit form and its submit button above the 28 px fade without pushing the active field off the top. */
 function keepFormInView(field: HTMLTextAreaElement) {
   const form = field.form;
   const log = form?.closest<HTMLElement>(".chat-messages");
   if (!form || !log) return;
-  const overlap = form.getBoundingClientRect().bottom - (log.getBoundingClientRect().bottom - 28);
-  if (overlap > 0) log.scrollBy({ top: overlap });
+  const formRect = form.getBoundingClientRect();
+  const logRect = log.getBoundingClientRect();
+  const fieldRect = field.getBoundingClientRect();
+  const desired = formRect.bottom - (logRect.bottom - 28);
+  const topEdge = field === form.querySelector("textarea") ? Math.min(formRect.top, fieldRect.top) : fieldRect.top;
+  const headroom = Math.max(0, topEdge - logRect.top - 12);
+  const delta = Math.min(desired, headroom);
+  if (delta > 0) log.scrollBy({ top: delta });
 }
 
-/** Enter submits the form, as it would in a one-line field. */
+/** Enter (without Shift) submits the form, as it would in a one-line field. */
 function submitOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
   // Safari confirms an IME word with a 229 keydown after composition ends.
-  if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
+  if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
   event.preventDefault();
   event.currentTarget.form?.requestSubmit();
 }

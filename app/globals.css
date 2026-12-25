@@ -377,9 +377,8 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
   .portfolio-home { padding: 8px 0 24px; }
   /* Compact chrome keeps the role-fit form and first answers in view above the message box. */
   .portfolio-chat-panel { height: auto; min-height: max(296px, calc(100svh - 16px)); }
-  .portfolio-chat-panel > header { min-height: 48px; padding: 6px 14px; }
+  .portfolio-chat-panel > header { min-height: 52px; padding: 4px 14px; }
   .chat-profile-photo { width: 32px; height: 32px; }
-  .chat-reset { min-height: 36px; }
   .chat-messages { flex-basis: 60px; padding: 12px 16px 28px; }
   .chat-entry { margin-bottom: 14px; }
   .role-fit-form { padding: 12px 14px; gap: 10px; }
@@ -389,7 +388,7 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
     .chat-composer textarea { min-height: 22px; }
   }
   .chat-composer button { width: 40px; height: 40px; }
-  .chat-disclaimer { padding: 0 12px 6px; font-size: 11px; }
+  .chat-disclaimer { padding: 0 12px 12px; font-size: 11px; }
   .case-study-sheet { padding-block: 0; }
   .cs-panel { height: 100%; border-radius: 0; }
 }

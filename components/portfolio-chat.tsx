@@ -92,13 +92,13 @@ function followAnswer(container: HTMLElement, entryId: string, showPhone = false
     const top = container.scrollTop - container.getBoundingClientRect().top;
     const questionTarget = question.getBoundingClientRect().top + top - 12;
     const answerTarget = entry.getBoundingClientRect().top + top - container.clientHeight / 2;
-    const targetEl = showPhone
-      ? entry.querySelector(".contact-card a[href^='tel:']")
-      : showForm
-        ? entry.querySelector(".role-fit-form")
-        : null;
-    const bottomTarget = targetEl ? targetEl.getBoundingClientRect().bottom + top - container.clientHeight + 28 : 0;
-    const target = Math.min(Math.max(questionTarget, answerTarget, bottomTarget), container.scrollHeight - container.clientHeight);
+    const form = showForm ? entry.querySelector(".role-fit-form") : null;
+    const phone = showPhone ? entry.querySelector(".contact-card a[href^='tel:']") : null;
+    const phoneTarget = phone ? phone.getBoundingClientRect().bottom + top - container.clientHeight + 28 : 0;
+    const formBottom = form ? form.getBoundingClientRect().bottom + top - container.clientHeight + 28 : 0;
+    const formMaxTop = form ? form.getBoundingClientRect().top + top - 12 : Number.POSITIVE_INFINITY;
+    const formTarget = form ? Math.min(formBottom, formMaxTop) : 0;
+    const target = Math.min(Math.max(questionTarget, answerTarget, phoneTarget, formTarget), container.scrollHeight - container.clientHeight);
     if (Math.abs(target - lastTarget) < 2) return;
     lastTarget = target;
     container.scrollTo({ top: target, behavior: "smooth" });
@@ -174,7 +174,6 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   const messagesRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const requestRef = useRef<AbortController | null>(null);
-  const closedProjectRef = useRef<string | undefined>(undefined);
   const projects = useMemo(() => new Map(portfolio.projects.map((project) => [project.id, project])), [portfolio.projects]);
   // A2UI actions from rendered surfaces arrive here. The ref lets the
   // long-lived processor call the latest handler.
@@ -230,7 +229,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     const finished = wasLoadingRef.current && !loading;
     wasLoadingRef.current = loading;
     if (!finished || activeProject || messages.at(-1)?.hasRoleForm) return;
-    if (document.activeElement !== document.body) return;
+    if (document.activeElement !== document.body && document.activeElement !== messagesRef.current) return;
     if (!window.matchMedia("(pointer: fine)").matches) return;
     composerRef.current?.focus({ preventScroll: true });
   }, [loading, activeProject, messages]);
@@ -249,10 +248,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     actionRef.current = (action) => {
       if (action.name === OPEN_CASE_STUDY_ACTION) {
         const project = projects.get(String(action.context.projectId ?? ""));
-        if (project) {
-          closedProjectRef.current = undefined;
-          setActiveProject(project);
-        }
+        if (project) setActiveProject(project);
         return;
       }
       if (action.name === ASSESS_ROLE_FIT_ACTION) {
@@ -287,7 +283,8 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     if (!supportsFieldSizing) fitComposer(textarea);
   }
 
-  async function sendMessage(rawMessage: string, rawDisplayMessage = rawMessage) {
+  /** `closedProjectId` is a case study the visitor just left; the answer won't reopen it over itself. */
+  async function sendMessage(rawMessage: string, rawDisplayMessage = rawMessage, closedProjectId?: string, fromComposer = false) {
     const message = rawMessage.trim();
     const displayMessage = rawDisplayMessage.trim();
     if (!message || requestRef.current) return;
@@ -295,8 +292,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       setInputError(inputTooLong);
       return;
     }
-    const closedProjectId = closedProjectRef.current;
-    setInputError("");
+    setInputError(!fromComposer && (composerRef.current?.value.trim().length ?? 0) > maxMessageLength ? inputTooLong : "");
     setRetryRequest(null);
     const controller = new AbortController();
     requestRef.current = controller;
@@ -308,8 +304,14 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     }));
     const turn = [...messages, userEntry];
     setMessages(turn);
-    setInput("");
+    if (fromComposer) setInput("");
     setLoading(true);
+    // Keep desktop focus in the box so Send/starter clicks don't drop it while loading; blur on touch so the keyboard clears for the answer.
+    if (window.matchMedia("(pointer: fine)").matches) {
+      if (!activeProject) composerRef.current?.focus({ preventScroll: true });
+    } else if (document.activeElement === composerRef.current) {
+      composerRef.current?.blur();
+    }
 
     let reply: ChatEntry | undefined;
     try {
@@ -325,7 +327,6 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (!response.ok) throw new Error(`Chat request failed (${response.status})`);
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current !== controller) return;
-      closedProjectRef.current = undefined;
       reply = {
         id: crypto.randomUUID(),
         role: "assistant",
@@ -359,13 +360,16 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         setMessages([...turn, reply]);
         return;
       }
-      // Put the question back in the box so Enter retries it, unless the visitor already started another draft.
-      setMessages(messages);
-      if (!composerRef.current?.value.trim()) {
+      // Put the question back in the box so Enter retries it, unless the visitor already has a draft there.
+      const draft = composerRef.current?.value.trim() ?? "";
+      if (!draft) {
+        setMessages(messages);
         setInput(displayMessage);
         setRetryRequest(message === displayMessage ? null : message);
+        setInputError(copy.errorMessage);
+      } else {
+        setInputError(draft.length > maxMessageLength ? inputTooLong : copy.errorMessage);
       }
-      setInputError(copy.errorMessage);
     } finally {
       if (requestRef.current === controller) {
         requestRef.current = null;
@@ -377,7 +381,6 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   function resetConversation() {
     requestRef.current?.abort();
     requestRef.current = null;
-    closedProjectRef.current = undefined;
     setLoading(false);
     setMessages(initialMessages(welcome));
     setProcessor(null);
@@ -435,7 +438,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
                 <h2 id="chat-featured-title">{copy.featuredLabel}</h2>
                 <div className="chat-featured-grid">
                   {portfolio.projects.map((project) => (
-                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => { closedProjectRef.current = undefined; setActiveProject(project); }} picture />
+                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => setActiveProject(project)} picture />
                   ))}
                 </div>
               </section>
@@ -460,7 +463,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         event.preventDefault();
         if (loading || isTooLong) return;
         const input = composerRef.current?.value ?? "";
-        void sendMessage(retryRequest ?? input, input);
+        void sendMessage(retryRequest ?? input, input, undefined, true);
       }}>
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
         <textarea
@@ -499,18 +502,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         onClose={() => { setActiveProject(null); keepFocusInChat(); }}
         onAsk={(project) => {
           const prompt = formatCopy(portfolio.copy.caseStudy.askPrompt, { project: project.title });
-          closedProjectRef.current = project.id;
-          setRetryRequest(null);
-          setInputError("");
-          setInput(prompt);
-          setTimeout(() => {
-            requestAnimationFrame(() => {
-              const box = composerRef.current;
-              if (!box) return;
-              box.focus();
-              box.setSelectionRange(box.value.length, box.value.length);
-            });
-          }, 0);
+          void sendMessage(prompt, prompt, project.id);
         }}
       />
     ) : null}
