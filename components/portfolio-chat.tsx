@@ -116,7 +116,8 @@ function followAnswer(container: HTMLElement, entryId: string, showPhone = false
 
 /** Shows email addresses and Victor's number in a reply as links, however the model punctuates the number. */
 function ReplyText({ text, phone }: { text: string; phone: string }) {
-  const patterns = ["\\b[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\\b"];
+  // The lettered ending leaves out package versions like next@16.0.1, and the colon check leaves out git@github.com:user.
+  const patterns = ["[A-Za-z0-9][\\w.+-]*@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}(?![A-Za-z0-9]|:\\w)"];
   const digits = phone.replace(/\D/g, "").slice(-10);
   if (digits.length === 10) {
     const area = digits.slice(0, 3);
