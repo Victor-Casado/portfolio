@@ -13,7 +13,7 @@ npm run dev
 ```
 
 Set `OPENROUTER_API_KEY` in `.env.local`. `OPENROUTER_MODEL` is optional and
-defaults to `openai/gpt-4.1-mini`. `NEXT_PUBLIC_SITE_URL` is also
+defaults to `openrouter/free`. `NEXT_PUBLIC_SITE_URL` is also
 optional.
 
 All public facts, projects, links, and interface copy live in
