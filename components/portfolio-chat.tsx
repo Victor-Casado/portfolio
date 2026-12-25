@@ -348,7 +348,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     const baseMessages = retryEntryId
       ? messages.filter((entry) => entry.id !== retryEntryId)
       : messages.filter((entry) => !(entry.failed && entry.content === displayMessage));
-    setRequestError(baseMessages.some((entry) => entry.failed) ? copy.errorMessage : "");
+    setRequestError("");
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: displayMessage };
     const history = baseMessages
       .filter(({ id, failed }) => id !== "welcome" && !failed)
@@ -555,7 +555,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
           rows={1}
           disabled={!interactive}
           onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
+            if (event.key !== "Enter" || event.shiftKey) return;
             event.preventDefault();
             if (!loading && !isTooLong) event.currentTarget.form?.requestSubmit();
           }}

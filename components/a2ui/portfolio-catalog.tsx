@@ -262,10 +262,10 @@ function keepFormInView(field: HTMLTextAreaElement) {
   if (delta > 0) log.scrollBy({ top: delta });
 }
 
-/** Enter (without Shift) submits the form, as it would in a one-line field. */
+/** Enter submits the form, as it would in a one-line field. */
 function submitOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
   // Safari confirms an IME word with a 229 keydown after composition ends.
-  if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
+  if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
   event.preventDefault();
   event.currentTarget.form?.requestSubmit();
 }
