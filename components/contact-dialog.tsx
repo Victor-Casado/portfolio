@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { formatFullPhone, phoneHref } from "@/lib/portfolio/format";
 import type { Profile, SiteCopy } from "@/lib/portfolio/schema";
-import { ArrowUpRight } from "./icons";
+import { ArrowUpRight, Mail, Phone } from "./icons";
 
 type ContactProps = {
   profile: Pick<Profile, "email" | "linkedinUrl" | "phone" | "resumeUrl">;
@@ -48,14 +48,14 @@ export function ContactDetails({ profile, copy }: ContactProps) {
     {phone ? <div className="contact-row">
       <dt>{copy.phoneLabel}</dt>
       <dd>
-        <a href={phoneHref(phone)}>{phone}</a>
+        <a href={phoneHref(phone)}>{phone} <Phone /></a>
         {copyButton(copy.phoneLabel, fullPhone)}
       </dd>
     </div> : null}
     <div className="contact-row">
       <dt>{copy.emailLabel}</dt>
       <dd>
-        <a href={`mailto:${email}`}>{email}</a>
+        <a href={`mailto:${email}`}>{email} <Mail /></a>
         {copyButton(copy.emailLabel, email)}
       </dd>
     </div>
