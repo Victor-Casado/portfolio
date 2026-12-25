@@ -168,7 +168,7 @@ body { --s-bg: var(--paper); --s-ink: var(--ink); --s-soft: var(--ink-soft); --s
 </head>
 <body>
 <main class="demo">
-  <div class="stagebox"><section class="slide" id="slide"><div class="txt" id="txt"></div><div class="vis" id="vis"></div></section></div>
+  <div class="stagebox"><section class="slide" id="slide"><div class="txt" id="txt" aria-live="polite"></div><div class="vis" id="vis"></div></section></div>
   <div class="nav">
     <button class="rbtn" id="prev" aria-label="Previous slide"></button>
     <div class="prog" id="prog"></div>
@@ -851,7 +851,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
     x.lineJoin = 'round'; x.lineCap = 'round';
     return { x, W, H };
   }
-  const fill = (vis) => { const c = el('canvas', 'fill'); vis.append(c); return c; };
+  // Screen readers get each drawing's description. One without a description only repeats what the text says.
+  const fill = (vis, alt) => { const c = el('canvas', 'fill'); if (alt) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', alt); } else c.setAttribute('aria-hidden', 'true'); vis.append(c); return c; };
   const capEl = (vis, cls = 'cap') => { const d = el('div', cls); vis.append(d); let last = null; return (h) => { if (h !== last) { d.innerHTML = h; last = h; } }; };
   const setCls = (node) => { let last = null; return (c) => { if (c !== last) { node.className = c; last = c; } }; };
   function poly(x, pts, fillStyle, stroke, lw = 1.2, dash) {
@@ -908,7 +909,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
       text: `<h2>How to Win Friends and Influence Pixels</h2><p class="by">Victor Casado</p>
         <p class="sub more">I built a rasterizer in Python, following <i>Computer Graphics From Scratch</i> by Gabriel Gambetta.</p>`,
       build(vis) {
-        const c = fill(vis), img = new Image(); let ok = false; img.onload = () => { ok = true; redraw(); }; img.src = COVER;
+        const c = fill(vis, 'A mountain of green and orange facets, breaking up into pixels.'), img = new Image(); let ok = false; img.onload = () => { ok = true; redraw(); }; img.src = COVER;
         const tiny = document.createElement('canvas'), tx = tiny.getContext('2d');
         return (u) => {
           const { x, W, H } = surface(c); if (!ok) return;
@@ -927,7 +928,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
         <p class="lead">Rasterization is the process of turning scalable, generally 3D data into pixels to be displayed on a monitor or 2D screen.</p>
         <p class="more">This has many, many applications: printing digital art, 3D modeling software, MRI machines, video games.</p>`,
       build(vis) {
-        const N = 48, c = fill(vis), cap = capEl(vis);
+        const N = 48, c = fill(vis, 'A wireframe cube fills in with square pixels on a grid.'), cap = capEl(vis);
         const tr = get('lowres', () => P.buildTrace({ background: C.bg, light: [-3, 4, -2], objects: [{ model: 'cube', rotation: [-24, 36, 0], translation: [0, 0, 3.4], color: C.red, label: 'cube' }] }, { Cw: N, Ch: N, ambient: 0.45 }));
         const ob = tr.objects[0], acc = []; for (let i = 0; i < tr.n; i++) if (tr.F[i] & 1) acc.push(i);
         const pv = ob.transformed.map(v => [v[0] / v[2] * N / 2 + N / 2, -v[1] / v[2] * N / 2 + N / 2]);
@@ -967,7 +968,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
         <p class="lead">But how does one store an object itself? The answer: <b>Polygon Meshes</b>.</p>
         <p class="more">On a high level, to display a dolphin, we will scale, translate, and rotate these points so we have a dolphin where and how we want it.</p>`,
       build(vis) {
-        const c = fill(vis), cap = capEl(vis);
+        const c = fill(vis, 'A sphere made of points joined into triangles.'), cap = capEl(vis);
         const [sv, st] = R0.sphere(1, 8, 8), V = sv.map(v => [v[0], v[2], v[1]]);
         const L = (() => { const l = [-0.45, 0.75, -0.5], m = Math.hypot(...l); return l.map(a => a / m); })();
         const raws = [orbitRaw(0, 16, 4.2, [0, 0, 0])], b = bbox(raws, [[-1, -1, -1], [1, 1, 1], [-1, 1, -1], [1, -1, 1], [1, 1, -1], [-1, -1, 1]]);
@@ -1003,7 +1004,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
         <p class="lead">In the same way that eyes have a field of vision, we define planes in 3D space that are the limits of what the camera can see.</p>
         <p class="more">Why planes and not other shapes? It makes the math easier (more efficient rendering).</p>`,
       build(vis) {
-        const c = fill(vis);
+        const c = fill(vis, 'A camera and the space it can see, which widens with distance. Three of the planes around that space are labeled: Near, Top and Right.');
         return (u) => { const { x, W, H } = surface(c); frustum(x, W, H, { yaw: lerp(-62, -46, ease(u)), k: [ease(seg(u, 0.08, 0.3)), ease(seg(u, 0.34, 0.56)), ease(seg(u, 0.6, 0.82))], labels: true }); };
       },
     },
@@ -1014,7 +1015,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
         <p class="lead">We multiply each point's X and Y values by the ratio of the viewport's distance to the camera (d) and the point's Z value.</p>
         <p class="fx">x′ = x · d / z &nbsp;&nbsp; y′ = y · d / z</p>`,
       build(vis) {
-        const c = fill(vis), ro = capEl(vis, 'ro');
+        const c = fill(vis, 'The X, Y and Z axes meet at the camera. A line from the camera to a point P crosses the viewport, at z = d, at P′. Beside it, a wireframe cube gains perspective: its back face shrinks.'), ro = capEl(vis, 'ro');
         const raw = cavalier([0.58, 0.46], [0, -1], [0.86, -0.36]);
         const b = bbox([raw], [[0, 0, 0], [2.7, 0, 0], [0, 2.6, 0], [0, 0, 5.4], [1.4, 1.5, 4.9], [-1, -1, 1], [1, 1, 1], [-0.5, -1.3, 0]]);
         return (u) => {
@@ -1063,7 +1064,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
         ];
         const chipEls = ST.map(s => { const e = el('span', '', s.n); chips.append(e); return [e, setCls(e)]; });
         const mx = el('div', 'mx'); vis.append(mx); let mxKey = null;
-        const c = fill(vis);
+        const c = fill(vis, 'A wireframe cube is scaled, rotated and moved away from the origin, then flattened onto the viewport, which becomes a screen of 500 × 500 pixels.');
         const raw = cavalier([0.5, 0.42], [0, -1], [0.82, -0.3]);
         const b = bbox([raw], [[-1.1, -1.1, -1.1], [1.1, 1.1, 1.1], [2.4, 0, 0], [0, 2.2, 0], [0, 0, 6], [1.6, 1.4, 5.4], [-1, -1, 1], [1, 1, 1]]);
         return (u) => {
@@ -1102,7 +1103,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
         <p class="k" id="k2">Next, for models that are partially inside, we check if each individual triangle is inside or outside the planes.</p>
         <p class="k" id="k3">Finally, if a triangle is partially inside the planes, we create new triangle(s) that consist of just the part inside the planes.</p>`,
       build(vis) {
-        const c = fill(vis), ks = ['k1', 'k2', 'k3'].map(id => setCls($(id)));
+        const c = fill(vis, 'A line separates Inside from Outside. The shape inside turns green and the shape outside turns red. The shape across the line is cut along it: the part inside is green, the rest red.'), ks = ['k1', 'k2', 'k3'].map(id => setCls($(id)));
         const hex = (cx, cy, rx, ry, rot) => { const cr = Math.cos(rot * D), sr = Math.sin(rot * D); const v = [0, 1, 2, 3, 4, 5].map(i => { const a = i * 60 * D, px = Math.cos(a) * rx, py = Math.sin(a) * ry; return [cx + px * cr - py * sr, cy + px * sr + py * cr]; }); return { c: [cx, cy], v, t: [[0, 1, 2], [0, 2, 3], [0, 3, 5], [3, 4, 5]].map(t => t.map(j => v[j])) }; };
         const LY = 0.46, Ms = [hex(0.2, 0.2, 0.13, 0.075, -18), hex(0.44, 0.78, 0.14, 0.075, -22), hex(0.77, 0.45, 0.22, 0.09, -62)];
         Ms.forEach(m => m.r = Math.max(...m.v.map(p => Math.hypot(p[0] - m.c[0], (p[1] - m.c[1])))));
@@ -1151,7 +1152,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
         <p class="more">We compute a weighted average using <b>barycentric coordinates</b>:</p>
         <p class="fx">P = αA + βB + γC, &nbsp; α + β + γ = 1</p>`,
       build(vis) {
-        const N = 40, c = fill(vis), ops = [];
+        const N = 40, c = fill(vis, 'A triangle on a pixel grid, light green at corner A, darker at B and darkest at C. The pixels between blend the three. One is marked P = .5A + .3B + .2C.'), ops = [];
         const r = R.makeRenderer({ Cw: N, Ch: N, trace: { px(px, py, col, iz, acc) { if (acc) ops.push([px, py, col]); }, object() {}, clip() {}, tri() {}, params() {} } });
         const A = [22, 2], B = [3, 37], Cc = [37, 25];
         r.DrawFilledTriangle(A, B, Cc, 1, 1, 1, C.tri[0], C.tri[1], C.tri[2]);
@@ -1176,7 +1177,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
         <p class="lead">If a part of a triangle is 'behind' another triangle, don't display it.</p>
         <p class="more">But we only know the z-values for triangle vertices, so we linearly interpolate z across the triangle. In practice, 1/z, because z is not linear across the screen.</p>`,
       build(vis) {
-        const c = fill(vis);
+        const c = fill(vis, 'The same cube drawn twice. Depth test off: its back faces cover the red front face. Depth test on: only the two faces toward the viewer show.');
         const a = pixPanel(get('cubeOff', () => faceCube(false))), b = pixPanel(get('cubeOn', () => faceCube(true)));
         return (u) => {
           const k = ease(seg(u, 0.03, 0.85)); a.show(a.pp.tr.n * k); b.show(b.pp.tr.n * k);
@@ -1194,7 +1195,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
         <p class="fx">I<sub>P</sub> = I<sub>A</sub> + Σ I<sub>i</sub> (N·L<sub>i</sub>) / (|N||L<sub>i</sub>|) + Σ I<sub>i</sub> ((R<sub>i</sub>·V) / (|R<sub>i</sub>||V|))<sup>s</sup></p>
         <p class="more">main.py works it out at each vertex, then interpolates it across each triangle face, like the colors on the last slides.</p>`,
       build(vis) {
-        const c = fill(vis), N = 360, off = document.createElement('canvas'); off.width = off.height = N;
+        const c = fill(vis, 'A sun moves around a sphere. The side facing it is lit, with a small highlight, and the far side is dark.'), N = 360, off = document.createElement('canvas'); off.width = off.height = N;
         const ox = off.getContext('2d'), img = ox.createImageData(N, N); let lastA = null;
         return (u) => {
           const a = lerp(205, 60, ease(u)) * D, Lp = [5 * Math.cos(a), 3.2, 4 - 5 * Math.sin(a)];
@@ -1219,7 +1220,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
         f.innerHTML = `<button class="fb" data-go="3">Application</button><span class="ar"></span>
           <div class="fg"><div class="fgt">Geometry</div><button class="fb" data-go="6">Model &amp; View Transformations</button><button class="fb" data-go="10">Vertex Shading &amp; Illumination</button><button class="fb" data-go="5">Projection</button><button class="fb" data-go="7">Clipping (visibility culling)</button><button class="fb" data-go="6">Screen Mapping</button></div><span class="ar"></span>
           <div class="fg"><div class="fgt">Rasterization</div><button class="fb" data-go="8">Scan Conversion &amp; Pixel Shading</button></div><span class="ar"></span>
-          <button class="fb disp" data-go="12">Display<canvas width="500" height="500"></canvas></button>`;
+          <button class="fb disp" data-go="12">Display<canvas width="500" height="500" aria-hidden="true"></canvas></button>`;
         const boxes = [...f.querySelectorAll('.fb')], sets = boxes.map(setCls);
         boxes.forEach(bx => bx.onclick = () => go(+bx.dataset.go));
         const mini = f.querySelector('canvas'), p = pixPanel(get('main', () => P.buildTrace(SC.main))), mx = mini.getContext('2d');
@@ -1235,7 +1236,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SCENES; el
       text: `<h2>Results From my Implementation</h2>
         <p class="lead">Four scenes, each drawn pixel by pixel in the order main.py draws them.</p>`,
       build(vis) {
-        const c = fill(vis);
+        const c = fill(vis, "Four rendered scenes. main.py's scene: red and magenta cubes with green, yellow and blue spheres. Spheres: green, red and blue. Cubes: green, red and blue. Still life: two stacked cubes, two spheres and a pillar on a floor.");
         const ps = [['main', "main.py's scene", () => P.buildTrace(SC.main)], ['spheres', 'Spheres', () => P.buildTrace(SCN.spheres)], ['cubes', 'Cubes', () => P.buildTrace(SCN.cubes)], ['still', 'Still life', () => P.buildTrace(SC.still)]].map(([k, l, f]) => [pixPanel(get(k, f)), l]);
         return (u) => {
           ps.forEach(([p], j) => p.show(p.pp.tr.n * ease(seg(u, j * 0.12, j * 0.12 + 0.6))));
