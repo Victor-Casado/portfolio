@@ -120,7 +120,7 @@ function ReplyText({ text, phone }: { text: string; phone: string }) {
   if (digits.length < 10) return text;
   const area = digits.slice(0, 3);
   const gap = "[ \\u00a0\\u202f.\\u2010-\\u2015-]*";
-  const pattern = new RegExp(`((?:\\+1${gap}|\\b1[ \\u00a0-]|\\b|(?=\\())(?:\\(${area}\\)|${area})${gap}${digits.slice(3, 6)}${gap}${digits.slice(6)}\\b)`);
+  const pattern = new RegExp(`((?:\\+1${gap}|\\b1[ .\\u00a0\\u202f\\u2010-\\u2015-]?|\\b|(?=\\())(?:\\(${area}\\)|${area})${gap}${digits.slice(3, 6)}${gap}${digits.slice(6)}\\b)`);
   // The capture group keeps each number in the list, at the odd positions.
   return text.split(pattern).map((part, index) => index % 2 ? <a key={index} href={phoneHref(phone)}>{part}</a> : part);
 }
