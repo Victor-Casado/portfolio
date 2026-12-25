@@ -240,6 +240,15 @@ function fitField(field: HTMLTextAreaElement | null) {
   field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
 }
 
+/** Keeps the role-fit form and its submit button above the 28 px fade at the bottom of the chat. */
+function keepFormInView(field: HTMLTextAreaElement) {
+  const form = field.form;
+  const log = form?.closest<HTMLElement>(".chat-messages");
+  if (!form || !log) return;
+  const overlap = form.getBoundingClientRect().bottom - (log.getBoundingClientRect().bottom - 28);
+  if (overlap > 0) log.scrollBy({ top: overlap });
+}
+
 /** Enter submits the form, as it would in a one-line field. */
 function submitOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
   // Safari confirms an IME word with a 229 keydown after composition ends.
@@ -263,12 +272,12 @@ const RoleFitForm = createComponentImplementation(RoleFitFormApi, ({ props }) =>
       <span>{copy.leadIn}</span>
       <label htmlFor={`${id}-role`}>
         <span className="sr-only">{copy.roleLabel}</span>
-        <textarea ref={fitField} id={`${id}-role`} rows={1} value={role} onChange={(event) => { props.setRole(event.target.value); fitField(event.target); }} onKeyDown={submitOnEnter} placeholder={copy.rolePlaceholder} autoComplete="off" maxLength={ROLE_FIT_ROLE_MAX_LENGTH} />
+        <textarea ref={fitField} id={`${id}-role`} rows={1} value={role} onChange={(event) => { props.setRole(event.target.value); fitField(event.target); keepFormInView(event.target); }} onKeyDown={submitOnEnter} placeholder={copy.rolePlaceholder} autoComplete="off" maxLength={ROLE_FIT_ROLE_MAX_LENGTH} />
       </label>
       <span>{copy.connector}</span>
       <label htmlFor={`${id}-priority`}>
         <span className="sr-only">{copy.priorityLabel}</span>
-        <textarea ref={fitField} id={`${id}-priority`} rows={1} value={priority} onChange={(event) => { props.setPriority(event.target.value); fitField(event.target); }} onKeyDown={submitOnEnter} placeholder={copy.priorityPlaceholder} autoComplete="off" maxLength={ROLE_FIT_PRIORITY_MAX_LENGTH} />
+        <textarea ref={fitField} id={`${id}-priority`} rows={1} value={priority} onChange={(event) => { props.setPriority(event.target.value); fitField(event.target); keepFormInView(event.target); }} onKeyDown={submitOnEnter} placeholder={copy.priorityPlaceholder} autoComplete="off" maxLength={ROLE_FIT_PRIORITY_MAX_LENGTH} />
       </label>
     </p>
     <button type="submit" disabled={!complete}>{copy.submitLabel} <ArrowRight /></button>
