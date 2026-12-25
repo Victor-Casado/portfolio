@@ -117,10 +117,12 @@ function followAnswer(container: HTMLElement, entryId: string, showPhone = false
     clearTimeout(timeout);
     container.removeEventListener("wheel", stop);
     container.removeEventListener("touchstart", stop);
+    container.removeEventListener("input", stop);
   };
   const timeout = setTimeout(stop, 4_000);
   container.addEventListener("wheel", stop, { passive: true });
   container.addEventListener("touchstart", stop, { passive: true });
+  container.addEventListener("input", stop, { passive: true });
   return stop;
 }
 
@@ -236,14 +238,23 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     wasLoadingRef.current = loading;
     if (!finished || activeProject) return;
     if (!window.matchMedia("(pointer: fine)").matches) return;
+    const isUnclaimedFocus = () => {
+      const el = document.activeElement;
+      return el === document.body || el === messagesRef.current || el === composerRef.current;
+    };
+    if (!isUnclaimedFocus()) return;
     if (messages.at(-1)?.hasRoleForm) {
       if (!composerRef.current?.value.trim()) {
-        requestAnimationFrame(() => messagesRef.current?.querySelector<HTMLTextAreaElement>(".role-fit-mad-lib textarea")?.focus({ preventScroll: true }));
+        requestAnimationFrame(() => {
+          if (composerRef.current?.value.trim() || !isUnclaimedFocus()) return;
+          messagesRef.current?.querySelector<HTMLTextAreaElement>(".role-fit-mad-lib textarea")?.focus({ preventScroll: true });
+        });
       }
       return;
     }
-    if (document.activeElement !== document.body && document.activeElement !== messagesRef.current) return;
-    composerRef.current?.focus({ preventScroll: true });
+    if (document.activeElement !== composerRef.current) {
+      composerRef.current?.focus({ preventScroll: true });
+    }
   }, [loading, activeProject, messages]);
 
   // Older browsers need help fitting the text and placeholder when the width changes.
@@ -303,8 +314,10 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     if (message.length > maxMessageLength) return;
 
     const currentDraft = composerRef.current?.value.trim() ?? "";
-    const hasRestoredUntouched = restoredDraftRef.current !== null && currentDraft === restoredDraftRef.current.trim();
-    if (fromComposer || hasRestoredUntouched) {
+    const hasMatchingRestored = restoredDraftRef.current !== null
+      && currentDraft === restoredDraftRef.current.trim()
+      && currentDraft === displayMessage;
+    if (fromComposer || hasMatchingRestored) {
       setInput("");
       restoredDraftRef.current = null;
       setRetryRequest(null);
@@ -316,11 +329,14 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       ? messages.filter((entry) => entry.id !== retryEntryId)
       : messages.filter((entry) => !(entry.failed && entry.content === displayMessage));
     const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: displayMessage };
-    const history = baseMessages.slice(-10).filter(({ id, failed }) => id !== "welcome" && !failed).map(({ role, content, cardIds }) => ({
-      role,
-      content,
-      presentedProjectIds: (cardIds ?? []).slice(0, 4),
-    }));
+    const history = baseMessages
+      .filter(({ id, failed }) => id !== "welcome" && !failed)
+      .slice(-10)
+      .map(({ role, content, cardIds }) => ({
+        role,
+        content,
+        presentedProjectIds: (cardIds ?? []).slice(0, 4),
+      }));
     const turn = [...baseMessages, userEntry];
     setMessages(turn);
     setLoading(true);
@@ -380,7 +396,8 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       }
       // Put the question back in the box unless the visitor has a draft of their own there.
       const draft = composerRef.current?.value.trim() ?? "";
-      const canRestore = !draft || (restoredDraftRef.current !== null && draft === restoredDraftRef.current.trim());
+      const canRestore = !draft
+        || (restoredDraftRef.current !== null && draft === restoredDraftRef.current.trim() && draft === displayMessage);
       if (canRestore) {
         setMessages(baseMessages);
         setInput(displayMessage);
@@ -455,7 +472,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
                 className="chat-retry-button"
                 onClick={() => void sendMessage(entry.failed!.message, entry.failed!.displayMessage, undefined, false, entry.id)}
               >
-                Try again
+                {copy.retryLabel}
               </button>
             ) : null}
             {entry.id === "welcome" && isLatestActive && !loading ? (
@@ -503,8 +520,13 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
           ref={composerRef}
           id="portfolio-question"
           onFocus={loadRuntime}
-          onChange={(event) => { restoredDraftRef.current = null; setInput(event.target.value); setRetryRequest(null); }}
-          aria-invalid={Boolean(isTooLong || requestError)}
+          onChange={(event) => {
+            restoredDraftRef.current = null;
+            setInput(event.target.value);
+            setRetryRequest(null);
+            if (!messages.some((entry) => entry.failed)) setRequestError("");
+          }}
+          aria-invalid={isTooLong}
           aria-describedby={(isTooLong || requestError) ? "chat-input-error" : undefined}
           placeholder={copy.placeholder}
           rows={1}
