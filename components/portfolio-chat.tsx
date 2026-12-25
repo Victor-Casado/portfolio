@@ -78,7 +78,7 @@ function fitComposer(textarea: HTMLTextAreaElement) {
 /**
  * Keeps a new answer in view while its cards load and render. The question
  * above it is aligned with the top of the log, unless that would push the
- * answer below the middle, or the log is scrolled to the end if both are
+ * answer below the middle of the part the suggested questions leave clear, or the log is scrolled to the end if both are
  * shorter than the space below. Following stops after a few
  * seconds or as soon as the visitor scrolls.
  */
@@ -90,7 +90,8 @@ function followAnswer(container: HTMLElement, entryId: string) {
   const align = () => {
     const top = container.scrollTop - container.getBoundingClientRect().top;
     const questionTarget = question.getBoundingClientRect().top + top - 12;
-    const answerTarget = entry.getBoundingClientRect().top + top - container.clientHeight / 2;
+    const clearHeight = container.clientHeight - parseFloat(getComputedStyle(container).scrollPaddingBottom);
+    const answerTarget = entry.getBoundingClientRect().top + top - clearHeight / 2;
     const target = Math.min(Math.max(questionTarget, answerTarget), container.scrollHeight - container.clientHeight);
     if (Math.abs(target - lastTarget) < 2) return;
     lastTarget = target;
