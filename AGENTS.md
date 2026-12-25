@@ -16,4 +16,4 @@ A demo's main action is a labelled button, like "▶ Try the demo", next to its 
 
 A demo of something I built mirrors the real product: the same screens, states, feedback wording and flow, with made-up data and only the styling changed. "Simplify" means fewer words and steps around it, not a different UI. The loan demo's "Wrong property" mark and "Double-check" label were picked on purpose, so keep them.
 
-Give each demo its own design, and show the real output in the format the real system produced. Use one container level. Leave out pulsing buttons, fake progress on timers and explaining footnotes.
+Give each demo its own design, and show the real output in the format the real system produced. Use one container level. Leave out pulsing buttons, explaining footnotes and progress the real product doesn't show.
