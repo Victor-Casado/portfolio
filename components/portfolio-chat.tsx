@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import type { ActionPayload } from "@a2ui/web_core/v0_9";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
-import { ASSESS_ROLE_FIT_ACTION, OPEN_CASE_STUDY_ACTION } from "@/lib/a2ui/protocol";
+import { ASSESS_ROLE_FIT_ACTION, CONTACT_CARD_ID, OPEN_CASE_STUDY_ACTION } from "@/lib/a2ui/protocol";
 import { formatCopy } from "@/lib/portfolio/copy";
 import type { ChatContent } from "@/lib/portfolio/repo-content";
 import type { Project } from "@/lib/portfolio/schema";
@@ -32,6 +32,8 @@ type ChatEntry = {
   surfaceId?: string;
   cardIds?: string[];
   hasRoleForm?: boolean;
+  /** The answer is only a contact card, so its phone number should be in view. */
+  showPhone?: boolean;
   followUps?: string[];
 };
 
@@ -76,10 +78,11 @@ function fitComposer(textarea: HTMLTextAreaElement) {
  * Keeps a new answer in view while its cards load and render. The question
  * above it is aligned with the top of the log, unless that would push the
  * answer below the middle, or the log is scrolled to the end if both are
- * shorter than the space below. Following stops after a few
+ * shorter than the space below. With `showPhone`, it scrolls further if the
+ * contact card's phone number would be cut off. Following stops after a few
  * seconds or as soon as the visitor scrolls.
  */
-function followAnswer(container: HTMLElement, entryId: string) {
+function followAnswer(container: HTMLElement, entryId: string, showPhone = false) {
   const entry = container.querySelector<HTMLElement>(`[data-entry-id="${CSS.escape(entryId)}"]`);
   if (!entry) return;
   const question = entry.previousElementSibling?.classList.contains("chat-entry-user") ? entry.previousElementSibling : entry;
@@ -88,7 +91,9 @@ function followAnswer(container: HTMLElement, entryId: string) {
     const top = container.scrollTop - container.getBoundingClientRect().top;
     const questionTarget = question.getBoundingClientRect().top + top - 12;
     const answerTarget = entry.getBoundingClientRect().top + top - container.clientHeight / 2;
-    const target = Math.min(Math.max(questionTarget, answerTarget), container.scrollHeight - container.clientHeight);
+    const phone = showPhone ? entry.querySelector(".contact-card a[href^='tel:']") : null;
+    const phoneTarget = phone ? phone.getBoundingClientRect().bottom + top - container.clientHeight + 28 : 0;
+    const target = Math.min(Math.max(questionTarget, answerTarget, phoneTarget), container.scrollHeight - container.clientHeight);
     if (Math.abs(target - lastTarget) < 2) return;
     lastTarget = target;
     container.scrollTo({ top: target, behavior: "smooth" });
@@ -246,7 +251,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     const container = messagesRef.current;
     if (!container) return;
     const last = messages.at(-1);
-    if (!loading && last?.role === "assistant") return followAnswer(container, last.id);
+    if (!loading && last?.role === "assistant") return followAnswer(container, last.id, last.showPhone);
     container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
@@ -321,6 +326,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         surfaceId: result.surface.surfaceId,
         cardIds: result.cardIds,
         hasRoleForm: result.hasRoleForm,
+        showPhone: message === displayMessage && result.cardIds.join() === CONTACT_CARD_ID,
       }]);
     } catch {
       if (controller.signal.aborted || requestRef.current !== controller) return;
