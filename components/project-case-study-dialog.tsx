@@ -34,6 +34,8 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   // The panel holds the keyboard until the demo has loaded: Escape pressed in a frame that is still empty would do nothing.
   const panelRef = useRef<HTMLElement>(null);
   const demoLoadedRef = useRef(false);
+  // Firefox scrolls everything in a hidden frame back to the top, so an ask notes how far down each part of the demo was.
+  const demoScrollRef = useRef<[Element, number][]>([]);
   // The bar repeats the title, and the way into the demo, only while the title is out of view.
   const [headingVisible, setHeadingVisible] = useState(true);
   // The demo widens the sheet and covers the text, which stays mounted so its scroll position survives.
@@ -58,6 +60,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     poppedRef.current = false;
     leavingRef.current = false;
     if (dialog && !dialog.open) dialog.showModal();
+    for (const [element, top] of demoScrollRef.current) element.scrollTop = top;
     // Back from an ask: the renderer deck plays on after "demo:resume"; the replays ignore it and wait for Play.
     demoRef.current?.contentWindow?.postMessage("demo:resume", location.origin);
     // Start on the text, not Close, so Page Down and the arrow keys scroll it; a demo gets the keys itself.
@@ -85,7 +88,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     return () => window.removeEventListener("popstate", onPopState);
   }, [project.id, parked, startInDemo]);
 
-  // Keyboard focus follows the view: into the demo when it opens, back to its button (the bar's, once the title is scrolled past) when it closes.
+  // Keyboard focus follows the view: into the demo when it opens, back to its button (the bar's, while the title is out of view) when it closes.
   const demoShownRef = useRef(demoOpen);
   useEffect(() => {
     if (demoShownRef.current === demoOpen) return;
@@ -94,8 +97,9 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     else {
       demoLoadedRef.current = false;
       const title = document.getElementById(titleId)?.getBoundingClientRect(), text = scrollRef.current?.getBoundingClientRect();
-      const scrolledPast = title && text && title.bottom < text.top;
-      dialogRef.current?.querySelector<HTMLElement>(scrolledPast ? ".cs-bar-demo" : ".cs-demo-button")?.focus({ preventScroll: true });
+      const titleInView = title && text && title.bottom > text.top && title.top < text.bottom;
+      const barButton = titleInView ? null : dialogRef.current?.querySelector<HTMLElement>(".cs-bar-demo");
+      (barButton ?? dialogRef.current?.querySelector<HTMLElement>(".cs-demo-button"))?.focus({ preventScroll: true });
     }
   }, [demoOpen, titleId]);
 
@@ -121,6 +125,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     parkingRef.current = true;
     // A replay would keep running while hidden; the demo pauses itself on this message.
     demoRef.current?.contentWindow?.postMessage("demo:pause", location.origin);
+    demoScrollRef.current = [...demoRef.current?.contentDocument?.querySelectorAll("*") ?? []].filter((element) => element.scrollTop).map((element) => [element, element.scrollTop]);
     closeDialog();
     onAsk?.(project, demoOpen);
   };
@@ -137,6 +142,11 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
         leaveDemo();
       }}
       onClose={() => {
+        // Chrome closes the sheet on a second quick Escape, whatever onCancel says. The first is still on its way back, so wait for it.
+        if (leavingRef.current && !parkingRef.current) {
+          dialogRef.current?.showModal();
+          return;
+        }
         // Closed with the button, Escape or the backdrop: drop the sheet's history steps.
         if (!poppedRef.current && history.state?.caseStudy === project.id) history.go(history.state.demo && !history.state.direct ? -2 : -1);
         if (parkingRef.current) parkingRef.current = false;
