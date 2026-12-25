@@ -114,15 +114,20 @@ function followAnswer(container: HTMLElement, entryId: string, showPhone = false
   return stop;
 }
 
-/** Shows Victor's number in a reply as a link, however the model punctuates it. */
+/** Shows email addresses and Victor's number in a reply as links, however the model punctuates the number. */
 function ReplyText({ text, phone }: { text: string; phone: string }) {
+  // The lettered ending leaves out package versions like next@16.0.1, and the colon check leaves out git@github.com:user.
+  const patterns = ["[A-Za-z0-9][\\w.+-]*@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}(?![A-Za-z0-9]|:\\w)"];
   const digits = phone.replace(/\D/g, "").slice(-10);
-  if (digits.length < 10) return text;
-  const area = digits.slice(0, 3);
-  const gap = "[ \\u00a0\\u202f.\\u2010-\\u2015-]*";
-  const pattern = new RegExp(`((?:\\+1${gap}|\\b1[ .\\u00a0\\u202f\\u2010-\\u2015-]?|\\b|(?=\\())(?:\\(${area}\\)|${area})${gap}${digits.slice(3, 6)}${gap}${digits.slice(6)}\\b)`);
-  // The capture group keeps each number in the list, at the odd positions.
-  return text.split(pattern).map((part, index) => index % 2 ? <a key={index} href={phoneHref(phone)}>{part}</a> : part);
+  if (digits.length === 10) {
+    const area = digits.slice(0, 3);
+    const gap = "[ \\u00a0\\u202f.\\u2010-\\u2015-]*";
+    patterns.push(`(?:\\+1${gap}|\\b1[ .\\u00a0\\u202f\\u2010-\\u2015-]?|\\b|(?=\\())(?:\\(${area}\\)|${area})${gap}${digits.slice(3, 6)}${gap}${digits.slice(6)}\\b`);
+  }
+  // The capture group keeps each match in the list, at the odd positions.
+  return text.split(new RegExp(`(${patterns.join("|")})`)).map((part, index) => index % 2
+    ? <a key={index} href={part.includes("@") ? `mailto:${part}` : phoneHref(phone)}>{part}</a>
+    : part);
 }
 
 type PortfolioChatProps = {
