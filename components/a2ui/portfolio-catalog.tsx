@@ -233,16 +233,14 @@ const ContactCard = createComponentImplementation(ContactCardApi, () => {
   </article>;
 });
 
-/** Grows a one-row textarea up to a screen-safe height, switching to internal scrolling for very long drafts. */
+/** Grows a one-row textarea to fit its text, and scrolls inside only once it would be taller than the visible chat. */
 function fitField(field: HTMLTextAreaElement | null) {
   if (!field) return;
   field.style.height = "auto";
-  const style = getComputedStyle(field);
-  const border = field.offsetHeight - field.clientHeight;
-  const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-  const lineHeight = parseFloat(style.lineHeight) || 20;
-  const maxHeight = Math.ceil(lineHeight * (window.innerHeight <= 500 ? 4 : 6) + padding + border);
-  const fullHeight = field.scrollHeight + border;
+  const log = field.closest<HTMLElement>(".chat-messages");
+  // Leaves room for the 28 px fade and the space around the field.
+  const maxHeight = log ? log.clientHeight - 56 : Infinity;
+  const fullHeight = field.scrollHeight + field.offsetHeight - field.clientHeight;
   field.style.height = `${Math.min(fullHeight, maxHeight)}px`;
   field.style.overflowY = fullHeight > maxHeight ? "auto" : "hidden";
 }

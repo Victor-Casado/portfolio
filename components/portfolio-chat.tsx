@@ -242,7 +242,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   useEffect(() => () => processor?.dispose(), [processor]);
 
   // Give focus back to the box when an answer ends (or focus a new role-fit form),
-  // unless on touch, in a case study, or after clicking away from the log.
+  // unless on touch, in a case study, or once focus is elsewhere.
   const wasLoadingRef = useRef(false);
   useEffect(() => {
     const finished = wasLoadingRef.current && !loading;
@@ -251,7 +251,9 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     if (!window.matchMedia("(pointer: fine)").matches) return;
     const isUnclaimedFocus = () => {
       const el = document.activeElement;
-      return el === document.body || el === composerRef.current;
+      // Clicking the log focuses it too, but only a keyboard user means to stay there.
+      return el === document.body || el === composerRef.current
+        || (el === messagesRef.current && !el?.matches(":focus-visible"));
     };
     if (!isUnclaimedFocus()) return;
     if (messages.at(-1)?.hasRoleForm) {
@@ -394,7 +396,8 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (requestRef.current !== controller) return;
 
       const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
-      if (selectedProject) setActiveProject(selectedProject);
+      // Opening it would interrupt a visitor typing their next question. The card still links to it.
+      if (selectedProject && !composerRef.current?.value.trim()) setActiveProject(selectedProject);
       if (!result.surface || !loaded) return;
 
       if (!runtime) setRuntime(loaded);
