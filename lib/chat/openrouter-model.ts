@@ -6,7 +6,7 @@ import type {
   ModelToolChoice,
 } from "./model";
 
-export const DEFAULT_OPENROUTER_MODEL = "openai/gpt-4.1-mini";
+export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
 
 /** Create one per question: its calls share a deadline, so a retry never adds to the longest wait. */
 export class OpenRouterModelAdapter implements ModelAdapter {
@@ -54,8 +54,8 @@ export class OpenRouterModelAdapter implements ModelAdapter {
     );
 
     if (!response.ok) {
-      await response.body?.cancel();
-      throw new Error(`OpenRouter request failed (${response.status})`);
+      const failure = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
+      throw new Error(`OpenRouter request failed (${response.status}): ${failure?.error?.message ?? "no reason given"}`);
     }
 
     const payload = (await response.json()) as {
