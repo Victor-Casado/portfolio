@@ -47,6 +47,8 @@ export async function POST(request: NextRequest) {
       durationMs: Math.round(performance.now() - startedAt),
       message: error instanceof Error ? error.message : "Unknown failure",
     });
-    return noStoreJson({ error: copy.providerUnavailable }, { status: 503 });
+    // Temporary, while the chat is down: the short reason only, never amounts, links or keys.
+    const reason = error instanceof Error ? /\(\d+\)(: [A-Za-z ()]{1,60})?/.exec(error.message)?.[0] : undefined;
+    return noStoreJson({ error: copy.providerUnavailable }, { status: 503, headers: { "X-Chat-Failure": reason ?? "other" } });
   }
 }
