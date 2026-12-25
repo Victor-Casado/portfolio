@@ -28,7 +28,7 @@ export class PortfolioChatEngine {
     const input = ChatInputSchema.parse(rawInput);
     const surfaceId = `answer-${crypto.randomUUID()}`;
     const agent = portfolio.copy.agent;
-    const incompleteRoleFit = input.history.length === 0
+    const incompleteRoleFit = !input.roleFit && input.history.length === 0
       ? incompleteRoleFitDetails(input.message)
       : null;
     if (incompleteRoleFit) {
