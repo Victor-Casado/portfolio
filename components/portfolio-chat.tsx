@@ -115,20 +115,17 @@ function followAnswer(container: HTMLElement, entryId: string, showPhone = false
 
 /** Keeps the scroll position updated while cards render or re-expand, stopping as soon as the visitor interacts. */
 function observeScrollTarget(container: HTMLElement, elements: Element[], align: () => void) {
+  const interactions = ["wheel", "touchstart", "pointerdown", "keydown", "input"];
   align();
   const observer = new ResizeObserver(align);
   for (const el of elements) observer.observe(el);
   const stop = () => {
     observer.disconnect();
     clearTimeout(timeout);
-    container.removeEventListener("wheel", stop);
-    container.removeEventListener("touchstart", stop);
-    container.removeEventListener("input", stop);
+    for (const type of interactions) container.removeEventListener(type, stop);
   };
   const timeout = setTimeout(stop, 4_000);
-  container.addEventListener("wheel", stop, { passive: true });
-  container.addEventListener("touchstart", stop, { passive: true });
-  container.addEventListener("input", stop, { passive: true });
+  for (const type of interactions) container.addEventListener(type, stop, { passive: true });
   return stop;
 }
 
