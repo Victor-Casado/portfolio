@@ -240,15 +240,16 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     if (!window.matchMedia("(pointer: fine)").matches) return;
     const isUnclaimedFocus = () => {
       const el = document.activeElement;
-      return el === document.body || el === messagesRef.current || el === composerRef.current;
+      return el === document.body || el === composerRef.current;
     };
     if (!isUnclaimedFocus()) return;
     if (messages.at(-1)?.hasRoleForm) {
       if (!composerRef.current?.value.trim()) {
-        requestAnimationFrame(() => {
+        const frame = requestAnimationFrame(() => {
           if (composerRef.current?.value.trim() || !isUnclaimedFocus()) return;
           messagesRef.current?.querySelector<HTMLTextAreaElement>(".role-fit-mad-lib textarea")?.focus({ preventScroll: true });
         });
+        return () => cancelAnimationFrame(frame);
       }
       return;
     }
