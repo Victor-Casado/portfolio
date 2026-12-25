@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { formatFullPhone } from "@/lib/portfolio/format";
+import { formatFullPhone, phoneHref } from "@/lib/portfolio/format";
 import type { Profile, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowUpRight } from "./icons";
 
@@ -48,7 +48,7 @@ export function ContactDetails({ profile, copy }: ContactProps) {
     {phone ? <div className="contact-row">
       <dt>{copy.phoneLabel}</dt>
       <dd>
-        <a href={`tel:${fullPhone.replace(/[^\d+]/g, "")}`}>{phone}</a>
+        <a href={phoneHref(phone)}>{phone}</a>
         {copyButton(copy.phoneLabel, fullPhone)}
       </dd>
     </div> : null}
