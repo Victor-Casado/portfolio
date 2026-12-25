@@ -31,3 +31,11 @@ export const Reset = (props: IconProps) => (
 export const Send = (props: IconProps) => (
   <svg {...base} {...props}><path d="m22 2-7 20-4-9-9-4 20-7Z" /><path d="M22 2 11 13" /></svg>
 );
+
+export const Phone = (props: IconProps) => (
+  <svg {...base} {...props}><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z" /></svg>
+);
+
+export const Mail = (props: IconProps) => (
+  <svg {...base} {...props}><path d="M3.5 5.5h17v13h-17zM4 6.5l8 6.5 8-6.5" /></svg>
+);
