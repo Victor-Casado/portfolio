@@ -7,7 +7,3 @@ export function formatProjectMeta(label: string, year?: string) {
 export function formatFullPhone(phone: string) {
   return phone && phone.replace(/^(?!\+)1?[\s.-]*/, "+1 ");
 }
-
-export function phoneHref(phone: string) {
-  return `tel:${formatFullPhone(phone).replace(/[^\d+]/g, "")}`;
-}
