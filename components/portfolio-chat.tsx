@@ -6,6 +6,7 @@ import type { ActionPayload } from "@a2ui/web_core/v0_9";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
 import { ASSESS_ROLE_FIT_ACTION, CONTACT_CARD_ID, OPEN_CASE_STUDY_ACTION } from "@/lib/a2ui/protocol";
 import { formatCopy } from "@/lib/portfolio/copy";
+import { phoneHref } from "@/lib/portfolio/format";
 import type { ChatContent } from "@/lib/portfolio/repo-content";
 import type { Project } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "./compact-project-card";
@@ -111,6 +112,17 @@ function followAnswer(container: HTMLElement, entryId: string, showPhone = false
   container.addEventListener("wheel", stop, { passive: true });
   container.addEventListener("touchstart", stop, { passive: true });
   return stop;
+}
+
+/** Shows Victor's number in a reply as a link, however the model punctuates it. */
+function ReplyText({ text, phone }: { text: string; phone: string }) {
+  const digits = phone.replace(/\D/g, "").slice(-10);
+  if (digits.length < 10) return text;
+  const area = digits.slice(0, 3);
+  const gap = "[ \\u00a0\\u202f.\\u2010-\\u2015-]*";
+  const pattern = new RegExp(`((?:\\+1${gap}|\\b1[ .\\u00a0\\u202f\\u2010-\\u2015-]?|\\b|(?=\\())(?:\\(${area}\\)|${area})${gap}${digits.slice(3, 6)}${gap}${digits.slice(6)}\\b)`);
+  // The capture group keeps each number in the list, at the odd positions.
+  return text.split(pattern).map((part, index) => index % 2 ? <a key={index} href={phoneHref(phone)}>{part}</a> : part);
 }
 
 type PortfolioChatProps = {
@@ -395,7 +407,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       >
         {messages.map((entry, entryIndex) => (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id} data-entry-id={entry.id}>
-            <div className="chat-bubble">{entry.content}</div>
+            <div className="chat-bubble">{entry.role === "assistant" ? <ReplyText text={entry.content} phone={portfolio.profile.phone} /> : entry.content}</div>
             {entry.id === "welcome" && messages.length === 1 ? (
               <div className="chat-starter-prompts" onPointerEnter={loadRuntime} onFocus={loadRuntime}>
                 {portfolio.chat.starterPrompts.map((prompt) => (
