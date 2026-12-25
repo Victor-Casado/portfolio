@@ -147,7 +147,7 @@ export class Game {
           this.items[itemData.id].refresh(itemData);
           //console.log('After refresh:', this.items[itemData.id]);
         }
-        if (typeof window !== 'undefined') { // local run: the server also calls kill(), and has no window
+        if (!this.isServer) { // local run: the server also calls kill(), and has no window
         if(this.localPlayer && this.localPlayer.id == id){
           window.__ended = 'lost';
         } else{

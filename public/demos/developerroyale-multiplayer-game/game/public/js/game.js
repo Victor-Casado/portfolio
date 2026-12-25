@@ -2,7 +2,7 @@ import { Game } from '../../middleware/game.js';
 
 // Get room code from URL: /room/:roomCode
 const match = window.location.pathname.match(/\/(?:devo\/)?room\/([A-Z0-9]+)/i);
-const roomCode = match ? match[1].toUpperCase() : null;
+const roomCode = match ? match[1].toUpperCase() : 'DEMO';
 
 const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/${roomCode}`); // local run: was wss://victorcasado.me/ws/...
 let game = null;
@@ -57,7 +57,7 @@ async function handleMessage(data) {
     }
 
     if (data.type === 'playerJoined') {
-        game.loadPlayer(data.player.username, data.player.id, 2, data.player.x, data.player.y, false, null, data.player.orientation, data.player.health);
+        game.loadPlayer(data.player.username, data.player.id, 3, data.player.x, data.player.y, false, null, data.player.orientation, data.player.health);
     }
 
     if (data.type === 'existingPlayers') {

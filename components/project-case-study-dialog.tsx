@@ -61,7 +61,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     leavingRef.current = false;
     if (dialog && !dialog.open) dialog.showModal();
     for (const [element, top] of demoScrollRef.current) element.scrollTop = top;
-    // Back from an ask: the renderer deck plays on after "demo:resume"; the replays ignore it and wait for Play.
+    // Back from an ask: the renderer deck and the DeveloperRoyale match play on after "demo:resume"; the robot's run waits for Play.
     demoRef.current?.contentWindow?.postMessage("demo:resume", location.origin);
     // Start on the text, not Close, so Page Down and the arrow keys scroll it; a demo gets the keys itself.
     if (demoOpenRef.current) (demoLoadedRef.current ? demoRef : panelRef).current?.focus();
