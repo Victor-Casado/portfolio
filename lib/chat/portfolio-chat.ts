@@ -28,7 +28,7 @@ export class PortfolioChatEngine {
     const input = ChatInputSchema.parse(rawInput);
     const surfaceId = `answer-${crypto.randomUUID()}`;
     const agent = portfolio.copy.agent;
-    const incompleteRoleFit = input.history.length === 0
+    const incompleteRoleFit = !input.roleFit && input.history.length === 0
       ? incompleteRoleFitDetails(input.message)
       : null;
     if (incompleteRoleFit) {
@@ -97,7 +97,7 @@ export class PortfolioChatEngine {
     }) ?? parseAnswer(await request());
     if (!draft) throw new Error("OpenRouter returned an invalid answer");
 
-    if (draft.show_role_form) {
+    if (draft.show_role_form && !input.roleFit) {
       const role = draft.role_fit?.role ?? "";
       return {
         message: portfolio.copy.chat.roleFit.requestMessage,
