@@ -86,7 +86,7 @@ body.v-intro { overflow: hidden; } /* a swipe on the pictures doesn't scroll the
 }
 @media (max-width: 360px) { .step { grid-template-columns: 140px minmax(0, 1fr); gap: 12px; } .step p { font-size: 16px; } .step .pic { height: 104px; } }
 
-/* One recorded match, played back in the game's own client. Two health bars over the field, four moments under it. */
+/* One short recorded match, played back in the game's own client. Two health bars over the field, one moment per feature under it. */
 html, body { height: 100%; }
 body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: hidden; font-size: 14px; line-height: 1.45; }
 .demo { height: 100vh; height: 100dvh; padding: 12px 20px 14px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; }
@@ -107,8 +107,6 @@ body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: 
 .end { background: rgba(52, 47, 41, .42); align-content: space-between; padding: clamp(14px, 7vh, 60px) 12px; opacity: 0; transition: opacity .35s; }
 .end.on { opacity: 1; }
 .end b { font-size: clamp(30px, 6vw, 48px); letter-spacing: -.02em; line-height: 1.1; }
-
-.end span { display: block; margin-top: 4px; font-family: var(--font-body); font-size: 16px; font-weight: 600; }
 .end .btn { min-height: 46px; padding: 10px 24px; font: 700 15px var(--font-body); }
 .ctl { display: flex; align-items: center; gap: 12px; }
 .pp { width: 38px; height: 38px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--clay-dark); }
@@ -118,7 +116,13 @@ body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: 
 .chs button.on { color: var(--ink); font-weight: 700; }
 .ctl .help { width: 32px; height: 32px; }
 @media (max-width: 640px) and (orientation: portrait) { .demo { align-content: center; grid-template-rows: auto minmax(0, 118vw) auto; } }
-@media (max-width: 640px) { .demo { padding: 10px 12px 12px; } .hud { gap: 16px; font-size: 15px; } .chs { grid-template-columns: repeat(4, minmax(0, 1fr)); } .chs button { height: 38px; padding: 0; color: transparent !important; background-position: 0 50%; } }
+@media (max-width: 640px) { .demo { padding: 10px 12px 12px; } .hud { gap: 16px; font-size: 15px; } .chs { grid-template-columns: repeat(6, minmax(0, 1fr)); } .chs button { height: 38px; padding: 0; color: transparent !important; background-position: 0 50%; } }
+/* what's happening now, over the field */
+.cap { position: absolute; left: 14px; top: 14px; z-index: 2; padding: 7px 14px; border-radius: 10px; background: rgba(52, 47, 41, .78); color: #fff; font: 700 20px/1.2 var(--font-display); letter-spacing: -.01em; pointer-events: none; }
+.cap.new { animation: pop .28s cubic-bezier(.2, 1.5, .5, 1); } @keyframes pop { from { scale: .7; opacity: 0; } }
+.wait .cap, .cap[hidden] { display: none; }
+@media (max-width: 640px) { .cap { left: 10px; top: 10px; font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { .cap.new { animation: none; } }
 /* the opening pictures, out of the game's own sprites */
 .v-intro .pic { background: #78852b; border-color: transparent; }
 .art { position: relative; flex: none; width: 250px; height: 150px; }
@@ -137,7 +141,7 @@ body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: 
 <body class="wait">
 <main class="demo">
   <div class="hud"><div id="hA">Blue<span class="life"><i></i></span></div><div id="hB">Purple<span class="life"><i></i></span></div></div>
-  <div class="screen" id="screen"><div class="msg" id="load">Loading…</div><div class="msg" id="fail" role="alert" hidden>The game didn’t load.<button class="btn pri" onclick="location.reload()">Try again</button></div><div class="msg end" id="end" role="status" hidden><div><b>Victory Royale!</b><span>Blue won with 10 health left</span></div><button class="btn pri" id="again">Watch again</button></div></div>
+  <div class="screen" id="screen"><div class="cap" id="cap"></div><div class="msg" id="load">Loading…</div><div class="msg" id="fail" role="alert" hidden>The game didn’t load.<button class="btn pri" onclick="location.reload()">Try again</button></div><div class="msg end" id="end" role="status" hidden><div><b>Victory Royale!</b></div><button class="btn pri" id="again">Watch again</button></div></div>
   <div class="ctl"><button class="pp" id="pp"></button><div class="chs" id="chs" role="group" aria-label="Moments"></div><button class="help"></button></div>
 </main>
 <script src="data.js" onerror="document.getElementById('load').hidden = true; document.getElementById('fail').hidden = false"></script>
@@ -159,7 +163,9 @@ function intro({ steps, go, start }) {
 
 const P = window.__DEVO, FLAT = window.__FLAT, $ = (s) => document.querySelector(s), RAF = FLAT ? FLAT.raf : requestAnimationFrame.bind(window);
 const ICON = { play: '<svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg>', pause: '<svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor"/></svg>' };
-const M = P.marks, CHS = [['Grab a gun', 0, M.first], ['First fight', M.first, M.chase], ['The chase', M.chase, M.finish], ['The finish', M.finish, M.end + 900]], END = CHS[3][2];
+const M = P.marks, CHS = P.show, LAST = CHS.length - 1, END = CHS[LAST][2];
+// The last bullet flies in slow motion, unless the visitor prefers less movement.
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, speed = () => (!CALM && t > M.shot + 40 && t < M.end + 60 ? .3 : 1);
 let frameEl = null, t = 0, mode = 'loading', go = false, last = 0, gen = 0;
 const win = () => { if (FLAT) return window; try { return frameEl && frameEl.contentWindow.document && frameEl.contentWindow; } catch { return null; } };
 
@@ -179,21 +185,22 @@ async function seek(to, play) {
 }
 const lives = {};
 function life(id, name) { const h = win() && win().__life ? win().__life(name) : 100; if (lives[id] === h) return; const el = $(id); if (h < lives[id]) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); } lives[id] = h; el.querySelector('i').style.width = h + '%'; }
-const btns = CHS.map(([label], i) => { const b = document.createElement('button'); b.textContent = label; b.setAttribute('aria-label', label); b.onclick = () => seek(CHS[i][1] + (i ? 1 : 350), true); $('#chs').append(b); return b; });
-$('#chs').style.setProperty('--cols', CHS.map(([, a, b]) => `minmax(82px, ${Math.round((b - a) / 100)}fr)`).join(' '));
+const btns = CHS.map(([label], i) => { const b = document.createElement('button'); b.textContent = label; b.setAttribute('aria-label', label); b.onclick = () => seek(CHS[i][1] + 1, true); $('#chs').append(b); return b; });
+$('#chs').style.setProperty('--cols', CHS.map(([, a, b]) => `minmax(max-content, ${Math.round((b - a) / 100)}fr)`).join(' '));
 function draw() {
   life('#hA', P.name); life('#hB', P.opp);
-  btns.forEach((b, i) => { const [, x, y] = CHS[i]; b.style.setProperty('--p', Math.max(0, Math.min(1, (t - x) / (y - x))) * 100 + '%'); b.className = t >= x && (t < y || i === 3) ? 'on' : ''; });
+  btns.forEach((b, i) => { const [, x, y] = CHS[i]; b.style.setProperty('--p', Math.max(0, Math.min(1, (t - x) / (y - x))) * 100 + '%'); b.className = t >= x && (t < y || i === LAST) ? 'on' : ''; });
+  const now = Math.max(0, CHS.findIndex(([, x, y]) => t >= x && t < y)), cap = $('#cap'); if (cap.dataset.i !== String(now)) { cap.dataset.i = now; cap.textContent = CHS[now][0]; cap.classList.remove('new'); void cap.offsetWidth; cap.classList.add('new'); } cap.hidden = mode === 'done' || t > M.end;
   const on = mode === 'play' || (mode !== 'pause' && mode !== 'done' && go); if ($('#pp').dataset.on !== String(on)) { $('#pp').dataset.on = on; $('#pp').innerHTML = on ? ICON.pause : ICON.play; $('#pp').setAttribute('aria-label', on ? 'Pause' : 'Play'); }
 }
 function frame(ts) {
   RAF(frame); const dt = Math.min(50, ts - (last || ts)); last = ts;
   if (mode !== 'play') return;
-  win().__step(t = Math.min(END, t + dt)); if (t >= END) { mode = 'done'; $('#end').hidden = false; void $('#end').offsetWidth; $('#end').classList.add('on'); }
+  win().__step(t = Math.min(END, t + dt * speed())); if (t >= END) { mode = 'done'; $('#end').hidden = false; void $('#end').offsetWidth; $('#end').classList.add('on'); }
   draw();
 }
 $('#pp').onclick = () => { if (mode === 'play') mode = 'pause'; else if (mode === 'pause') { mode = 'play'; last = 0; } else if (mode === 'done') return $('#again').onclick(); else go = !go; draw(); };
-$('#again').onclick = () => seek(350, true);
+$('#again').onclick = () => seek(1, true);
 const resume = () => { if (mode === 'pause') { mode = 'play'; last = 0; } else go = true; draw(); }, hold = () => { if (mode === 'play') mode = 'pause'; else if (mode !== 'done') go = false; draw(); };
 // The site hides the demo while the visitor asks the chat about it; the match waits, and goes on when they come back.
 let held = false; addEventListener('message', (e) => { if (e.origin !== location.origin) return; if (e.data === 'demo:pause') { held = mode === 'play'; hold(); } if (e.data === 'demo:resume' && held) { held = false; resume(); } });
@@ -203,10 +210,10 @@ if (START == null) intro({
     ['<span class="art"><i class="px chest" style="left: 146px; top: 60px"></i><i class="px guy blue-r" style="left: 40px; top: 42px"></i></span>', 'Grab a gun'],
     ['<span class="art"><i class="px guy blue-r" style="left: 4px; top: 38px"></i><i class="px gun" style="left: 30px; top: 58px"></i><i class="px bul" style="left: 124px; top: 54px"></i><i class="px guy purple-l" style="right: 2px; top: 38px"></i></span>', 'Shoot the other player'],
     ['<span class="art"><i class="hp" style="left: 79px; top: 18px"><i></i></i><i class="px guy blue-r" style="left: 95px; top: 42px"></i></span>', 'Last one standing wins'],
-  ], go: 'Watch the match', start: () => (mode === 'done' ? seek(350, true) : resume()),
+  ], go: 'Watch the match', start: () => (mode === 'done' ? seek(1, true) : resume()),
 }).addEventListener('again', hold);
 else for (const h of document.querySelectorAll('.help')) h.remove();
-draw(); RAF(frame); if (P) seek(START ?? 350, START != null);
+draw(); RAF(frame); if (P) seek(START ?? 1, START != null);
 </script>
 </body>
 </html>
