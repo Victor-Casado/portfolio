@@ -8,5 +8,5 @@ export const UNNAMED_ROLE = /^(?:(?:for|in|into)\s+)?(?:(?:this|that)\s+(?:role|
 
 /** The starter question gives no details, so its form opens without a model call. The model picks details out of any other question. */
 export function incompleteRoleFitDetails(message: string): IncompleteRoleFitDetails | null {
-  return /^does victor fit this role\W*$/i.test(message) ? { role: "", priority: "" } : null;
+  return /^does victor fit this role[^\p{L}\p{N}]*$/iu.test(message) ? { role: "", priority: "" } : null;
 }
