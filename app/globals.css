@@ -46,7 +46,8 @@ button { color: inherit; }
 .soft-hero.focused-hero { width: min(100%, 960px); margin: 0 auto; display: grid; }
 .soft-label, .eyebrow { color: var(--clay); font-size: 10px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
 #portfolio-chat { scroll-margin-top: 24px; }
-.portfolio-chat-panel { width: 100%; height: clamp(430px, calc(100svh - 142px), 640px); min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(75, 63, 49, .18); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow-md); }
+/* Tall enough at 1440 × 900 for both rows of project pictures and the questions under them. */
+.portfolio-chat-panel { width: 100%; height: clamp(430px, calc(100svh - 142px), 760px); min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(75, 63, 49, .18); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow-md); }
 .portfolio-chat-panel > header { min-height: 76px; padding: 14px 18px; flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); background: rgba(247, 241, 232, .96); }
 .portfolio-chat-panel > header > div { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .chat-profile-photo { width: 42px; height: 42px; flex: 0 0 auto; border: 1px solid rgba(75, 63, 49, .16); border-radius: 50%; object-fit: cover; box-shadow: 0 5px 14px rgba(76, 59, 40, .16); }
@@ -59,9 +60,9 @@ button { color: inherit; }
 .chat-reset svg { display: none; }
 
 .chat-log-wrap { min-height: 0; flex: 1 1 auto; position: relative; display: flex; flex-direction: column; }
-/* Overlay paints the inset focus ring above positioned cards inside the scrolling log. */
-.chat-log-wrap:has(> .chat-messages:focus-visible)::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; border: 3px solid var(--sage); }
-.chat-messages { min-height: 0; flex: 1 1 auto; isolation: isolate; overflow-y: auto; overscroll-behavior-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; padding: 22px 22px 28px; background: linear-gradient(180deg, rgba(236, 228, 216, .55), transparent 120px), var(--paper-soft); scrollbar-color: rgba(89, 78, 65, .25) transparent; scrollbar-width: thin; }
+/* Overlay paints the inset focus ring above positioned cards inside the scrolling log, and above the suggested questions. */
+.chat-log-wrap:has(> .chat-messages:focus-visible)::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; border: 3px solid var(--sage); }
+.chat-messages { min-height: 0; flex: 1 1 auto; isolation: isolate; overflow-y: auto; overscroll-behavior-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; scroll-padding-bottom: var(--suggestions-height, 0px); padding: 22px 22px 28px; background: linear-gradient(180deg, rgba(236, 228, 216, .55), transparent 120px), var(--paper-soft); scrollbar-color: rgba(89, 78, 65, .25) transparent; scrollbar-width: thin; }
 .chat-messages:focus-visible { outline-offset: -3px; }
 .chat-messages::-webkit-scrollbar { width: 8px; }
 .chat-messages::-webkit-scrollbar-track { background: transparent; }
@@ -83,16 +84,14 @@ button { color: inherit; }
 /* 24px tall, the most that fits without covering the lines around it. */
 .chat-bubble a::after { content: ""; position: absolute; inset: -3px 0; }
 .chat-entry-user .chat-bubble { color: #fffaf3; border: 0; border-radius: 16px 16px 5px 16px; background: var(--clay); box-shadow: 0 6px 16px rgba(116, 69, 46, .16); }
-.chat-starter-prompts { width: 100%; max-width: 620px; margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-@media (min-width: 900px) { .chat-starter-prompts { max-width: none; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.chat-starter-prompts button { min-height: 44px; padding: 10px 13px; border: 1px solid var(--line-strong); border-radius: 11px; color: var(--ink-soft); background: rgba(247, 241, 232, .72); font-size: 13.5px; line-height: 1.35; text-align: left; cursor: pointer; transition: color .16s, border-color .16s, background .16s; }
-.chat-starter-prompts button:hover { color: var(--ink); border-color: rgba(116, 69, 46, .42); background: var(--paper); }
-.chat-follow-ups { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
-.chat-follow-ups button { min-height: 36px; padding: 7px 12px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--clay-dark); background: transparent; font-size: 13px; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; transition: background .16s, border-color .16s; }
-.chat-follow-ups button:hover { border-color: rgba(116, 69, 46, .42); background: var(--paper); }
-.chat-featured { margin-top: 24px; }
-.chat-featured h2 { margin: 0 0 10px; color: var(--ink-soft); font-family: var(--font-body), sans-serif; font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
-.chat-featured-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+/* Suggested questions float on the composer, over the end of the conversation; covering the pictures is fine.
+   The log gets a spacer of the same height, so the last message can still scroll clear. Phones scroll the row sideways. */
+.chat-suggestions { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 2; max-height: max(134px, 25svh); padding: 18px 13px 10px; display: flex; flex-wrap: wrap; gap: 8px; overflow-y: auto; scrollbar-width: none; background: linear-gradient(transparent, color-mix(in srgb, var(--paper-soft) 94%, transparent) 18px); }
+.chat-suggestions button { min-height: 40px; padding: 8px 13px; border: 1px solid var(--line-strong); border-radius: 11px; color: var(--ink-soft); background: var(--paper); box-shadow: var(--shadow-sm); font-size: 13.5px; line-height: 1.35; text-align: left; cursor: pointer; transition: color .16s, border-color .16s; }
+.chat-suggestions button:hover { color: var(--ink); border-color: rgba(116, 69, 46, .42); }
+.chat-messages::after { content: ""; display: block; height: var(--suggestions-height, 0px); }
+.chat-featured { margin-top: 12px; }
+.chat-featured-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .chat-project-grid { width: 100%; margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .chat-project-card { min-width: 0; padding: 16px; position: relative; overflow: hidden; border: 1px solid rgba(75, 63, 49, .1); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow-sm); transition: border-color .16s, box-shadow .16s, transform .16s; }
 /* A clipped bar keeps the accent even; a thick top border tapers into the corners. */
@@ -101,8 +100,9 @@ button { color: inherit; }
 /* The link covers the whole card, so its ring goes around the card. */
 .chat-project-card:has(.chat-card-primary-link:focus-visible) { outline: 3px solid var(--sage); outline-offset: 2px; }
 .chat-project-card:has(.chat-card-primary-link:focus-visible) .chat-card-primary-link { outline: none; }
-/* Scrolls far enough to show the whole ring, clear of the fade over the message box. */
-.chat-card-primary-link { scroll-margin-block: 70px 60px; }
+/* Scrolls far enough to show the whole ring, clear of the suggested questions or the fade over the message box. */
+.chat-card-primary-link { scroll-margin-block: 70px max(14px, 60px - var(--suggestions-height, 0px)); }
+.has-picture > .chat-card-primary-link { scroll-margin-top: 130px; }
 /* A2UI surfaces: layout components from the portfolio catalog. */
 .a2ui-surface { width: 100%; margin-top: 12px; container-type: inline-size; }
 .a2ui-column { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -120,12 +120,24 @@ button { color: inherit; }
 .chat-project-compact > span { color: var(--muted); font-size: 12px; text-wrap: balance; }
 .chat-project-compact button { padding: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; background: none; text-align: left; font-weight: 650; font-size: 14px; cursor: pointer; }
 .chat-project-compact svg { flex-shrink: 0; width: 16px; height: 16px; }
-/* With a picture the accent strip goes; the picture carries the project's color. */
-.chat-project-compact.has-picture { padding: 8px; grid-template-columns: 88px minmax(0, 1fr); gap: 2px 12px; align-items: center; }
+/* With a picture the accent strip goes; the picture carries the project's color and sits above the title. */
+.chat-project-compact.has-picture { padding: 0; display: flex; flex-direction: column; gap: 0; }
 .chat-project-compact.has-picture::before { content: none; }
-.chat-project-compact > img { width: 88px; height: 50px; grid-row: 1 / 3; object-fit: cover; border: 1px solid rgba(75, 63, 49, .1); border-radius: 8px; }
-.chat-project-compact.has-picture > span { align-self: end; }
-.chat-project-compact.has-picture > button { align-self: start; }
+/* 2:1 rather than 16:9 keeps both rows of pictures in view at 1440 × 900. */
+.chat-project-compact > img { width: 100%; height: auto; display: block; aspect-ratio: 2 / 1; object-fit: cover; border-bottom: 1px solid var(--line); }
+.chat-project-compact.has-picture > button { flex: 1; padding: 9px 12px 10px; font-size: 14.5px; line-height: 1.3; text-wrap: balance; }
+/* Short laptop windows: a tighter header and flatter pictures keep the second row's titles in view. */
+@media (min-width: 700px) and (max-height: 820px) {
+  .portfolio-home { padding-top: 16px; }
+  .portfolio-chat-panel { height: clamp(430px, calc(100svh - 122px), 760px); }
+  .portfolio-chat-panel > header { min-height: 60px; padding-top: 9px; padding-bottom: 9px; }
+  .chat-messages { padding-top: 14px; }
+  .chat-featured { margin-top: 10px; }
+  .chat-project-compact > img { aspect-ratio: 2.4 / 1; }
+  /* The wide crop keeps the words in each picture: the diagram's labels, the loan flag, the renderer's captions. */
+  [data-project="saaf-ai-knowledge-platform"] > img { object-position: 50% 35%; }
+  [data-project="saaf-loan-document-ai"] > img, [data-project="rasterization-graphics-engine"] > img { object-position: 50% 100%; }
+}
 .chat-project-card h2 { margin: 9px 0 6px; font-size: 17px; line-height: 1.12; letter-spacing: -.025em; }
 .chat-project-card p { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.55; }
 /* Project cards lead with the screenshot, or an accent-color cover when the project has none. */
@@ -135,7 +147,7 @@ button { color: inherit; }
 /* Capped so a two-card answer at 1366x768 still shows the titles without scrolling. */
 .chat-card-media { width: 100%; height: auto; max-height: 200px; display: block; flex-shrink: 0; aspect-ratio: 16 / 9; object-fit: cover; }
 /* DeveloperRoyale shows "2/2 players in room" along its bottom edge, so its crop comes off the top. */
-.chat-card-media[src*="developerroyale"] { object-position: bottom; }
+:is(.chat-card-media, .has-picture > img)[src*="developerroyale"] { object-position: bottom; }
 .chat-card-cover { padding: 14px 16px; display: flex; align-items: flex-end; color: #fbf6ee; background: linear-gradient(rgba(251, 246, 238, .07) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(251, 246, 238, .07) 1px, transparent 1px) 0 0 / 22px 22px, var(--project-accent, var(--sage)); font-family: var(--font-display), sans-serif; font-size: 30px; font-weight: 650; line-height: .95; letter-spacing: -.04em; }
 .chat-card-body { min-width: 0; flex: 1; padding: 13px 16px 4px; display: flex; flex-direction: column; }
 .chat-picture-card h2 { margin: 0; font-size: 18px; }
@@ -162,6 +174,15 @@ button { color: inherit; }
 .chat-card-actions button:not(.chat-card-primary-link), .chat-card-actions a:not(.chat-card-primary-link) { position: relative; z-index: 1; }
 .chat-card-actions a:hover, .chat-card-actions button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .chat-card-actions svg { width: 14px; height: 14px; }
+.chat-card-demo-tag { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 0; border-radius: 999px; cursor: pointer; background: color-mix(in srgb, var(--project-accent, var(--clay)) 14%, transparent); color: var(--clay-dark); font-size: 11.5px; font-weight: 650; vertical-align: 1px; }
+.chat-card-demo-tag svg { width: 12px; height: 12px; }
+.chat-card-demo-tag:hover { background: color-mix(in srgb, var(--project-accent, var(--clay)) 24%, transparent); }
+/* Small to look at, but a full fingertip to hit. */
+@media (pointer: coarse) {
+  .chat-card-demo-tag::after, .chat-dock-close::after { content: ""; position: absolute; inset: -5px -8px -11px; }
+  .chat-dock-close { position: relative; }
+  .chat-dock-close::after { inset: -5px; }
+}
 .role-fit-form { margin-top: 10px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: end; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
 .role-fit-mad-lib { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 7px; color: var(--ink-soft); font-size: 14px; line-height: 1.7; }
 .role-fit-mad-lib label { min-width: 12rem; flex: 1 1 12rem; }
@@ -194,8 +215,23 @@ button { color: inherit; }
 .chat-composer textarea:focus { border-color: rgba(89, 102, 74, .5); box-shadow: 0 0 0 3px rgba(89, 102, 74, .08); }
 .chat-composer textarea:focus-visible { outline: 2px solid var(--sage); outline-offset: 0; }
 .chat-composer textarea::placeholder { color: #71675a; font-size: clamp(12.5px, 3.9cqi, 16px); line-height: 1.4; }
-.chat-composer button { width: 46px; height: 46px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 12px; color: #fff; background: var(--clay); box-shadow: 0 5px 12px rgba(116, 69, 46, .2); cursor: pointer; }
-.chat-composer button:disabled { opacity: .32; box-shadow: none; cursor: default; }
+.chat-composer > button { width: 46px; height: 46px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 12px; color: #fff; background: var(--clay); box-shadow: 0 5px 12px rgba(116, 69, 46, .2); cursor: pointer; }
+.chat-composer > button:disabled { opacity: .32; box-shadow: none; cursor: default; }
+/* After an ask: the case study or demo the question came from, one tap from coming back. */
+.chat-composer:has(.chat-dock) { flex-wrap: wrap; }
+/* On a short phone or window, the way back to the demo takes the suggested questions' place, so the answer keeps half the screen. */
+@media (max-width: 700px) and (max-height: 640px), (max-height: 560px) { .chat-composer:has(.chat-dock) .chat-suggestions { display: none; } }
+.chat-dock { flex: 1 0 100%; min-width: 0; display: flex; align-items: center; gap: 4px; }
+.chat-dock-open { min-width: 0; height: 44px; padding: 4px 12px 4px 4px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--paper-soft); cursor: pointer; }
+.chat-dock-open:hover { border-color: var(--line-strong); }
+.chat-dock-picture { position: relative; flex: none; width: 60px; height: 34px; overflow: hidden; display: grid; place-items: center; border-radius: 8px; background: var(--canvas); }
+.chat-dock-picture img { width: 100%; height: 100%; object-fit: cover; }
+.chat-dock-picture svg { position: absolute; width: 22px; height: 22px; padding: 5px 4px 5px 6px; border-radius: 50%; color: #fff; background: var(--clay-dark); }
+.chat-dock-title { min-width: 0; overflow: hidden; font-size: 14px; font-weight: 650; white-space: nowrap; text-overflow: ellipsis; }
+.chat-dock-open > svg { flex: none; width: 15px; height: 15px; color: var(--clay-dark); }
+.chat-dock-close { width: 34px; height: 34px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--muted); background: none; cursor: pointer; }
+.chat-dock-close:hover { color: var(--ink); background: var(--paper-soft); }
+.chat-dock-close span { font-size: 20px; line-height: 1; transform: translateY(-1px); }
 .chat-input-error { margin: 0 13px 10px; padding: 10px 12px; border: 1px solid rgba(150, 93, 60, .28); border-radius: 10px; color: var(--clay-dark); background: rgba(150, 93, 60, .08); font-size: 13px; font-weight: 600; line-height: 1.5; text-wrap: balance; }
 /* The error has its own contact link, so the disclaimer drops its copy. */
 .chat-input-error:has(.chat-error-contact) + .chat-disclaimer .chat-disclaimer-contact { display: none; }
@@ -251,7 +287,10 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
 .case-study-sheet::backdrop { background: rgba(47, 39, 31, .42); backdrop-filter: blur(6px); animation: cs-fade-in .28s ease; }
 @keyframes cs-rise-in { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes cs-fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* The second click of the double-click that opened a demo shouldn't press something inside it. */
+@keyframes cs-demo-arm { from, 99% { pointer-events: none; } }
 .cs-panel { width: min(620px, 100%); height: min(880px, 100%); position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-lg); background: var(--canvas); box-shadow: 0 24px 70px rgba(48, 38, 28, .22); }
+.cs-panel:focus { outline: none; }
 .cs-panel::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--project-accent, var(--clay)); }
 .cs-close { width: 38px; height: 38px; position: absolute; top: 14px; right: 16px; z-index: 2; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--paper); box-shadow: var(--shadow-sm); cursor: pointer; }
 .cs-close span { font-size: 22px; line-height: 1; transform: translateY(-1px); }
@@ -262,18 +301,36 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
 /* Focused on open so Page Down scrolls the text. The panel clips anything outside it, so the ring goes inside. */
 .cs-scroll:focus-visible { outline: 3px solid var(--sage); outline-offset: -3px; }
 .cs-scroll { flex: 1; min-height: 0; margin-top: 66px; padding: 22px 34px 28px; border-top: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(116, 69, 46, .45) transparent; }
-.cs-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--ink-soft); font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
-.cs-meta span:first-child { flex-basis: 100%; }
-.cs-meta span + span + span::before { content: "·"; margin-right: 14px; color: var(--muted); }
+.cs-meta { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--ink-soft); font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.cs-meta span + span::before { content: "·"; margin-right: 14px; color: var(--muted); }
 .cs-header h1 { margin: 12px 0 12px; font-family: var(--font-display), sans-serif; font-size: clamp(28px, 4vw, 38px); line-height: 1.04; letter-spacing: -.04em; font-weight: 640; }
 .cs-summary { margin: 0; color: var(--ink-soft); font-size: 16px; line-height: 1.55; }
-.cs-image { width: 100%; height: auto; margin-top: 18px; display: block; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--line); border-radius: 12px; }
-.cs-tech { margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+.cs-image { width: 100%; height: auto; display: block; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--line); border-radius: 12px; }
+.cs-tech { margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
 .cs-tech li { padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-soft); background: var(--paper); font-size: 12px; }
-.cs-links { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.cs-links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
 .cs-links a { padding: 8px 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--clay-dark); font-size: 13px; font-weight: 650; text-decoration: none; }
 .cs-links a:hover { background: var(--paper); }
 .cs-links svg { width: 15px; height: 15px; }
+.cs-image.starts-demo { cursor: pointer; }
+.cs-demo-button { padding: 10px 16px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 10px; background: var(--clay-dark); color: #fff; font-size: 13.5px; font-weight: 650; cursor: pointer; }
+.cs-links .cs-demo-button svg { width: 12px; height: 12px; }
+/* The demo opens over the sheet, which widens for it at once: a width transition would reflow the text mid-way. */
+.cs-bar-demo { width: 38px; height: 38px; position: absolute; top: 14px; right: 64px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; color: #fff; background: var(--clay-dark); box-shadow: var(--shadow-sm); cursor: pointer; animation: cs-fade-in .16s ease; }
+.cs-bar-demo svg { width: 16px; height: 16px; }
+.cs-panel:has(> .cs-bar-demo) > .cs-bar-title { right: 118px; }
+.cs-panel.is-demo { width: min(1180px, 100%); height: min(860px, 100%); }
+.cs-panel.is-demo .cs-scroll, .cs-panel.is-demo .cs-footer { display: none; }
+.cs-demo-frame { flex: 1; min-height: 0; width: 100%; margin-top: 66px; display: block; border: 0; border-top: 1px solid var(--line); background: var(--canvas) center / min(560px, 70%) auto no-repeat; animation: cs-demo-arm .5s !important; }
+/* Round like Close beside it, so it reads as a way back without a label. */
+.cs-demo-back { width: 38px; height: 38px; position: absolute; top: 14px; left: 22px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--clay-dark); background: var(--paper); box-shadow: var(--shadow-sm); cursor: pointer; }
+.cs-demo-back:hover { border-color: var(--line-strong); }
+.cs-demo-back svg { width: 18px; height: 18px; }
+.cs-panel.is-demo .cs-bar-title { left: 74px; right: 290px; }
+.cs-demo-ask { height: 38px; position: absolute; top: 14px; right: 64px; padding: 0 15px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--clay-dark); background: var(--paper); box-shadow: var(--shadow-sm); font-size: 14px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.cs-demo-ask:hover { border-color: var(--line-strong); }
+.cs-demo-ask:disabled, .cs-footer button:disabled { opacity: .62; cursor: wait; }
+.cs-demo-ask svg { width: 16px; height: 16px; }
 .cs-results { margin-top: 26px; padding: 18px 20px; border-radius: 16px; background: var(--paper); box-shadow: var(--shadow-sm); }
 .cs-results h2, .cs-story h2 { margin: 0 0 10px; color: var(--ink-soft); font-size: 12px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
 .cs-results ul { margin: 0; padding: 0; display: grid; gap: 10px; list-style: none; }
@@ -284,8 +341,9 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
 .cs-story section:last-child { border-bottom: 0; }
 .cs-story p { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.65; }
 .cs-footer { position: relative; padding: 14px 34px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--canvas) 92%, var(--paper)); display: flex; gap: 8px; }
-.cs-footer button { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; color: #fff; background: var(--clay); font-size: 14px; font-weight: 650; cursor: pointer; transition: background .16s; }
-.cs-footer button:hover { background: var(--clay-dark); }
+/* Quieter than Try the demo, which is the one thing to press here. */
+.cs-footer button { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--clay-dark); background: var(--paper); font-size: 14px; font-weight: 650; cursor: pointer; transition: border-color .16s; }
+.cs-footer button:hover { border-color: var(--clay); }
 .cs-footer svg { width: 16px; height: 16px; }
 .cs-footer a { min-height: 44px; padding: 0 16px; display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--clay-dark); background: var(--paper); font-size: 14px; font-weight: 650; }
 .cs-footer a svg { width: 15px; height: 15px; }
@@ -333,7 +391,8 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
 .skills-card h2 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .skills-card .chat-card-tech { margin: 0; }
 
-@media (max-width: 899px) {
+/* Picture tiles stay three across on tablets; two across only on narrow screens. */
+@media (max-width: 699px) {
   .chat-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -341,13 +400,19 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
 @media (max-width: 700px) {
   html:has(.case-study-sheet[open]) { background: var(--canvas); }
   .case-study-sheet { padding: 0; }
-  .cs-panel { width: 100%; height: 100%; border-radius: 0; }
+  .cs-panel, .cs-panel.is-demo { width: 100%; height: 100%; border-radius: 0; }
 }
 
 @media (max-width: 600px) {
   .cs-scroll { margin-top: 58px; padding: 18px 18px 22px; }
+  .cs-demo-frame { margin-top: 58px; }
+  .cs-demo-back { top: 10px; left: 12px; }
+  .cs-demo-ask { top: 10px; right: 58px; padding: 0 12px; gap: 6px; font-size: 13px; }
+  .cs-panel.is-demo .cs-bar-title { left: 60px; right: 262px; }
   .cs-close { top: 10px; right: 12px; }
+  .cs-bar-demo { top: 10px; right: 58px; }
   .cs-bar-title { top: 10px; left: 18px; right: 62px; }
+  .cs-panel:has(> .cs-bar-demo) > .cs-bar-title { right: 108px; }
   .cs-footer { padding-left: 18px; padding-right: 18px; }
   :root { --shell: calc(100vw - 28px); }
   html { scroll-padding-top: 18px; }
@@ -364,16 +429,18 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
   .chat-reset { width: 44px; min-height: 44px; padding: 0; grid-column: 3; grid-row: 1 / 3; align-self: center; display: grid; place-items: center; }
   .chat-reset svg { width: 16px; height: 16px; display: block; }
   .chat-reset span { width: 1px; height: 1px; position: absolute; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-  .chat-card-actions :is(a, button), .timeline-links :is(button, a), .profile-links > :is(a, button), .contact-copy, .chat-follow-ups button, .chat-earlier-evidence > summary { min-height: 44px; }
+  .chat-card-actions :is(a, button), .timeline-links :is(button, a), .profile-links > :is(a, button), .contact-copy, .chat-suggestions button, .chat-earlier-evidence > summary { min-height: 44px; }
   .chat-role-line { grid-column: 2; align-self: start; font-size: 12px; white-space: normal; }
   .chat-messages { padding: 16px 14px 28px; scrollbar-gutter: auto; }
   .chat-bubble { max-width: 92%; }
   .chat-picture-card .chat-card-summary { margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.45; }
-  .chat-project-grid, .a2ui-column, .chat-starter-prompts, .chat-featured-grid { grid-template-columns: 1fr; }
+  .chat-project-grid, .a2ui-column { grid-template-columns: 1fr; }
+  .chat-featured-grid { gap: 10px; }
+  .chat-project-compact > img { aspect-ratio: 16 / 9; }
+  .chat-project-compact.has-picture > button { padding: 8px 10px 10px; font-size: 13.5px; }
   .profile-links { display: grid; grid-template-columns: 1fr 1fr; }
   .profile-links > :is(a, button) { justify-content: center; }
   .a2ui-column:has(.contact-card) .profile-links > a:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
-  .chat-starter-prompts button { padding: 8px 12px; font-size: 13px; }
   .role-fit-form { grid-template-columns: 1fr; }
   .role-fit-mad-lib label { flex-basis: 100%; }
   .role-fit-mad-lib textarea { min-height: 40px; font-size: 16px; }
@@ -381,6 +448,13 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
   .chat-composer textarea { padding: 10px 12px; }
   .social-links-section { margin-top: 20px; gap: 6px 14px; }
   .social-links-section > :is(a, button) { font-size: 16px; }
+}
+
+/* On small screens the suggested questions keep to one row, which scrolls sideways, so they cover less of the chat. */
+@media (max-width: 600px), (max-height: 500px) {
+  .chat-suggestions { padding: 14px 10px 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chat-suggestions::-webkit-scrollbar { display: none; }
+  .chat-suggestions button { flex: none; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
 }
 
 /* Short windows, like a phone held sideways, fit the chat to the window and give the case study the full height. */
@@ -394,15 +468,17 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
   .chat-entry { margin-bottom: 10px; }
   .role-fit-form { padding: 8px 12px; gap: 6px 10px; }
   .chat-retry-button { min-height: 44px; }
+  /* Room for the failed question and its Try again. */
+  .portfolio-chat-panel:has(.chat-input-error) .chat-suggestions { display: none; }
   .chat-composer { padding: 7px 10px; }
   .chat-composer textarea { min-height: 44px; padding: 10px 12px; }
   @supports (field-sizing: content) {
     .chat-composer textarea { min-height: 24px; }
   }
-  .chat-composer button { width: 44px; height: 44px; }
+  .chat-composer > button { width: 44px; height: 44px; }
   .chat-disclaimer { padding: 6px 12px 8px; font-size: 11px; }
   .case-study-sheet { padding-block: 0; }
-  .cs-panel { height: 100%; border-radius: 0; }
+  .cs-panel, .cs-panel.is-demo { height: 100%; border-radius: 0; }
 }
 
 @media (max-height: 500px) and (min-width: 480px) {
@@ -424,6 +500,16 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
   .social-links-section { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 }
 
+/* Two tiles across leave no room for the arrow beside a long one-word title like DeveloperRoyale; the picture already says "tap". */
+@media (max-width: 340px) {
+  .chat-project-compact.has-picture > button svg { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+/* Phones: the demo bar keeps Back, Ask and Close; the title would only fit as a few letters. */
+@media (max-width: 520px) {
+  .cs-panel.is-demo .cs-bar-title { display: none; }
 }

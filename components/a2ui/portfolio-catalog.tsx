@@ -7,12 +7,11 @@ import { Catalog, CommonSchemas } from "@a2ui/web_core/v0_9";
 import { createComponentImplementation, type ReactComponentImplementation } from "@a2ui/react/v0_9";
 import { PORTFOLIO_CATALOG_ID } from "@/lib/a2ui/protocol";
 import { ROLE_FIT_PRIORITY_MAX_LENGTH, ROLE_FIT_ROLE_MAX_LENGTH } from "@/lib/chat/role-fit";
-import { formatProjectMeta } from "@/lib/portfolio/format";
 import type { ChatContent } from "@/lib/portfolio/repo-content";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "../compact-project-card";
 import { ContactButton, ContactDetails } from "../contact-dialog";
-import { ArrowRight, ArrowUpRight } from "../icons";
+import { ArrowRight, ArrowUpRight, Play } from "../icons";
 
 /**
  * The portfolio's A2UI catalog. The agent can only ask for these components;
@@ -27,6 +26,8 @@ export type PortfolioA2uiEnvironment = {
   homeCopy: SiteCopy["home"];
   /** Earlier answers render their cards in the compact style. */
   compact: boolean;
+  /** Opens a project's case study straight into its demo. */
+  openDemo?: (projectId: string) => void;
 };
 
 export const PortfolioA2uiContext = createContext<PortfolioA2uiEnvironment | null>(null);
@@ -122,7 +123,7 @@ const Text = createComponentImplementation(TextApi, ({ props }) => (
 ));
 
 const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) => {
-  const { projects, copy, compact } = useEnvironment();
+  const { projects, copy, compact, openDemo } = useEnvironment();
   const project = projects.get(props.projectId);
   if (!project) return null;
   const accent = { "--project-accent": project.accent } as React.CSSProperties;
@@ -137,7 +138,7 @@ const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) =>
       : <div className="chat-card-media chat-card-cover" aria-hidden="true">{project.coverLabel || project.tech[0]}</div>}
     <div className="chat-card-body">
       <h2>{project.title}</h2>
-      <p>{formatProjectMeta(project.kicker, project.year)}</p>
+      {project.demo && openDemo ? <p><button type="button" className="chat-card-demo-tag" aria-label={`${copy.demoLabel}: ${project.title}`} onClick={() => openDemo(project.id)}><Play />{copy.demoLabel}</button></p> : null}
       <p className="chat-card-summary">{project.summary}</p>
       <div className="chat-card-actions">
         <button type="button" className="chat-card-primary-link" onClick={open} aria-label={label}>{copy.openCaseStudyLabel} <ArrowRight /></button>

@@ -1,12 +1,14 @@
 import Image from "next/image";
 import { formatCopy } from "@/lib/portfolio/copy";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
-import { ArrowUpRight } from "./icons";
+import { ArrowUpRight, Play } from "./icons";
 
 type ProjectCaseStudyContentProps = {
   project: Project;
   copy: Pick<SiteCopy, "caseStudy" | "chat">;
   titleId?: string;
+  /** Opens the project's demo over the sheet. */
+  onTryDemo?: () => void;
 };
 
 const Check = () => (
@@ -15,7 +17,7 @@ const Check = () => (
   </svg>
 );
 
-export function ProjectCaseStudyContent({ project, copy, titleId }: ProjectCaseStudyContentProps) {
+export function ProjectCaseStudyContent({ project, copy, titleId, onTryDemo }: ProjectCaseStudyContentProps) {
   const labels = copy.caseStudy;
   const visibilityLabels: Record<Project["visibility"], string> = {
     public: labels.visibility.public,
@@ -27,20 +29,23 @@ export function ProjectCaseStudyContent({ project, copy, titleId }: ProjectCaseS
     { heading: labels.buildHeading, body: project.solution },
     { heading: labels.systemHeading, body: project.architecture },
   ];
+  const startsDemo = Boolean(project.demo && onTryDemo);
   return <>
     <header className="cs-header">
+      {/* A shortcut for the pointer; the button under the picture serves the keyboard and screen readers. */}
+      {project.imageUrl ? <Image className={startsDemo ? "cs-image starts-demo" : "cs-image"} src={project.imageUrl} alt={project.imageAlt} width={800} height={450}
+        onClick={startsDemo ? onTryDemo : undefined}
+        sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 700px) calc(100vw - 68px), 552px" /> : null}
+      {startsDemo ? <div className="cs-links">
+        <button type="button" className="cs-demo-button" onClick={onTryDemo}><Play />{labels.tryDemoLabel}</button>
+      </div> : null}
       <p className="cs-meta">
-        <span>{project.kicker}</span>
         {project.year ? <span>{project.year}</span> : null}
-        <span>{visibilityLabels[project.visibility]}</span>
+        {/* Every project here is a case study, so only Public or Private says anything. */}
+        {project.visibility !== "case-study" ? <span>{visibilityLabels[project.visibility]}</span> : null}
       </p>
       <h1 id={titleId}>{project.title}</h1>
       <p className="cs-summary">{project.summary}</p>
-      {project.imageUrl ? <Image className="cs-image" src={project.imageUrl} alt={project.imageAlt} width={800} height={450}
-        sizes="(max-width: 600px) calc(100vw - 36px), (max-width: 700px) calc(100vw - 68px), 552px" /> : null}
-      <ul className="cs-tech" aria-label={formatCopy(copy.chat.technologiesLabel, { project: project.title })}>
-        {project.tech.map((tech) => <li key={tech}>{tech}</li>)}
-      </ul>
       {project.liveUrl ? <div className="cs-links">
         <a href={project.liveUrl} target="_blank" rel="noreferrer">{labels.liveProductLabel} <ArrowUpRight /></a>
       </div> : null}
@@ -55,5 +60,8 @@ export function ProjectCaseStudyContent({ project, copy, titleId }: ProjectCaseS
         <p>{body}</p>
       </section>)}
     </div>
+    <ul className="cs-tech" aria-label={formatCopy(copy.chat.technologiesLabel, { project: project.title })}>
+      {project.tech.map((tech) => <li key={tech}>{tech}</li>)}
+    </ul>
   </>;
 }

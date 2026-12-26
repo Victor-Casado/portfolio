@@ -8,9 +8,13 @@ studies, and run a structured role-fit prompt.
 ## Local development
 
 ```bash
+git submodule update --init
 npm install
 npm run dev
 ```
+
+`npm run dev` and `npm run build` first build the Atreides demo from the bot's
+repo in `vendor/atreides`.
 
 Set `OPENROUTER_API_KEY` in `.env.local`. `OPENROUTER_MODEL` is optional and
 defaults to `openrouter/free`. `NEXT_PUBLIC_SITE_URL` is also
