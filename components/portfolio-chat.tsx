@@ -555,7 +555,8 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
           rows={1}
           disabled={!interactive}
           onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.shiftKey) return;
+            // While choosing a word in Japanese, Chinese or Korean, Enter only accepts it. Safari sends that Enter as 229.
+            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
             event.preventDefault();
             if (!loading && !isTooLong) event.currentTarget.form?.requestSubmit();
           }}
