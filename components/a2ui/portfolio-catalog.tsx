@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useId } from "react";
+import { createContext, useContext, useEffect, useId, useRef } from "react";
 import Image from "next/image";
 import { z } from "zod";
 import { Catalog, CommonSchemas } from "@a2ui/web_core/v0_9";
@@ -234,11 +234,31 @@ const ContactCard = createComponentImplementation(ContactCardApi, () => {
   </article>;
 });
 
-/** Grows a one-row textarea to fit its text, so long answers wrap instead of scrolling sideways. */
+/** Grows a one-row textarea to fit its text, and scrolls inside only once it would be taller than the visible chat. */
 function fitField(field: HTMLTextAreaElement | null) {
   if (!field) return;
   field.style.height = "auto";
-  field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
+  const log = field.closest<HTMLElement>(".chat-messages");
+  // Leaves room for the 28 px fade and the space around the field.
+  const maxHeight = log ? log.clientHeight - 56 : Infinity;
+  const fullHeight = field.scrollHeight + field.offsetHeight - field.clientHeight;
+  field.style.height = `${Math.min(fullHeight, maxHeight)}px`;
+  field.style.overflowY = fullHeight > maxHeight ? "auto" : "hidden";
+}
+
+/** Keeps the role-fit form and its submit button above the 28 px fade without pushing the active field off the top. */
+function keepFormInView(field: HTMLTextAreaElement) {
+  const form = field.form;
+  const log = form?.closest<HTMLElement>(".chat-messages");
+  if (!form || !log) return;
+  const formRect = form.getBoundingClientRect();
+  const logRect = log.getBoundingClientRect();
+  const fieldRect = field.getBoundingClientRect();
+  const desired = formRect.bottom - (logRect.bottom - 28);
+  const needForField = fieldRect.bottom - (logRect.bottom - 28);
+  const headroom = Math.max(0, fieldRect.top - logRect.top - 12);
+  const delta = Math.min(Math.max(desired, needForField), headroom);
+  if (delta > 0) log.scrollBy({ top: delta });
 }
 
 /** Enter submits the form, as it would in a one-line field. */
@@ -253,10 +273,24 @@ const RoleFitForm = createComponentImplementation(RoleFitFormApi, ({ props }) =>
   const { copy: chatCopy } = useEnvironment();
   const copy = chatCopy.roleFit;
   const id = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const role = props.role ?? "";
   const priority = props.priority ?? "";
   const complete = Boolean(role.trim() && priority.trim());
-  return <form className="role-fit-form" onSubmit={(event) => {
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    let lastWidth = -1;
+    const observer = new ResizeObserver(() => {
+      const width = form.clientWidth;
+      if (Math.abs(width - lastWidth) < 1) return;
+      lastWidth = width;
+      form.querySelectorAll<HTMLTextAreaElement>(".role-fit-mad-lib textarea").forEach(fitField);
+    });
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, []);
+  return <form ref={formRef} className="role-fit-form" onSubmit={(event) => {
     event.preventDefault();
     if (complete) void props.action?.();
   }}>
@@ -264,12 +298,12 @@ const RoleFitForm = createComponentImplementation(RoleFitFormApi, ({ props }) =>
       <span>{copy.leadIn}</span>
       <label htmlFor={`${id}-role`}>
         <span className="sr-only">{copy.roleLabel}</span>
-        <textarea ref={fitField} id={`${id}-role`} rows={1} value={role} onChange={(event) => { props.setRole(event.target.value); fitField(event.target); }} onKeyDown={submitOnEnter} placeholder={copy.rolePlaceholder} autoComplete="off" maxLength={ROLE_FIT_ROLE_MAX_LENGTH} />
+        <textarea ref={fitField} id={`${id}-role`} rows={1} value={role} onChange={(event) => { props.setRole(event.target.value); fitField(event.target); keepFormInView(event.target); }} onKeyDown={submitOnEnter} placeholder={copy.rolePlaceholder} autoComplete="off" maxLength={ROLE_FIT_ROLE_MAX_LENGTH} />
       </label>
       <span>{copy.connector}</span>
       <label htmlFor={`${id}-priority`}>
         <span className="sr-only">{copy.priorityLabel}</span>
-        <textarea ref={fitField} id={`${id}-priority`} rows={1} value={priority} onChange={(event) => { props.setPriority(event.target.value); fitField(event.target); }} onKeyDown={submitOnEnter} placeholder={copy.priorityPlaceholder} autoComplete="off" maxLength={ROLE_FIT_PRIORITY_MAX_LENGTH} />
+        <textarea ref={fitField} id={`${id}-priority`} rows={1} value={priority} onChange={(event) => { props.setPriority(event.target.value); fitField(event.target); keepFormInView(event.target); }} onKeyDown={submitOnEnter} placeholder={copy.priorityPlaceholder} autoComplete="off" maxLength={ROLE_FIT_PRIORITY_MAX_LENGTH} />
       </label>
     </p>
     <button type="submit" disabled={!complete}>{copy.submitLabel} <ArrowRight /></button>
