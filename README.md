@@ -21,8 +21,8 @@ All public facts, projects, links, and interface copy live in
 There is no database, admin page, login, mutable content API, or direct
 case-study route.
 
-Chat requests go to OpenRouter at request time, except for an explicit,
-incomplete first-turn role-fit request that opens the role-details form locally.
+Chat requests go to OpenRouter at request time, except for the "Does Victor fit
+this role?" starter question, which opens the role-details form locally.
 The app does not cache responses, persist conversations, or substitute a
 scripted answer when the provider fails.
 
