@@ -139,7 +139,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 
     const pixels = new Uint8ClampedArray(Cw * Ch * 4);
     const bg = opts.background ?? [0, 0, 0]; // Image.new('RGB', ..., color='black')
-    for (let i = 0; i < Cw * Ch; i++) { pixels[i * 4] = bg[0]; pixels[i * 4 + 1] = bg[1]; pixels[i * 4 + 2] = bg[2]; pixels[i * 4 + 3] = 255; }
+    pixels.set([...bg, 255]); new Uint32Array(pixels.buffer).fill(new Uint32Array(pixels.buffer, 0, 1)[0]);
     const tr = opts.trace || null;  // optional observer: sees every step, changes nothing
     let phase = 0;                  // 0 while DrawLine runs, 1 while DrawFilledTriangle runs
     let depth = new Float64Array(Cw * Ch);     // depth_buffer[x][y] stored at x * Ch + y
@@ -147,17 +147,17 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
     let currentObject = -1;
     const stats = { triangles: 0, afterClip: 0, newVertices: 0, written: 0, rejected: 0, objects: [] };
     const maxOps = opts.maxOps ?? Infinity; // stop after this many depth tests, to animate draw order
-    const setPixel = (x, y, color, invZ) => {
+    const setPixel = (x, y, r, g, b, invZ) => {
       if (stats.written + stats.rejected >= maxOps) return;
       const k = x * Ch + y;
       if (!depthTest || invZ > depth[k]) {
         depth[k] = invZ;
         const p = (y * Cw + x) * 4;
-        pixels[p] = color[0]; pixels[p + 1] = color[1]; pixels[p + 2] = color[2];
+        pixels[p] = r; pixels[p + 1] = g; pixels[p + 2] = b;
         stats.written++;
         if (opts.trackOwner) owner[x * Ch + y] = currentObject;
-        if (tr) tr.px(x, y, color, invZ, true, phase);
-      } else { stats.rejected++; if (tr) tr.px(x, y, color, invZ, false, phase); }
+        if (tr) tr.px(x, y, [r, g, b], invZ, true, phase);
+      } else { stats.rejected++; if (tr) tr.px(x, y, [r, g, b], invZ, false, phase); }
     };
 
     // ---------- vectors ----------
@@ -204,6 +204,8 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
     }
 
     // ---------- rasterizing ----------
+    // main.py lists every value along a line with Interpolate() and InterpolateColor(). DrawLine and the rows of
+    // DrawFilledTriangle add the same steps up in place instead, because a list per row is slow. The values are the same.
     function Interpolate(i0, d0, i1, d1) {
       if (i0 === i1) return [d0];
       const values = [];
@@ -224,19 +226,21 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
       let iz0 = z0 !== 0 ? 1.0 / z0 : 0, iz1 = z1 !== 0 ? 1.0 / z1 : 0;
       if (Math.abs(x1 - x0) > Math.abs(y1 - y0)) {
         if (x0 > x1) { [x0, y0, x1, y1] = [x1, y1, x0, y0]; [iz0, iz1] = [iz1, iz0]; [c0, c1] = [c1, c0]; }
-        const ys = Interpolate(x0, y0, x1, y1), izs = Interpolate(x0, iz0, x1, iz1), cs = InterpolateColor(x0, c0, x1, c1);
+        const n = x1 - x0, dy = (y1 - y0) / n, dz = (iz1 - iz0) / n, dr = (c1[0] - c0[0]) / n, dg = (c1[1] - c0[1]) / n, db = (c1[2] - c0[2]) / n;
+        let yy = y0, iz = iz0, r = c0[0], g = c0[1], b = c0[2];
         for (let x = x0; x < x1; x++) {
-          if (x - x0 >= ys.length || x - x0 >= izs.length || x - x0 >= cs.length) continue;
-          const y = pyInt(ys[x - x0]);
-          if (0 <= x && x < Cw && 0 <= y && y < Ch) setPixel(x, y, cs[x - x0], izs[x - x0]);
+          const y = pyInt(yy);
+          if (0 <= x && x < Cw && 0 <= y && y < Ch) setPixel(x, y, pyInt(r), pyInt(g), pyInt(b), iz);
+          yy += dy; iz += dz; r += dr; g += dg; b += db;
         }
       } else {
         if (y0 > y1) { [x0, y0, x1, y1] = [x1, y1, x0, y0]; [iz0, iz1] = [iz1, iz0]; [c0, c1] = [c1, c0]; }
-        const xs = Interpolate(y0, x0, y1, x1), izs = Interpolate(y0, iz0, y1, iz1), cs = InterpolateColor(y0, c0, y1, c1);
+        const n = y1 - y0, dx = (x1 - x0) / n, dz = (iz1 - iz0) / n, dr = (c1[0] - c0[0]) / n, dg = (c1[1] - c0[1]) / n, db = (c1[2] - c0[2]) / n;
+        let xx = x0, iz = iz0, r = c0[0], g = c0[1], b = c0[2];
         for (let y = y0; y < y1; y++) {
-          if (y - y0 >= xs.length || y - y0 >= izs.length || y - y0 >= cs.length) continue;
-          const x = pyInt(xs[y - y0]);
-          if (0 <= x && x < Cw && 0 <= y && y < Ch) setPixel(x, y, cs[y - y0], izs[y - y0]);
+          const x = pyInt(xx);
+          if (0 <= x && x < Cw && 0 <= y && y < Ch) setPixel(x, y, pyInt(r), pyInt(g), pyInt(b), iz);
+          xx += dx; iz += dz; r += dr; g += dg; b += db;
         }
       }
     }
@@ -264,13 +268,11 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
         if (k >= xl_.length || k >= xr_.length || k >= cl_.length || k >= cr_.length) continue;
         let xl = pyInt(xl_[k]), xr = pyInt(xr_[k]), izl = izl_[k], izr = izr_[k], cl = cl_[k], cr = cr_[k];
         if (xl > xr) { [xl, xr] = [xr, xl]; [izl, izr] = [izr, izl]; [cl, cr] = [cr, cl]; }
-        let izs, cs;
-        if (xl !== xr) { izs = Interpolate(xl, izl, xr, izr); cs = InterpolateColor(xl, cl, xr, cr); }
-        else { izs = [izl]; cs = [cl]; }
+        const w = xr - xl, dz = (izr - izl) / w, dr = (cr[0] - cl[0]) / w, dg = (cr[1] - cl[1]) / w, db = (cr[2] - cl[2]) / w;
+        let iz = izl, r = cl[0], g = cl[1], b = cl[2];
         for (let x = xl; x < xr; x++) {
-          const j = x - xl;
-          if (j >= izs.length || j >= cs.length) continue;
-          if (0 <= x && x < Cw && 0 <= y && y < Ch) setPixel(x, y, cs[j], izs[j]);
+          if (0 <= x && x < Cw && 0 <= y && y < Ch) setPixel(x, y, pyInt(r), pyInt(g), pyInt(b), iz);
+          iz += dz; r += dr; g += dg; b += db;
         }
       }
     }
@@ -436,7 +438,8 @@ function intro({ steps, go, start }) {
 
 const $ = (s) => document.querySelector(s), R = window.Raster;
 const STOPS = ['Triangles', 'Depth', 'Light'], BG = [53, 45, 42];
-let size = 500; // main.py's own 500 x 500 canvas; a slow phone drops to 360, then 260
+const SIZES = [260, 360, 500]; // main.py's own canvas is 500 x 500; a slow device drops a size and goes back up when it can
+let size = 500;
 // ---------- the scene: the renderer's own cube() and sphere(), its projection, depth buffer and Phong shading ----------
 function draw(stop, spin, tilt, part, size) {
   const at = (o) => ({ cameraRotation: [tilt, spin, 0], cameraTranslation: [0, 0, 10], ...o });
@@ -461,7 +464,7 @@ const total = (stop, spin, tilt) => { const s = draw(stop, spin, tilt, Infinity,
 
 // ---------- it draws itself once, step by step, then turns slowly until someone takes hold of it ----------
 const cv = $('#cv'), SPIN0 = 34, TILT0 = 16, STEP_MS = 2100;
-let stop = 0, part = 1, playing = false, spin = SPIN0, tilt = TILT0, v = 0, idle = false, held = null, last = 0, dirty = true, away = false, cost = 0, whole = 0, under = null;
+let stop = 0, part = 1, playing = false, spin = SPIN0, tilt = TILT0, v = 0, idle = false, held = null, last = 0, dirty = true, away = false, cost = 0, steady = 0, whole = 0, under = null;
 function buttons() { [...$('#stops').children].forEach((b, i) => { b.setAttribute('aria-pressed', i === stop); }); }
 // Before a step fills in: how much there is to draw, and the finished step before it, which stays underneath.
 function begin() { whole = total(stop, spin, tilt); under = stop ? draw(stop - 1, spin, tilt, Infinity, size).pixels : null; }
@@ -482,13 +485,15 @@ function frame(ts) {
   const r = draw(stop, spin, tilt, playing ? Math.round(whole * k) : Infinity, size);
   if (playing && under && k < 1) { const u = under, p = r.pixels, d = r.depth(); for (let x = 0; x < size; x++) for (let y = 0; y < size; y++) if (!d[x * size + y]) { const q = (y * size + x) * 4; p[q] = u[q]; p[q + 1] = u[q + 1]; p[q + 2] = u[q + 2]; } }
   put(cv, r);
-  cost += (performance.now() - t0 - cost) * .2; if (cost > 22 && size > 260) { size = size > 360 ? 360 : 260; cost = 0; if (playing) begin(); }
+  cost += (performance.now() - t0 - cost) * .1;
+  const at = SIZES.indexOf(size), up = SIZES[at + 1], next = cost > 50 && at ? SIZES[at - 1] : up && ++steady > 30 && cost * (up / size) ** 2 < 36 ? up : size;
+  if (next !== size) { size = next; steady = 0; cost = 0; if (playing) begin(); }
 }
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let touched = false;
 $('#stage').onpointerdown = (e) => { if (playing) show(2); $('#stage').setPointerCapture(e.pointerId); held = [e.clientX, e.clientY, performance.now()]; idle = false; v = 0; touched = true; $('#hint').classList.remove('on'); };
 $('#stage').onpointermove = (e) => { if (!held) return; const now = performance.now(), dx = e.clientX - held[0], dy = e.clientY - held[1]; spin -= dx * .5; tilt = Math.max(-60, Math.min(70, tilt + dy * .4)); v = -dx * .5 / Math.max(.008, (now - held[2]) / 1000); v = Math.max(-240, Math.min(240, v)); held = [e.clientX, e.clientY, now]; dirty = true; };
-$('#stage').onpointerup = $('#stage').onpointercancel = () => { held = null; if (Math.abs(v) < 16) idle = true; };
+$('#stage').onpointerup = $('#stage').onpointercancel = () => { if (held && performance.now() - held[2] > 80) v = 0; held = null; if (Math.abs(v) < 16) idle = true; };
 $('#stops').innerHTML = STOPS.map((s, i) => `<button data-i="${i}">${s}</button>`).join('');
 $('#stops').onclick = (e) => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); };
 // The site hides the demo while the visitor asks the chat about it; the shape holds still until they come back.
