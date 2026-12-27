@@ -95,7 +95,7 @@ body { background: var(--canvas); font-size: 14px; line-height: 1.5; overflow: h
 /* One thing at a time: the ticket with the bot's line, then the line across, then the check that caught it. */
 .doc { transition: opacity .5s, translate .5s; }
 .doc > *, .crit li, details, .cmt > *, tr { transition: opacity .5s; }
-.t1 .doc:last-child { opacity: 0; translate: 24px 0; }
+.t1 .doc:last-child { opacity: 0; translate: 24px 0; transition: none; }
 .t1 .thread, .t2 .thread { opacity: 0; }
 .spot .doc > :not(.crit):not(details[data-k="ck0"]), .spot .crit li:not(.sel), .spot details:not([data-k="ck0"]), .spot .cmt > :not(table), .spot tr:not(.sel) { opacity: .28; }
 .spot .crit li:not(.sel):hover, .spot tr:hover { opacity: 1; }
@@ -179,7 +179,7 @@ td.n { width: 22px; color: var(--muted); }
 td.r { white-space: nowrap; font-weight: 650; }
 td.r.fail { color: var(--bad); } td.r.pass { color: var(--sage); }
 td .mark { display: flex; }
-tr[data-c] { cursor: pointer; }
+tr[data-c] { cursor: pointer; scroll-margin-block: 20px; }
 .crit li:not(.sel), tr[data-c]:not(.sel) td:not(.r) { color: var(--ink-soft); }
 /* The thread drawn as a line from 1 to 2: across the columns, or down the left margin on a phone. */
 .thread { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
@@ -331,14 +331,20 @@ document.addEventListener('scroll', () => drawThread(), true);
 document.addEventListener('toggle', () => drawThread(), true);
 addEventListener('resize', () => drawThread());
 // ---------- three pictures, then one beat at a time ----------
-const body = document.body.classList; let beats = [];
+const body = document.body.classList; let beats = [], calm = true;
+// The line runs to 2, which a short screen may have to scroll to.
+const lead = (animate) => { drawThread(animate); $('tr.sel').scrollIntoView({ block: 'nearest', behavior: animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); };
 function play() {
-  beats.forEach(clearTimeout); body.remove('t1', 't2'); body.add('spot', 't1'); drawThread();
+  beats.forEach(clearTimeout); body.remove('t1', 't2'); body.add('spot', 't1'); calm = false; drawThread();
   const at = (ms, f) => beats.push(setTimeout(f, ms));
   at(1500, () => { body.remove('t1'); body.add('t2'); });
-  at(1900, () => { body.remove('t2'); drawThread(true); });
-  at(6500, () => body.remove('spot'));
+  at(1900, () => { body.remove('t2'); lead(true); });
+  at(6500, () => { calm = true; });
 }
+// The rest stays dim until the visitor reaches for the page. Moving the mouse counts once the line has been drawn for a while.
+for (const ev of ['pointerdown', 'pointermove', 'wheel', 'touchmove', 'keydown']) addEventListener(ev, () => { if (ev !== 'pointermove' || calm) body.remove('spot'); }, { passive: true });
+// The site hides the demo while the visitor asks the chat about it, and a hidden page has no positions to draw the line from.
+addEventListener('message', (e) => { if (e.origin === location.origin && e.data === 'demo:resume') requestAnimationFrame(() => body.contains('spot') && !body.contains('t1') && !body.contains('t2') ? lead() : drawThread()); });
 document.fonts.ready.then(() => {
   render();
   intro({
