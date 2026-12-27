@@ -211,6 +211,8 @@ body { background: var(--canvas); font-size: 14px; line-height: 1.45; overflow: 
   .pbody { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 12px; }
   .prev img { width: auto; max-width: 100%; max-height: 210px; margin: 5px auto 0; }
 }
+/* A phone on its side: the switched-off message box makes way for why the file is wrong. */
+@media (max-height: 420px) { .chat:not(.open) .comp { display: none; } }
 .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
@@ -320,6 +322,8 @@ const refocus = (el, scroll) => el?.focus({ preventScroll: !scroll });
 // Screen readers only speak a status line when its text changes, so clear it first and the same words are read again.
 let saidT;
 const announce = (msg) => { clearTimeout(saidT); $('#said').textContent = ''; saidT = setTimeout(() => { $('#said').textContent = msg; }, 100); };
+// Escape closes an open document first; pressed again, it leaves the demo.
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && view) { e.preventDefault(); $('[data-back]').click(); } });
 document.addEventListener('click', (e) => {
   const r = e.target.closest('[data-row]');
   if (r) { const f = r.dataset.row, keep = $('#log').scrollTop; open.has(f) ? open.delete(f) : open.add(f); render(); $('#log').scrollTop = keep; refocus($(`[data-row="${f}"]`)); return; }
@@ -334,6 +338,9 @@ function play() {
   beats.forEach(clearTimeout); beats = []; read = 0; view = null; acted = {}; open.clear(); open.add(FOCUS); fresh = 'all'; render(); fresh = null; toBottom();
   FILES.forEach((f, i) => beats.push(setTimeout(() => { read = i + 1; fresh = f; render(); fresh = null; toBottom(); if (f === FOCUS) announce(`${f}: ${C.mark}`); }, 900 + i * 420 + (f === FOCUS ? 500 : 0))));
 }
+// Files keep being read while the site hides the demo for a question, but a hidden page can't scroll to the one that needs a look.
+let seen = 0;
+addEventListener('message', (e) => { if (e.origin !== location.origin) return; if (e.data === 'demo:pause') seen = read; if (e.data === 'demo:resume' && read !== seen) requestAnimationFrame(toBottom); });
 document.fonts.ready.then(() => {
   render();
   const file = (n, r, x, y = 0) => `<span style="--r: ${r}deg; --x: ${x}px; --y: ${y}px"><b>${n}</b><i></i><i></i><i></i></span>`;
