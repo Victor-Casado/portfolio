@@ -211,8 +211,13 @@ body { background: var(--canvas); font-size: 14px; line-height: 1.45; overflow: 
   .pbody { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 12px; }
   .prev img { width: auto; max-width: 100%; max-height: 210px; margin: 5px auto 0; }
 }
-/* A phone on its side: the switched-off message box makes way for why the file is wrong. */
-@media (max-height: 420px) { .chat:not(.open) .comp { display: none; } }
+/* A phone on its side: the switched-off message box makes way, and the rest tightens, so the reason the file is wrong fits. */
+@media (max-height: 420px) {
+  .page { padding-block: 4px 8px; gap: 4px; }
+  .chead { padding-block: 6px; }
+  .dh { padding-block: 6px; }
+  .db .eyebrow, .chat:not(.open) .comp { display: none; }
+}
 .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
