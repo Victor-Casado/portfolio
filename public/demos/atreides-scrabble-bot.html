@@ -71,6 +71,8 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .sub { margin: 4px 0 0; min-height: 21px; color: var(--muted); font-size: 14px; }
 .nextRow { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 12px; flex-wrap: wrap; }
 .wait { color: var(--muted); font-size: 13px; }
+.head:has(.wait) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.head:has(.wait) .lot { display: none; }
 .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; background: #fffaf3; }
 .stepper button { width: 38px; height: 38px; border: 0; background: transparent; color: var(--clay-dark); font-size: 18px; font-weight: 700; }
 .stepper button:disabled { color: var(--line-strong); cursor: default; }
@@ -280,6 +282,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .nm .co .u { display: block; }
   .atr { margin-top: 10px; }
   .step { grid-template-columns: 140px minmax(0, 1fr); gap: 12px; }
+  .vis > * { zoom: .88; }
   .step p { font-size: 16px; }
   .vis { height: 104px; gap: 8px; }
   .vis .t.big { --s: 40px; }

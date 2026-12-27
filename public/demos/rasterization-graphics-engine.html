@@ -84,7 +84,7 @@ body.v-intro { overflow: hidden; } /* a swipe on the pictures doesn't scroll the
   .step .pic { height: auto; }
   .step p { font-size: 15px; }
 }
-@media (max-width: 360px) { .step { grid-template-columns: 140px minmax(0, 1fr); gap: 12px; } .step p { font-size: 16px; } .step .pic { height: 104px; } }
+@media (max-width: 360px) { .step { grid-template-columns: 140px minmax(0, 1fr); gap: 12px; } .step p { font-size: 16px; } .step .pic { height: 104px; } .step .pic > :not(canvas) { zoom: .86; } }
 
 /* One shape in the middle of the screen, drawn by the renderer's own steps. Drag spins it, the three buttons pick the step. */
 html, body { height: 100%; }
