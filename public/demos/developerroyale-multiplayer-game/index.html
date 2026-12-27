@@ -94,7 +94,8 @@ body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: 
 .hud { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 28px; font-family: var(--font-display); font-size: 17px; font-weight: 700; }
 .hud > div { display: flex; align-items: center; gap: 10px; color: var(--c); }
 .hud > div:first-child { --c: var(--blue); } .hud > div:last-child { --c: var(--purple); flex-direction: row-reverse; }
-.life { flex: 1; height: 16px; border-radius: 999px; overflow: hidden; background: rgba(75, 63, 49, .16); }
+.hud > div { justify-content: space-between; }
+.life { flex: none; width: calc(100% - 4.1em); height: 16px; border-radius: 999px; overflow: hidden; background: rgba(75, 63, 49, .16); }
 .life i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--c); transition: width .15s; }
 .hud > div:last-child .life i { margin-left: auto; }
 .hit .life { animation: jolt .25s; }
@@ -121,6 +122,7 @@ body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: 
 .cap { position: absolute; left: 14px; top: 14px; z-index: 2; padding: 7px 14px; border-radius: 10px; background: rgba(52, 47, 41, .78); color: #fff; font: 700 20px/1.2 var(--font-display); letter-spacing: -.01em; pointer-events: none; }
 .cap.new { animation: pop .28s cubic-bezier(.2, 1.5, .5, 1); } @keyframes pop { from { scale: .7; opacity: 0; } }
 .wait .cap, .cap[hidden] { display: none; }
+.again #load { background: rgba(52, 47, 41, .42); align-content: end; padding: clamp(14px, 7vh, 60px) 12px; } .again .cap { display: none; } /* a fresh game loads under the last picture of the old one */
 @media (max-width: 640px) { .cap { left: 10px; top: 10px; font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { .cap.new { animation: none; } }
 /* the opening pictures, out of the game's own sprites */
@@ -166,7 +168,7 @@ const ICON = { play: '<svg width="16" height="16" viewBox="0 0 14 14" aria-hidde
 const M = P.marks, CHS = P.show, LAST = CHS.length - 1, END = CHS[LAST][2];
 // The last bullet flies in slow motion, unless the visitor prefers less movement.
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, speed = () => (!CALM && t > M.shot + 40 && t < M.end + 60 ? .3 : 1);
-let frameEl = null, t = 0, mode = 'loading', go = false, last = 0, gen = 0;
+let frameEl = null, before = null, t = 0, mode = 'loading', go = false, last = 0, gen = 0;
 const win = () => { if (FLAT) return window; try { return frameEl && frameEl.contentWindow.document && frameEl.contentWindow; } catch { return null; } };
 
 // Going forward runs the match quickly up to that point. Going back starts the game afresh first.
@@ -174,14 +176,14 @@ async function seek(to, play) {
   const my = ++gen; go = play; $('#end').hidden = true; $('#end').classList.remove('on');
   if (to < t || !win() || !win().__game) {
     if (FLAT && t > 0) { parent.postMessage({ again: to }, '*'); return; }
-    mode = 'loading'; document.body.classList.add('wait'); $('#load').hidden = false; t = 0;
-    if (!FLAT) { if (frameEl) frameEl.remove(); frameEl = document.createElement('iframe'); frameEl.title = 'The match'; frameEl.tabIndex = -1; frameEl.src = 'game/room.html'; $('#screen').prepend(frameEl); await new Promise((r) => { frameEl.onload = r; }); }
-    while (my === gen && !(win() && win().__game && win().__wsReady)) { const w = win(); if (!w || w.__failed || !w.__step) { $('#load').hidden = true; $('#fail').hidden = false; mode = 'failed'; return; } await new Promise((r) => setTimeout(r, 30)); }
+    mode = 'loading'; document.body.classList.add(before || frameEl ? 'again' : 'wait'); $('#load').hidden = false; t = 0;
+    if (!FLAT) { if (before && frameEl) frameEl.remove(); else before = frameEl; frameEl = document.createElement('iframe'); frameEl.title = 'The match'; frameEl.tabIndex = -1; frameEl.src = 'game/room.html'; $('#screen').prepend(frameEl); draw(); await new Promise((r) => { frameEl.onload = r; }); }
+    while (my === gen && !(win() && win().__game && win().__wsReady)) { const w = win(); if (!w || w.__failed || !w.__step) { document.body.classList.add('wait'); $('#load').hidden = true; $('#fail').hidden = false; mode = 'failed'; return; } await new Promise((r) => setTimeout(r, 30)); }
     if (my !== gen) return;
   }
   mode = 'seek';
   while (t < to) { for (let k = 0; k < 40 && t < to; k++) win().__step(t = Math.min(to, t + 33)); await new Promise(RAF); if (my !== gen) return; }
-  win().__reframe(); win().__step(t); win().__step(t += 1); document.body.classList.remove('wait'); $('#load').hidden = true; mode = go ? 'play' : 'pause'; last = 0; draw();
+  win().__reframe(); win().__step(t); win().__step(t += 1); if (before) before = before.remove(); document.body.classList.remove('wait', 'again'); $('#load').hidden = true; mode = go ? 'play' : 'pause'; last = 0; draw();
 }
 const lives = {};
 function life(id, name) { const h = win() && win().__life ? win().__life(name) : 100; if (lives[id] === h) return; const el = $(id); if (h < lives[id]) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); } lives[id] = h; el.querySelector('i').style.width = h + '%'; }
@@ -203,7 +205,7 @@ $('#pp').onclick = () => { if (mode === 'play') mode = 'pause'; else if (mode ==
 $('#again').onclick = () => seek(1, true);
 const resume = () => { if (mode === 'pause') { mode = 'play'; last = 0; } else go = true; draw(); }, hold = () => { if (mode === 'play') mode = 'pause'; else if (mode !== 'done') go = false; draw(); };
 // The site hides the demo while the visitor asks the chat about it; the match waits, and goes on when they come back.
-let held = false; addEventListener('message', (e) => { if (e.origin !== location.origin) return; if (e.data === 'demo:pause') { held = mode === 'play'; hold(); } if (e.data === 'demo:resume' && held) { held = false; resume(); } });
+let held = false; addEventListener('message', (e) => { if (e.origin !== location.origin) return; if (e.data === 'demo:pause') { held = mode === 'play' || (go && (mode === 'loading' || mode === 'seek')); hold(); } if (e.data === 'demo:resume' && held) { held = false; resume(); } });
 const START = FLAT && FLAT.at != null ? FLAT.at : null;
 if (START == null) intro({
   steps: [

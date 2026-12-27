@@ -40,7 +40,7 @@
     if (rp && them.alive !== false) rp.refresh({ health: rp.health, ...them });
     for (const p of g.players) { const l = life(p.username); p.health = l.h; p.updateHealthBar(); p.sprite.tint = vAbs - l.at < 130 ? 0xff7a6b : 0xffffff; }
     for (const { sprite: q } of g.structures) if (q && q.zIndex > 3) { const hides = [me, rp && them].some((p) => p && p.x > q.x - 8 && p.x < q.x + q.width + 8 && p.y > q.y - 8 && p.y < q.y + q.height + 8); q.alpha += ((hides ? (P.show ? .8 : .4) : 1) - q.alpha) * .15; }
-    if (lp && lp.inventoryContainer) { lp.inventoryContainer.visible = !window.__ended && !(P.show && vAbs < P.marks.gun1 - 60); const W = g.app.screen.width, H = g.app.screen.height, k = W < 600 ? .6 : 1; lp.inventoryContainer.scale.set(k); lp.inventoryContainer.position.set(W * (1 - k), H * (1 - k)); } // smaller gun slots on a phone
+    if (lp && lp.inventoryContainer) { lp.inventoryContainer.visible = !window.__ended && !(P.show && vAbs < P.marks.gun1 - 60); const W = g.app.screen.width, H = g.app.screen.height, k = W < 600 || H < 260 ? .6 : 1; lp.inventoryContainer.scale.set(k); lp.inventoryContainer.position.set(W * (1 - k), H * (1 - k)); } // smaller gun slots on a phone, either way up
     const n = document.getElementById('playerCountDisplay'); if (n && P.show) n.style.fontFamily = 'Verdana, sans-serif', n.style.fontSize = '15px', n.style.display = vAbs < P.show[0][2] + 500 ? '' : 'none'; // the game's own "2/2 players in room"
     frame(g, me, rp || (P.show && (vAbs < P.marks.join || vAbs < P.marks.end + 500)) ? { ...them, alive: true } : null);
   };
