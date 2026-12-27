@@ -171,7 +171,7 @@ const C = {
     row: (n) => `Row ${n}: is the lane open?`,
     open: (n) => `Row ${n}: lane open`,
     dodge: (n) => `Row ${n} blocked, switching lanes`,
-    drop: 'Dropping to the bottom lane',
+    drop: 'Lining up with the log',
     log: 'Driving over the log',
     goal: 'Reached the goal',
   },
@@ -380,7 +380,7 @@ function play() {
 }
 $('#pp').onclick = () => { if (playing) { playing = false; dirty = true; } else play(); };
 // The site hides the demo while the visitor asks the chat about it; the replay waits for them.
-addEventListener('message', (e) => { if (e.origin === location.origin && e.data === 'demo:pause') { playing = false; dirty = true; } });
+addEventListener('message', (e) => { if (e.origin !== location.origin) return; if (e.data === 'demo:pause') playing = false; if (e.data === 'demo:resume') dirty = true; });
 seek.oninput = () => { t = +seek.value; v = SPEED[stepAt(t)] || 6; document.body.classList.remove('pre'); dirty = true; };
 $('#zones').innerHTML = C.zones.map(([l], i) => `<span class="zl" data-i="${i}">${l}</span>`).join('');
 mq.addEventListener('change', orient); addEventListener('resize', () => requestAnimationFrame(placeZones));
