@@ -25,29 +25,21 @@ export async function POST(request: NextRequest) {
     return noStoreJson({ error: copy.incompleteContent }, { status: 503 });
   }
   const apiKey = process.env.OPENROUTER_API_KEY;
-  // Temporary: only test questions carrying this header use the free router.
-  const model = request.headers.has("X-Try-Free-Router")
-    ? DEFAULT_OPENROUTER_MODEL
-    : process.env.OPENROUTER_MODEL?.trim() || DEFAULT_OPENROUTER_MODEL;
+  const model = process.env.OPENROUTER_MODEL?.trim() || DEFAULT_OPENROUTER_MODEL;
   // Without a key, answers that need no model (the role-fit form) still work.
-  const adapter = apiKey ? new OpenRouterModelAdapter({
+  const chat = new PortfolioChatEngine(apiKey ? new OpenRouterModelAdapter({
     apiKey,
     model,
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
     appName: portfolio.copy.provider.appName,
-  }) : null;
-  const chat = new PortfolioChatEngine(adapter ?? { complete: () => Promise.reject(new Error("OPENROUTER_API_KEY is not set")) });
+  }) : { complete: () => Promise.reject(new Error("OPENROUTER_API_KEY is not set")) });
   const startedAt = performance.now();
   try {
     const result = await chat.respond(parsed.data, portfolio);
     const durationMs = performance.now() - startedAt;
     console.info("[chat.completed]", { model, durationMs: Math.round(durationMs) });
     return noStoreJson(result, {
-      headers: {
-        "Server-Timing": `openrouter;dur=${durationMs.toFixed(1)}`,
-        // Temporary, while the free router is being checked.
-        "X-Chat-Model": `asked ${model}, answered ${adapter?.answeredBy ?? "none"}`,
-      },
+      headers: { "Server-Timing": `openrouter;dur=${durationMs.toFixed(1)}` },
     });
   } catch (error) {
     console.warn("[chat.provider_failure]", {
@@ -55,9 +47,6 @@ export async function POST(request: NextRequest) {
       durationMs: Math.round(performance.now() - startedAt),
       message: error instanceof Error ? error.message : "Unknown failure",
     });
-    return noStoreJson({ error: copy.providerUnavailable }, { status: 503, headers: {
-      "X-Chat-Model": `asked ${model}, answered ${adapter?.answeredBy ?? "none"}`,
-      "X-Chat-Failure": error instanceof Error ? /\(\d+\)(: [A-Za-z ()]{1,60})?/.exec(error.message)?.[0] ?? error.name : "other",
-    } });
+    return noStoreJson({ error: copy.providerUnavailable }, { status: 503 });
   }
 }
