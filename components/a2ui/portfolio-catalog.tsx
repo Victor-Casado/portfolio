@@ -12,7 +12,7 @@ import { formatProjectMeta } from "@/lib/portfolio/format";
 import type { ChatContent } from "@/lib/portfolio/repo-content";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "../compact-project-card";
-import { ContactButton, ContactDetails } from "../contact-dialog";
+import { ContactDetails } from "../contact-dialog";
 import { ArrowRight, ArrowUpRight } from "../icons";
 
 /**
@@ -26,6 +26,8 @@ export type PortfolioA2uiEnvironment = {
   profile: ChatContent["profile"];
   copy: SiteCopy["chat"];
   homeCopy: SiteCopy["home"];
+  /** Opens the contact dialog outside the cards, so it stays open when a new answer removes them. */
+  openContact: () => void;
 };
 
 export const PortfolioA2uiContext = createContext<PortfolioA2uiEnvironment | null>(null);
@@ -186,7 +188,7 @@ const Timeline = createComponentImplementation(TimelineApi, ({ props }) => {
 });
 
 const ProfileCard = createComponentImplementation(ProfileCardApi, () => {
-  const { profile, homeCopy, copy } = useEnvironment();
+  const { profile, homeCopy, copy, openContact } = useEnvironment();
   const links = [
     profile.linkedinUrl ? { label: homeCopy.linkedinLabel, href: profile.linkedinUrl } : null,
     profile.githubUrl ? { label: homeCopy.githubLabel, href: profile.githubUrl } : null,
@@ -204,7 +206,7 @@ const ProfileCard = createComponentImplementation(ProfileCardApi, () => {
     {profile.availability ? <p className="profile-availability">{profile.availability}</p> : null}
     {links.length ? <nav className="profile-links" aria-label={copy.cards.linksLabel}>
       {links.map((link) => <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label} <ArrowUpRight /></a>)}
-      <ContactButton profile={profile} copy={homeCopy}>{homeCopy.contactLabel}</ContactButton>
+      {profile.email ? <button type="button" onClick={openContact}>{homeCopy.contactLabel}</button> : null}
     </nav> : null}
   </article>;
 });

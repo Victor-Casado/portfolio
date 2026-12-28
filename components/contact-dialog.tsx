@@ -12,6 +12,9 @@ type ContactProps = {
 
 type ContactButtonProps = ContactProps & {
   className?: string;
+  /** Lets something else open this dialog too. */
+  dialogRef?: React.RefObject<HTMLDialogElement | null>;
+  onClose?: () => void;
   children: React.ReactNode;
 };
 
@@ -70,23 +73,31 @@ export function ContactDetails({ profile, copy }: ContactProps) {
   </dl>;
 }
 
-export function ContactButton({ profile, copy, className, children }: ContactButtonProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+export function ContactButton({ profile, copy, className, dialogRef: sharedRef, onClose, children }: ContactButtonProps) {
+  const ownRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = sharedRef ?? ownRef;
   const titleId = useId();
   // Each opening starts with "Copy", not the last "Copied".
-  const [openCount, setOpenCount] = useState(0);
+  const [closeCount, setCloseCount] = useState(0);
   if (!profile.email) return null;
 
   const close = () => dialogRef.current?.close();
 
   return <>
-    <button type="button" className={className} onClick={() => { setOpenCount((count) => count + 1); dialogRef.current?.showModal(); }}>
+    <button type="button" className={className} onClick={() => dialogRef.current?.showModal()}>
       {children}
     </button>
     <dialog
       ref={dialogRef}
       className="contact-dialog"
       aria-labelledby={titleId}
+      onClose={(event) => {
+        setCloseCount((count) => count + 1);
+        // If the button that opened this is gone, focus is still on the hidden close button here.
+        const focused = document.activeElement;
+        if (focused instanceof HTMLElement && event.currentTarget.contains(focused)) focused.blur();
+        onClose?.();
+      }}
       onClick={(event) => {
         if (event.target === event.currentTarget) close();
       }}
@@ -96,7 +107,7 @@ export function ContactButton({ profile, copy, className, children }: ContactBut
         <button className="cs-close" type="button" aria-label={copy.closeLabel} onClick={close}>
           <span aria-hidden="true">×</span>
         </button>
-        <ContactDetails key={openCount} profile={profile} copy={copy} />
+        <ContactDetails key={closeCount} profile={profile} copy={copy} />
       </div>
     </dialog>
   </>;

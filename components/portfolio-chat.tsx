@@ -177,6 +177,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  const contactDialogRef = useRef<HTMLDialogElement>(null);
   const requestRef = useRef<AbortController | null>(null);
   const restoredDraftRef = useRef<string | null>(null);
   const projects = useMemo(() => new Map(portfolio.projects.map((project) => [project.id, project])), [portfolio.projects]);
@@ -191,6 +192,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     profile: portfolio.profile,
     copy,
     homeCopy: portfolio.copy.home,
+    openContact: () => contactDialogRef.current?.showModal(),
   }), [projects, portfolio.experience, portfolio.profile, portfolio.copy.home, copy]);
   const moreBelow = useMoreBelow(messagesRef, [messages, loading]);
 
@@ -566,7 +568,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         </Fragment>)}
       </div> : null}
       <div className="chat-disclaimer">
-        {copy.disclaimer} <ContactButton profile={portfolio.profile} copy={portfolio.copy.home} className="chat-disclaimer-contact">{copy.disclaimerContactLabel}</ContactButton>
+        {copy.disclaimer} <ContactButton profile={portfolio.profile} copy={portfolio.copy.home} className="chat-disclaimer-contact" dialogRef={contactDialogRef} onClose={keepFocusInChat}>{copy.disclaimerContactLabel}</ContactButton>
       </div>
     </section>
     {activeProject ? (
