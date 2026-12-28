@@ -25,7 +25,10 @@ export async function POST(request: NextRequest) {
     return noStoreJson({ error: copy.incompleteContent }, { status: 503 });
   }
   const apiKey = process.env.OPENROUTER_API_KEY;
-  const model = process.env.OPENROUTER_MODEL?.trim() || DEFAULT_OPENROUTER_MODEL;
+  // Temporary: only test questions carrying this header use the free router.
+  const model = request.headers.has("X-Try-Free-Router")
+    ? DEFAULT_OPENROUTER_MODEL
+    : process.env.OPENROUTER_MODEL?.trim() || DEFAULT_OPENROUTER_MODEL;
   // Without a key, answers that need no model (the role-fit form) still work.
   const adapter = apiKey ? new OpenRouterModelAdapter({
     apiKey,
@@ -52,6 +55,9 @@ export async function POST(request: NextRequest) {
       durationMs: Math.round(performance.now() - startedAt),
       message: error instanceof Error ? error.message : "Unknown failure",
     });
-    return noStoreJson({ error: copy.providerUnavailable }, { status: 503 });
+    return noStoreJson({ error: copy.providerUnavailable }, { status: 503, headers: {
+      "X-Chat-Model": `asked ${model}, answered ${adapter?.answeredBy ?? "none"}`,
+      "X-Chat-Failure": error instanceof Error ? /\(\d+\)(: [A-Za-z ()]{1,60})?/.exec(error.message)?.[0] ?? error.name : "other",
+    } });
   }
 }
