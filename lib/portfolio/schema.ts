@@ -96,6 +96,7 @@ const RoleFitCopySchema = z.object({
   rolePlaceholder: RequiredCopySchema,
   priorityPlaceholder: RequiredCopySchema,
   submitLabel: RequiredCopySchema,
+  fieldTooLong: templateCopy("limit"),
   requestMessage: RequiredCopySchema,
   promptTemplate: templateCopy("name", "role", "priority"),
 });
@@ -138,8 +139,6 @@ export const SiteCopySchema = z.object({
     disclaimerContactLabel: RequiredCopySchema,
     sendLabel: RequiredCopySchema,
     inputTooLong: templateCopy("limit"),
-    previousEvidence: templateCopy("count"),
-    hidePreviousEvidence: templateCopy("count"),
     followUpsLabel: RequiredCopySchema,
     featuredLabel: RequiredCopySchema,
     technologiesLabel: templateCopy("project"),

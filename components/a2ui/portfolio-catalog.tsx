@@ -1,12 +1,13 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useRef } from "react";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef } from "react";
 import Image from "next/image";
 import { z } from "zod";
 import { Catalog, CommonSchemas } from "@a2ui/web_core/v0_9";
 import { createComponentImplementation, type ReactComponentImplementation } from "@a2ui/react/v0_9";
 import { PORTFOLIO_CATALOG_ID } from "@/lib/a2ui/protocol";
 import { ROLE_FIT_PRIORITY_MAX_LENGTH, ROLE_FIT_ROLE_MAX_LENGTH } from "@/lib/chat/role-fit";
+import { formatCopy } from "@/lib/portfolio/copy";
 import { formatProjectMeta } from "@/lib/portfolio/format";
 import type { ChatContent } from "@/lib/portfolio/repo-content";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
@@ -25,8 +26,6 @@ export type PortfolioA2uiEnvironment = {
   profile: ChatContent["profile"];
   copy: SiteCopy["chat"];
   homeCopy: SiteCopy["home"];
-  /** Earlier answers render their cards in the compact style. */
-  compact: boolean;
 };
 
 export const PortfolioA2uiContext = createContext<PortfolioA2uiEnvironment | null>(null);
@@ -122,13 +121,13 @@ const Text = createComponentImplementation(TextApi, ({ props }) => (
 ));
 
 const ProjectCard = createComponentImplementation(ProjectCardApi, ({ props }) => {
-  const { projects, copy, compact } = useEnvironment();
+  const { projects, copy } = useEnvironment();
   const project = projects.get(props.projectId);
   if (!project) return null;
   const accent = { "--project-accent": project.accent } as React.CSSProperties;
   const open = () => void props.action?.();
   const label = `${copy.openCaseStudyLabel}: ${project.title}`;
-  if (compact || props.size === "compact") {
+  if (props.size === "compact") {
     return <CompactProjectCard project={project} openLabel={copy.openCaseStudyLabel} onOpen={open} />;
   }
   return <article className="chat-project-card chat-picture-card" style={accent}>
@@ -233,16 +232,22 @@ const ContactCard = createComponentImplementation(ContactCardApi, () => {
   </article>;
 });
 
-/** Grows a one-row textarea to fit its text, and scrolls inside only once it would be taller than the visible chat. */
+/** Lines a field shows before it scrolls. Text within the limits fits, even on narrow phones. */
+const FIELD_MAX_LINES = 8;
+
+/** Grows a one-row textarea to fit its text, and scrolls inside only once that would fill the visible chat or bury the message under it. */
 function fitField(field: HTMLTextAreaElement | null) {
   if (!field) return;
+  // Measuring resets the scroll position, which would hide what's being typed at the end of a long paste.
+  const { scrollTop } = field;
   field.style.height = "auto";
   const log = field.closest<HTMLElement>(".chat-messages");
   // Leaves room for the 28 px fade and the space around the field.
-  const maxHeight = log ? log.clientHeight - 56 : Infinity;
+  const maxHeight = Math.min(log ? log.clientHeight - 56 : Infinity, parseFloat(getComputedStyle(field).lineHeight) * FIELD_MAX_LINES);
   const fullHeight = field.scrollHeight + field.offsetHeight - field.clientHeight;
   field.style.height = `${Math.min(fullHeight, maxHeight)}px`;
   field.style.overflowY = fullHeight > maxHeight ? "auto" : "hidden";
+  field.scrollTop = scrollTop;
 }
 
 /** Keeps the role-fit form and its submit button above the 28 px fade without pushing the active field off the top. */
@@ -268,14 +273,39 @@ function submitOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
   event.currentTarget.form?.requestSubmit();
 }
 
+function RoleFitField({ label, placeholder, limit, value, onChange }: {
+  label: string;
+  placeholder: string;
+  limit: number;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { copy } = useEnvironment();
+  const id = useId();
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const isTooLong = value.trim().length > limit;
+  useLayoutEffect(() => {
+    const field = fieldRef.current;
+    if (!field) return;
+    fitField(field);
+    // The message under a long text is already there, so it's kept in view too.
+    if (document.activeElement === field) keepFormInView(field);
+  }, [value]);
+  return <span className="role-fit-field">
+    <label className="sr-only" htmlFor={id}>{label}</label>
+    <textarea ref={fieldRef} id={id} rows={1} value={value} onChange={(event) => onChange(event.target.value)} onKeyDown={submitOnEnter} placeholder={placeholder} autoComplete="off" aria-invalid={isTooLong} aria-describedby={isTooLong ? `${id}-error` : undefined} />
+    {isTooLong ? <span id={`${id}-error`} className="role-fit-error" role="alert">{formatCopy(copy.roleFit.fieldTooLong, { limit })}</span> : null}
+  </span>;
+}
+
 const RoleFitForm = createComponentImplementation(RoleFitFormApi, ({ props }) => {
   const { copy: chatCopy } = useEnvironment();
   const copy = chatCopy.roleFit;
-  const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const role = props.role ?? "";
   const priority = props.priority ?? "";
-  const complete = Boolean(role.trim() && priority.trim());
+  const fits = (text: string, limit: number) => Boolean(text.trim()) && text.trim().length <= limit;
+  const ready = fits(role, ROLE_FIT_ROLE_MAX_LENGTH) && fits(priority, ROLE_FIT_PRIORITY_MAX_LENGTH);
   useEffect(() => {
     const form = formRef.current;
     if (!form) return;
@@ -291,21 +321,15 @@ const RoleFitForm = createComponentImplementation(RoleFitFormApi, ({ props }) =>
   }, []);
   return <form ref={formRef} className="role-fit-form" onSubmit={(event) => {
     event.preventDefault();
-    if (complete) void props.action?.();
+    if (ready) void props.action?.();
   }}>
     <p className="role-fit-mad-lib">
       <span>{copy.leadIn}</span>
-      <label htmlFor={`${id}-role`}>
-        <span className="sr-only">{copy.roleLabel}</span>
-        <textarea ref={fitField} id={`${id}-role`} rows={1} value={role} onChange={(event) => { props.setRole(event.target.value); fitField(event.target); keepFormInView(event.target); }} onKeyDown={submitOnEnter} placeholder={copy.rolePlaceholder} autoComplete="off" maxLength={ROLE_FIT_ROLE_MAX_LENGTH} />
-      </label>
+      <RoleFitField label={copy.roleLabel} placeholder={copy.rolePlaceholder} limit={ROLE_FIT_ROLE_MAX_LENGTH} value={role} onChange={props.setRole} />
       <span>{copy.connector}</span>
-      <label htmlFor={`${id}-priority`}>
-        <span className="sr-only">{copy.priorityLabel}</span>
-        <textarea ref={fitField} id={`${id}-priority`} rows={1} value={priority} onChange={(event) => { props.setPriority(event.target.value); fitField(event.target); keepFormInView(event.target); }} onKeyDown={submitOnEnter} placeholder={copy.priorityPlaceholder} autoComplete="off" maxLength={ROLE_FIT_PRIORITY_MAX_LENGTH} />
-      </label>
+      <RoleFitField label={copy.priorityLabel} placeholder={copy.priorityPlaceholder} limit={ROLE_FIT_PRIORITY_MAX_LENGTH} value={priority} onChange={props.setPriority} />
     </p>
-    <button type="submit" disabled={!complete}>{copy.submitLabel} <ArrowRight /></button>
+    <button type="submit" disabled={!ready}>{copy.submitLabel} <ArrowRight /></button>
   </form>;
 });
 

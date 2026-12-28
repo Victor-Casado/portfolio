@@ -71,12 +71,6 @@ button { color: inherit; }
 .chat-retry-button { min-height: 36px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--clay-dark); background: var(--paper); font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .chat-retry-button:hover { border-color: rgba(116, 69, 46, .42); }
 @media (max-width: 600px) { .chat-retry-button { min-height: 44px; } }
-.chat-earlier-evidence { margin-top: 10px; }
-.chat-earlier-evidence > summary { width: fit-content; min-height: 36px; padding: 6px 14px; display: inline-flex; align-items: center; gap: 8px; list-style: none; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--clay-dark); font-size: 13px; font-weight: 650; cursor: pointer; }
-.chat-earlier-evidence > summary::-webkit-details-marker { display: none; }
-.chat-earlier-evidence > summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .16s; }
-.chat-earlier-evidence[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px); }
-.chat-earlier-evidence[open] .evidence-show, .chat-earlier-evidence:not([open]) .evidence-hide { display: none; }
 .chat-bubble { width: fit-content; max-width: 86%; padding: 12px 14px; border: 1px solid rgba(75, 63, 49, .08); border-radius: 16px 16px 16px 5px; color: var(--ink-soft); background: var(--paper); box-shadow: var(--shadow-sm); font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .chat-bubble a { position: relative; color: var(--clay-dark); text-decoration: underline; text-underline-offset: 2px; }
 .chat-bubble a[href^="tel:"] { white-space: nowrap; }
@@ -164,10 +158,12 @@ button { color: inherit; }
 .chat-card-actions svg { width: 14px; height: 14px; }
 .role-fit-form { margin-top: 10px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: end; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
 .role-fit-mad-lib { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 7px; color: var(--ink-soft); font-size: 14px; line-height: 1.7; }
-.role-fit-mad-lib label { min-width: 12rem; flex: 1 1 12rem; }
+.role-fit-field { min-width: 12rem; flex: 1 1 12rem; }
 .role-fit-mad-lib textarea { width: 100%; display: block; resize: none; overflow: hidden; line-height: 1.45; padding: 4px 6px 3px; border: 0; border-bottom: 1.5px solid rgba(116, 69, 46, .42); border-radius: 0; outline: 0; color: var(--ink); background: rgba(150, 93, 60, .06); font-size: 14px; font-weight: 650; }
 .role-fit-mad-lib textarea::placeholder { color: rgba(95, 87, 77, .5); font-style: italic; font-weight: 400; }
 .role-fit-mad-lib textarea:focus { border-bottom-color: var(--sage); background: rgba(89, 102, 74, .08); box-shadow: 0 2px 0 rgba(89, 102, 74, .12); }
+.role-fit-mad-lib textarea[aria-invalid="true"] { border-bottom-color: var(--clay-dark); }
+.role-fit-error { margin-top: 6px; display: block; color: var(--clay-dark); font-size: 13px; font-weight: 600; line-height: 1.4; }
 .role-fit-form button { min-height: 42px; padding: 8px 12px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 9px; color: #fff; background: var(--clay); font-size: 13px; font-weight: 650; cursor: pointer; transition: background .16s, opacity .16s; }
 .role-fit-form button:hover:not(:disabled) { background: var(--clay-dark); }
 .role-fit-form button:disabled { opacity: .42; cursor: not-allowed; }
@@ -364,7 +360,7 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
   .chat-reset { width: 44px; min-height: 44px; padding: 0; grid-column: 3; grid-row: 1 / 3; align-self: center; display: grid; place-items: center; }
   .chat-reset svg { width: 16px; height: 16px; display: block; }
   .chat-reset span { width: 1px; height: 1px; position: absolute; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-  .chat-card-actions :is(a, button), .timeline-links :is(button, a), .profile-links > :is(a, button), .contact-copy, .chat-follow-ups button, .chat-earlier-evidence > summary { min-height: 44px; }
+  .chat-card-actions :is(a, button), .timeline-links :is(button, a), .profile-links > :is(a, button), .contact-copy, .chat-follow-ups button { min-height: 44px; }
   .chat-role-line { grid-column: 2; align-self: start; font-size: 12px; white-space: normal; }
   .chat-messages { padding: 16px 14px 28px; scrollbar-gutter: auto; }
   .chat-bubble { max-width: 92%; }
@@ -375,7 +371,7 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
   .a2ui-column:has(.contact-card) .profile-links > a:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
   .chat-starter-prompts button { padding: 8px 12px; font-size: 13px; }
   .role-fit-form { grid-template-columns: 1fr; }
-  .role-fit-mad-lib label { flex-basis: 100%; }
+  .role-fit-field { flex-basis: 100%; }
   .role-fit-mad-lib textarea { min-height: 40px; font-size: 16px; }
   .chat-composer { padding: 10px; gap: 8px; }
   .chat-composer textarea { padding: 10px 12px; }
@@ -409,7 +405,7 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
   .role-fit-form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
   .role-fit-mad-lib { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; grid-auto-flow: column; align-items: start; gap: 3px 8px; line-height: 1.3; }
   .role-fit-mad-lib > span { font-size: 13px; }
-  .role-fit-mad-lib label { min-width: 0; }
+  .role-fit-field { min-width: 0; }
   .role-fit-mad-lib textarea { min-height: 44px; padding: 2px 6px; font-size: 16px; line-height: 1.2; }
   .role-fit-form button { max-width: 9rem; line-height: 1.2; }
 }
