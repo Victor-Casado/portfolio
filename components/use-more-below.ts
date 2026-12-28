@@ -11,7 +11,7 @@ export function useMoreBelow(ref: RefObject<HTMLElement | null>, deps: Dependenc
       const hidden = container.scrollHeight - container.scrollTop - container.clientHeight;
       setMoreBelow(hidden > parseFloat(getComputedStyle(container).paddingBottom) + 2);
     };
-    // Cards render and earlier evidence opens without scrolling, so watch sizes too.
+    // Cards render without scrolling, so watch sizes too.
     const observer = new ResizeObserver(update);
     observer.observe(container);
     for (const child of container.children) observer.observe(child);

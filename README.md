@@ -17,7 +17,7 @@ npm run dev
 repo in `vendor/atreides`.
 
 Set `OPENROUTER_API_KEY` in `.env.local`. `OPENROUTER_MODEL` is optional and
-defaults to `openrouter/free`. `NEXT_PUBLIC_SITE_URL` is also
+defaults to `openai/gpt-4.1-mini`. `NEXT_PUBLIC_SITE_URL` is also
 optional.
 
 All public facts, projects, links, and interface copy live in
@@ -25,8 +25,8 @@ All public facts, projects, links, and interface copy live in
 There is no database, admin page, login, mutable content API, or direct
 case-study route.
 
-Chat requests go to OpenRouter at request time, except for an explicit,
-incomplete first-turn role-fit request that opens the role-details form locally.
+Chat requests go to OpenRouter at request time, except for the "Does Victor fit
+this role?" starter question, which opens the role-details form locally.
 The app does not cache responses, persist conversations, or substitute a
 scripted answer when the provider fails.
 

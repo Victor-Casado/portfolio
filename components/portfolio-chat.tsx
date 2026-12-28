@@ -163,20 +163,8 @@ function initialMessages(welcome: string): ChatEntry[] {
   }];
 }
 
-function EarlierEvidence({ copy, count, children }: {
-  copy: ChatContent["copy"]["chat"];
-  count: number;
-  children: React.ReactNode;
-}) {
-  // Mount the compact cards only when someone expands this answer.
-  const [hasOpened, setHasOpened] = useState(false);
-  return <details className="chat-earlier-evidence" onToggle={() => setHasOpened(true)}>
-    <summary>
-      <span className="evidence-show">{formatCopy(copy.previousEvidence, { count })}</span>
-      <span className="evidence-hide">{formatCopy(copy.hidePreviousEvidence, { count })}</span>
-    </summary>
-    {hasOpened && children}
-  </details>;
+function questionTop(container: HTMLElement | null, entryId: string) {
+  return container?.querySelector(`[data-entry-id="${CSS.escape(entryId)}"]`)?.getBoundingClientRect().top;
 }
 
 export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProps) {
@@ -228,6 +216,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  const contactDialogRef = useRef<HTMLDialogElement>(null);
   const requestRef = useRef<AbortController | null>(null);
   const restoredDraftRef = useRef<string | null>(null);
   const projects = useMemo(() => new Map(portfolio.projects.map((project) => [project.id, project])), [portfolio.projects]);
@@ -242,14 +231,13 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     profile: portfolio.profile,
     copy,
     homeCopy: portfolio.copy.home,
-    compact: false,
     openDemo: (projectId) => {
       const project = projects.get(projectId);
       if (project) openProject(project, true);
     },
+    openContact: () => contactDialogRef.current?.showModal(),
   }), [projects, portfolio.experience, portfolio.profile, portfolio.copy.home, copy]);
   const moreBelow = useMoreBelow(messagesRef, [messages, loading]);
-  const earlierEnvironment = useMemo<PortfolioA2uiEnvironment>(() => ({ ...environment, compact: true }), [environment]);
 
   useEffect(() => {
     let mounted = true;
@@ -354,6 +342,16 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     };
   });
 
+  // A new answer removes the previous answer's cards above it. Scroll by the height they took up so the question doesn't jump.
+  const answeredQuestionRef = useRef<{ id: string; top?: number } | null>(null);
+  useLayoutEffect(() => {
+    const answered = answeredQuestionRef.current;
+    answeredQuestionRef.current = null;
+    if (answered?.top === undefined) return;
+    const top = questionTop(messagesRef.current, answered.id);
+    if (top !== undefined) messagesRef.current?.scrollBy({ top: top - answered.top, behavior: "instant" });
+  }, [messages]);
+
   useEffect(() => {
     if (messages.length === 1 && !loading) return;
     const container = messagesRef.current;
@@ -443,6 +441,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         content: result.message,
         followUps: result.followUps,
       };
+      answeredQuestionRef.current = { id: userEntry.id, top: questionTop(messagesRef.current, userEntry.id) };
       // Let visitors read the answer while the first set of cards loads.
       if (!result.surface || !runtime) setMessages([...turn, reply]);
       const loaded = result.surface && (runtime ?? await pendingRuntime);
@@ -561,7 +560,8 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
           tabIndex={0}
         >
         {messages.map((entry, entryIndex) => {
-          const isLatestActive = messages.slice(entryIndex + 1).every((next) => Boolean(next.failed));
+          // An answer keeps its cards until the next one arrives, so a failed question never takes them away.
+          const isLatestAnswer = messages.slice(entryIndex + 1).every((next) => next.role === "user");
           return (
           <div className={`chat-entry chat-entry-${entry.role}`} key={entry.id} data-entry-id={entry.id}>
             <div className="chat-bubble">{entry.role === "assistant" ? <ReplyText text={entry.content} phone={portfolio.profile.phone} /> : entry.content}</div>
@@ -574,7 +574,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
                 {copy.retryLabel}
               </button>
             ) : null}
-            {entry.id === "welcome" && isLatestActive && !loading ? (
+            {entry.id === "welcome" && isLatestAnswer && !loading ? (
               <section className="chat-featured" aria-labelledby="chat-featured-title">
                 <h2 id="chat-featured-title" className="sr-only">{copy.featuredLabel}</h2>
                 <div className="chat-featured-grid">
@@ -584,11 +584,9 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
                 </div>
               </section>
             ) : null}
-            {entry.surfaceId && runtime && processor ? !isLatestActive ? entry.hasRoleForm ? null : (
-              <EarlierEvidence copy={copy} count={entry.cardIds?.length ?? 0}>
-                <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={earlierEnvironment} />
-              </EarlierEvidence>
-            ) : <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={environment} /> : null}
+            {entry.surfaceId && runtime && processor && isLatestAnswer && !(entry.hasRoleForm && loading)
+              ? <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={environment} />
+              : null}
           </div>
           );
         })}
@@ -652,7 +650,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         </Fragment>)}
       </div> : null}
       <div className="chat-disclaimer">
-        {copy.disclaimer} <ContactButton profile={portfolio.profile} copy={portfolio.copy.home} className="chat-disclaimer-contact">{copy.disclaimerContactLabel}</ContactButton>
+        {copy.disclaimer} <ContactButton profile={portfolio.profile} copy={portfolio.copy.home} className="chat-disclaimer-contact" dialogRef={contactDialogRef} onClose={keepFocusInChat}>{copy.disclaimerContactLabel}</ContactButton>
       </div>
     </section>
     {/* Oldest first, so parking or reopening a sheet never moves its demo frame, which would reload it. */}

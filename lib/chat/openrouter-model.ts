@@ -6,7 +6,7 @@ import type {
   ModelToolChoice,
 } from "./model";
 
-export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
+export const DEFAULT_OPENROUTER_MODEL = "openai/gpt-4.1-mini";
 
 /** Create one per question: its calls share a deadline, so a retry never adds to the longest wait. */
 export class OpenRouterModelAdapter implements ModelAdapter {
