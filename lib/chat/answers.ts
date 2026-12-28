@@ -19,8 +19,8 @@ export const AnswerDraftSchema = z.object({
     .transform((ids) => ids.filter((id): id is string => typeof id === "string").map((id) => id.trim()).filter(Boolean).slice(0, 8)),
   show_role_form: z.boolean().catch(false).default(false),
   role_fit: z.object({
-    role: z.string().trim().max(ROLE_FIT_ROLE_MAX_LENGTH),
-    priority: z.string().trim().max(ROLE_FIT_PRIORITY_MAX_LENGTH),
+    role: z.string().catch("").transform((text) => text.trim().slice(0, ROLE_FIT_ROLE_MAX_LENGTH)),
+    priority: z.string().catch("").transform((text) => text.trim().slice(0, ROLE_FIT_PRIORITY_MAX_LENGTH)),
   }).nullable().catch(null).default(null),
   open_card_id: z.string().trim().min(1).nullable().catch(null).default(null),
   follow_ups: z.array(z.unknown()).catch([]).default([])
