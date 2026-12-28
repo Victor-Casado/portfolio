@@ -166,8 +166,6 @@ function intro({ steps, go, start }) {
 const P = window.__DEVO, FLAT = window.__FLAT, $ = (s) => document.querySelector(s), RAF = FLAT ? FLAT.raf : requestAnimationFrame.bind(window);
 const ICON = { play: '<svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg>', pause: '<svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor"/></svg>' };
 const M = P.marks, CHS = P.show, LAST = CHS.length - 1, END = CHS[LAST][2];
-// The last bullet flies in slow motion, unless the visitor prefers less movement.
-const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, speed = () => (!CALM && t > M.shot + 40 && t < M.end + 60 ? .3 : 1);
 let frameEl = null, before = null, t = 0, mode = 'loading', go = false, last = 0, gen = 0;
 const win = () => { if (FLAT) return window; try { return frameEl && frameEl.contentWindow.document && frameEl.contentWindow; } catch { return null; } };
 
@@ -198,7 +196,7 @@ function draw() {
 function frame(ts) {
   RAF(frame); const dt = Math.min(50, ts - (last || ts)); last = ts;
   if (mode !== 'play') return;
-  win().__step(t = Math.min(END, t + dt * speed())); if (t >= END) { mode = 'done'; $('#end').hidden = false; void $('#end').offsetWidth; $('#end').classList.add('on'); }
+  win().__step(t = Math.min(END, t + dt)); if (t >= END) { mode = 'done'; $('#end').hidden = false; void $('#end').offsetWidth; $('#end').classList.add('on'); }
   draw();
 }
 $('#pp').onclick = () => { if (mode === 'play') mode = 'pause'; else if (mode === 'pause') { mode = 'play'; last = 0; } else if (mode === 'done') return $('#again').onclick(); else go = !go; draw(); };
