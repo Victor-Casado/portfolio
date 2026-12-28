@@ -105,7 +105,9 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .stops button[aria-pressed="true"] { background: var(--clay-dark); color: #fff8ee; }
 @media (max-width: 640px) { .demo { padding: 10px 12px 14px; } .stage { width: min(100vw - 24px, 100dvh - 100px); } .stops button { min-width: 0; padding: 0 12px; font-size: 15px; } }
 .v-intro .pic { background: #352d2a; border-color: transparent; }
-.pic canvas { height: 112%; aspect-ratio: 1; }
+.step .pic { border: 0; }
+.pic canvas { width: 100%; height: 100%; display: block; }
+@media (min-width: 761px) { .step { grid-template-rows: 210px auto; } }
 </style>
 </head>
 <body>
@@ -452,11 +454,13 @@ function draw(stop, spin, tilt, part, size) {
   }
   const r = R.makeRenderer({ ...opts, maxOps: part });
   for (const o of objects) r.displayModel(o);
-  if (stop === 1) { // paint what the depth buffer holds: nearer is brighter
-    const d = r.depth(), px = r.pixels, near = 1 / 8.75, far = 1 / 11.3;
-    for (let x = 0; x < size; x++) for (let y = 0; y < size; y++) { const z = d[x * size + y]; if (!z) continue; const u = Math.max(0, Math.min(1, (z - far) / (near - far))), g = 40 + 208 * Math.pow(u, 1.15), k = (y * size + x) * 4; px[k] = g; px[k + 1] = g * .97; px[k + 2] = g * .91; }
-  }
+  if (stop === 1) grey(r, 8.75, 11.3);
   return r;
+}
+// Paint what the depth buffer holds: nearer is brighter.
+function grey(r, near, far) {
+  const d = r.depth(), px = r.pixels, W = r.Cw, H = r.Ch;
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) { const z = d[x * H + y]; if (!z) continue; const u = Math.max(0, Math.min(1, (z - 1 / far) / (1 / near - 1 / far))), g = 40 + 208 * Math.pow(u, 1.15), k = (y * W + x) * 4; px[k] = g; px[k + 1] = g * .97; px[k + 2] = g * .91; }
 }
 const put = (c, r) => { c.width = r.Cw; c.height = r.Ch; c.getContext('2d').putImageData(new ImageData(r.pixels, r.Cw, r.Ch), 0, 0); };
 // How many pixels each step tests in all, so a step can be drawn from nothing to done.
@@ -490,6 +494,35 @@ function frame(ts) {
   if (next !== size) { size = next; steady = 0; cost = 0; if (playing) begin(); }
 }
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---------- the opening: one ball rolls through all three pictures, from wire to depth to light. On a phone it falls through them ----------
+const LAP = 3000; // ms from one picture to the next
+let sharp = 1.25, rollCost = 0;
+function drawRoll(t) {
+  const cs = [...document.querySelectorAll('.pic canvas')], b = cs.map((c) => c.getBoundingClientRect()), down = b[1].top > b[0].top + 20, Vh = down ? .3 : .27;
+  const lo = down ? 'top' : 'left', len = down ? 'height' : 'width', px = Vh * 10 / b[0].height; // world units in a CSS pixel
+  const lap = (b[1][lo] - b[0][lo]) * px * 1.02, at = t / LAP % 1;
+  cs.forEach((c, i) => {
+    const Cw = Math.max(60, Math.round(b[i].width * sharp)), Ch = Math.max(60, Math.round(b[i].height * sharp)), Vw = Vh * Cw / Ch, big = (n, on) => (on ? Math.round(n * 1.7) : n);
+    // The renderer leaves out triangles that cross its edge, so it draws past the picture's edges and the extra is cut off.
+    const W = big(Cw, !down), H = big(Ch, down), r0 = { background: BG, light: [-3.5, 4.5, -1.5], Cw: W, Ch: H, Vw: Vw * W / Cw, Vh: Vh * H / Ch };
+    const r = R.makeRenderer(i ? { ...r0, ambient: .28, diffuse: .82, specular: .28 } : { ...r0, fill: false, edges: true, ambient: 1, diffuse: 0, specular: 0, depthTest: false });
+    const show = (o) => r.displayModel({ cameraRotation: down ? [0, 12, 0] : [12, 0, 0], cameraTranslation: [0, 0, 10], ...o, ...(i ? {} : { color: [238, 226, 206] }) });
+    if (!down) show({ model: 'cube', scale: [2.6, .13, .7], rotation: [0, 0, 0], translation: [0, -.86, .25], color: [178, 98, 62] });
+    for (const n of [-1, 0]) { const along = (at + n + .5) * lap; if (Math.abs(along) < 2.6) show({ model: 'sphere', stacks: 10, sectors: 12, scale: [.88, .88, .88], rotation: [22, 0, -along / .88 * 57.3], translation: down ? [0, -along, 0] : [along, .15, 0], color: [226, 178, 84] }); }
+    if (i === 1) grey(r, 8.9, 10.9);
+    if (c.width !== Cw || c.height !== Ch) { c.width = Cw; c.height = Ch; }
+    c.getContext('2d').putImageData(new ImageData(r.pixels, W, H), Math.round((Cw - W) / 2), Math.round((Ch - H) / 2));
+  });
+}
+function roll() {
+  let next = 0; drawRoll(LAP * .5);
+  if (still) { addEventListener('resize', () => drawRoll(LAP * .5)); return; }
+  requestAnimationFrame(function step(ts) {
+    requestAnimationFrame(step); if (away || ts < next || !document.body.classList.contains('v-intro')) return;
+    const t0 = performance.now(); drawRoll(ts); rollCost += (performance.now() - t0 - rollCost) * .2;
+    next = ts + Math.max(28, rollCost * 1.6); if (rollCost > 22 && sharp > .8) { sharp -= .25; rollCost = 0; } // a slow device gets a coarser picture, not a jerky one
+  });
+}
 let touched = false;
 $('#stage').onpointerdown = (e) => { if (playing) show(2); $('#stage').setPointerCapture(e.pointerId); held = [e.clientX, e.clientY, performance.now()]; idle = false; v = 0; touched = true; $('#hint').classList.remove('on'); };
 $('#stage').onpointermove = (e) => { if (!held) return; const now = performance.now(), dx = e.clientX - held[0], dy = e.clientY - held[1]; spin -= dx * .5; tilt = Math.max(-60, Math.min(70, tilt + dy * .4)); v = -dx * .5 / Math.max(.008, (now - held[2]) / 1000); v = Math.max(-240, Math.min(240, v)); held = [e.clientX, e.clientY, now]; dirty = true; };
@@ -499,8 +532,8 @@ $('#stops').onclick = (e) => { const b = e.target.closest('button'); if (b) show
 // The site hides the demo while the visitor asks the chat about it; the shape holds still until they come back.
 addEventListener('message', (e) => { if (e.origin !== location.origin) return; if (e.data === 'demo:pause') away = true; else if (e.data === 'demo:resume') away = false; });
 document.fonts.ready.then(() => {
-  intro({ steps: [['<canvas></canvas>', 'Start with triangles'], ['<canvas></canvas>', 'Closest surface wins'], ['<canvas></canvas>', 'Add light']], go: 'Draw it', start: play });
-  document.querySelectorAll('.pic canvas').forEach((c, i) => put(c, draw(i, SPIN0, TILT0, Infinity, 440)));
+  intro({ steps: [['<canvas></canvas>', STOPS[0]], ['<canvas></canvas>', STOPS[1]], ['<canvas></canvas>', STOPS[2]]], go: 'Draw it', start: play });
+  roll();
   buttons(); requestAnimationFrame(frame);
 });
 </script>
