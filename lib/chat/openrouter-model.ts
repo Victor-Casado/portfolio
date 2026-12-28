@@ -11,6 +11,8 @@ export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
 /** Create one per question: its calls share a deadline, so a retry never adds to the longest wait. */
 export class OpenRouterModelAdapter implements ModelAdapter {
   private readonly signal: AbortSignal;
+  /** Temporary: the model that really answered, for checking the free router. */
+  answeredBy = "none";
 
   constructor(
     private readonly options: {
@@ -59,6 +61,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
     }
 
     const payload = (await response.json()) as {
+      model?: string;
       choices?: Array<{
         finish_reason?: string;
         error?: { message?: string };
@@ -71,6 +74,7 @@ export class OpenRouterModelAdapter implements ModelAdapter {
         };
       }>;
     };
+    this.answeredBy = payload.model ?? "unknown";
     const choice = payload.choices?.[0];
     if (!choice?.message || choice.finish_reason === "error") {
       throw new Error("OpenRouter returned an invalid response");
