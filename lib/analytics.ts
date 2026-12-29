@@ -55,9 +55,12 @@ export function trackDemo(document: Document, projectId: string) {
   if (stage || bid) document.defaultView?.addEventListener("keydown", (event) => {
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
     const rotate = stage && event.target === stage && /^Arrow(Left|Right|Up|Down)$/.test(event.key);
-    const bidChange = bid && !bid.disabled && !document.body.classList.contains("v-intro")
-      && (/^([0-9]|ArrowUp|ArrowDown|Backspace)$/.test(event.key) || (event.key === "Enter" && event.defaultPrevented));
-    if (rotate || bidChange) track("demo_interaction", { project_id: projectId, action: "key", key: event.key });
+    // The Scrabble bot ignores bid keys outside a round, and leaves Enter on a focused button to its click.
+    const intro = document.body.classList.contains("v-intro");
+    const play = bid && (intro ? event.defaultPrevented && /^(Enter|Escape)$/.test(event.key)
+      : !bid.disabled && (event.key === "Enter" ? event.defaultPrevented
+        : !document.getElementById("pass")?.hidden && /^([0-9]|ArrowUp|ArrowDown|Backspace)$/.test(event.key)));
+    if (rotate || play) track("demo_interaction", { project_id: projectId, action: "key", key: event.key });
   });
   let start: PointerEvent | undefined;
   stage?.addEventListener("pointerdown", (event) => { start = event; });
@@ -82,6 +85,7 @@ function recordDemoFrames(doc: Document, recording: () => boolean) {
   const context = buffer.getContext("2d", { willReadFrequently: true });
   if (!context) return;
   const pending = new WeakSet<HTMLCanvasElement>();
+  const saved = new WeakMap<HTMLCanvasElement, number>();
 
   function sample(canvas: HTMLCanvasElement, surface: HTMLElement = canvas) {
     if (!context || pending.has(canvas) || !canvas.width || !canvas.height || !canvas.clientWidth || !canvas.clientHeight) return;
@@ -89,12 +93,22 @@ function recordDemoFrames(doc: Document, recording: () => boolean) {
     buffer.width = Math.round(canvas.width * scale);
     buffer.height = Math.round(canvas.height * scale);
     context.drawImage(canvas, 0, 0, buffer.width, buffer.height);
-    // Visitors would see an old frame through a transparent canvas. A paused WebGL game reads back empty here too.
-    const pixels = context.getImageData(0, 0, buffer.width, buffer.height).data;
-    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] < 255) {
+    const pixels = new Uint32Array(context.getImageData(0, 0, buffer.width, buffer.height).data.buffer);
+    let hash = 0, opaque = true, drawn = false;
+    for (const pixel of pixels) {
+      hash = Math.imul(hash, 31) + pixel | 0;
+      if (pixel >>> 24 < 255) opaque = false;
+      if (pixel & 0xfcfcfc) drawn = true;
+    }
+    // A paused or finished match has already cleared its WebGL buffer to black. Keep the last frame it showed.
+    if (surface !== canvas && !drawn) return;
+    // Visitors would see an old frame through a transparent canvas.
+    if (!opaque) {
       if (surface === canvas) surface.style.backgroundImage = "";
+      saved.delete(canvas);
       return;
     }
+    if (saved.get(canvas) === hash) return;
     pending.add(canvas);
     buffer.toBlob((blob) => {
       if (!blob) return pending.delete(canvas);
@@ -102,13 +116,14 @@ function recordDemoFrames(doc: Document, recording: () => boolean) {
       reader.onloadend = () => {
         pending.delete(canvas);
         if (!canvas.isConnected || !surface.isConnected || !reader.result || !recording()) return;
-        const image = `url("${reader.result}")`;
-        if (surface.style.backgroundImage === image) return;
+        saved.set(canvas, hash);
         surface.style.backgroundSize = "100% 100%";
-        surface.style.backgroundImage = image;
+        // A repeat would show the opposite edge through a see-through border.
+        surface.style.backgroundRepeat = "no-repeat";
+        surface.style.backgroundImage = `url("${reader.result}")`;
       };
       reader.readAsDataURL(blob);
-    }, "image/webp", 0.55);
+    }, "image/jpeg", 0.55); // Safari can't encode WebP and would save a large PNG.
   }
 
   // Use the demo's clock, after it has drawn and before WebGL clears its buffer.

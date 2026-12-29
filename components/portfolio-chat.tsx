@@ -416,7 +416,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       role_fit: message !== displayMessage,
       origin: retryEntryId || (fromComposer && hasMatchingRestored) ? "retry"
         : closedProjectId ? "project" : fromComposer ? "composer"
-        : message !== displayMessage ? "role_fit" : messages.length === 1 ? "starter" : "follow_up",
+        : message !== displayMessage ? "role_fit" : messages.every((entry) => entry.id === "welcome" || entry.failed) ? "starter" : "follow_up",
       project_id: closedProjectId,
     });
     const history = baseMessages
