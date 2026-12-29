@@ -52,14 +52,20 @@ export function trackDemo(document: Document, projectId: string) {
 
   const stage = document.getElementById("stage");
   const bid = document.querySelector<HTMLButtonElement>("#main[data-act=main]");
+  // Read before the Scrabble bot handles the key, which can change all three.
+  let intro = false, ready = false, bidding = false;
+  if (bid) document.defaultView?.addEventListener("keydown", () => {
+    intro = document.body.classList.contains("v-intro");
+    ready = !bid.disabled;
+    bidding = ready && !document.getElementById("pass")?.hidden;
+  }, true);
   if (stage || bid) document.defaultView?.addEventListener("keydown", (event) => {
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
     const rotate = stage && event.target === stage && /^Arrow(Left|Right|Up|Down)$/.test(event.key);
-    // The Scrabble bot ignores bid keys outside a round, and leaves Enter on a focused button to its click.
-    const intro = document.body.classList.contains("v-intro");
-    const play = bid && (intro ? event.defaultPrevented && /^(Enter|Escape)$/.test(event.key)
-      : !bid.disabled && (event.key === "Enter" ? event.defaultPrevented
-        : !document.getElementById("pass")?.hidden && /^([0-9]|ArrowUp|ArrowDown|Backspace)$/.test(event.key)));
+    // It ignores bid keys outside a round, and leaves Enter on a focused button to its click.
+    const play = event.key === "Enter" ? event.defaultPrevented && (intro || ready)
+      : event.key === "Escape" ? event.defaultPrevented && intro
+        : bidding && !intro && /^([0-9]|ArrowUp|ArrowDown|Backspace)$/.test(event.key);
     if (rotate || play) track("demo_interaction", { project_id: projectId, action: "key", key: event.key });
   });
   let start: PointerEvent | undefined;
@@ -89,6 +95,7 @@ function recordDemoFrames(doc: Document, recording: () => boolean) {
 
   function sample(canvas: HTMLCanvasElement, surface: HTMLElement = canvas) {
     if (!context || pending.has(canvas) || !canvas.width || !canvas.height || !canvas.clientWidth || !canvas.clientHeight) return;
+    if (canvas.checkVisibility?.({ visibilityProperty: true }) === false) return;
     const scale = Math.min(1, 480 / Math.max(canvas.width, canvas.height));
     buffer.width = Math.round(canvas.width * scale);
     buffer.height = Math.round(canvas.height * scale);
@@ -117,7 +124,8 @@ function recordDemoFrames(doc: Document, recording: () => boolean) {
         pending.delete(canvas);
         if (!canvas.isConnected || !surface.isConnected || !reader.result || !recording()) return;
         saved.set(canvas, hash);
-        surface.style.backgroundSize = "100% 100%";
+        // A paused match keeps its canvas size when the window changes, so its frame can be larger than the canvas.
+        surface.style.backgroundSize = surface === canvas ? "100% 100%" : `${canvas.clientWidth}px ${canvas.clientHeight}px`;
         // A repeat would show the opposite edge through a see-through border.
         surface.style.backgroundRepeat = "no-repeat";
         surface.style.backgroundImage = `url("${reader.result}")`;
