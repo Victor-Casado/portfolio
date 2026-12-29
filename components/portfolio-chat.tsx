@@ -4,13 +4,14 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import Image from "next/image";
 import type { ActionPayload } from "@a2ui/web_core/v0_9";
 import type { ChatResponse } from "@/lib/chat/portfolio-chat";
+import { track } from "@/lib/analytics";
 import { ASSESS_ROLE_FIT_ACTION, CONTACT_CARD_ID, OPEN_CASE_STUDY_ACTION } from "@/lib/a2ui/protocol";
 import { formatCopy } from "@/lib/portfolio/copy";
 import { phoneHref } from "@/lib/portfolio/format";
 import type { ChatContent } from "@/lib/portfolio/repo-content";
 import type { Project } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "./compact-project-card";
-import { ContactButton } from "./contact-dialog";
+import { ContactButton, openContactDialog } from "./contact-dialog";
 import { ArrowRight, Play, Reset, Send } from "./icons";
 import { ProjectCaseStudyDialog } from "./project-case-study-dialog";
 import type { PortfolioA2uiEnvironment } from "./a2ui/portfolio-catalog";
@@ -239,7 +240,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       const project = projects.get(projectId);
       if (project) openProject(project, "demo");
     },
-    openContact: () => contactDialogRef.current?.showModal(),
+    openContact: () => openContactDialog(contactDialogRef.current),
   }), [projects, portfolio.experience, portfolio.profile, portfolio.copy.home, copy]);
   const moreBelow = useMoreBelow(messagesRef, [messages, loading]);
 
@@ -406,7 +407,14 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       ? messages.filter((entry) => entry.id !== retryEntryId)
       : messages.filter((entry) => !(entry.failed && entry.content === displayMessage));
     setRequestError("");
-    const userEntry: ChatEntry = { id: crypto.randomUUID(), role: "user", content: displayMessage };
+    const turnId = crypto.randomUUID();
+    const userEntry: ChatEntry = { id: turnId, role: "user", content: displayMessage };
+    track("chat_submitted", {
+      turn_id: turnId,
+      question: displayMessage,
+      role_fit: message !== displayMessage,
+      project_id: closedProjectId,
+    });
     const history = baseMessages
       .filter(({ id, failed }) => id !== "welcome" && !failed)
       .slice(-10)
@@ -439,6 +447,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (!response.ok) throw new Error(`Chat request failed (${response.status})`);
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current !== controller) return;
+      track("chat_answered", { turn_id: turnId, answer: result.message, cards: result.cardIds, source: result.source });
       reply = {
         id: crypto.randomUUID(),
         role: "assistant",
@@ -471,9 +480,11 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (controller.signal.aborted || requestRef.current !== controller) return;
       // A rendering error shouldn't discard a delivered answer or claim we showed its cards.
       if (reply) {
+        track("chat_cards_failed", { turn_id: turnId });
         setMessages([...turn, reply]);
         return;
       }
+      track("chat_failed", { turn_id: turnId });
       // Put the question back in the box unless the visitor has a draft of their own there.
       const draft = composerRef.current?.value.trim() ?? "";
       const canRestore = !draft
@@ -516,6 +527,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   }, [hasSuggestions]);
 
   function resetConversation() {
+    track("chat_reset");
     requestRef.current?.abort();
     requestRef.current = null;
     setLoading(false);
