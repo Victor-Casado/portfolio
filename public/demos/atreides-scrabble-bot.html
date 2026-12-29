@@ -459,7 +459,8 @@ function render() {
   if (live) say = C.bid(L); else if (ph === 'reveal') say = said ? `${C.word(said.player, said.word)} +${said.reward}` : !verdict ? '' : out.winner === null ? C.nobody(L) : C.won(out.winner, L, out.paid); else if (lead.length) say = lead.length > 1 ? C.tie(top) : C.end(lead[0], top);
   set($('#cap'), 'text', say || '\u00a0');
   // one button, in one place
-  const ready = ph === 'reveal' && verdict && !S.pending;
+  // after the last round, Scores waits for a letter you won, so you can still spell with it
+  const ready = ph === 'reveal' && verdict && !S.pending && !(over && S.pay && S.pay.p === 0 && S.pay.at + FLY > t);
   set($('#main'), 'text', live ? C.bidBtn(S.bid) : ph === 'end' ? C.again : over && ph === 'reveal' ? C.scores : C.next); set($('#main'), 'disabled', !(ph === 'bid' || ph === 'end' || ready)); set($('#pass'), 'hidden', !live);
   const co = S.snap.players[0].balance; set($('#bidbox'), 'class', 'bidbox' + (live ? '' : ' idle')); const [dn, up] = document.querySelectorAll('#bidbox button'); set(dn, 'disabled', !live || S.bid <= 0); set(up, 'disabled', !live || S.bid >= co);
   const yb = bestAt(t); set($('#sp'), 'html', yb && ph !== 'end' ? `<button class="btn" data-act="spell">${C.spell(yb.word, yb.pts)}</button>` : ''); el('pl', 0).classList.toggle('long', !!yb && rackAt(0, t).length + yb.word.length > 12); // on a phone the button then drops the word, so the hand keeps its size
