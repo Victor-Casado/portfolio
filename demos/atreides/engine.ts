@@ -1,4 +1,4 @@
-// A browser match of the hackathon's auction game: you, Atreides, and the server's three simulated bots.
+// A browser match of the hackathon's auction game: you, Atreides, and tougher versions of the server's three simulated bots.
 // Rules follow spacetimedb/src/lib.rs: 98 tiles, 5-tile starting racks, 100 coins, sealed Vickrey auctions
 // (winner pays the second bid, or 1 if alone), word reward = letter values × length multiplier, added to
 // both score and balance. Atreides decides with its own code (strategy.ts, word_policy.ts), unchanged.
@@ -25,6 +25,18 @@ function simBid(kind: Kind, letter: string, balance: number): number {
   const bid = kind === "Cheapskate" ? Math.max(v - 1, 1) : kind === "ValueBidder" ? v : v + (vowel ? 4 : 2);
   return Math.max(0, Math.min(bid, balance));
 }
+
+// What makes each bot tougher: how much they pay for points a letter adds, and the smallest word they play before the bag is empty.
+const TOUGH: Partial<Record<Kind, { love: number; hold: number }>> = {
+  Cheapskate: { love: 1.5, hold: 16 },
+  ValueBidder: { love: 1.8, hold: 18 },
+  Aggressive: { love: 2.1, hold: 20 },
+};
+const lettersOf = (w: string) => { let mask = 0; for (const c of w) mask |= 1 << (c.charCodeAt(0) - 65); return mask; };
+// Every word of 3 to 12 letters, highest reward first, with the letters it uses, which rules most words out in one test.
+let ranked: { word: string; reward: number; mask: number }[] | null = null;
+const rankWords = (dictionary: string[]) => dictionary.filter(w => w.length >= 3 && w.length <= 12)
+  .map(word => ({ word, reward: scoreWord(word), mask: lettersOf(word) })).sort((a, b) => b.reward - a.reward);
 
 export function wordReward(word: string): number { return scoreWord(word); }
 export const LETTER_VALUES = VALUE;
@@ -101,12 +113,24 @@ export function createMatch(dictionary: string[], opts: { seed: number; letters?
       play(1, word, "final dump");
     }
   }
-  // lib.rs simulate_word_play: the longest word of 3+ letters the rack can spell
-  function simWord(pi: number) {
-    const p = players[pi]; let total = 0; for (const n of p.rack.values()) total += n;
-    let best: string | null = null;
-    for (const w of dictionary) { if (w.length < 3 || w.length > total) continue; if (best && w.length <= best.length) continue; if (canSpell(p.rack, w)) best = w; }
-    if (best) play(pi, best, "after winning");
+  // The three bots bid at least what the server's would, pay more for a letter that improves their best word, and
+  // hold their letters until they spell something worth playing. The server's own bots almost never won a letter.
+  const words = ranked ??= rankWords(dictionary);
+  function bestWord(rack: Map<string, number>) {
+    let total = 0; for (const n of rack.values()) total += n;
+    const mask = lettersOf([...rack.keys()].join(""));
+    return words.find(x => !(x.mask & ~mask) && x.word.length <= total && canSpell(rack, x.word)) ?? null;
+  }
+  function botBid(p: Player, L: string): number {
+    const held = p.rack.get(L) ?? 0;
+    const gain = (bestWord(new Map(p.rack).set(L, held + 1))?.reward ?? 0) - (bestWord(p.rack)?.reward ?? 0);
+    // Leftover coins are worth nothing, so a bot also spends most of its share of coins per letter still to come, unless it holds two of the letter.
+    const spare = held < 2 ? 0.8 * p.balance / (bagTotal + 1) : 0;
+    return Math.min(p.balance, Math.max(simBid(p.kind, L, p.balance), Math.round(gain * TOUGH[p.kind]!.love + spare)));
+  }
+  function botWords(pi: number) {
+    const p = players[pi];
+    for (let b = bestWord(p.rack); b && (b.reward >= TOUGH[p.kind]!.hold || bagTotal === 0); b = bestWord(p.rack)) play(pi, b.word, "worth playing");
   }
 
   function open(): { letter: string; round: number; decided: { player: number; amount: number; ms: number }[] } | null {
@@ -116,8 +140,8 @@ export function createMatch(dictionary: string[], opts: { seed: number; letters?
     if (!L) { status = "ended"; letter = null; return null; }
     letter = L; round++; bids = [];
     const decided: { player: number; amount: number; ms: number }[] = [];
-    // simulate_bids runs as the auction opens
-    for (let pi = 2; pi < 5; pi++) { const a = simBid(players[pi].kind, L, players[pi].balance); decided.push({ player: pi, amount: a, ms: 0 }); if (a > 0) bids.push({ player: pi, amount: a, seq: seq++, ms: 0 }); }
+    // the bots bid as the auction opens
+    for (let pi = 2; pi < 5; pi++) { const a = botBid(players[pi], L); decided.push({ player: pi, amount: a, ms: 0 }); if (a > 0) bids.push({ player: pi, amount: a, seq: seq++, ms: 0 }); }
     atreidesFinalDump();
     const t0 = performance.now();
     const a = decideBid({ letter: L, myBalance: players[1].balance, myRack: rackCopy(players[1]), round: round + roundOffset, bagTotal, dictionary, useNoBidFloor: true, auctionType: "Vickrey", playerCount: 5 });
@@ -153,7 +177,7 @@ export function createMatch(dictionary: string[], opts: { seed: number; letters?
   function afterClose() {
     const o = after; after = null;
     if (!o) return;
-    if (o.winner !== null && o.winner >= 2) simWord(o.winner);
+    for (let pi = 2; pi < 5; pi++) botWords(pi);
     if (bagTotal === 0 || dry >= 6) status = "ended";
     if (o.winner === 1) atreidesCashIn("auction won");
   }

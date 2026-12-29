@@ -58,35 +58,23 @@ body {
 .rbtn.pri:hover { background: #613a26; }
 .rbtn:disabled { opacity: .35; cursor: default; }
 
-/* A guided match: you and Atreides (my bot, running its own code) against the game's three server bots. No clock.
-   One screen at a time: the letter and your bid, then the bids and why Atreides bid what it did, then the scores. */
+/* A match against Atreides (my bot, running its own code) and the game's three other bots. No clock. */
 html, body { height: 100%; }
 body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height: 1.45; }
-.demo { height: 100vh; height: 100dvh; max-width: 1100px; margin: 0 auto; padding: 12px 20px 16px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
-.top { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12.5px; }
-.top b { color: var(--ink-soft); font-weight: 650; }
-.body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 18px; align-content: center; }
-.head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 22px; }
-.say { margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 620; letter-spacing: -.025em; line-height: 1.15; }
-.sub { margin: 4px 0 0; min-height: 21px; color: var(--muted); font-size: 14px; }
-.nextRow { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 12px; flex-wrap: wrap; }
-.wait { color: var(--muted); font-size: 13px; }
-.head:has(.wait) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-.head:has(.wait) .lot { display: none; }
-.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; background: #fffaf3; }
-.stepper button { width: 38px; height: 38px; border: 0; background: transparent; color: var(--clay-dark); font-size: 18px; font-weight: 700; }
-.stepper button:disabled { color: var(--line-strong); cursor: default; }
-.stepper b { min-width: 40px; text-align: center; font-family: var(--font-display); font-size: 19px; font-variant-numeric: tabular-nums; }
-@media (hover: hover) { .stepper button:not(:disabled):hover { background: var(--paper-soft); } }
-.nextRow .btn { min-height: 40px; padding: 8px 16px; font-size: 14px; }
-.top { align-items: center; min-height: 28px; }
+.demo { height: 100vh; height: 100dvh; padding: 12px 20px 18px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+.top { min-height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ink-soft); }
 .help { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: transparent; color: var(--clay-dark); font-size: 14px; font-weight: 750; line-height: 1; }
 .help:empty { display: none; }
 @media (hover: hover) { .help:hover { background: var(--paper-soft); } }
+.t { --s: 26px; position: relative; flex: none; width: var(--s); height: calc(var(--s) * 1.08); display: inline-grid; place-items: center; border-radius: calc(var(--s) * .2); background: #f6e7cc; box-shadow: inset 0 -2px 0 #dcc396, 0 1px 2px rgba(76, 59, 40, .18); color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: calc(var(--s) * .56); line-height: 1; }
+.t i { position: absolute; right: calc(var(--s) * .08); bottom: calc(var(--s) * .07); font-style: normal; font-family: var(--font-body); font-size: max(8px, calc(var(--s) * .28)); font-weight: 750; color: var(--ink-soft); }
+.t.back { background: repeating-linear-gradient(45deg, #e6d7c0 0 4px, #efe4d2 4px 8px); box-shadow: inset 0 -2px 0 #d2bf9e; color: transparent; }
+.t.new { box-shadow: inset 0 -2px 0 #dcc396, 0 0 0 2px var(--clay); }
+.tiles { display: inline-flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
 
 /* how to play: three pictures and Play, before the first letter and from the ? */
 .intro { display: none; }
-.v-intro .body, .v-intro .help, .v-intro #round { display: none; }
+.v-intro .game, .v-intro .help, .v-intro #round { display: none; }
 .v-intro .intro { min-height: 0; overflow-y: auto; display: grid; align-content: safe center; justify-items: center; gap: 34px; }
 .steps { width: min(100%, 940px); margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; list-style: none; }
 .step { display: grid; grid-template-rows: 172px auto; gap: 16px; text-align: center; }
@@ -112,93 +100,10 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 @media (hover: hover) { .seg button[aria-pressed="false"]:hover { background: var(--paper-soft); } }
 /* reopened from the ? mid-match: the rules only */
 .intro.again .seg, .intro.again .seg-l { display: none; }
-.of { color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; margin-left: -2px; }
 
-/* the letter up for auction, or the word just spelled */
-.lot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 100px; }
-.lot .lab { color: var(--muted); font-size: 13px; }
-.lot .empty { width: 100px; height: 108px; border-radius: 20px; border: 2px dashed var(--line-strong); }
-.t { --s: 26px; position: relative; flex: none; width: var(--s); height: calc(var(--s) * 1.08); display: inline-grid; place-items: center; border-radius: calc(var(--s) * .2); background: #f6e7cc; box-shadow: inset 0 -2px 0 #dcc396, 0 1px 2px rgba(76, 59, 40, .18); color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: calc(var(--s) * .56); line-height: 1; }
-.t i { position: absolute; right: calc(var(--s) * .08); bottom: calc(var(--s) * .07); font-style: normal; font-family: var(--font-body); font-size: max(8px, calc(var(--s) * .28)); font-weight: 750; color: var(--ink-soft); }
-.t.back { background: repeating-linear-gradient(45deg, #e6d7c0 0 4px, #efe4d2 4px 8px); box-shadow: inset 0 -2px 0 #d2bf9e; color: transparent; }
-.t.lg { --s: 120px; box-shadow: inset 0 -7px 0 #dcc396, 0 16px 30px -14px rgba(76, 59, 40, .5); transition: opacity .4s; }
-.t.lg.gone { opacity: .35; }
-.tiles { display: inline-flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
-.played { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.played .t { --s: 30px; }
-.played .lab b { color: var(--sage); font-family: var(--font-display); font-size: 17px; }
-
-/* your letters, while you bid; Atreides's, after the reveal */
-.side { display: grid; gap: 4px; align-content: start; }
-.side .hd { display: flex; align-items: baseline; gap: 10px; font-weight: 700; margin-bottom: 2px; }
-.side .hd small { color: var(--muted); font-size: 12px; font-weight: 600; }
-.wr { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 32px; }
-.wr > span:first-child { color: var(--muted); font-size: 13px; }
-.wr .pts { font-family: var(--font-display); font-weight: 650; font-variant-numeric: tabular-nums; }
-.wr .no { color: var(--muted); font-size: 12.5px; }
-.t.new { box-shadow: inset 0 -2px 0 #dcc396, 0 0 0 2px var(--clay); }
-.side .note { margin: 4px 0 0; color: var(--ink-soft); font-size: 14px; }
-.side .note b { color: var(--ink); }
-.you { max-width: 460px; }
-
-/* the bid ladder: one column per player */
-.ladder { min-width: 0; min-height: 260px; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-.plot { position: relative; min-height: 0; margin: 0 66px 0 28px; }
-.gl { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
-.gl.zero { border-top-color: transparent; }
-.gl span { position: absolute; left: -28px; top: -8px; width: 22px; text-align: right; color: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
-.cols, .names { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-.cols { position: absolute; inset: 0; }
-.col { position: relative; --c: #a39686; }
-.bar, .ghost { position: absolute; bottom: 0; left: 26%; right: 26%; border-radius: 5px 5px 0 0; }
-.bar { background: var(--c); transition: opacity .35s; }
-.chip, .badge { z-index: 3; }
-.price { z-index: 2; }
-.ghost { border: 2px dashed var(--c); border-bottom: 0; background: color-mix(in srgb, var(--c) 10%, transparent); }
-.col.lost .bar { opacity: .35; }
-.chip { position: absolute; left: 50%; transform: translateX(-50%); min-width: 38px; height: 27px; padding: 0 8px; border-radius: 8px; display: grid; place-items: center; background: #fffaf3; border: 1.5px solid var(--c); color: var(--ink); font-weight: 750; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; }
-.chip.sealed { background: repeating-linear-gradient(45deg, #e6d7c0 0 4px, #efe4d2 4px 8px); border-color: var(--line-strong); color: transparent; }
-.chip.pass { border-style: dashed; border-color: var(--line-strong); color: var(--muted); font-size: 12px; font-weight: 650; }
-.chip.mine { background: var(--clay-dark); border-color: var(--clay-dark); color: #fff; }
-.col.won .chip { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent); }
-.badge { position: absolute; left: 50%; transform: translateX(-50%); }
-.price { position: absolute; left: 0; right: 0; opacity: 0; border-top: 2px dashed var(--ink); transition: width .3s ease-out; }
-.price span { position: absolute; left: 100%; top: -12px; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
-.price b { font-weight: 800; }
-.names { margin: 0 66px 0 28px; border-top: 1.5px solid var(--line-strong); padding-top: 7px; text-align: center; }
-.nm { min-width: 0; padding: 0 2px; }
-.nm > b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nm > b i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: 1px; }
-.nm small { display: block; min-height: 16px; color: var(--muted); font-size: 11px; white-space: nowrap; }
-.nm .sc { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-.nm .sc b { color: var(--ink); font-family: var(--font-display); font-size: 16px; }
-.nm .co { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.dl { margin-left: 4px; font-weight: 800; }
-.dl.up { color: var(--sage); } .dl.down { color: var(--bad); }
-.recap { display: flex; flex-wrap: wrap; gap: 8px 22px; }
-.recap div { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.recap span { color: var(--muted); }
-
-/* which pieces each screen shows */
-.v-bid .ladder, .v-bid .atr, .v-bid .recap, .v-reveal .you, .v-reveal .recap, .v-end .you, .v-end .atr, .v-end .lot { display: none; }
-.v-reveal .body, .v-end .body { align-content: stretch; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto minmax(0, 1fr); }
-.v-reveal .head, .v-end .head, .v-end .recap { grid-column: 1 / -1; }
-.v-end .body { grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
-.v-reveal .t.lg { --s: 64px; box-shadow: inset 0 -4px 0 #dcc396, 0 8px 18px -10px rgba(76, 59, 40, .5); }
-.v-reveal .lot .lab { display: none; }
-.v-reveal .lot { min-width: 64px; }
-.v-reveal .say { font-size: 26px; }
-.v-reveal .nextRow { margin-top: 8px; }
-.v-bid .you { margin-left: 142px; }
-.v-bid .body { justify-content: center; }
-@media (prefers-reduced-motion: reduce) { .price, .bar, .t.lg { transition: none; } }
-@media (max-width: 940px) {
-  /* narrow columns: a long name wraps instead of being cut */
-  .nm > b { font-size: 11.5px; hyphens: manual; white-space: normal; line-height: 1.15; min-height: 2.3em; display: flex; align-items: flex-end; justify-content: center; }
-  .nm > b i { display: none; }
-}
+.vis .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; background: #fffaf3; }
+.vis .stepper b { min-width: 40px; text-align: center; font-family: var(--font-display); font-size: 19px; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {
-  .demo { padding: 10px 12px 12px; }
   .v-intro .intro { gap: 26px; }
   .steps { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .step { grid-template-rows: none; grid-template-columns: 172px minmax(0, 1fr); align-items: center; gap: 14px; text-align: left; }
@@ -213,39 +118,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .mini > i { width: 16px; }
   .mini > i .t { --s: 18px; }
   .mini .pr span { padding: 2px 6px; font-size: 10.5px; }
-  .body { gap: 14px; align-content: start; }
-  .head { gap: 14px; }
-  .say { font-size: 24px; }
-  .sub { font-size: 13px; }
-  .nextRow { gap: 8px; margin-top: 10px; }
-  .nextRow { gap: 6px; }
-  .nextRow .stepper button { width: 32px; }
-  .nextRow .stepper b { min-width: 30px; }
-  .nextRow .btn { padding: 8px 11px; }
-  .t.lg { --s: 76px; }
-  .lot { min-width: 76px; }
-  .v-bid .you { margin-left: 0; }
-  .v-bid .body { align-content: center; justify-content: stretch; }
-  .v-reveal .body, .v-end .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
-  .v-reveal .t.lg { --s: 46px; }
-  .v-reveal .lot { min-width: 46px; }
-  .v-reveal .say { font-size: 21px; }
-  .played { gap: 4px; }
-  .played .t { --s: 22px; }
-  .plot, .names { margin: 0 38px 0 22px; }
-  .price span { width: 34px; top: -16px; margin-left: 4px; padding: 2px 4px; border-radius: 7px; white-space: normal; text-align: center; font-size: 10px; line-height: 1.15; }
-  .price b { display: block; font-size: 12px; }
-  .gl span { left: -24px; width: 18px; }
-  .bar, .ghost { left: 20%; right: 20%; }
-  .chip { min-width: 32px; height: 24px; padding: 0 5px; font-size: 13px; }
-  .sc:has(.dl) .u, .co:has(.dl) .u { display: none; }
-  .nm small { font-size: 10px; }
-  .nm .sc b { font-size: 14px; }
-  .nm .sc, .nm .co { font-size: 10.5px; }
-  .wr { grid-template-columns: 92px minmax(0, 1fr) auto; gap: 8px; min-height: 28px; }
-  .wr .t { --s: 22px; }
 }
-/* Short windows, like a phone held sideways: the three rules sit side by side, small enough for Play to stay in view. */
 @media (min-width: 560px) and (max-height: 420px) {
   .v-intro .intro { gap: 10px; }
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -257,30 +130,8 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .vis .stepper b { min-width: 24px; }
   .vis .tiles .t { --s: 22px; }
   .mini { width: 76px; height: 60px; }
-  /* Each reveal and the final scores fit too: the buttons move beside the title and the chart takes what's left. */
-  .v-reveal .head > div:last-child, .v-end .head > div:last-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
-  .v-reveal .nextRow, .v-end .nextRow { grid-area: 1 / 2 / span 2; margin: 0; }
-  .v-reveal .say, .v-end .say { font-size: 21px; }
-  .v-reveal .body, .v-end .body { gap: 10px; }
-  .ladder { min-height: calc(100vh - 150px); }
-}
-@media (max-width: 420px) {
-  /* a smaller letter leaves room for the stepper, your coins, Bid and Pass on one row */
-  .v-bid .t.lg { --s: 60px; }
-  .v-bid .lot { min-width: 60px; }
-}
-@media (max-width: 380px) {
-  /* the bid row takes the full width under the letter, so a bid of 100 still fits on one line */
-  .v-bid .head { row-gap: 0; }
-  .v-bid .head > div:last-child { display: contents; }
-  .v-bid .lot { grid-row: span 2; }
-  .v-bid .nextRow { grid-column: 1 / -1; }
 }
 @media (max-width: 360px) {
-  /* five narrow columns: coins go under their number, and Atreides's notes start clear of them */
-  .nm .co { white-space: normal; line-height: 1.2; }
-  .nm .co .u { display: block; }
-  .atr { margin-top: 10px; }
   .step { grid-template-columns: 140px minmax(0, 1fr); gap: 12px; }
   .vis > * { zoom: .88; }
   .step p { font-size: 16px; }
@@ -291,22 +142,114 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .vis .tiles .t { --s: 22px; }
   .mini { width: 76px; height: 76px; }
 }
+/* each picture moves in turn, left to right, then all three rest */
+@media (prefers-reduced-motion: no-preference) {
+  .v-intro .step { --t: 7s; }
+  .vis .plusb { animation: press var(--t) infinite; } @keyframes press { 0%, 3%, 6%, 9%, 12%, 15%, 100% { background: transparent; } 1.5%, 7.5%, 13.5% { background: #ecdcc6; } }
+  .vis .mini i { transform-origin: bottom; animation: grow var(--t) infinite; animation-delay: calc(var(--i) * .16s); } @keyframes grow { 0%, 23% { scale: 1 1; } 26%, 29% { scale: 1 0; } 35%, 100% { scale: 1 1; } }
+  .vis .mini .pr { animation: show var(--t) infinite; } @keyframes show { 0%, 22% { opacity: 1; } 24%, 42% { opacity: 0; } 45%, 100% { opacity: 1; } }
+  .vis .tiles .t:first-child { animation: drop var(--t) infinite; } @keyframes drop { 0%, 51% { translate: 0 0; opacity: 1; } 54%, 57% { translate: 0 -46px; opacity: 0; } 62% { translate: 0 3px; opacity: 1; } 65%, 100% { translate: 0 0; opacity: 1; } }
+  .vis .gain { animation: gain var(--t) infinite; } @keyframes gain { 0%, 51% { scale: 1; } 53%, 65% { scale: 0; } 69% { scale: 1.25; } 72%, 100% { scale: 1; } }
+}
+
+/* the game: one table that never changes shape */
+.top b { font-size: 13.5px; }
+[data-el=n] { font-family: var(--font-display); font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
+[data-el=s] { font-family: var(--font-display); font-weight: 680; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.pts { color: var(--dim); font-size: 13px; font-weight: 600; }
+.coins { position: relative; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.coins::before { content: ''; width: 1em; height: 1em; border-radius: 50%; background: radial-gradient(circle, #e9b949 0 45%, #c9962b 47%); box-shadow: inset 0 0 0 1.5px #b98522; }
+.scores { position: relative; display: inline-flex; align-items: baseline; gap: 6px; }
+.fx { font-style: normal; font-weight: 800; font-size: 15px; opacity: 0; }
+.fx.on { opacity: 1; animation: pop .35s ease-out; }
+.fx.up { color: var(--good); } .fx.down { color: var(--down); }
+@keyframes pop { from { transform: translateY(8px) scale(.7); opacity: 0; } }
+/* a bid is a card: face down until everyone has bid */
+.bidc { position: relative; width: var(--w); height: calc(var(--w) * 1.32); flex: none; perspective: 500px; transition: transform .3s, opacity .3s; }
+.bidc > span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: calc(var(--w) * .16); backface-visibility: hidden; transition: transform .42s cubic-bezier(.4, .1, .3, 1); font-family: var(--font-display); font-weight: 700; font-size: calc(var(--w) * .46); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.bidc .ft { background: var(--c); color: #fff8ee; transform: rotateY(180deg); box-shadow: 0 8px 18px -10px rgba(40, 28, 18, .6); }
+.bidc .ft.pass { font-size: calc(var(--w) * .27); font-weight: 650; letter-spacing: 0; background: transparent; color: var(--dim); box-shadow: inset 0 0 0 2px var(--edge); }
+.bidc .bk { background: repeating-linear-gradient(45deg, var(--b1) 0 5px, var(--b2) 5px 10px); box-shadow: inset 0 0 0 3px var(--b2), 0 0 0 1px var(--edge); }
+.bidc.up .ft { transform: none; } .bidc.up .bk { transform: rotateY(-180deg); }
+.bidc.lost { opacity: .38; } .bidc.won { transform: translateY(-6px) scale(1.06); } .bidc.won .ft { box-shadow: 0 0 0 4px var(--ring), 0 14px 22px -12px rgba(40, 28, 18, .7); }
+.bidc.owed::after { content: ''; position: absolute; inset: -6px; border: 2px dashed var(--fg); border-radius: calc(var(--w) * .16 + 6px); }
+.bidbox { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.bidbox button { width: 40px; height: 40px; padding: 0; border: 1px solid var(--edge); border-radius: 50%; background: var(--btn); color: var(--fg); font-size: 20px; font-weight: 700; line-height: 1; transition: opacity .2s; }
+.bidbox button:disabled { opacity: .35; cursor: default; } .bidbox.idle button { opacity: 0; pointer-events: none; }
+.deal { display: grid; place-items: center; width: var(--L); height: calc(var(--L) * 1.08); }
+.deal .t { --s: var(--L); box-shadow: inset 0 calc(var(--L) * -.055) 0 #dcc396, 0 16px 30px -14px rgba(40, 28, 18, .6); }
+.deal .t.in { animation: deal .35s ease-out; } .deal .t.off { opacity: 0; } .deal .t.dull { opacity: .4; }
+@keyframes deal { from { transform: translateY(-26px) rotate(-7deg); opacity: 0; } }
+.fly { position: fixed; z-index: 20; margin: 0; transform-origin: 0 0; }
+.cap { margin: 0; text-align: center; font-family: var(--font-display); font-weight: 640; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
+.acts { display: flex; justify-content: center; gap: 8px; }
+.acts .btn { min-height: 46px; font-size: 16px; } .acts .main { min-width: 132px; justify-content: center; } .acts .btn:disabled { opacity: .45; cursor: default; } .acts [hidden] { display: none; }
+[data-el=rk] { display: flex; flex-wrap: wrap; gap: 3px; } [data-el=rk] .tiles { gap: 3px; }
+[data-el=rk] .t.new { animation: pop .3s ease-out; }
+.th { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; } .th small { color: var(--dim); font-size: 13px; font-weight: 600; white-space: nowrap; } .th b { font-family: var(--font-display); font-size: 1.15em; color: var(--good); }
+.th .none { color: var(--dim); font-size: 13.5px; } .th .said { display: flex; align-items: center; gap: 9px; animation: pop .35s ease-out; }
+.words { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; font-weight: 650; } .words i { font-style: normal; color: var(--good); } .words .more { color: var(--dim); }
+.sp .btn { min-height: 38px; padding: 6px 14px; font-size: 14px; gap: .28em; }
+@media (prefers-reduced-motion: reduce) { .bidc, .bidc > span, .fx.on, .deal .t.in, .th .said { transition: none; animation: none; } }
+
+/* everybody round one table: the bots across the top, you at the bottom, the letter between */
+.th .tiles { flex-wrap: nowrap; }
+.game { --fg: #f6ecdd; --dim: #b9c4b3; --edge: rgba(246, 236, 221, .32); --btn: rgba(246, 236, 221, .1); --b1: #8d5a3b; --b2: #a56e4a; --good: #cfe3a8; --down: #f3b39b; --ring: rgba(246, 236, 221, .45); --atr: #d9a441; --bot: #75866f; --you: #b85f38;
+  min-height: 0; display: grid; color: var(--fg); width: 100%; max-width: 1140px; margin: 0 auto; border-radius: 28px; background: radial-gradient(120% 90% at 50% 40%, #4a6650, #35493b 75%); box-shadow: inset 0 0 0 7px #6b4a34, inset 0 0 0 9px rgba(0, 0, 0, .18); grid-template: 'a b c d' auto 'm m m m' minmax(0, 1fr) 'y y y y' auto / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); padding: 24px 30px 26px; gap: 8px; }
+.p1 { grid-area: a; } .p2 { grid-area: b; } .p3 { grid-area: c; } .p4 { grid-area: d; }
+.seat { position: relative; align-content: start; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 14px; --c: var(--bot); } .seat .bidc { --w: 58px; } .p1 { --c: var(--atr); } .p1 .ft:not(.pass) { color: #33271a; } .p1 [data-el=n] { color: #f0c163; }
+.seat [data-el=n] { font-size: 16px; } .seat [data-el=s] { font-size: 27px; } .seat .coins { font-size: 14px; } .seat .who { display: grid; gap: 3px; justify-items: start; }
+.way { color: var(--dim); font-size: 13px; font-weight: 600; line-height: 1.1; } .seat .line { display: flex; align-items: baseline; gap: 12px; margin-top: 3px; } .seat [data-el=rk] { height: 13px; overflow: hidden; margin-top: 3px; } .seat [data-el=rk] .t { --s: 11px; border-radius: 2px; box-shadow: none; font-size: 0; } .seat [data-el=rk] .t i { display: none; } .seat [data-el=rk] .tiles { gap: 2px; flex-wrap: nowrap; }
+.p3 .th1 .th, .p4 .th1 .th { right: 0; } .p3 .th1 .th::before, .p4 .th1 .th::before { left: auto; right: 40px; } .words { max-width: 220px; white-space: normal; }
+.th1 { grid-column: 1 / -1; min-height: 46px; margin-top: 8px; } .th1 .th { position: absolute; z-index: 4; padding: 9px 13px; border-radius: 14px; background: #fbf4e8; color: var(--ink); --good: #4d6b4c; --dim: var(--muted); white-space: nowrap; flex-wrap: nowrap; box-shadow: 0 10px 22px -12px rgba(0, 0, 0, .5); } .th1 .th:empty { display: none; } .th1 .th::before { content: ''; position: absolute; left: 24px; top: -6px; width: 14px; height: 14px; rotate: 45deg; background: inherit; } .th .t { --s: 25px; }
+.mid { grid-area: m; display: grid; align-content: center; justify-items: center; gap: 16px; --L: 138px; } .cap { font-size: 28px; min-height: 34px; } .win [data-el=s] { color: #f0c163; }
+.you { grid-area: y; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 26px; --c: var(--you); }
+.you .who { display: flex; align-items: center; gap: 18px; } .you [data-el=n] { font-size: 19px; } .you [data-el=s] { font-size: 50px; } .you .coins { font-size: 17px; }
+.you .ctl { display: grid; gap: 14px; justify-items: center; } .you .bidc { --w: 66px; } .hand { container-type: inline-size; display: grid; gap: 9px; align-content: center; } .rkw { container-type: inline-size; min-height: 39px; display: grid; align-items: center; } .rkw .t { --s: clamp(12px, calc(100cqw / var(--n, 1) - 3px), 36px); } .rkw .tiles { flex-wrap: nowrap; } .hand .th { min-height: 28px; flex-wrap: nowrap; } .hand .th .t { --s: clamp(11px, calc((100cqw - var(--beside, 105px)) / var(--n, 1) - 3px), var(--most, 27px)); } .hand .sp { min-height: 38px; }
+.acts .btn:not(.pri), .sp .btn { background: transparent; color: var(--fg); border-color: var(--edge); } .acts .main.pri { background: #f6ecdd; color: #33271a; border-color: #f6ecdd; }
+@media (hover: hover) { .acts .btn:not(.pri):hover, .sp .btn:hover, .bidbox button:not(:disabled):hover { background: rgba(246, 236, 221, .2); } .acts .main.pri:not(:disabled):hover { background: #fff; } }
+@media (max-width: 760px) {
+  .bidbox button { width: 38px; height: 38px; } .sp .btn { padding: 6px 12px; font-size: 13px; } .long .sp .w { display: none; }
+  .demo { padding: 8px 10px 12px; }
+  .game { padding: 18px 14px; gap: 6px; border-radius: 22px; }
+  .seat { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; } .seat .bidc { --w: 46px; order: 2; margin-top: 4px; } .seat .who { justify-items: center; } .seat [data-el=n] { font-size: 11.5px; } .seat .pts { display: none; } .way { font-size: 11px; } .seat .line { display: grid; justify-items: center; gap: 2px; margin: 0; } .seat [data-el=rk] { max-width: 78px; justify-content: center; } .seat [data-el=rk] .t { --s: 7px; } .p2 .th1 .th { left: 50%; translate: -40% 0; } .p3 .th1 .th, .p4 .th1 .th { left: auto; } .seat [data-el=s] { font-size: 22px; } .seat .coins { font-size: 12.5px; } .seat .fx { position: absolute; left: calc(100% + 2px); font-size: 11.5px; }
+  .words { display: grid; width: 100%; font-size: 11.5px; line-height: 1.3; } .th1 .th:has(.words) { padding: 6px 8px; left: 50%; right: auto; translate: -50% 0; } .p1 .th1 .th:has(.words) { left: 0; translate: none; } .p4 .th1 .th:has(.words) { left: auto; right: 0; translate: none; } .words span { display: block; }
+  .th1 { order: 3; width: 100%; min-height: 44px; margin-top: 4px; } .th1 .th { left: 0; padding: 7px 10px; } .th .t { --s: 22px; } .hand { --most: 22px; }
+  .mid { --L: 92px; gap: 10px; } .cap { font-size: 21px; min-height: 51px; }
+  .you { grid-template-columns: minmax(0, 1fr); gap: 10px; } .you .who { justify-content: space-between; } .you [data-el=s] { font-size: 36px; } .you .ctl { order: 3; gap: 12px; } .you .bidc { --w: 54px; } .hand { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; } .rkw .t { --s: clamp(7px, calc(100cqw / var(--n, 1) - 3px), 27px); } .hand .th { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 940px) { .seat .pts { display: none; } }
+/* a short window on a laptop */
+@media (min-width: 761px) and (min-height: 481px) and (max-height: 640px) {
+  .demo { padding-bottom: 10px; gap: 6px; } .game { padding: 18px 26px 16px; gap: 2px; } .mid { --L: 84px; gap: 8px; } .cap { font-size: 23px; min-height: 28px; } .th1 { min-height: 42px; margin-top: 6px; } .seat .bidc { --w: 50px; } .you .bidc { --w: 52px; } .you .ctl { gap: 9px; } .you [data-el=s] { font-size: 40px; } .hand { gap: 5px; }
+}
+/* a short phone: the same table, tighter */
+@media (max-width: 760px) and (max-height: 640px) {
+  .v-over .mid { align-content: end; } .demo { gap: 4px; padding-bottom: 8px; } .game { padding: 14px 12px 12px; gap: 2px; } .way { display: none; } .seat .bidc { --w: 38px; } .th1 { min-height: 38px; } .mid { --L: 64px; gap: 6px; } .cap { font-size: 18px; min-height: 44px; } .you { gap: 5px; } .you [data-el=s] { font-size: 28px; } .rkw { min-height: 30px; } .hand { row-gap: 4px; } .hand .th { min-height: 24px; } .hand .sp { min-height: 36px; } .you .ctl { gap: 8px; } .you .bidc { --w: 42px; }
+}
+@media (max-width: 350px) { .words span:nth-child(n + 3) { display: none; } .seat [data-el=n] { font-size: 10.5px; } .seat .coins { font-size: 11.5px; } .th small { display: none; } .th .t { --s: 19px; } .hand { --most: 19px; --beside: 45px; } }
+@media (min-width: 761px) and (max-width: 1000px) and (min-height: 481px) { .hand { --beside: 45px; } .hand .th small { display: none; } }
+/* a phone held sideways: the letter on the left, your hand and your bid on the right */
+@media (min-width: 560px) and (max-height: 480px) {
+  .demo { padding: 6px 10px 8px; gap: 4px; } .top { min-height: 24px; } .help { width: 24px; height: 24px; }
+  .game { grid-template: 'a b c d' auto 'm m y y' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); padding: 14px 20px 12px; gap: 2px 14px; border-radius: 20px; }
+  .seat { grid-template-columns: auto minmax(0, 1fr); justify-items: start; gap: 2px 10px; } .seat .bidc { --w: 40px; order: 0; margin: 0; } .seat .who { justify-items: start; gap: 2px; } .seat [data-el=n] { font-size: 13px; } .way { display: none; } .seat .line { display: flex; gap: 8px; margin: 0; } .seat [data-el=s] { font-size: 20px; } .seat .pts, .seat .fx { display: none; } .seat .coins { font-size: 12px; } .seat [data-el=rk] { height: 9px; } .seat [data-el=rk] .t { --s: 8px; }
+  .th1 { order: 0; min-height: 38px; margin-top: 7px; } .th1 .th { padding: 6px 10px; left: 0; translate: none; } .p2 .th1 .th { left: 0; translate: none; } .p3 .th1 .th, .p4 .th1 .th { left: auto; } .th .t { --s: 21px; } .hand { --most: 21px; }
+  .mid { --L: 74px; gap: 8px; } .cap { font-size: 19px; min-height: 46px; }
+  .you { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 5px; } .you .who { justify-content: flex-start; } .you [data-el=n] { font-size: 16px; } .you [data-el=s] { font-size: 28px; } .you .coins { font-size: 14px; }
+  .long .sp .w { display: none; } .hand { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 3px; } .hand .th { grid-column: 1 / -1; grid-row: 2; min-height: 24px; } .rkw { min-height: 28px; } .rkw .t { --s: clamp(7px, calc(100cqw / var(--n, 1) - 3px), 26px); } .hand .sp { min-height: 34px; } .sp .btn { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+  .you .ctl { order: 3; display: flex; align-items: center; justify-content: flex-start; gap: 14px; } .you .bidc { --w: 38px; } .bidbox { gap: 6px; } .bidbox button { width: 36px; height: 36px; } .acts .btn { min-height: 42px; padding: 6px 14px; font-size: 15px; } .acts .main { min-width: 96px; }
+}
 </style>
 </head>
-<body class="v-bid">
+<body>
 <main class="demo">
   <div class="top"><b id="round"></b><button class="help" id="help" data-act="help"></button></div>
-  <div class="body">
-    <div class="head"><div class="lot" id="lot"></div><div><p class="say" id="say" aria-live="polite"></p><p class="sub" id="sub"></p><div class="nextRow" id="nextRow"></div></div></div>
-    <div class="side you" id="you"></div>
-    <div class="ladder" id="ladder"><div class="plot" id="plot"><div id="grid"></div><div class="cols" id="cols"></div><div class="price" id="price"><span></span></div></div><div class="names" id="names"></div></div>
-    <div class="side atr" id="atr"></div>
-    <div class="recap" id="recap"></div>
-  </div>
+  <div class="game" id="game"></div>
   <div class="intro" id="intro"></div>
 </main>
 <!-- Without the engine nothing below can run, so this line stands on its own. -->
-<script src="atreides/engine.js" onerror="document.getElementById('nextRow').innerHTML = '<span class=wait>The game didn’t load.</span><button class=btn onclick=location.reload()>Try again</button>'"></script>
+<script src="atreides/engine.js" onerror="document.getElementById('game').innerHTML = '<div class=mid><p class=cap>The game didn’t load.</p><div class=acts><button class=\'btn pri main\' onclick=location.reload()>Try again</button></div></div>'"></script>
 <script>
 const VAL = AtreidesGame.LETTER_VALUES;
 // A match is the last letters of a full one (a whole match auctions 73: 98 tiles less five starting racks of 5).
@@ -315,33 +258,20 @@ const LENGTHS = [25, 50], SEED = 7;
 let ROUNDS = LENGTHS[0], played = false;
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
 const NAMES = ['You', 'Atreides', 'Cheapskate', 'Value Bidder', 'Aggressive'];
-const LABELS = ['You', 'Atreides', 'Cheap\u00adskate', 'Value Bidder', 'Aggres\u00adsive']; // soft hyphens for narrow screens
-const COLS = [0, 1, 2, 3, 4];
-const COLOR = ['var(--clay)', 'var(--sage)', '#a39686', '#a39686', '#a39686'];
-const T = { colGap: 110, grow: 450, verdict: 750, think: 1000, word: 1900, wordGap: 1500 };
+const T = { verdict: 1050, think: 1050, word: 2300, wordGap: 1400 }, FLY = 550; // ms after the bids are in
 
 // ---------- every visible word ----------
 const C = {
-  rules: ['', 'my bot', 'value − 1', 'value', 'value + 2 to 4'],
   steps: ['Bid coins on a letter', 'Highest bid wins, pays second-highest', 'Spell words for points'],
-  play: 'Play', help: 'How to play', rounds: 'Rounds', of: (n) => `of ${n}`,
+  play: 'Play', help: 'How to play', rounds: 'Rounds', ways: ['', 'my bot', 'bids low', 'bids fair', 'bids high'],
   round: (n) => `Round ${n} of ${ROUNDS}`, final: 'Final scores',
   loading: 'Loading the word list', failed: 'The game didn’t load.', retry: 'Try again',
-  bid: (L) => `Bid for ${L}`, bids: (L) => `The bids for ${L}`,
-  nobody: (L) => `Nobody bid on ${L}`,
+  bid: (L) => `Bid for ${L}`, nobody: (L) => `Nobody bid on ${L}`,
   won: (p, L, paid) => p ? `${NAMES[p]} wins ${L}, pays ${paid}` : `You win ${L}, pay ${paid}`,
-  alone: 'Nobody else bid.',
-  word: (p, w) => p ? `${NAMES[p]} spells ${w}` : `You spell ${w}`, reward: (n) => `+${n} points, and +${n} coins to bid with.`,
-  end: (p, n) => p ? `${NAMES[p]} wins with ${n}` : `You win with ${n}`, after: (n) => `Points after ${n} rounds.`,
-  bidBtn: (n) => `Bid ${n}`, pass: 'Pass', next: 'Next letter', last: 'See the scores', again: 'Play again',
-  spell: (w, n) => `Spell ${w} +${n}`,
-  pays: (n) => `pays <b>${n}</b>`, pts: 'pts', coins: 'coins',
-  atr: 'Atreides', letters: 'Letters', now: 'Best word now', withL: (L) => `With ${L}`, none: 'no word yet', noLetters: 'none left',
-  sealed: (ms) => `bid sealed in ${ms < 1 ? '<1' : Math.round(ms)} ms`,
-  atrGain: (L, g, amt, open) => amt === 0 ? (open ? `It passes on ${L}.` : `${L} adds nothing to its best word.`) : g > 0 ? `${L} adds <b>${g}</b> to its best word.` + (open ? ` It bids <b>${amt}</b>.` : '') : open ? `No better word yet. It bids <b>${amt}</b>.` : `No better word yet.`,
-  nobodyShort: 'nobody', paid: (n) => `paid ${n}`,
+  word: (p, w) => p ? `${NAMES[p]} spells ${w}` : `You spell ${w}`, end: (p, n) => p ? `${NAMES[p]} wins with ${n}` : `You win with ${n}`,
+  bidBtn: (n) => `Bid ${n}`, pass: 'Pass', next: 'Next', scores: 'Scores', again: 'Play again', spell: (w, n) => `Spell <span class="w">${w}</span> +${n}`,
+  pays: (n) => `pays <b>${n}</b>`, pts: 'pts', withL: (L) => `With ${L}`, none: 'no word yet', noBetter: 'no better word', more: (n) => `${n} more`,
 };
 
 // ---------- the engine runs in a worker ----------
@@ -445,7 +375,7 @@ async function placeBid(amount) {
   [...S.early, ...late].forEach((w, i) => { w.at = t2 + i * T.wordGap; });
 }
 async function spell() {
-  const w = S.yourBest; if (!w || S.busy || !(S.phase === 'reveal' || (S.phase === 'bid' && S.snap.bag === 0))) return;
+  const w = S.yourBest; if (!w || S.busy || S.pending || !(S.phase === 'reveal' || S.phase === 'bid')) return;
   S.busy = true;
   const r = await call('play', { word: w.word });
   S.busy = false;
@@ -455,7 +385,6 @@ async function spell() {
   r.words.forEach((x) => S.shown.push({ ...x, at: t }));
 }
 function toEnd() { S.phase = 'end'; S.endAt = now(); }
-const revealDone = () => { if (S.pending) return Infinity; const ws = S.shown.filter(w => w.at >= S.r0); return Math.max(S.r0 + T.think + 600, ...ws.map(w => w.at + 1200)); };
 
 // What a player shows at time t: the latest numbers, minus a payment or word that hasn't landed yet.
 function shownNums(p, t) {
@@ -468,181 +397,71 @@ function shownNums(p, t) {
   return { sc, co, dl };
 }
 
-// ---------- render ----------
+// ---------- the one screen ----------
+const nums = (p) => `<span class="scores"><span data-el="s" data-p="${p}">0</span><span class="pts">${C.pts}</span><em class="fx up" data-el="up" data-p="${p}"></em></span>`;
+const coin = (p) => `<span class="coins"><span data-el="c" data-p="${p}">100</span><em class="fx down" data-el="dn" data-p="${p}"></em></span>`;
+const name = (p) => `<span data-el="n">${NAMES[p]}</span>`, card = (p) => `<div class="bidc" data-el="card" data-p="${p}"><span class="bk"></span><span class="ft"></span></div>`;
+const rack = (p) => `<div data-el="rk" data-p="${p}"></div>`, th = (p) => `<div class="th" data-el="th" data-p="${p}"></div>`;
+const mine = `<div class="bidbox" id="bidbox"><button data-d="-1" aria-label="Lower">−</button>${card(0)}<button data-d="1" aria-label="Raise">+</button></div>`;
+const acts = `<div class="acts"><button class="btn pri main" id="main" data-act="main"></button><button class="btn" id="pass" data-act="pass">${C.pass}</button></div>`;
+const lot = `<div class="deal" id="deal"></div>`, cap = `<p class="cap" id="cap" aria-live="polite"></p>`, sp = `<div class="sp" id="sp"></div>`;
+$('#game').innerHTML = [1, 2, 3, 4].map((p) => `<section class="seat p${p}" data-el="pl" data-p="${p}">${card(p)}<div class="who">${name(p)}<small class="way">${C.ways[p]}</small><span class="line">${nums(p)}${coin(p)}</span>${rack(p)}</div><div class="th1">${th(p)}</div></section>`).join('') + `<div class="mid">${lot}${cap}</div><section class="you" data-el="pl" data-p="0"><div class="who">${name(0)}${nums(0)}${coin(0)}</div><div class="ctl">${mine}${acts}</div><div class="hand"><div class="rkw">${rack(0)}</div>${th(0)}${sp}</div></section>`;
+const el = (k, p) => $(`[data-el=${k}][data-p="${p}"]`);
 const memo = new WeakMap();
-let rowFocus = null;
-document.addEventListener('focusin', (e) => { if (!$('#nextRow').contains(e.target)) rowFocus = null; });
-function set(el, key, val) {
-  if (!el) return; let m = memo.get(el); if (!m) memo.set(el, m = {}); if (m[key] === val) return; m[key] = val;
-  if (key === 'html') el.innerHTML = val; else if (key === 'text') el.textContent = val; else if (key === 'class') el.setAttribute('class', val); else if (key[0] === '-') el.style.setProperty(key, val); else el.style[key] = val;
-}
+function set(e, key, val) { if (!e) return; let m = memo.get(e); if (!m) memo.set(e, m = {}); if (m[key] === val) return; m[key] = val; if (key === 'html') e.innerHTML = val; else if (key === 'text') e.textContent = val; else if (key === 'class') e.className = val; else e[key] = val; }
 const tile = (L, cls = '') => `<span class="t${cls ? ' ' + cls : ''}">${L}<i>${VAL[L]}</i></span>`;
-const tiles = (w, cls) => `<span class="tiles">${[...w].map(c => tile(c, cls)).join('')}</span>`;
-// The letter up for bid, ringed where it lands in the word.
-const tilesWith = (w, L) => { const k = w.indexOf(L); return `<span class="tiles">${[...w].map((c, i) => tile(c, i === k ? 'new' : '')).join('')}</span>`; };
-const backs = (n) => `<span class="tiles">${'<span class="t back"></span>'.repeat(n)}</span>`;
-const rackTiles = (r, hide) => !r ? `<span class="no">${C.noLetters}</span>` : hide ? backs(r.length) : tiles(r);
-const nice = (v) => Math.max(20, Math.ceil((v + 3) / 5) * 5);
-
-$('#cols').innerHTML = COLS.map(p => `<div class="col" style="--c:${COLOR[p]}"><div class="ghost"></div><div class="bar"></div><div class="badge"></div><div class="chip"></div></div>`).join('');
-$('#names').innerHTML = COLS.map(p => `<div class="nm" style="--c:${COLOR[p]}"><b><i></i>${LABELS[p]}</b><small>${C.rules[p] || '&nbsp;'}</small><span class="sc"></span><span class="co"></span></div>`).join('');
-$('#ladder').style.setProperty('--n', COLS.length);
-const colEls = [...$('#cols').children], nameEls = [...$('#names').children];
-
+const tiles = (w, cls) => `<span class="tiles" style="--n: ${w.length}">${[...w].map((c) => tile(c, cls)).join('')}</span>`;
+const tilesWith = (w, L) => { const k = w.indexOf(L); return `<span class="tiles" style="--n: ${w.length}">${[...w].map((c, i) => tile(c, i === k ? 'new' : '')).join('')}</span>`; };
+// What a player holds at time t: the latest letters, plus words not spelled yet, minus a letter still in the air.
+function rackAt(p, t) { const a = [...S.snap.players[p].rack]; for (const w of S.shown) if (w.player === p && w.at > t) a.push(...w.word); if (S.pay && S.pay.p === p && S.pay.at + FLY > t) { const i = a.indexOf(S.out.letter); if (i >= 0) a.splice(i, 1); } return a.sort().join(''); }
+let flown = 0;
+function flyTo(p) { const from = $('#deal .t'), to = el('rk', p)?.querySelector('.t:last-child') || el('card', p); if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const a = from.getBoundingClientRect(), q = to.getBoundingClientRect(), b = to.closest('[data-el=rk]') ? { left: q.right - 8, width: 40, top: q.top, height: q.height } : q, f = document.createElement('div'); f.className = 'fly'; f.innerHTML = tile(S.out.letter); f.style.cssText = `left:${a.left}px;top:${a.top}px`; f.firstChild.style.setProperty('--s', a.width + 'px'); document.body.append(f); const k = Math.min(.5, 34 / a.width);
+  f.animate([{ transform: 'none' }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width * k / 2}px, ${b.top + b.height / 2 - a.top - a.height * k / 2}px) scale(${k})` }], { duration: FLY, easing: 'cubic-bezier(.5, 0, .3, 1)' }).onfinish = () => f.remove(); }
+const order = [2, 3, 4, 1, 0]; // Atreides turns its card over last
 function render() {
-  const t = now(), ph = S.phase, o = S.open, L = o && o.letter, out = S.out;
-  const rt = ph === 'reveal' ? t - S.r0 : -1;
-  const verdict = rt >= T.verdict;
-  const view = ph === 'end' ? 'end' : ph === 'reveal' ? 'reveal' : 'bid';
-  set(document.body, 'class', 'v-' + (intro ? 'intro' : view));
-  set($('#intro'), 'class', again ? 'intro again' : 'intro');
+  const t = now(), ph = S.phase, o = S.open, L = o && o.letter, out = S.out, rt = ph === 'reveal' ? t - S.r0 : -1, verdict = rt >= T.verdict, won = verdict && out.winner !== null;
+  set(document.body, 'class', (intro ? 'v-intro ' : '') + (ph === 'end' ? 'v-over' : '')); set($('#intro'), 'class', again ? 'intro again' : 'intro');
   set($('#round'), 'text', ph === 'end' ? C.final : S.round ? C.round(S.round) : '');
-  // caption
-  let say = '', sub = '';
-  if (ph === 'load') say = '';
-  else if (ph === 'bid' || ph === 'closing' || ph === 'opening') { say = L && ph !== 'opening' ? C.bid(L) : ''; }
-  else if (ph === 'reveal' && !verdict) say = C.bids(L);
-  else if (ph === 'reveal') {
-    const w = S.shown.filter(x => x.at <= t && x.at >= S.r0).pop();
-    if (w) { say = C.word(w.player, w.word); sub = C.reward(w.reward); }
-    else if (out.winner === null) say = C.nobody(L);
-    else { say = C.won(out.winner, L, out.paid); sub = out.bids.length < 2 ? C.alone : ''; }
-  } else if (ph === 'end') { const lead = S.snap.players.map((p, i) => ({ ...p, i })).filter(p => COLS.includes(p.i)).sort((a, b) => b.score - a.score || b.balance - a.balance)[0]; say = C.end(lead.i, lead.score); sub = C.after(S.round); }
-  set($('#say'), 'text', say); set($('#sub'), 'text', sub);
-  // the one thing to do
-  let nx = '';
-  if (ph === 'load') nx = `<span class="wait">${C.loading}</span>`;
-  else if (ph === 'failed') nx = `<span class="wait">${C.failed}</span><button class="btn" data-act="retry">${C.retry}</button>`;
-  else if (ph === 'bid') {
-    const coins = S.snap.players[0].balance;
-    nx = `<span class="stepper"><button data-d="-1" aria-label="Lower"${S.bid <= 0 ? ' disabled' : ''}>−</button><b>${S.bid}</b><button data-d="1" aria-label="Raise"${S.bid >= coins ? ' disabled' : ''}>+</button></span><span class="of">${C.of(coins)}</span><button class="btn pri" data-act="bid">${C.bidBtn(S.bid)}</button><button class="btn" data-act="pass">${C.pass}</button>`;
-    // Words can still be spelled while the last letter is up, as on the server; once it closes the match is over.
-    const last = S.snap.bag === 0 && S.yourBest;
-    if (last) nx += `<button class="btn" data-act="spell">${C.spell(last.word, last.pts)}</button>`;
-  } else if (ph === 'reveal' && t >= revealDone()) {
-    const over = S.snap.status !== 'running', yb = !over && S.yourBest;
-    // Spelling scores, so when a word is ready it is the main button and moving on is the second.
-    nx = (yb ? `<button class="btn pri" data-act="spell">${C.spell(yb.word, yb.pts)}</button>` : '') + `<button class="btn${yb ? '' : ' pri'}" data-act="next">${over ? C.last : C.next}</button>`;
-  } else if (ph === 'end') nx = `<button class="btn pri" data-act="again">${C.again}</button>`;
-  // Rebuilding the row drops the focused button, so put the keyboard back on the same one, or on the main one.
-  const row = $('#nextRow');
-  if (memo.get(row)?.html !== nx) {
-    const a = document.activeElement;
-    if (row.contains(a)) rowFocus = a.dataset.act ? `[data-act="${a.dataset.act}"]` : `[data-d="${a.dataset.d}"]`;
-    else if (a !== document.body) rowFocus = null;
-    set(row, 'html', nx);
-    if (rowFocus && document.activeElement === document.body && document.hasFocus()) {
-      const b = row.querySelector(rowFocus + ':not([disabled])') || (rowFocus.startsWith('[data-d') && row.querySelector('[data-d]:not([disabled])')) || row.querySelector('.pri');
-      if (b) { b.focus({ preventScroll: true }); rowFocus = null; }
-    }
+  if (ph === 'load' || ph === 'failed') { set($('#cap'), 'text', ph === 'load' ? C.loading : C.failed); set($('#main'), 'text', ph === 'load' ? '…' : C.retry); set($('#main'), 'disabled', ph === 'load'); set($('#pass'), 'hidden', true); if (!S.snap) return; }
+  const live = ph === 'bid' || ph === 'closing', over = S.snap && S.snap.status !== 'running', said = S.shown.filter((x) => x.at <= t && ph === 'reveal' && x.at >= S.r0).pop();
+  // the letter
+  if (won && flown !== S.r0) { flown = S.r0; flyTo(out.winner); }
+  set($('#deal'), 'html', ph === 'end' || !L || ph === 'opening' ? '' : tile(L, won ? 'off' : verdict ? 'dull' : 'in'));
+  let say = ''; const lead = ph === 'end' && S.snap.players.map((p, i) => ({ ...p, i })).sort((a, b) => b.score - a.score || b.balance - a.balance)[0];
+  if (live) say = C.bid(L); else if (ph === 'reveal') say = said ? `${C.word(said.player, said.word)} +${said.reward}` : !verdict ? '' : out.winner === null ? C.nobody(L) : C.won(out.winner, L, out.paid); else if (lead) say = C.end(lead.i, lead.score);
+  set($('#cap'), 'text', say || '\u00a0');
+  // one button, in one place
+  const ready = ph === 'reveal' && verdict && !S.pending;
+  set($('#main'), 'text', live ? C.bidBtn(S.bid) : ph === 'end' ? C.again : over && ph === 'reveal' ? C.scores : C.next); set($('#main'), 'disabled', !(ph === 'bid' || ph === 'end' || ready)); set($('#pass'), 'hidden', !live);
+  const co = S.snap.players[0].balance; set($('#bidbox'), 'class', 'bidbox' + (live ? '' : ' idle')); const [dn, up] = document.querySelectorAll('#bidbox button'); set(dn, 'disabled', S.bid <= 0); set(up, 'disabled', S.bid >= co);
+  const yb = !over && S.yourBest; set($('#sp'), 'html', yb && ph !== 'end' ? `<button class="btn" data-act="spell">${C.spell(yb.word, yb.pts)}</button>` : ''); el('pl', 0).classList.toggle('long', !!yb && rackAt(0, t).length + yb.word.length > 12); // on a phone the button then drops the word, so the hand keeps its size
+  for (let p = 0; p < 5; p++) {
+    const n = shownNums(p, t), b = out && ph === 'reveal' ? out.bids.find((x) => x.player === p) : null, amt = p === 0 && live ? S.bid : b ? b.amount : 0, open = p === 0 ? live || ph === 'reveal' : rt >= 80 + order.indexOf(p) * 130;
+    set(el('s', p), 'text', String(n.sc)); set(el('c', p), 'text', String(n.co));
+    set(el('up', p), 'text', n.dl && n.dl.up ? `+${n.dl.v}` : ''); set(el('up', p), 'class', 'fx up' + (n.dl && n.dl.up ? ' on' : '')); set(el('dn', p), 'text', n.dl && !n.dl.up ? `−${n.dl.v}` : ''); set(el('dn', p), 'class', 'fx down' + (n.dl && !n.dl.up ? ' on' : ''));
+    const cd = el('card', p), second = won && out.bids[1] && out.bids[1].player === p;
+    set(cd, 'class', 'bidc' + (open ? ' up' : '') + (won ? out.winner === p ? ' won' : second ? ' owed' : ' lost' : '')); if (open) { set(cd.lastElementChild, 'text', amt || live ? String(amt) : C.pass.toLowerCase()); set(cd.lastElementChild, 'class', 'ft' + (amt || live ? '' : ' pass')); } cd.style.visibility = ph === 'end' ? 'hidden' : '';
+    const pl = el('pl', p); pl.classList.toggle('win', !!(lead && lead.i === p));
+    const rk = rackAt(p, t); if (p === 0) { el('rk', 0).style.setProperty('--n', rk.length || 1); } set(el('rk', p), 'html', !rk ? '' : p === 0 ? tiles(rk) : `<span class="tiles">${'<span class="t back"></span>'.repeat(rk.length)}</span>`);
   }
-
-  // the letter up for auction, or the word just spelled
-  let lot = '', pw;
-  if (ph === 'reveal' && (pw = S.shown.filter(x => x.at <= t && x.at >= S.r0).pop())) lot = `<div class="played">${tiles(pw.word)}<span class="lab"><b>+${pw.reward}</b> ${NAMES[pw.player]}</span></div>`;
-  else if (o && ph !== 'opening') lot = tile(L, 'lg' + (verdict && out.winner !== null ? ' gone' : ''));
-  else if (ph !== 'load') lot = `<span class="empty"></span>`;
-  set($('#lot'), 'html', lot);
-  set($('#recap'), 'html', ph === 'end' ? S.history.map(h => `<div>${tile(h.letter)}<b>${h.winner === null ? C.nobodyShort : NAMES[h.winner]}</b><span>${h.winner === null ? '' : C.paid(h.paid)}</span></div>`).join('') : '');
-
-  renderLadder(t, rt, verdict);
-  renderSide(t, rt);
+  // what the letter is worth: to you while you bid, to Atreides once the cards are up
+  const h = S.hint, think = (x) => `<small>${C.withL(L)}</small>` + (x.with && (!x.now || x.with.pts > x.now.pts) ? tilesWith(x.with.word, L) + `<b>+${x.with.pts}</b>` : `<span class="none">${x.with ? C.noBetter : C.none}</span>`);
+  const list = (p) => { const ws = S.shown.filter((w) => w.player === p).sort((a, b) => b.reward - a.reward), more = ws.length - 3; return ws.length ? `<div class="words">${ws.slice(0, 3).map((w) => `<span>${w.word} <i>+${w.reward}</i></span>`).join('')}${more > 0 ? `<span class="more">${C.more(more)}</span>` : ''}</div>` : ''; };
+  const spoke = (p) => said && said.player === p ? `<span class="said">${tiles(said.word)}<b>+${said.reward}</b></span>` : '';
+  for (const p of [2, 3, 4]) set(el('th', p), 'html', ph === 'end' ? list(p) : spoke(p));
+  set(el('th', 0), 'html', ph === 'end' ? list(0) : spoke(0) || (h && live && S.snap.bag ? think(h.you) : ''));
+  set(el('th', 1), 'html', ph === 'end' ? list(1) : spoke(1) || (h && rt >= T.think && !said ? think(h.atr) : ''));
 }
-
-function renderLadder(t, rt, verdict) {
-  const ph = S.phase, out = S.out, plot = $('#plot');
-  const H = Math.max(60, plot.clientHeight - 44);
-  let scale;
-  if (ph === 'end') scale = nice(Math.max(...COLS.map(p => S.snap.players[p].score)));
-  else if (ph === 'reveal') { const a = nice(S.bid), b = nice(out.bids.length ? out.bids[0].amount : 0); scale = a + (b - a) * ease(rt / 400); }
-  else scale = nice(S.phase !== 'opening' ? S.bid : 0);
-  const y = (v) => clamp(v / scale, 0, 1.04) * H;
-  let step = scale > 60 ? 20 : scale > 30 ? 10 : 5;
-  while (y(step) < 12) step *= 2; // the axis numbers are 10 px tall
-  let g = ''; for (let v = 0; v <= scale + .01; v += step) g += `<div class="gl${v ? '' : ' zero'}" style="bottom:${y(v).toFixed(1)}px"><span>${v}</span></div>`;
-  set($('#grid'), 'html', g);
-  COLS.forEach((p, i) => {
-    const col = colEls[i], bar = col.querySelector('.bar'), ghost = col.querySelector('.ghost'), chip = col.querySelector('.chip'), badge = col.querySelector('.badge');
-    let h = 0, gh = 0, cls = '', txt = '', cy = 6, ccls = 'col', bdg = '';
-    if (ph === 'bid' || ph === 'closing') {
-      if (p === 0) { gh = y(S.bid); cls = 'mine'; txt = String(S.bid); cy = gh + 6; }
-      else cls = 'sealed';
-    } else if (ph === 'reveal') {
-      const b = out.bids.find(x => x.player === p), amt = b ? b.amount : 0;
-      const e = ease((rt - i * T.colGap) / T.grow);
-      h = y(amt * e); cy = h + 6;
-      if (rt < i * T.colGap) cls = p === 0 ? 'mine' : 'sealed', txt = p === 0 ? String(amt) : '';
-      else if (amt) { txt = String(amt); cls = p === 0 ? 'mine' : ''; } else { cls = 'pass'; txt = C.pass.toLowerCase(); }
-      if (verdict && out.winner !== null) { ccls += out.winner === p ? ' won' : ' lost'; if (out.winner === p) bdg = tile(out.letter, 'in'); }
-    } else if (ph === 'end') {
-      const v = S.snap.players[p].score; h = y(v * ease((t - S.endAt - i * 90) / 600)); cy = h + 6; txt = String(v);
-    }
-    set(col, 'class', ccls);
-    set(bar, 'height', h.toFixed(1) + 'px');
-    set(ghost, 'height', gh.toFixed(1) + 'px'); set(ghost, 'opacity', gh > 0 ? '1' : '0');
-    set(chip, 'class', 'chip ' + cls); set(chip, 'text', txt); set(chip, 'bottom', cy.toFixed(1) + 'px');
-    set(chip, 'opacity', ph === 'bid' || ph === 'closing' || ph === 'reveal' || ph === 'end' ? '1' : '0');
-    set(badge, 'html', bdg); set(badge, 'bottom', (cy + 33).toFixed(1) + 'px');
-    // name, points and coins
-    if (!S.snap) return;
-    const n = shownNums(p, t), nm = nameEls[i];
-    set(nm.querySelector('.sc'), 'html', `<b>${n.sc}</b> <span class="u">${C.pts}</span>${n.dl && n.dl.up ? `<span class="dl up">+${n.dl.v}</span>` : ''}`);
-    set(nm.querySelector('.co'), 'html', `${n.co} <span class="u">${C.coins}</span>${n.dl && !n.dl.up ? `<span class="dl down">−${n.dl.v}</span>` : ''}`);
-  });
-  // the price: the second-highest bid
-  const pr = $('#price');
-  if (ph === 'reveal' && verdict && out.winner !== null) {
-    set(pr, 'bottom', y(out.paid).toFixed(1) + 'px'); set(pr, 'width', '100%'); set(pr, 'opacity', '1');
-    set(pr.firstChild, 'html', C.pays(out.paid));
-  } else { set(pr, 'width', '0%'); set(pr, 'opacity', '0'); }
-}
-
-function wordRow(label, w, L) { return `<div class="wr"><span>${label}</span>${w ? L ? tilesWith(w.word, L) : tiles(w.word) : `<span class="no">${C.none}</span>`}<span class="pts">${w ? '+' + w.pts : ''}</span></div>`; }
-// While you bid: what the letter does for you. After the reveal: what it did for Atreides, and what it bid.
-function renderSide(t, rt) {
-  const ph = S.phase, h = S.hint, L = S.open && S.open.letter;
-  if (!h || ph === 'load' || ph === 'end') { set($('#you'), 'html', ''); set($('#atr'), 'html', ''); return; }
-  const live = ph === 'bid' || ph === 'closing';
-  set($('#you'), 'html', live ? `<div class="wr"><span>${C.letters}</span>${rackTiles(h.you.rack)}<span></span></div>${wordRow(C.now, h.you.now)}${S.snap.bag ? wordRow(C.withL(L), h.you.with, L) : ''}` : '');
-  const d = S.open && S.open.decided.find(x => x.player === 1), a = h.atr, gain = (a.with ? a.with.pts : 0) - (a.now ? a.now.pts : 0);
-  const shown = ph === 'reveal' && rt >= T.think;
-  set($('#atr'), 'html', shown ? `<div class="hd">${C.atr}<small>${d ? C.sealed(d.ms) : ''}</small></div><div class="wr"><span>${C.letters}</span>${rackTiles(a.rack)}<span></span></div>${wordRow(C.now, a.now)}${wordRow(C.withL(L), a.with, L)}<p class="note">${C.atrGain(L, gain, d.amount, true)}</p>` : '');
-}
-
 // ---------- input ----------
-const coinsNow = () => S.snap ? S.snap.players[0].balance : 100;
-const setBid = (v) => { if (S.phase === 'bid') S.bid = clamp(Math.round(v), 0, coinsNow()); };
-document.addEventListener('click', (e) => {
-  const d = e.target.closest('[data-d]'); if (d) { typed = ''; setBid(S.bid + +d.dataset.d); return; }
-  const len = e.target.closest('[data-len]');
-  if (len) { ROUNDS = +len.dataset.len; document.querySelectorAll('[data-len]').forEach((b) => b.setAttribute('aria-pressed', String(b === len))); return; }
-  const a = e.target.closest('[data-act]'); if (!a) return;
-  const k = a.dataset.act;
-  if (k === 'bid') placeBid(S.bid);
-  else if (k === 'pass') placeBid(0);
-  else if (k === 'spell') spell();
-  else if (k === 'next') openNext();
-  else if (k === 'again') { intro = true; again = false; }
-  else if (k === 'help') intro = again = true;
-  else if (k === 'go') go();
-  else if (k === 'retry') { worker.terminate(); startWorker(); start(S.seed); }
-});
+const coinsNow = () => S.snap ? S.snap.players[0].balance : 100, setBid = (v) => { if (S.phase === 'bid') S.bid = clamp(Math.round(v), 0, coinsNow()); };
+function main() { if (S.phase === 'bid') placeBid(S.bid); else if (S.phase === 'reveal') { const t = now(); S.shown.forEach((w) => { if (w.at > t) w.at = t - 2000; }); document.querySelectorAll('.fly').forEach((f) => f.remove()); openNext(); } else if (S.phase === 'end') { intro = true; again = false; } else if (S.phase === 'failed') { worker.terminate(); startWorker(); start(S.seed); } }
+document.addEventListener('click', (e) => { const d = e.target.closest('[data-d]'); if (d) { typed = ''; setBid(S.bid + +d.dataset.d); return; }
+  const len = e.target.closest('[data-len]'); if (len) { ROUNDS = +len.dataset.len; document.querySelectorAll('[data-len]').forEach((b) => b.setAttribute('aria-pressed', String(b === len))); return; }
+  const k = e.target.closest('[data-act]')?.dataset.act; if (k === 'main') main(); else if (k === 'pass') placeBid(0); else if (k === 'spell') spell(); else if (k === 'help') intro = again = true; else if (k === 'go') go(); });
 let typed = '';
-window.addEventListener('keydown', (e) => {
-  // Some browsers go back a page on Backspace, which would lose the match.
-  if (e.key === 'Backspace') e.preventDefault();
-  // Escape closes the rules when "?" brought them back; on the opening screen it leaves the demo.
-  if (intro && e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); go(); return; }
-  if (intro && e.key === 'Escape' && again) { e.preventDefault(); intro = false; return; }
-  if (intro) return;
-  if (!S || S.phase !== 'bid' || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === 'ArrowUp') { typed = ''; setBid(S.bid + 1); e.preventDefault(); }
-  else if (e.key === 'ArrowDown') { typed = ''; setBid(S.bid - 1); e.preventDefault(); }
-  // Past the coins left, the bid stops there and the next digit starts a new one.
-  else if (/^[0-9]$/.test(e.key)) { typed = (typed + e.key).slice(-3); setBid(+typed); if (+typed > S.bid) typed = ''; }
-  else if (e.key === 'Backspace') { typed = String(S.bid).slice(0, -1); setBid(+typed); }
-  else if (e.key === 'Enter' && !e.target.closest('button')) { typed = ''; e.preventDefault(); placeBid(S.bid); }
-});
+addEventListener('keydown', (e) => { if (e.key === 'Backspace') e.preventDefault(); if (intro && e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); go(); return; } if (intro && e.key === 'Escape' && again) { e.preventDefault(); intro = false; return; } if (intro || !S || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Enter' && !e.target.closest('button')) { typed = ''; e.preventDefault(); if (!$('#main').disabled) main(); return; } if (S.phase !== 'bid') return;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { typed = ''; setBid(S.bid + (e.key === 'ArrowUp' ? 1 : -1)); e.preventDefault(); } else if (/^[0-9]$/.test(e.key)) { typed = (typed + e.key).slice(-3); setBid(+typed); if (+typed > S.bid) typed = ''; } else if (e.key === 'Backspace') { typed = String(S.bid).slice(0, -1); setBid(+typed); } });
 // How to play, the same pictures the game uses: a letter and your bid, the bids with the price line, a word and its points.
 let intro = true, again = false;
 function go() {
@@ -651,12 +470,15 @@ function go() {
 }
 const WORD = 'GAME';
 $('#intro').innerHTML = `<ol class="steps">
-  <li class="step"><div class="vis" aria-hidden="true">${tile('G', 'big')}<span class="stepper"><span>−</span><b>7</b><span>+</span></span></div><p>${C.steps[0]}</p></li>
-  <li class="step"><div class="vis" aria-hidden="true"><div class="mini"><i style="--c:var(--clay);height:88%">${tile('G')}</i><i style="--c:var(--sage);height:62%"></i><i style="--c:#a39686;height:26%"></i><div class="pr" style="bottom:62%"><span>${C.pays(7)}</span></div></div></div><p>${C.steps[1]}</p></li>
+  <li class="step"><div class="vis" aria-hidden="true">${tile('G', 'big')}<span class="stepper"><span>−</span><b class="bidn">7</b><span class="plusb">+</span></span></div><p>${C.steps[0]}</p></li>
+  <li class="step"><div class="vis" aria-hidden="true"><div class="mini"><i style="--i:0;--c:var(--clay);height:88%">${tile('G')}</i><i style="--i:1;--c:var(--sage);height:62%"></i><i style="--i:2;--c:#a39686;height:26%"></i><div class="pr" style="bottom:62%"><span>${C.pays(7)}</span></div></div></div><p>${C.steps[1]}</p></li>
   <li class="step"><div class="vis" aria-hidden="true">${tiles(WORD)}<b class="gain">+${AtreidesGame.wordReward(WORD)}</b></div><p>${C.steps[2]}</p></li>
 </ol><div class="pickrow"><span class="seg-l" id="lenL">${C.rounds}</span><span class="seg" role="group" aria-labelledby="lenL">${LENGTHS.map((n) => `<button type="button" data-len="${n}" aria-pressed="${n === ROUNDS}">${n}</button>`).join('')}</span><button class="btn pri go" data-act="go"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg>${C.play}</button></div>`;
 $('#help').textContent = '?'; $('#help').setAttribute('aria-label', C.help);
-function loop() { requestAnimationFrame(loop); render(); }
+// The first picture's bid counts up in time with its + (see @keyframes press).
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), bidn = $('.bidn'), plusb = $('.plusb');
+function count() { const a = plusb.getAnimations()[0], u = a && !calm.matches ? (a.currentTime / 7000) % 1 : 1, v = String(u < .015 ? 4 : u < .075 ? 5 : u < .135 ? 6 : 7); if (bidn.textContent !== v) bidn.textContent = v; }
+function loop() { requestAnimationFrame(loop); render(); if (intro) count(); }
 startWorker();
 S = { phase: 'load', round: 0, bid: 0, shown: [], history: [], snap: null, hint: null, open: null, out: null };
 document.fonts.ready.then(() => requestAnimationFrame(loop));
