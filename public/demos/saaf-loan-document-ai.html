@@ -74,7 +74,7 @@ body.v-intro { overflow: hidden; } /* a swipe on the pictures doesn't scroll the
   .step .pic { height: 118px; gap: 8px; }
   .step p { font-size: 17px; }
 }
-@media (min-width: 560px) and (max-height: 420px) {
+@media (min-width: 520px) and (max-height: 420px) {
   .v-intro .howto { gap: 10px; }
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .step { grid-template-rows: 132px auto; grid-template-columns: none; align-items: stretch; gap: 8px; text-align: center; }
@@ -135,10 +135,12 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 @media (max-width: 480px) { .house small span { display: none; } }
 @media (max-width: 340px) { .bar { gap: 8px; } .house { gap: 7px; } .house svg { width: 24px; } .done { padding: 5px 9px; } }
 @media (max-width: 760px) { .bar { left: 14px; right: 14px; top: 10px; } .house { font-size: 17px; } .why { gap: 9px; } .why h1 { font-size: 26px; } .why h1 i { width: 28px; height: 28px; font-size: 14px; } .cut { padding: 7px 12px 8px; } .cut b { font-size: 21px; } .acts .btn { flex: 1; justify-content: center; padding: 10px 8px; font-size: 14.5px; } }
-@media (min-width: 560px) and (max-height: 479px) {
+@media (max-width: 760px) and (max-height: 560px) { .why { gap: 6px; } .why h1 { font-size: 22px; row-gap: 3px; } .why h1 i { width: 24px; height: 24px; font-size: 13px; } .cut { padding: 4px 12px 6px; } .cut b { font-size: 18px; } .acts .btn { min-height: 40px; padding: 7px 8px; } }
+@media (min-width: 520px) and (max-height: 479px) {
   .bar { top: 8px; } .house { font-size: 16px; } .house svg { zoom: .8; } .again { bottom: 12px; min-height: 40px; }
   .why { grid-template-columns: 1fr 1fr; gap: 8px 10px; } .why h1, .why .acts, .why .taken { grid-column: 1 / -1; } .why h1 { font-size: 23px; row-gap: 2px; } .why h1 i { width: 24px; height: 24px; font-size: 13px; } .cut { padding: 5px 11px 6px; } .cut small { font-size: 12px; } .cut b { font-size: 18px; } .acts .btn { min-height: 38px; padding: 6px 14px; font-size: 14px; } .taken { min-height: 0; }
 }
+@media (min-width: 520px) and (max-width: 620px) and (max-height: 479px) { .why { gap: 6px 8px; } .why h1 { font-size: 20px; } .cut { padding: 4px 8px 5px; } .cut small { font-size: 11px; } .cut b { font-size: 15px; } .acts .btn { padding: 6px 8px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .sheet, .why, .pip, .sheet .bx { transition-duration: .01s; } .scan, .up .scan.run { animation: none; } }
 /* the opening pictures, unchanged */
 .pg { left: 0; top: 10px; width: 138px; height: 179px; border-radius: 6px; background: #fff; box-shadow: 0 1px 3px rgba(76, 59, 40, .22), 0 10px 20px -8px rgba(76, 59, 40, .42); }
@@ -210,7 +212,8 @@ let busy = false, sheets = [], pips = [], state = [], up = -1;
 function make([k, , f], i) { const el = document.createElement('div'); el.className = 'sheet'; el.style.width = W0 + 'px'; const b = BOX[k];
   el.innerHTML = `<img src="${IMG[k]}" alt="${DOCS[i][1]}">${f.split(' ').map((n) => { const [x, y, w, h] = b.f[n], no = k === 'insurance-binder-84' && n === 'property'; return `<span class="bx${no ? ' no' : ''}" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%"></span>`; }).join('')}<span class="lens"><span class="scan"></span></span>`; el.ratio = b.h / b.w; return el; }
 // where a page sits: in the row at the foot, in the middle being read, or beside the reason
-function geo() { const W = page.clientWidth, H = page.clientHeight, low = H < 480 && W >= 560, ph = W < 760 && !low, n = 6, gap = ph ? 8 : 16, tw = ph ? (W - 28 - gap * 5) / 6 : Math.min(low ? H * .13 : 92, (W - 48 - gap * 5) / 6), th = tw * 1.294, rowW = tw * n + gap * (n - 1), top = low ? 52 : ph ? 62 : 70, foot = H - th - (low ? 10 : ph ? 16 : 20); return { W, H, ph, low, gap, tw, th, x0: (W - rowW) / 2, top, foot }; }
+// In a very low window the row sits left, clear of the buttons.
+function geo() { const W = page.clientWidth, H = page.clientHeight, low = H < 480 && W >= 520, ph = W < 760 && !low, tiny = low && H < 300, n = 6, gap = ph || tiny ? 8 : 16, tw = ph ? Math.min(H * .088, (W - 28 - gap * 5) / 6) : Math.min(low ? H * .13 : 92, ((tiny ? W / 2 - 32 : W) - 48 - gap * 5) / 6), th = tw * 1.294, rowW = tw * n + gap * (n - 1), top = low ? 52 : ph ? 62 : 70, foot = H - th - (low ? 10 : ph ? 16 : 20); return { W, H, ph, low, gap, tw, th, x0: tiny ? W / 2 - 60 - rowW : (W - rowW) / 2, top, foot }; }
 // On a phone the page shows its top, down to the address, and gives the rest of the height to the reason.
 const clip = () => { const g = geo(); return Math.max((g.W - 28) * .32, Math.min(178, g.foot - g.top - $('#why').offsetHeight - 26)); };
 function spot(i, where) { const g = geo(), r = sheets[i].ratio, fit = (w, h) => Math.min(w / W0, h / (W0 * r));
