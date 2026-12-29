@@ -61,6 +61,7 @@ body {
 /* The opening Atreides has, for every demo: three pictures with a caption each, then one button. The ? brings it back. */
 .howto { display: none; }
 body.v-intro { overflow: hidden; } /* a swipe on the pictures doesn't scroll the demo behind them */
+.v-intro main { visibility: hidden; }
 .v-intro .howto { position: fixed; inset: 0; z-index: 20; overflow-y: auto; padding: 16px 20px; display: grid; align-content: safe center; justify-items: center; gap: 34px; background: var(--canvas); }
 .steps { width: min(100%, 940px); margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; list-style: none; }
 .step { min-width: 0; display: grid; grid-template-rows: 172px auto; gap: 16px; text-align: center; }
@@ -152,7 +153,7 @@ body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: 
 @media (max-height: 420px) { .demo { padding: 8px 12px; gap: 6px; } }
 </style>
 </head>
-<body class="wait">
+<body class="wait v-intro">
 <main class="demo">
   <div class="hud"><div id="hA">Blue<span class="life"><i></i></span></div><div id="hB">Purple<span class="life"><i></i></span></div></div>
   <div class="screen" id="screen"><div class="cap" id="cap"></div><div class="msg" id="load">Loading…</div><div class="msg" id="fail" role="alert" hidden>The game didn’t load.<button class="btn pri" onclick="location.reload()">Try again</button></div><div class="msg end" id="end" role="status" hidden><div><b>Victory Royale!</b></div><button class="btn pri" id="again">Watch again</button></div></div>
@@ -160,18 +161,21 @@ body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: 
 </main>
 <script src="data.js" onerror="document.getElementById('load').hidden = true; document.getElementById('fail').hidden = false"></script>
 <script>
-// intro({ steps: [[pictureHtml, caption], ...], go: 'Play', start }) draws the three pictures and the button.
-// start() runs when the button is pressed. Put <button class="help"> anywhere in the demo and it reopens the pictures.
-function intro({ steps, go, start }) {
+// intro({ steps: [[pictureHtml, caption], ...], go: 'Play', start, back }) draws the three pictures and the button, which runs start().
+// Put <button class="help"> anywhere in the demo and it reopens the pictures. The demo waits behind them, and back() runs
+// when the button or Escape closes them. <body class="v-intro"> keeps the page blank until the pictures are up.
+function intro({ steps, go, start, back }) {
   const el = document.createElement('section'); el.className = 'howto';
   el.innerHTML = `<ol class="steps">${steps.map(([pic, cap]) => `<li class="step"><span class="pic" aria-hidden="true">${pic}</span><p>${cap}</p></li>`).join('')}</ol>`
-    + `<button class="btn pri go"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg>${go}</button>`;
-  const main = document.querySelector('main, .page'), btn = el.querySelector('.go');
-  const up = (on) => { document.body.classList.toggle('v-intro', on); if (main) main.inert = on; }; // nothing under the pictures takes the keyboard
+    + `<button class="btn pri go"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg><span>${go}</span></button>`;
+  const main = document.querySelector('main'), btn = el.querySelector('.go'); let opener = null;
+  const up = (on) => { document.body.classList.toggle('v-intro', on); main.inert = on; }; // nothing under the pictures takes the keyboard
   document.body.append(el); up(true);
-  btn.onclick = () => { up(false); start(); };
-  addEventListener('keydown', (e) => { if (e.key === 'Enter' && document.body.classList.contains('v-intro') && !e.target.closest('button')) { e.preventDefault(); btn.click(); } });
-  for (const h of document.querySelectorAll('.help')) { h.textContent = '?'; h.setAttribute('aria-label', 'How it works'); h.onclick = () => { up(true); el.dispatchEvent(new Event('again')); btn.focus(); }; }
+  btn.onclick = () => { up(false); if (!opener) return start(); opener.focus({ preventScroll: true }); back?.(); };
+  // Heard before the site's own Escape, which would leave the demo.
+  addEventListener('keydown', (e) => { if (!document.body.classList.contains('v-intro')) return;
+    if ((e.key === 'Escape' && opener) || (e.key === 'Enter' && !e.target.closest('button'))) { e.preventDefault(); btn.click(); } }, true);
+  for (const h of document.querySelectorAll('.help')) { h.textContent = '?'; h.setAttribute('aria-label', 'How it works'); h.onclick = () => { opener = h; btn.lastChild.textContent = 'Continue'; up(true); el.dispatchEvent(new Event('again')); btn.focus(); }; }
   return el;
 }
 
@@ -189,7 +193,7 @@ function journey(ms, draw) {
   };
   const fit = () => pics.forEach((p) => { const w = p.clientWidth, s = Math.min(w / 322, p.clientHeight / 202); if (s) { p.style.setProperty('--s', s); pad = (w / s - 300) / 2; } });
   const show = () => { draw(t, trip); const f = Math.min(1, (ms + REST + FADE - t) / FADE, t < 0 ? 1 + t / FADE : 1); pics.forEach((p) => p.style.setProperty('--f', Math.max(0, f).toFixed(2))); };
-  addEventListener('resize', () => { fit(); show(); }); fit();
+  const refit = () => { fit(); show(); }; addEventListener('resize', refit); document.querySelector('.howto').addEventListener('again', refit); fit(); // hidden pictures have no size to fit
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = ms; show(); return; }
   show(); requestAnimationFrame(function step(ts) { requestAnimationFrame(step); const dt = Math.min(60, ts - (last || ts)); last = ts; if (!document.body.classList.contains('v-intro')) return; t += dt; if (t >= ms + REST + FADE) t = -FADE; show(); });
 }
@@ -233,8 +237,9 @@ function frame(ts) {
 $('#pp').onclick = () => { if (mode === 'play') mode = 'pause'; else if (mode === 'pause') { mode = 'play'; last = 0; } else if (mode === 'done') return $('#again').onclick(); else go = !go; draw(); };
 $('#again').onclick = () => seek(1, true);
 const resume = () => { if (mode === 'pause') { mode = 'play'; last = 0; } else go = true; draw(); }, hold = () => { if (mode === 'play') mode = 'pause'; else if (mode !== 'done') go = false; draw(); };
-// The site hides the demo while the visitor asks the chat about it; the match waits, and goes on when they come back.
-let held = false; addEventListener('message', (e) => { if (e.origin !== location.origin) return; if (e.data === 'demo:pause') { held = mode === 'play' || (go && (mode === 'loading' || mode === 'seek')); hold(); } if (e.data === 'demo:resume' && held) { held = false; resume(); } });
+// The match waits while the opening pictures are up, and while the site hides the demo for a question. Then it goes on, if it was playing.
+let held = false; const park = () => { held ||= mode === 'play' || (go && (mode === 'loading' || mode === 'seek')); hold(); }, unpark = () => { if (held && !document.body.classList.contains('v-intro')) { held = false; resume(); } };
+addEventListener('message', (e) => { if (e.origin !== location.origin) return; if (e.data === 'demo:pause') park(); if (e.data === 'demo:resume') unpark(); });
 const START = FLAT && FLAT.at != null ? FLAT.at : null;
 const pxi = (c, x, y) => `<i class="px ${c}" style="left: ${x}px; top: ${y}px"></i>`, hero = '<span class="run"><i class="shade"></i><span class="hop"><i class="px guy blue-r"></i><i class="px gun"></i><span class="bar"><i></i></span></span></span>';
 if (START == null) { intro({
@@ -242,8 +247,8 @@ if (START == null) { intro({
     [`<span class="sc">${pxi('bush b5', -52, -42)}${pxi('g1', 96, 22)}${pxi('g3', 236, 160)}<i class="shade" style="left: 154px; top: 141px; width: 62px"></i><i class="px chest"></i>${hero}</span>`, 'Grab a gun'],
     [`<span class="sc">${pxi('bush b1', 118, -20)}${pxi('g3', 20, 34)}${pxi('g1', 128, 168)}<span class="foe"><i class="shade"></i><i class="px guy purple-l"></i><i class="px gun"></i><span class="bar"><i></i></span></span>${'<i class="px bul"></i>'.repeat(5)}${hero}</span>`, 'Shoot the other player'],
     [`<span class="sc">${pxi('bush b3', 226, -34)}${pxi('g1', 34, 26)}${pxi('g3', 12, 164)}${hero}</span>`, 'Last one standing wins'],
-  ], go: 'Watch the match', start: () => (mode === 'done' ? seek(1, true) : resume()),
-}).addEventListener('again', hold);
+  ], go: 'Watch the match', start: resume, back: unpark,
+}).addEventListener('again', park);
   // One player crosses all three: takes the gun out of the chest, wins the fight and comes out of it with the health that is left.
   const pic = [...document.querySelectorAll('.pic')], all = (s) => pic.map((p) => p.querySelector('.run ' + s)), run = all('.shade').map((e) => e.parentNode), hop = all('.hop'), guy = all('.guy'), gun = all('.gun'), life = all('.bar i'), on = (e, c, v) => e.classList.toggle(c, v), one = (i, s) => pic[i].querySelector(s), chest = one(0, '.chest'), foe = one(1, '.foe'), foeLife = foe.querySelector('.bar i'), bul = [...pic[1].querySelectorAll('.bul')];
   const STOPS = [[250, 0, 8], [1050, 0, 88], [1950, 0, 88], [3250, 1, 14], [4900, 1, 14], [6300, 2, 120]], SHOTS = [[3450, 0], [3700, 1], [3900, 0], [4150, 1], [4350, 0]], AIR = 170; // [when, who shoots]
@@ -258,7 +263,7 @@ if (START == null) { intro({
     foeLife.style.width = theirs + '%'; on(foe, 'down', theirs === 0); on(foe, 'ow', ow(0) && theirs > 0);
     bits.forEach((b, k) => { const u = Math.max(0, Math.min(1, (t - 6350 - (k * .618 % 1) * 500) / 900)), low = 168 + (k * 13) % 24; b.style.visibility = u > 0 ? '' : 'hidden'; b.style.transform = `translate(${(k * 97) % 296 + 14 * Math.sin(u * 7 + k)}px, ${-20 + u * (low + 20)}px) rotate(${u * 420 + k * 40}deg)`; }); // it stays on the grass
   });
-} else for (const h of document.querySelectorAll('.help')) h.remove();
+} else { document.body.classList.remove('v-intro'); for (const h of document.querySelectorAll('.help')) h.remove(); }
 draw(); RAF(frame); if (P) seek(START ?? 1, START != null);
 </script>
 </body>

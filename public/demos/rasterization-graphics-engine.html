@@ -61,6 +61,7 @@ body {
 /* The opening Atreides has, for every demo: three pictures with a caption each, then one button. The ? brings it back. */
 .howto { display: none; }
 body.v-intro { overflow: hidden; } /* a swipe on the pictures doesn't scroll the demo behind them */
+.v-intro main { visibility: hidden; }
 .v-intro .howto { position: fixed; inset: 0; z-index: 20; overflow-y: auto; padding: 16px 20px; display: grid; align-content: safe center; justify-items: center; gap: 34px; background: var(--canvas); }
 .steps { width: min(100%, 940px); margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; list-style: none; }
 .step { min-width: 0; display: grid; grid-template-rows: 172px auto; gap: 16px; text-align: center; }
@@ -110,9 +111,9 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 @media (min-width: 761px) { .step { grid-template-rows: 210px auto; } }
 </style>
 </head>
-<body>
+<body class="v-intro">
 <main class="demo">
-  <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="A cube in front of a sphere, drawn one step at a time"></canvas><span class="hint" id="hint"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h16M5.5 3.5 2 7l3.5 3.5M14.5 3.5 18 7l-3.5 3.5"/></svg>Drag to spin</span></div>
+  <div class="stage" id="stage" tabindex="0" role="group" aria-label="Arrow keys turn it"><canvas id="cv" role="img" aria-label="A cube in front of a sphere, drawn one step at a time"></canvas><span class="hint" id="hint"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h16M5.5 3.5 2 7l3.5 3.5M14.5 3.5 18 7l-3.5 3.5"/></svg>Drag to spin</span></div>
   <div class="bar"><div class="stops" id="stops"></div><button class="help"></button></div>
 </main>
 <script>// A line-for-line JavaScript port of Graphics-LinAlg/main.py.
@@ -423,18 +424,21 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script>
-// intro({ steps: [[pictureHtml, caption], ...], go: 'Play', start }) draws the three pictures and the button.
-// start() runs when the button is pressed. Put <button class="help"> anywhere in the demo and it reopens the pictures.
-function intro({ steps, go, start }) {
+// intro({ steps: [[pictureHtml, caption], ...], go: 'Play', start, back }) draws the three pictures and the button, which runs start().
+// Put <button class="help"> anywhere in the demo and it reopens the pictures. The demo waits behind them, and back() runs
+// when the button or Escape closes them. <body class="v-intro"> keeps the page blank until the pictures are up.
+function intro({ steps, go, start, back }) {
   const el = document.createElement('section'); el.className = 'howto';
   el.innerHTML = `<ol class="steps">${steps.map(([pic, cap]) => `<li class="step"><span class="pic" aria-hidden="true">${pic}</span><p>${cap}</p></li>`).join('')}</ol>`
-    + `<button class="btn pri go"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg>${go}</button>`;
-  const main = document.querySelector('main, .page'), btn = el.querySelector('.go');
-  const up = (on) => { document.body.classList.toggle('v-intro', on); if (main) main.inert = on; }; // nothing under the pictures takes the keyboard
+    + `<button class="btn pri go"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg><span>${go}</span></button>`;
+  const main = document.querySelector('main'), btn = el.querySelector('.go'); let opener = null;
+  const up = (on) => { document.body.classList.toggle('v-intro', on); main.inert = on; }; // nothing under the pictures takes the keyboard
   document.body.append(el); up(true);
-  btn.onclick = () => { up(false); start(); };
-  addEventListener('keydown', (e) => { if (e.key === 'Enter' && document.body.classList.contains('v-intro') && !e.target.closest('button')) { e.preventDefault(); btn.click(); } });
-  for (const h of document.querySelectorAll('.help')) { h.textContent = '?'; h.setAttribute('aria-label', 'How it works'); h.onclick = () => { up(true); el.dispatchEvent(new Event('again')); btn.focus(); }; }
+  btn.onclick = () => { up(false); if (!opener) return start(); opener.focus({ preventScroll: true }); back?.(); };
+  // Heard before the site's own Escape, which would leave the demo.
+  addEventListener('keydown', (e) => { if (!document.body.classList.contains('v-intro')) return;
+    if ((e.key === 'Escape' && opener) || (e.key === 'Enter' && !e.target.closest('button'))) { e.preventDefault(); btn.click(); } }, true);
+  for (const h of document.querySelectorAll('.help')) { h.textContent = '?'; h.setAttribute('aria-label', 'How it works'); h.onclick = () => { opener = h; btn.lastChild.textContent = 'Continue'; up(true); el.dispatchEvent(new Event('again')); btn.focus(); }; }
   return el;
 }
 
@@ -516,7 +520,7 @@ function drawRoll(t) {
 }
 function roll() {
   let next = 0; drawRoll(LAP * .5);
-  if (still) { addEventListener('resize', () => drawRoll(LAP * .5)); return; }
+  if (still) { const redraw = () => { if (document.body.classList.contains('v-intro')) drawRoll(LAP * .5); }; addEventListener('resize', redraw); document.querySelector('.howto').addEventListener('again', redraw); return; }
   requestAnimationFrame(function step(ts) {
     requestAnimationFrame(step); if (away || ts < next || !document.body.classList.contains('v-intro')) return;
     const t0 = performance.now(); drawRoll(ts); rollCost += (performance.now() - t0 - rollCost) * .2;
@@ -527,6 +531,7 @@ let touched = false;
 $('#stage').onpointerdown = (e) => { if (playing) show(2); $('#stage').setPointerCapture(e.pointerId); held = [e.clientX, e.clientY, performance.now()]; idle = false; v = 0; touched = true; $('#hint').classList.remove('on'); };
 $('#stage').onpointermove = (e) => { if (!held) return; const now = performance.now(), dx = e.clientX - held[0], dy = e.clientY - held[1]; spin -= dx * .5; tilt = Math.max(-60, Math.min(70, tilt + dy * .4)); v = -dx * .5 / Math.max(.008, (now - held[2]) / 1000); v = Math.max(-240, Math.min(240, v)); held = [e.clientX, e.clientY, now]; dirty = true; };
 $('#stage').onpointerup = $('#stage').onpointercancel = () => { if (held && performance.now() - held[2] > 80) v = 0; held = null; if (Math.abs(v) < 16) idle = true; };
+$('#stage').onkeydown = (e) => { const d = { ArrowLeft: [6, 0], ArrowRight: [-6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key]; if (!d) return; e.preventDefault(); if (playing) show(2); spin += d[0]; tilt = Math.max(-60, Math.min(70, tilt + d[1])); v = 0; idle = true; dirty = touched = true; $('#hint').classList.remove('on'); };
 $('#stops').innerHTML = STOPS.map((s, i) => `<button data-i="${i}">${s}</button>`).join('');
 $('#stops').onclick = (e) => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); };
 // The site hides the demo while the visitor asks the chat about it; the shape holds still until they come back.

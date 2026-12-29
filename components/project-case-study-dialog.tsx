@@ -122,6 +122,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     setDemoOpen(false);
   };
   const ask = () => {
+    if (leavingRef.current) return; // Escape is still on its way out of the demo
     parkingRef.current = true;
     // A replay would keep running while hidden; the demo pauses itself on this message.
     demoRef.current?.contentWindow?.postMessage("demo:pause", location.origin);
