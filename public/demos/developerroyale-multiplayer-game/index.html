@@ -159,7 +159,7 @@ body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: 
   <div class="screen" id="screen"><div class="cap" id="cap"></div><div class="msg" id="load">Loading…</div><div class="msg" id="fail" role="alert" hidden>The game didn’t load.<button class="btn pri" onclick="location.reload()">Try again</button></div><div class="msg end" id="end" role="status" hidden><div><b>Victory Royale!</b></div><button class="btn pri" id="again">Watch again</button></div></div>
   <div class="ctl"><button class="pp" id="pp"></button><div class="chs" id="chs" role="group" aria-label="Moments"></div><button class="help"></button></div>
 </main>
-<script src="data.js" onerror="document.body.classList.remove('v-intro'); document.getElementById('load').hidden = true; document.getElementById('fail').hidden = false"></script>
+<script src="data.js" onerror="document.body.classList.remove('v-intro'); document.querySelector('.ctl').style.visibility = 'hidden'; document.getElementById('load').hidden = true; document.getElementById('fail').hidden = false"></script>
 <script>
 // intro({ steps: [[pictureHtml, caption], ...], go: 'Play', start, back }) draws the three pictures and the button, which runs start().
 // Put <button class="help"> anywhere in the demo and it reopens the pictures. The demo waits behind them, and back() runs
