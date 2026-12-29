@@ -668,6 +668,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
           setSheet(null);
           const prompt = formatCopy(portfolio.copy.caseStudy.askPrompt, { project: project.title });
           void sendMessage(prompt, prompt, project.id);
+          keepFocusInChat();
         }}
       />
     ))}
