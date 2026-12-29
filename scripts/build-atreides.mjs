@@ -1,6 +1,5 @@
 // Builds the Atreides demo from the vendor/atreides submodule: the bot's own code, bundled for the browser,
 // and the game's word list without its offensive words. Both land in public/demos/atreides/, which git ignores.
-import { cuss } from "cuss";
 import { build } from "esbuild";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -24,17 +23,36 @@ await build({
   outfile: `${out}/engine.js`,
   logLevel: "error",
 });
-// The bots spell words on screen, so the slurs and obscenities in the game's list are left out. A word goes if cuss lists
-// it, with or without an ending, or if it has one of the surest ones inside it. MISSED holds what cuss doesn't list.
-const MISSED = ["badass", "bimbo", "bitch", "coolie", "cretin", "cripple", "dildo", "gaijin", "gips", "harlot", "hunkie", "jew", "masturb", "mongol", "nitchie", "nympho", "octoroon", "papis", "pissant", "poove", "poper", "popish", "porn", "quadroon", "sheen", "shicksa", "shit", "smartass", "spastic", "spaz", "spook", "strumpet", "wench", "wiseass"];
-const ENDINGS = ["", "s", "es", "ed", "er", "ers", "ing", "ings", "y", "ish", "ism", "ist", "ists"];
-const listed = (sureness) => Object.keys(cuss).filter((word) => cuss[word] >= sureness && /^[a-z]+$/.test(word));
-const offensive = new Set(listed(1).flatMap((word) => ENDINGS.flatMap((ending) =>
-  [word, word + word.at(-1), word.replace(/[ey]$/, ""), word.replace(/y$/, "i")].map((stem) => stem + ending))));
-const inside = new RegExp([...listed(2).filter((word) => word.length > 3), ...MISSED].join("|"));
+// The bots spell words on screen and suggest them to the visitor, so the slurs and obscenities in the game's list are
+// left out: anything with an INSIDE part, anything that begins like START, and the WHOLE words, with or without an s.
+const INSIDE = `
+  arsehole asshole bastard bitch blowjob cocksuck cunnilin cunt dildo faggot fellat foreskin fuck gangbang goddam
+  gollywog golliwog homosex masturb mongol nigg nympho octoroon orgasm orgastic pedophil pimpmob porn quadroon
+  sadomaso shit(?!ake|tah|tim) slave slut superpimp whor[ei]`;
+const START = `
+  abortion areola ass(?:es)?$ badass ballsy bimbo bohunk boner boob(?!oo) brothel bugger bunghole chink clitor cocain
+  coitus cool(?:y|ie) coon copulat crapp crapul cretin cripple dagoe?s?$ dark(?:y|ey|ie) defecat dingleb dyke ejac
+  excrement faeces fag(?!in) fart(?!h) fatso feces fetish fornicat genital gip[ps] gook goy gringo
+  gyp(?:$|s$|p|sy|si[en]) harlot heroin(?!e) herpes hillbill homicid homoero honk(?:y|ey|ie) hooker hooters
+  horn(?:y|ie) hunkies?$ huss(?:y|ies) hymens?$ incest intercourse jackass jigaboo jihad jism kaffir kafir kike kraut
+  lez libido lynch(?!p) marijuana molest moron motherf mulatto murder narcotic nazi negroi negroph nigr nipple nitchie
+  nook(?:y|ie) nud(?:e|es|ie|ies|is.*)$ oldsquaw org(?:y|ies) pans(?:y|ies) panties? papis pecker pederast peepshow
+  penile penis perv(?:s?$|ert) pic(?:k?)aninn pimp(?:$|s|ed|ing) piss pomm(?:y|ie) poof poop poove pope(?:ry|ries)
+  popish prostitut pub(?:es|ic)$ puss(?!l) queer racis rap(?:e|es|ed|er|ers|ing|ists?)$ rectums?$ redleg redneck
+  redskin retard(?!an) rimming sadis sambo satanis scrotum semens?$ sex(?:$|e[ds]|i|less|o|p|ual|y) shagg(?:ed|ing$)
+  shat$ sheen(?:y|ey|ie) shi(?:c?k)s[ae] shylock siss(?:y|ie) slimeball smartass smutt sodom spastic spaz sperms?$
+  spi(?:c|ck|k)s?$ spook(?:s|ed|ing)?$ spunk squaw(?!k) strumpet suck(?:s|ed|er|ers|ing)?$ suicid swastik syphil
+  terroris testicle tortur transvest turds?$ twat vagina vibrator vomit vulva wank weewee welcher wench wetback
+  whit(?:y|eys?|ies)$ wiseass wogs?$ wops?$ wuss yids?$`;
+const WHOLE = `
+  abo anal anally anus anuses arse babe boche bollock bondage cock cocking commie condom crap cum cummer dick dicked
+  dicking dicky dong enema erection eros fisting gaijin haole hebe ho hoer hoes homo jew jewed jewing jewfish
+  jewfishes mick pee peed peeing poon prick pud puke puked puking scum shag smut teat tit tittie titties titty wab`;
+const any = (parts) => parts.trim().split(/\s+/).join("|");
+const offensive = new RegExp(`${any(INSIDE)}|^(?:${any(START)})|^(?:${any(WHOLE)})s?$`);
 const words = (await readFile(`${vendor}/spacetimedb/wordlist.txt`, "utf8"))
   .split("\n").map((word) => word.trim().toLowerCase())
-  .filter((word) => /^[a-z]{2,}$/.test(word) && !offensive.has(word) && !inside.test(word))
+  .filter((word) => /^[a-z]{2,}$/.test(word) && !offensive.test(word))
   .map((word) => word.toUpperCase());
 await writeFile(`${out}/words.txt`, words.join("\n"));
 console.log(`Atreides demo: engine.js and ${words.length.toLocaleString("en-US")} words`);
