@@ -222,7 +222,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   const messagesRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const contactDialogRef = useRef<HTMLDialogElement>(null);
-  const requestRef = useRef<AbortController | null>(null);
+  const requestRef = useRef<{ controller: AbortController; turnId: string } | null>(null);
   const restoredDraftRef = useRef<string | null>(null);
   const projects = useMemo(() => new Map(portfolio.projects.map((project) => [project.id, project])), [portfolio.projects]);
   // A2UI actions from rendered surfaces arrive here. The ref lets the
@@ -256,7 +256,8 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     });
     return () => {
       mounted = false;
-      requestRef.current?.abort();
+      if (requestRef.current) track("chat_cancelled", { turn_id: requestRef.current.turnId });
+      requestRef.current?.controller.abort();
       requestRef.current = null;
     };
   }, [maxMessageLength]);
@@ -402,17 +403,20 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       setRetryRequest(null);
     }
     const controller = new AbortController();
-    requestRef.current = controller;
+    const turnId = crypto.randomUUID();
+    requestRef.current = { controller, turnId };
     const baseMessages = retryEntryId
       ? messages.filter((entry) => entry.id !== retryEntryId)
       : messages.filter((entry) => !(entry.failed && entry.content === displayMessage));
     setRequestError("");
-    const turnId = crypto.randomUUID();
     const userEntry: ChatEntry = { id: turnId, role: "user", content: displayMessage };
     track("chat_submitted", {
       turn_id: turnId,
       question: displayMessage,
       role_fit: message !== displayMessage,
+      origin: retryEntryId || (fromComposer && hasMatchingRestored) ? "retry"
+        : closedProjectId ? "project" : fromComposer ? "composer"
+        : message !== displayMessage ? "role_fit" : messages.length === 1 ? "starter" : "follow_up",
       project_id: closedProjectId,
     });
     const history = baseMessages
@@ -434,6 +438,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     }
 
     let reply: ChatEntry | undefined;
+    let status: number | undefined;
     try {
       // Overlap the renderer download with the request. Plain replies work even if it fails.
       const pendingRuntime = loadRuntime();
@@ -444,10 +449,17 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         body: JSON.stringify({ message, history, roleFit: message !== displayMessage }),
         signal: controller.signal,
       });
+      status = response.status;
       if (!response.ok) throw new Error(`Chat request failed (${response.status})`);
       const result = (await response.json()) as ChatResponse;
-      if (requestRef.current !== controller) return;
-      track("chat_answered", { turn_id: turnId, answer: result.message, cards: result.cardIds, source: result.source });
+      if (requestRef.current?.controller !== controller) return;
+      track("chat_answered", {
+        turn_id: turnId,
+        answer: result.message,
+        source: result.source,
+        follow_ups: result.followUps,
+        suggested_project_id: result.openProjectId,
+      });
       reply = {
         id: crypto.randomUUID(),
         role: "assistant",
@@ -458,17 +470,22 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       // Let visitors read the answer while the first set of cards loads.
       if (!result.surface || !runtime) setMessages([...turn, reply]);
       const loaded = result.surface && (runtime ?? await pendingRuntime);
-      if (requestRef.current !== controller) return;
+      if (requestRef.current?.controller !== controller) return;
 
       const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
       // Opening it would interrupt a visitor typing their next question, or cover the case study they went back to. The card still links to it.
       if (selectedProject && !sheetShownRef.current && !composerRef.current?.value.trim()) openProject(selectedProject, "text");
-      if (!result.surface || !loaded) return;
+      if (!result.surface) return;
+      if (!loaded) {
+        track("chat_cards_failed", { turn_id: turnId, reason: "download" });
+        return;
+      }
 
       if (!runtime) setRuntime(loaded);
       const target = processor ?? loaded.createPortfolioProcessor((action) => actionRef.current(action));
       if (!processor) setProcessor(target);
       target.process(result.surface.messages);
+      track("chat_cards_loaded", { turn_id: turnId, cards: result.cardIds, role_form: result.hasRoleForm });
       setMessages([...turn, {
         ...reply,
         surfaceId: result.surface.surfaceId,
@@ -477,14 +494,14 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         showPhone: message === displayMessage && result.cardIds.join() === CONTACT_CARD_ID,
       }]);
     } catch {
-      if (controller.signal.aborted || requestRef.current !== controller) return;
+      if (controller.signal.aborted || requestRef.current?.controller !== controller) return;
       // A rendering error shouldn't discard a delivered answer or claim we showed its cards.
       if (reply) {
-        track("chat_cards_failed", { turn_id: turnId });
+        track("chat_cards_failed", { turn_id: turnId, reason: "processing" });
         setMessages([...turn, reply]);
         return;
       }
-      track("chat_failed", { turn_id: turnId });
+      track("chat_failed", { turn_id: turnId, status, reason: !status ? "network" : status >= 400 ? "http" : "response" });
       // Put the question back in the box unless the visitor has a draft of their own there.
       const draft = composerRef.current?.value.trim() ?? "";
       const canRestore = !draft
@@ -499,7 +516,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       }
       setRequestError(copy.errorMessage);
     } finally {
-      if (requestRef.current === controller) {
+      if (requestRef.current?.controller === controller) {
         requestRef.current = null;
         setLoading(false);
       }
@@ -527,8 +544,8 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   }, [hasSuggestions]);
 
   function resetConversation() {
-    track("chat_reset");
-    requestRef.current?.abort();
+    track("chat_reset", { turn_id: requestRef.current?.turnId });
+    requestRef.current?.controller.abort();
     requestRef.current = null;
     setLoading(false);
     setMessages(initialMessages(welcome));

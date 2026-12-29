@@ -14,7 +14,8 @@ const analytics = typeof window !== "undefined" && token
         session_recording: {
           sampleRate: 1,
           maskAllInputs: false,
-          captureCanvas: { recordCanvas: true },
+          // Native snapshots would cover the changing backgrounds in recordDemoFrames.
+          captureCanvas: { recordCanvas: false },
         },
       });
       return posthog;
@@ -36,14 +37,93 @@ export function trackDemo(document: Document, projectId: string) {
   const capture = (event: Event) => {
     const target = event.target as Element | null;
     if (!target?.closest) return;
-    const control = target.closest("button, a, input, select, [role=button]") ?? target;
+    const control = target.closest("button, a, input, select, form, [role=button]");
+    if (!control) return;
     track("demo_interaction", {
       project_id: projectId,
       action: event.type,
       element: control.localName,
-      control: control.getAttribute("aria-label") || control.id || control.textContent?.trim().slice(0, 100),
-      value: control.localName === "input" ? (control as HTMLInputElement).value : undefined,
+      control: control.id || undefined,
+      label: control.getAttribute("aria-label") || control.textContent?.trim().slice(0, 100),
+      value: control.matches("input[type=range], select") ? (control as HTMLInputElement).value : undefined,
     });
   };
   for (const event of ["click", "change", "submit"]) document.addEventListener(event, capture, true);
+
+  const stage = document.getElementById("stage");
+  const bid = document.querySelector<HTMLButtonElement>("#main[data-act=main]");
+  if (stage || bid) document.defaultView?.addEventListener("keydown", (event) => {
+    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+    const rotate = stage && event.target === stage && /^Arrow(Left|Right|Up|Down)$/.test(event.key);
+    const bidChange = bid && !bid.disabled && !document.body.classList.contains("v-intro")
+      && (/^([0-9]|ArrowUp|ArrowDown|Backspace)$/.test(event.key) || (event.key === "Enter" && event.defaultPrevented));
+    if (rotate || bidChange) track("demo_interaction", { project_id: projectId, action: "key", key: event.key });
+  });
+  let start: PointerEvent | undefined;
+  stage?.addEventListener("pointerdown", (event) => { start = event; });
+  stage?.addEventListener("pointercancel", () => { start = undefined; });
+  stage?.addEventListener("pointerup", (event) => {
+    if (!start || start.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.clientX, dy = event.clientY - start.clientY;
+    start = undefined;
+    if (dx || dy) track("demo_interaction", { project_id: projectId, action: "drag", dx, dy, pointer: event.pointerType });
+  });
+  void analytics.then((client) => {
+    if (client) recordDemoFrames(document, () => client.sessionRecordingStarted());
+  });
+}
+
+// PostHog samples canvases in the top document only. A CSS background behind an
+// opaque canvas is hidden live and visible on the blank replay canvas.
+function recordDemoFrames(doc: Document, recording: () => boolean) {
+  const view = doc.defaultView;
+  if (!view || !doc.querySelector("canvas, #screen")) return;
+  const buffer = document.createElement("canvas");
+  const context = buffer.getContext("2d", { willReadFrequently: true });
+  if (!context) return;
+  const pending = new WeakSet<HTMLCanvasElement>();
+
+  function sample(canvas: HTMLCanvasElement, surface: HTMLElement = canvas) {
+    if (!context || pending.has(canvas) || !canvas.width || !canvas.height || !canvas.clientWidth || !canvas.clientHeight) return;
+    const scale = Math.min(1, 480 / Math.max(canvas.width, canvas.height));
+    buffer.width = Math.round(canvas.width * scale);
+    buffer.height = Math.round(canvas.height * scale);
+    context.drawImage(canvas, 0, 0, buffer.width, buffer.height);
+    // Visitors would see an old frame through a transparent canvas. A paused WebGL game reads back empty here too.
+    const pixels = context.getImageData(0, 0, buffer.width, buffer.height).data;
+    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] < 255) {
+      if (surface === canvas) surface.style.backgroundImage = "";
+      return;
+    }
+    pending.add(canvas);
+    buffer.toBlob((blob) => {
+      if (!blob) return pending.delete(canvas);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        pending.delete(canvas);
+        if (!canvas.isConnected || !surface.isConnected || !reader.result || !recording()) return;
+        const image = `url("${reader.result}")`;
+        if (surface.style.backgroundImage === image) return;
+        surface.style.backgroundSize = "100% 100%";
+        surface.style.backgroundImage = image;
+      };
+      reader.readAsDataURL(blob);
+    }, "image/webp", 0.55);
+  }
+
+  // Use the demo's clock, after it has drawn and before WebGL clears its buffer.
+  let last = 0;
+  function frame(time: number) {
+    if (!view || !view.frameElement?.isConnected) return;
+    view.requestAnimationFrame(frame);
+    if (time - last < 250) return;
+    last = time;
+    if (doc.hidden || !view.frameElement.clientWidth || !recording()) return;
+    doc.querySelectorAll("canvas").forEach((canvas) => sample(canvas));
+    // The match runs in a second iframe. Put its replay image on that frame.
+    const game = doc.querySelector<HTMLIFrameElement>("#screen iframe");
+    const canvas = game?.contentDocument?.querySelector("canvas");
+    if (game && canvas) sample(canvas, game);
+  }
+  view.requestAnimationFrame(frame);
 }

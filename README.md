@@ -27,8 +27,9 @@ case-study route.
 
 Chat requests go to OpenRouter at request time, except for the "Does Victor fit
 this role?" starter question, which opens the role-details form locally.
-The app does not cache responses, persist conversations, or substitute a
-scripted answer when the provider fails.
+The chat server does not store conversations, cache responses or substitute
+a scripted answer when the provider fails. Optional analytics stores chat
+content separately in PostHog.
 
 ## PostHog
 
@@ -36,7 +37,8 @@ Leave `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` empty to disable analytics. To enable
 it, set the public project token and `NEXT_PUBLIC_POSTHOG_HOST` (US by default,
 `https://eu.i.posthog.com` for EU) before building. Enable Session Replay in
 the same project and remove minimum duration and trigger filters to include
-short visits. The client samples 100% of eligible sessions.
+short visits. Set each recording group to 100% too. Groups can apply their
+own sampling rules independently of the client's 100% sample rate.
 
 **Before enabling**, account for visitor notice, consent and who has access.
 Replay includes unsent drafts and role-fit fields. Submitted questions and
@@ -44,8 +46,10 @@ answers are also searchable as `chat_submitted` and `chat_answered` events.
 Match them by `turn_id` and open the session replay for context. Chat failures
 and resets, contact opens, case studies, demo opens and interactions are
 tracked separately. Filter by `project_id` to follow a specific demo.
-Canvas recording is enabled, but embedded demos may show a still canvas
-while their controls and interactions continue to replay.
+Open events count each time a view becomes visible, including returns via
+Back or the chat. While replay runs, embedded demos capture up to four
+frames per second. Network timings are enabled. Request bodies, headers and
+console logs are unnecessary for replay and are left to project settings.
 
 ## A2UI
 
