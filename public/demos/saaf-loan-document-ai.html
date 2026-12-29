@@ -161,6 +161,15 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   <button class="btn pri again" id="again" hidden>Watch again</button>
 </main>
 <script>
+// A double-click is one press. The second counts only if the same button, with the same words on it, is still under the
+// pointer: + and − take fast clicks, while Next, which turns into Bid on the spot, doesn't place a bid.
+{ let first = null; const what = (e) => { const b = e.target.closest('button') ?? e.target; return { b, words: b.matches('button') ? b.textContent : '' }; };
+  for (const type of ['pointerdown', 'click']) addEventListener(type, (e) => {
+    if (type === 'click' && !e.detail) return; // pressed with the keyboard
+    const now = what(e);
+    if (first && (e.detail === 2 || e.timeStamp - first.at < 500) && Math.hypot(e.clientX - first.x, e.clientY - first.y) < 12 && (now.b !== first.b || now.words !== first.words)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    else if (type === 'click') first = { ...now, at: e.timeStamp, x: e.clientX, y: e.clientY };
+  }, true); }
 // intro({ steps: [[pictureHtml, caption], ...], go: 'Play', start, back }) draws the three pictures and the button, which runs start().
 // Put <button class="help"> anywhere in the demo and it reopens the pictures. The demo waits behind them, and back() runs
 // when the button or Escape closes them. <body class="v-intro"> keeps the page blank until the pictures are up.

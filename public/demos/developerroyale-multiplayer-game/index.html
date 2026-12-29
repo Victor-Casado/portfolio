@@ -161,6 +161,15 @@ body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: 
 </main>
 <script src="data.js" onerror="document.body.classList.remove('v-intro'); document.querySelector('.ctl').style.visibility = 'hidden'; document.getElementById('load').hidden = true; document.getElementById('fail').hidden = false"></script>
 <script>
+// A double-click is one press. The second counts only if the same button, with the same words on it, is still under the
+// pointer: + and − take fast clicks, while Next, which turns into Bid on the spot, doesn't place a bid.
+{ let first = null; const what = (e) => { const b = e.target.closest('button') ?? e.target; return { b, words: b.matches('button') ? b.textContent : '' }; };
+  for (const type of ['pointerdown', 'click']) addEventListener(type, (e) => {
+    if (type === 'click' && !e.detail) return; // pressed with the keyboard
+    const now = what(e);
+    if (first && (e.detail === 2 || e.timeStamp - first.at < 500) && Math.hypot(e.clientX - first.x, e.clientY - first.y) < 12 && (now.b !== first.b || now.words !== first.words)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    else if (type === 'click') first = { ...now, at: e.timeStamp, x: e.clientX, y: e.clientY };
+  }, true); }
 // intro({ steps: [[pictureHtml, caption], ...], go: 'Play', start, back }) draws the three pictures and the button, which runs start().
 // Put <button class="help"> anywhere in the demo and it reopens the pictures. The demo waits behind them, and back() runs
 // when the button or Escape closes them. <body class="v-intro"> keeps the page blank until the pictures are up.
@@ -207,11 +216,13 @@ const win = () => { if (FLAT) return window; try { return frameEl && frameEl.con
 // Going forward runs the match quickly up to that point. Going back starts the game afresh first.
 async function seek(to, play) {
   const my = ++gen; go = play; $('#end').hidden = true; $('#end').classList.remove('on');
+  // The game loads once this page has: until then the site can't hear Escape pressed in here.
+  if (document.readyState !== 'complete') { await new Promise((r) => addEventListener('load', r)); if (my !== gen) return; }
   if (to < t || !win() || !win().__game) {
     if (FLAT && t > 0) { parent.postMessage({ again: to }, '*'); return; }
     mode = 'loading'; document.body.classList.add(before || frameEl ? 'again' : 'wait'); $('#load').hidden = false; t = 0;
-    if (!FLAT) { if (before && frameEl) frameEl.remove(); else before = frameEl; frameEl = document.createElement('iframe'); frameEl.title = 'The match'; frameEl.tabIndex = -1; frameEl.src = 'game/room.html'; $('#screen').prepend(frameEl); draw(); await new Promise((r) => { frameEl.onload = r; }); }
-    while (my === gen && !(win() && win().__game && win().__wsReady)) { const w = win(); if (!w || w.__failed || !w.__step) { document.body.classList.add('wait'); $('.ctl').style.visibility = 'hidden'; $('#load').hidden = true; $('#fail').hidden = false; mode = 'failed'; return; } await new Promise((r) => setTimeout(r, 30)); }
+    if (!FLAT) { if (before && frameEl) frameEl.remove(); else before = frameEl; frameEl = document.createElement('iframe'); frameEl.title = 'The match'; frameEl.tabIndex = -1; frameEl.src = 'game/room.html'; $('#screen').prepend(frameEl); draw(); await new Promise((r) => { frameEl.onload = r; fetch(frameEl.src).catch(r); }); } // Safari doesn't say when a frame can't load
+    while (my === gen && !(win() && win().__game && win().__wsReady)) { const w = win(); if (!w || w.__failed || !w.__step) { document.body.classList.remove('v-intro'); $('main').inert = false; document.body.classList.add('wait'); $('.ctl').style.visibility = 'hidden'; $('#load').hidden = true; $('#fail').hidden = false; mode = 'failed'; return; } await new Promise((r) => setTimeout(r, 30)); }
     if (my !== gen) return;
   }
   mode = 'seek';
@@ -264,9 +275,7 @@ if (START == null) { intro({
     bits.forEach((b, k) => { const u = Math.max(0, Math.min(1, (t - 6350 - (k * .618 % 1) * 500) / 900)), low = 168 + (k * 13) % 24; b.style.visibility = u > 0 ? '' : 'hidden'; b.style.transform = `translate(${(k * 97) % 296 + 14 * Math.sin(u * 7 + k)}px, ${-20 + u * (low + 20)}px) rotate(${u * 420 + k * 40}deg)`; }); // it stays on the grass
   });
 } else { document.body.classList.remove('v-intro'); for (const h of document.querySelectorAll('.help')) h.remove(); }
-draw(); RAF(frame);
-// The game loads once this page has: until then the site can't hear Escape pressed in here.
-const first = () => { if (P && !frameEl) seek(START ?? 1, START != null || go); }; if (document.readyState === 'complete') first(); else addEventListener('load', first);
+draw(); RAF(frame); if (P) seek(START ?? 1, START != null);
 </script>
 </body>
 </html>

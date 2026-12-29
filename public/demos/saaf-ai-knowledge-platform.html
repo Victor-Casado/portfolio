@@ -151,6 +151,15 @@ h1 { margin: 7px 0 12px; font-size: 24px; font-weight: 680; letter-spacing: -.03
 <div class="win"><div class="board" id="board"><svg class="wire"><path id="w1" pathLength="1"/><path id="w2" class="red" pathLength="1"/></svg><section class="col" id="c0"><h2>Past work</h2><div class="stack" id="old"></div></section><section class="col" id="c1"><h2>Your ticket</h2><div class="stack" id="tk"></div></section><section class="col" id="c2"><h2>Code</h2><div class="stack" id="pr"></div></section><b class="rb" id="rb" hidden>RB</b></div></div>
 <div class="foot"><button class="btn pri" id="go"></button></div></main>
 <script>
+// A double-click is one press. The second counts only if the same button, with the same words on it, is still under the
+// pointer: + and − take fast clicks, while Next, which turns into Bid on the spot, doesn't place a bid.
+{ let first = null; const what = (e) => { const b = e.target.closest('button') ?? e.target; return { b, words: b.matches('button') ? b.textContent : '' }; };
+  for (const type of ['pointerdown', 'click']) addEventListener(type, (e) => {
+    if (type === 'click' && !e.detail) return; // pressed with the keyboard
+    const now = what(e);
+    if (first && (e.detail === 2 || e.timeStamp - first.at < 500) && Math.hypot(e.clientX - first.x, e.clientY - first.y) < 12 && (now.b !== first.b || now.words !== first.words)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    else if (type === 'click') first = { ...now, at: e.timeStamp, x: e.clientX, y: e.clientY };
+  }, true); }
 // intro({ steps: [[pictureHtml, caption], ...], go: 'Play', start, back }) draws the three pictures and the button, which runs start().
 // Put <button class="help"> anywhere in the demo and it reopens the pictures. The demo waits behind them, and back() runs
 // when the button or Escape closes them. <body class="v-intro"> keeps the page blank until the pictures are up.

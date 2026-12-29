@@ -270,6 +270,16 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 <!-- Without the engine nothing below can run, so this line stands on its own. -->
 <script src="atreides/engine.js" onerror="document.body.className = ''; document.getElementById('game').innerHTML = '<div class=mid><p class=cap>The game didn’t load.</p><div class=acts><button class=\'btn pri main\' onclick=location.reload()>Try again</button></div></div>'"></script>
 <script>
+// A double-click is one press. The second counts only if the same button, with the same words on it, is still under the
+// pointer: + and − take fast clicks, while Next, which turns into Bid on the spot, doesn't place a bid.
+{ let first = null; const what = (e) => { const b = e.target.closest('button') ?? e.target; return { b, words: b.matches('button') ? b.textContent : '' }; };
+  for (const type of ['pointerdown', 'click']) addEventListener(type, (e) => {
+    if (type === 'click' && !e.detail) return; // pressed with the keyboard
+    const now = what(e);
+    if (first && (e.detail === 2 || e.timeStamp - first.at < 500) && Math.hypot(e.clientX - first.x, e.clientY - first.y) < 12 && (now.b !== first.b || now.words !== first.words)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    else if (type === 'click') first = { ...now, at: e.timeStamp, x: e.clientX, y: e.clientY };
+  }, true); }
+
 const VAL = AtreidesGame.LETTER_VALUES;
 // A match is the last letters of a full one (a whole match auctions 73: 98 tiles less five starting racks of 5).
 // Shorter than 25, 100 coins buy nearly every letter and Atreides is easy to beat.
@@ -285,7 +295,7 @@ const C = {
   steps: ['Bid coins on a letter', 'Highest bid wins, pays second-highest', 'Spell words for points'],
   play: 'Play', help: 'How to play', resume: 'Continue', rounds: 'Rounds', ways: ['', 'my bot', 'bids low', 'bids fair', 'bids high'],
   round: (n) => `Round ${n} of ${ROUNDS}`, final: 'Final scores',
-  loading: 'Loading the word list', failed: 'The game didn’t load.', retry: 'Try again',
+  loading: 'Loading the word list', failed: 'The game didn’t load.', stopped: 'The game stopped.', retry: 'Try again',
   bid: (L) => `Bid for ${L}`, nobody: (L) => `Nobody bid on ${L}`,
   won: (p, L, paid) => p ? `${NAMES[p]} wins ${L}, pays ${paid}` : `You win ${L}, pay ${paid}`,
   word: (p, w) => p ? `${NAMES[p]} spells ${w}` : `You spell ${w}`, end: (p, n) => p ? `${NAMES[p]} wins with ${n}` : `You win with ${n}`, tie: (n) => `Tie at ${n}`,
@@ -450,7 +460,7 @@ function render() {
   const t = now(), ph = S.phase, o = S.open, L = o && o.letter, out = S.out, rt = ph === 'reveal' ? t - S.r0 : -1, verdict = rt >= T.verdict, won = verdict && out.winner !== null;
   set(document.body, 'class', (intro ? 'v-intro ' : '') + (ph === 'end' ? 'v-over' : '')); set($('#intro'), 'class', again ? 'intro again' : 'intro'); set($('#goL'), 'text', again ? C.resume : C.play);
   set($('#round'), 'text', ph === 'end' ? C.final : S.round ? C.round(S.round) : '');
-  if (ph === 'load' || ph === 'failed') { set($('#cap'), 'text', ph === 'load' ? C.loading : C.failed); set($('#main'), 'text', ph === 'load' ? '…' : C.retry); set($('#main'), 'disabled', ph === 'load'); set($('#pass'), 'hidden', true); set($('#sp'), 'html', ''); document.querySelectorAll('#bidbox button').forEach((b) => set(b, 'disabled', true)); return; }
+  if (ph === 'load' || ph === 'failed') { set($('#cap'), 'text', ph === 'load' ? C.loading : S.snap ? C.stopped : C.failed); set($('#main'), 'text', ph === 'load' ? '…' : C.retry); set($('#main'), 'disabled', ph === 'load'); set($('#pass'), 'hidden', true); set($('#sp'), 'html', ''); document.querySelectorAll('#bidbox button').forEach((b) => set(b, 'disabled', true)); return; }
   const live = ph === 'bid' || ph === 'closing', over = S.snap && S.snap.status !== 'running', said = S.shown.filter((x) => x.at <= t && ph === 'reveal' && x.at >= (verdict ? S.r0 : S.t0)).pop();
   // the letter
   if (won && flown !== S.r0 && !pausedAt) { flown = S.r0; flyTo(out.winner); }
@@ -483,7 +493,7 @@ function render() {
 }
 // ---------- input ----------
 const coinsNow = () => S.snap ? S.snap.players[0].balance : 100, setBid = (v) => { if (S.phase === 'bid') S.bid = clamp(Math.round(v), 0, coinsNow()); };
-function main() { if (S.phase === 'bid') placeBid(S.bid); else if (S.phase === 'reveal') { const t = now(); S.shown.forEach((w) => { if (w.at > t) w.at = t - 2000; }); document.querySelectorAll('.fly').forEach((f) => f.remove()); openNext(); } else if (S.phase === 'end') { intro = true; again = false; } else if (S.phase === 'failed') { worker.terminate(); startWorker(); start(S.seed); } }
+function main() { if (S.phase === 'bid') placeBid(S.bid); else if (S.phase === 'reveal') { const t = now(); S.shown.forEach((w) => { if (w.at > t) w.at = t - 2000; }); document.querySelectorAll('.fly').forEach((f) => f.remove()); openNext(); } else if (S.phase === 'end') look(true, false); else if (S.phase === 'failed') { worker.terminate(); startWorker(); start(S.seed); } }
 document.addEventListener('click', (e) => { const d = e.target.closest('[data-d]'); if (d) { typed = ''; setBid(S.bid + +d.dataset.d); return; }
   const len = e.target.closest('[data-len]'); if (len) { ROUNDS = +len.dataset.len; document.querySelectorAll('[data-len]').forEach((b) => b.setAttribute('aria-pressed', String(b === len))); return; }
   const k = e.target.closest('[data-act]')?.dataset.act; if (k === 'main') main(); else if (k === 'pass') placeBid(0); else if (k === 'spell') spell(); else if (k === 'help') look(true); else if (k === 'go') go(); });
@@ -498,7 +508,7 @@ function go() {
   intro = false; start(played ? (Math.random() * 2 ** 31) | 0 : SEED);
 }
 // The ? opens them over the match, and the keyboard goes with them.
-function look(on) { intro = on; again = true; clock(); render(); $(on ? '#intro .go' : '#help').focus({ preventScroll: true }); }
+function look(on, over = true) { intro = on; again = over; clock(); render(); $(on ? '#intro .go' : '#help').focus({ preventScroll: true }); }
 const WORD = 'GAME';
 $('#intro').innerHTML = `<ol class="steps">
   <li class="step"><div class="vis" aria-hidden="true">${tile('G', 'big')}<span class="stepper"><span>−</span><b class="bidn">7</b><span class="plusb">+</span></span></div><p>${C.steps[0]}</p></li>
