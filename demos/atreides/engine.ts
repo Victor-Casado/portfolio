@@ -180,8 +180,8 @@ export function createMatch(dictionary: string[], opts: { seed: number; letters?
     const o = after; after = null;
     if (!o) return;
     for (let pi = 2; pi < 5; pi++) botWords(pi);
-    if (bagTotal === 0 || dry >= 6) status = "ended";
     if (o.winner === 1) atreidesCashIn("auction won");
+    if (bagTotal === 0 || dry >= 6) status = "ended";
   }
   atreidesCashIn("starting rack");
   return {

@@ -119,7 +119,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .mini > i .t { --s: 18px; }
   .mini .pr span { padding: 2px 6px; font-size: 10.5px; }
 }
-@media (min-width: 560px) and (max-height: 420px) {
+@media (min-width: 520px) and (max-height: 420px) {
   .v-intro .intro { gap: 10px; }
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .step { grid-template-rows: 92px auto; grid-template-columns: none; align-items: stretch; gap: 8px; text-align: center; }
@@ -228,12 +228,17 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 }
 /* a short phone: the same table, tighter */
 @media (max-width: 760px) and (max-height: 640px) {
-  .v-over .mid { align-content: end; } .demo { gap: 4px; padding-bottom: 8px; } .game { padding: 14px 12px 12px; gap: 2px; } .way { display: none; } .seat .bidc { --w: 38px; } .th1 { min-height: 38px; } .mid { --L: 64px; gap: 6px; } .cap { font-size: 18px; min-height: 44px; } .you { gap: 5px; } .you [data-el=s] { font-size: 28px; } .rkw { min-height: 30px; } .hand { row-gap: 4px; } .hand .th { min-height: 24px; } .hand .sp { min-height: 36px; } .you .ctl { gap: 8px; } .you .bidc { --w: 42px; }
+  .v-over .mid { align-content: end; } .demo { gap: 4px; padding-bottom: 8px; } .game { padding: 14px 12px 12px; gap: 2px; } .seat .bidc { --w: 38px; } .th1 { min-height: 38px; } .mid { --L: 64px; gap: 6px; } .cap { font-size: 18px; min-height: 44px; } .you { gap: 5px; } .you [data-el=s] { font-size: 28px; } .rkw { min-height: 30px; } .hand { row-gap: 4px; } .hand .th { min-height: 24px; } .hand .sp { min-height: 36px; } .you .ctl { gap: 8px; } .you .bidc { --w: 42px; }
+}
+/* the same phone with the browser's own bars showing */
+@media (max-width: 519px) and (max-height: 560px) {
+  body:not(.v-intro) .demo { height: auto; min-height: 100dvh; grid-template-rows: auto minmax(min-content, 1fr); } .game { grid-template-rows: auto minmax(38px, 1fr) auto; }
+  .v-intro .intro { gap: 16px; } .way { display: none; } .th1 { min-height: 34px; margin-top: 2px; } .mid { --L: 34px; grid-auto-flow: column; justify-content: center; align-items: center; } .cap { font-size: 17px; min-height: 0; } .hand .th { min-height: 21px; } .you .ctl { gap: 6px; } .you .bidc { --w: 34px; }
 }
 @media (max-width: 350px) { .words span:nth-child(n + 3) { display: none; } .seat [data-el=n] { font-size: 10.5px; } .seat .coins { font-size: 11.5px; } .th small { display: none; } .th .t { --s: 19px; } .hand { --most: 19px; --beside: 45px; } }
 @media (min-width: 761px) and (max-width: 1000px) and (min-height: 481px) { .hand { --beside: 45px; } .hand .th small { display: none; } }
 /* a phone held sideways: the letter on the left, your hand and your bid on the right */
-@media (min-width: 560px) and (max-height: 480px) {
+@media (min-width: 520px) and (max-height: 480px) {
   .demo { padding: 6px 10px 8px; gap: 4px; } .top { min-height: 24px; } .help { width: 24px; height: 24px; }
   .game { grid-template: 'a b c d' auto 'm m y y' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); padding: 14px 20px 12px; gap: 2px 14px; border-radius: 20px; }
   .seat { grid-template-columns: auto minmax(0, 1fr); justify-items: start; gap: 2px 10px; } .seat .bidc { --w: 40px; order: 0; margin: 0; } .seat .who { justify-items: start; gap: 2px; } .seat [data-el=n] { font-size: 13px; } .way { display: none; } .seat .line { display: flex; gap: 8px; margin: 0; } .seat [data-el=s] { font-size: 20px; } .seat .pts, .seat .fx { display: none; } .seat .coins { font-size: 12px; } .seat [data-el=rk] { height: 9px; } .seat [data-el=rk] .t { --s: 8px; }
@@ -243,6 +248,10 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   .long .sp .w { display: none; } .hand { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 3px; } .hand .th { grid-column: 1 / -1; grid-row: 2; min-height: 24px; } .rkw { min-height: 28px; } .rkw .t { --s: clamp(7px, calc(100cqw / var(--n, 1) - 3px), 26px); } .hand .sp { min-height: 34px; } .sp .btn { min-height: 34px; padding: 4px 10px; font-size: 13px; }
   .you .ctl { order: 3; display: flex; align-items: center; justify-content: flex-start; gap: 14px; } .you .bidc { --w: 38px; } .bidbox { gap: 6px; } .bidbox button { width: 36px; height: 36px; } .acts .btn { min-height: 42px; padding: 6px 14px; font-size: 15px; } .acts .main { min-width: 96px; }
 }
+@media (min-width: 520px) and (max-height: 300px) {
+  .demo { padding: 4px 10px 5px; } .game { padding: 9px 16px 8px; } .mid { --L: 60px; } .cap { font-size: 17px; } .you { gap: 2px; } .you [data-el=s] { font-size: 22px; } .hand .th { min-height: 20px; } .you .bidc { --w: 28px; } .acts .btn { min-height: 36px; }
+}
+@media (min-width: 520px) and (max-width: 620px) and (max-height: 480px) { .seat { gap: 2px 6px; } .seat .bidc { --w: 32px; } .seat [data-el=n] { font-size: 11.5px; } .seat .line { gap: 5px; } .you .ctl { gap: 8px; } .acts { gap: 6px; } .acts .btn { padding: 6px 10px; } .acts .main { min-width: 78px; } }
 </style>
 </head>
 <body class="v-intro">
@@ -262,7 +271,7 @@ let ROUNDS = LENGTHS[0], played = false;
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const NAMES = ['You', 'Atreides', 'Cheapskate', 'Value Bidder', 'Aggressive'];
-const T = { verdict: 1050, think: 1050, word: 2300, wordGap: 1400 }, FLY = 550; // ms after the bids are in
+const T = { early: 1200, verdict: 1050, think: 1050, word: 2300, wordGap: 1400 }, FLY = 550; // ms after the bids are in
 
 // ---------- every visible word ----------
 const C = {
@@ -321,7 +330,8 @@ self.onmessage = (e) => { const { id, type, data } = e.data; let r;
   // This load's own worker: after Try again, a late reply from the old load can't reach the new one.
   const url = URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(engine)});\n`, glue], { type: 'text/javascript' }));
   const w = worker = new Worker(url);
-  w.onmessage = (e) => { const f = rpcs.get(e.data.id); if (!f) return; rpcs.delete(e.data.id); if (e.data.r && e.data.r.error) console.error(e.data.r.error); f(e.data.r); };
+  w.onmessage = (e) => { const { id, r } = e.data, f = rpcs.get(id); if (!f) return; rpcs.delete(id);
+    if (id && r.error) { console.error(r.error); S.phase = 'failed'; } else f(r); };
   wordsReady = new Promise((res, rej) => {
     w.onerror = rej; // engine.js didn't load
     rpcs.set(0, (r) => (r === true ? res() : rej(r)));
@@ -333,14 +343,18 @@ self.onmessage = (e) => { const { id, type, data } = e.data; let r;
 
 // ---------- the match ----------
 let S;
-// The match's clock stops while the visitor asks the chat about it, so a reveal waits for them.
-let pausedAt = 0, away = 0;
+// The match's clock stops while the visitor asks the chat about it or looks at the pictures again, so a reveal waits for them.
+let parked = false, pausedAt = 0, away = 0;
 const now = () => (pausedAt || performance.now()) - away;
 addEventListener('message', (e) => {
   if (e.origin !== location.origin) return;
-  if (e.data === 'demo:pause') pausedAt ||= performance.now();
-  else if (e.data === 'demo:resume' && pausedAt) { away += performance.now() - pausedAt; pausedAt = 0; }
+  if (e.data === 'demo:pause' || e.data === 'demo:resume') { parked = e.data === 'demo:pause'; clock(); }
 });
+function clock() {
+  const stop = parked || (intro && again);
+  if (stop) pausedAt ||= performance.now(); else if (pausedAt) { away += performance.now() - pausedAt; pausedAt = 0; }
+  if (stop) document.querySelectorAll('.fly').forEach((f) => f.remove());
+}
 async function start(seed) {
   const g = ++gen; played = true;
   S = { seed, phase: 'load', round: 0, open: null, hint: null, snap: null, prev: null, bid: 0, out: null, r0: 0, shown: [], pay: null, yourBest: null, before: null, early: [], history: [], say: '', busy: false, endAt: 0 };
@@ -350,7 +364,7 @@ async function start(seed) {
   S.snap = r.snap; S.yourBest = r.yourBest; S.early = hold(r.words);
   openNext();
 }
-// Words Atreides spells before a letter is won land in the snapshot now but show with the reveal, so its score doesn't jump during the bid.
+// Words Atreides spells before a letter is won land in the snapshot now but show once the bids are in, so its score doesn't jump while you bid.
 function hold(words) { const held = words.map((w) => ({ ...w, at: Infinity })); S.shown.push(...held); return held; }
 async function openNext() {
   if (S.phase !== 'load' && S.phase !== 'reveal') return;
@@ -365,8 +379,10 @@ async function placeBid(amount) {
   if (S.phase !== 'bid') return;
   S.phase = 'closing';
   const r = await call('close', { amount });
-  const t = now(), o = r.outcome;
-  Object.assign(S, { out: o, snap: r.snap, r0: t, phase: 'reveal', pending: true });
+  // What Atreides spelled before it bid comes first, then the cards turn, so you see the coins it bids with.
+  const t0 = now(), t = t0 + S.early.length * T.early, o = r.outcome;
+  S.early.forEach((w, i) => { w.at = t0 + i * T.early; });
+  Object.assign(S, { out: o, snap: r.snap, t0, r0: t, phase: 'reveal', pending: true });
   if (o.winner !== null) S.pay = { p: o.winner, amt: o.paid, at: t + T.verdict };
   S.history.push({ letter: o.letter, winner: o.winner, paid: o.paid });
   // Word plays take the engine a moment (Atreides searches the word list), so they arrive during the reveal.
@@ -375,7 +391,7 @@ async function placeBid(amount) {
   Object.assign(S, { snap: a.snap, before: S.yourBest, yourBest: a.yourBest, pending: false });
   const late = a.words.map((w) => ({ ...w }));
   S.shown.push(...late);
-  [...S.early, ...late].forEach((w, i) => { w.at = t2 + i * T.wordGap; });
+  late.forEach((w, i) => { w.at = t2 + i * T.wordGap; });
 }
 // The best word in the letters you can see: one you just won counts once it lands in your hand.
 const bestAt = (t) => S.pay && S.pay.p === 0 && S.pay.at + FLY > t ? S.before : S.yourBest;
@@ -427,10 +443,10 @@ function render() {
   const t = now(), ph = S.phase, o = S.open, L = o && o.letter, out = S.out, rt = ph === 'reveal' ? t - S.r0 : -1, verdict = rt >= T.verdict, won = verdict && out.winner !== null;
   set(document.body, 'class', (intro ? 'v-intro ' : '') + (ph === 'end' ? 'v-over' : '')); set($('#intro'), 'class', again ? 'intro again' : 'intro'); set($('#goL'), 'text', again ? C.resume : C.play);
   set($('#round'), 'text', ph === 'end' ? C.final : S.round ? C.round(S.round) : '');
-  if (ph === 'load' || ph === 'failed') { set($('#cap'), 'text', ph === 'load' ? C.loading : C.failed); set($('#main'), 'text', ph === 'load' ? '…' : C.retry); set($('#main'), 'disabled', ph === 'load'); set($('#pass'), 'hidden', true); if (!S.snap) return; }
-  const live = ph === 'bid' || ph === 'closing', over = S.snap && S.snap.status !== 'running', said = S.shown.filter((x) => x.at <= t && ph === 'reveal' && x.at >= S.r0).pop();
+  if (ph === 'load' || ph === 'failed') { set($('#cap'), 'text', ph === 'load' ? C.loading : C.failed); set($('#main'), 'text', ph === 'load' ? '…' : C.retry); set($('#main'), 'disabled', ph === 'load'); set($('#pass'), 'hidden', true); return; }
+  const live = ph === 'bid' || ph === 'closing', over = S.snap && S.snap.status !== 'running', said = S.shown.filter((x) => x.at <= t && ph === 'reveal' && x.at >= (verdict ? S.r0 : S.t0)).pop();
   // the letter
-  if (won && flown !== S.r0) { flown = S.r0; flyTo(out.winner); }
+  if (won && flown !== S.r0 && !pausedAt) { flown = S.r0; flyTo(out.winner); }
   set($('#deal'), 'html', ph === 'end' || !L || ph === 'opening' ? '' : tile(L, won ? 'off' : verdict ? 'dull' : 'in'));
   let say = ''; const top = Math.max(...S.snap.players.map((p) => p.score)), lead = ph === 'end' ? S.snap.players.flatMap((p, i) => p.score === top ? [i] : []) : [];
   if (live) say = C.bid(L); else if (ph === 'reveal') say = said ? `${C.word(said.player, said.word)} +${said.reward}` : !verdict ? '' : out.winner === null ? C.nobody(L) : C.won(out.winner, L, out.paid); else if (lead.length) say = lead.length > 1 ? C.tie(top) : C.end(lead[0], top);
@@ -462,17 +478,19 @@ const coinsNow = () => S.snap ? S.snap.players[0].balance : 100, setBid = (v) =>
 function main() { if (S.phase === 'bid') placeBid(S.bid); else if (S.phase === 'reveal') { const t = now(); S.shown.forEach((w) => { if (w.at > t) w.at = t - 2000; }); document.querySelectorAll('.fly').forEach((f) => f.remove()); openNext(); } else if (S.phase === 'end') { intro = true; again = false; } else if (S.phase === 'failed') { worker.terminate(); startWorker(); start(S.seed); } }
 document.addEventListener('click', (e) => { const d = e.target.closest('[data-d]'); if (d) { typed = ''; setBid(S.bid + +d.dataset.d); return; }
   const len = e.target.closest('[data-len]'); if (len) { ROUNDS = +len.dataset.len; document.querySelectorAll('[data-len]').forEach((b) => b.setAttribute('aria-pressed', String(b === len))); return; }
-  const k = e.target.closest('[data-act]')?.dataset.act; if (k === 'main') main(); else if (k === 'pass') placeBid(0); else if (k === 'spell') spell(); else if (k === 'help') intro = again = true; else if (k === 'go') go(); });
+  const k = e.target.closest('[data-act]')?.dataset.act; if (k === 'main') main(); else if (k === 'pass') placeBid(0); else if (k === 'spell') spell(); else if (k === 'help') look(true); else if (k === 'go') go(); });
 let typed = '';
-addEventListener('keydown', (e) => { if (e.key === 'Backspace') e.preventDefault(); if (intro && e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); go(); return; } if (intro && e.key === 'Escape' && again) { e.preventDefault(); intro = false; return; } if (intro || !S || e.metaKey || e.ctrlKey || e.altKey) return;
+addEventListener('keydown', (e) => { if (e.key === 'Backspace') e.preventDefault(); if (intro && e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); go(); return; } if (intro && e.key === 'Escape' && again) { e.preventDefault(); look(false); return; } if (intro || !S || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Enter' && !e.target.closest('button')) { typed = ''; e.preventDefault(); if (!$('#main').disabled) main(); return; } if (S.phase !== 'bid') return;
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { typed = ''; setBid(S.bid + (e.key === 'ArrowUp' ? 1 : -1)); e.preventDefault(); } else if (/^[0-9]$/.test(e.key)) { typed = (typed + e.key).slice(-3); setBid(+typed); if (+typed > S.bid) typed = ''; } else if (e.key === 'Backspace') { typed = String(S.bid).slice(0, -1); setBid(+typed); } });
 // How to play, the same pictures the game uses: a letter and your bid, the bids with the price line, a word and its points.
 let intro = true, again = false;
 function go() {
-  intro = false;
-  if (!again) start(played ? (Math.random() * 2 ** 31) | 0 : SEED);
+  if (again) return look(false);
+  intro = false; start(played ? (Math.random() * 2 ** 31) | 0 : SEED);
 }
+// The ? opens them over the match, and the keyboard goes with them.
+function look(on) { intro = on; again = true; clock(); render(); $(on ? '#intro .go' : '#help').focus({ preventScroll: true }); }
 const WORD = 'GAME';
 $('#intro').innerHTML = `<ol class="steps">
   <li class="step"><div class="vis" aria-hidden="true">${tile('G', 'big')}<span class="stepper"><span>−</span><b class="bidn">7</b><span class="plusb">+</span></span></div><p>${C.steps[0]}</p></li>
