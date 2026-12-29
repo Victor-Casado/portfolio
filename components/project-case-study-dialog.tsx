@@ -180,13 +180,24 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
           title={formatCopy(copy.caseStudy.demoTitle, { project: project.title })}
           // The project picture holds the space until the demo draws its first frame.
           style={project.imageUrl ? { backgroundImage: `url("${project.imageUrl}")` } : undefined}
+          // Out of reach until it can hear Escape, which never gets from inside the demo to the sheet.
+          inert
           onLoad={(event) => {
+            const frame = event.currentTarget;
+            if (!frame.contentDocument) return; // the browser's own error page
+            frame.inert = false;
             demoLoadedRef.current = true;
-            if (document.activeElement === panelRef.current) event.currentTarget.focus();
-            // Escape pressed inside the demo never reaches the sheet. The demo is same-origin, so listen there too,
-            // unless the demo used Escape itself (Atreides closes its rules with it).
-            event.currentTarget.contentWindow?.addEventListener("keydown", (key) => {
+            if (document.activeElement === panelRef.current) frame.focus();
+            // The demo is same-origin, so listen there too, unless the demo used Escape itself (Atreides closes its rules with it).
+            frame.contentWindow?.addEventListener("keydown", (key) => {
               if (key.key === "Escape" && !key.defaultPrevented) leaveDemo();
+            });
+            // "Try again" inside a demo loads it over.
+            frame.contentWindow?.addEventListener("pagehide", () => {
+              if (!frame.isConnected) return;
+              frame.inert = true;
+              demoLoadedRef.current = false;
+              if (document.activeElement === frame || document.activeElement === document.body) panelRef.current?.focus();
             });
           }}
         /> : null}
