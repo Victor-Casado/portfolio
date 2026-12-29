@@ -26,12 +26,14 @@ function simBid(kind: Kind, letter: string, balance: number): number {
   return Math.max(0, Math.min(bid, balance));
 }
 
-// What makes each bot tougher: how much they pay for points a letter adds, and the smallest word they play before the bag is empty.
-const TOUGH: Partial<Record<Kind, { love: number; hold: number }>> = {
-  Cheapskate: { love: 1.5, hold: 16 },
-  ValueBidder: { love: 1.8, hold: 18 },
-  Aggressive: { love: 2.1, hold: 20 },
+// What makes each bot tougher: coins per point a letter adds to its best word, and how much of its even share of coins
+// per remaining letter it spends on any letter. The gaps keep Cheapskate low and Aggressive high.
+const TOUGH: Partial<Record<Kind, { perPoint: number; share: number }>> = {
+  Cheapskate: { perPoint: 0.5, share: 0.3 },
+  ValueBidder: { perPoint: 1.5, share: 0.6 },
+  Aggressive: { perPoint: 1.8, share: 0.9 },
 };
+const WORTH_PLAYING = 16; // the smallest word a bot spells while there are letters left to win
 const lettersOf = (w: string) => { let mask = 0; for (const c of w) mask |= 1 << (c.charCodeAt(0) - 65); return mask; };
 // Every word of 3 to 12 letters, highest reward first, with the letters it uses, which rules most words out in one test.
 let ranked: { word: string; reward: number; mask: number }[] | null = null;
@@ -76,7 +78,7 @@ export function createMatch(dictionary: string[], opts: { seed: number; letters?
 
   function play(pi: number, word: string, why: string): { ok: boolean; reward?: number; error?: string } {
     const p = players[pi], w = word.toUpperCase();
-    if (status !== "running") return { ok: false, error: "The match is over" };
+    if (status !== "running" && pi !== 0) return { ok: false, error: "The match is over" }; // you can still spell what you hold, as the bots just did
     if (w.length < 2) return { ok: false, error: "Words need at least 2 letters" };
     if (!/^[A-Z]+$/.test(w)) return { ok: false, error: "Letters A to Z only" };
     if (!dictSet.has(w)) return { ok: false, error: `${w} is not in the word list` };
@@ -124,13 +126,13 @@ export function createMatch(dictionary: string[], opts: { seed: number; letters?
   function botBid(p: Player, L: string): number {
     const held = p.rack.get(L) ?? 0;
     const gain = (bestWord(new Map(p.rack).set(L, held + 1))?.reward ?? 0) - (bestWord(p.rack)?.reward ?? 0);
-    // Leftover coins are worth nothing, so a bot also spends most of its share of coins per letter still to come, unless it holds two of the letter.
-    const spare = held < 2 ? 0.8 * p.balance / (bagTotal + 1) : 0;
-    return Math.min(p.balance, Math.max(simBid(p.kind, L, p.balance), Math.round(gain * TOUGH[p.kind]!.love + spare)));
+    // Leftover coins are worth nothing, so a bot spends some on every letter, unless it holds two of it.
+    const { perPoint, share } = TOUGH[p.kind]!, spare = held < 2 ? share * p.balance / (bagTotal + 1) : 0;
+    return Math.min(p.balance, Math.max(simBid(p.kind, L, p.balance), Math.round(gain * perPoint + spare)));
   }
   function botWords(pi: number) {
     const p = players[pi];
-    for (let b = bestWord(p.rack); b && (b.reward >= TOUGH[p.kind]!.hold || bagTotal === 0); b = bestWord(p.rack)) play(pi, b.word, "worth playing");
+    for (let b = bestWord(p.rack); b && (b.reward >= WORTH_PLAYING || bagTotal === 0); b = bestWord(p.rack)) play(pi, b.word, "worth playing");
   }
 
   function open(): { letter: string; round: number; decided: { player: number; amount: number; ms: number }[] } | null {
