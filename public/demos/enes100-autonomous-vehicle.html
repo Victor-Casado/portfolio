@@ -86,6 +86,12 @@ body.v-intro { overflow: hidden; } /* a swipe on the pictures doesn't scroll the
 }
 @media (max-width: 360px) { .step { grid-template-columns: 140px minmax(0, 1fr); gap: 12px; } .step p { font-size: 16px; } .step .pic { height: 104px; } .step .pic > :not(canvas) { zoom: .86; } }
 
+/* ---- one thing crosses the three opening pictures ---- */
+@media (min-width: 761px) and (min-height: 421px) { .step { grid-template-rows: 210px auto; } }
+.sc { position: absolute; left: 50%; top: 50%; width: 300px; height: 200px; margin: -100px 0 0 -150px; scale: var(--s, 1); text-align: left; }
+.sc * { position: absolute; }
+.step .pic > * { opacity: var(--f, 1); }
+
 /* tankcode.ino's recorded course run. The arena is the one thing to look at; one line says what the robot is doing. */
 html, body { height: 100%; }
 body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height: 1.45; }
@@ -97,7 +103,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 .zl:has(svg) { padding: 6px; }
 .zl svg { display: block; }
-.step .pic canvas { width: 100%; height: 100%; object-fit: cover; }
+.step .pic { background: #f1e9dc; } .step .pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* What the robot is doing rides along with it, so there's one place to look. */
 .tag { position: absolute; left: 0; top: 0; z-index: 2; padding: 7px 12px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.25; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 18px rgba(52, 47, 41, .25); will-change: transform; }
 .tag::after { content: ""; position: absolute; left: calc(50% + var(--ax, 0px)); width: 12px; height: 12px; margin-left: -6px; rotate: 45deg; background: inherit; bottom: -4px; }
@@ -146,6 +152,25 @@ function intro({ steps, go, start }) {
   addEventListener('keydown', (e) => { if (e.key === 'Enter' && document.body.classList.contains('v-intro') && !e.target.closest('button')) { e.preventDefault(); btn.click(); } });
   for (const h of document.querySelectorAll('.help')) { h.textContent = '?'; h.setAttribute('aria-label', 'How it works'); h.onclick = () => { up(true); el.dispatchEvent(new Event('again')); btn.focus(); }; }
   return el;
+}
+
+// One thing crosses the three opening pictures once, and everything it does on the way stays done.
+// draw(t) draws all three at t ms. The finished pictures rest, fade out, and it starts over. Pictures are 300 x 200 inside.
+function journey(ms, draw) {
+  const pics = [...document.querySelectorAll('.step .pic')], REST = 2000, FADE = 320; let pad = 0, t = 0, last = 0;
+  const glide = (u) => { const a = .22, v = 1 / (1 - a); return u < a ? v * u * u / (2 * a) : u > 1 - a ? 1 - v * (1 - u) * (1 - u) / (2 * a) : v * (u - a / 2); }; // speeds up, runs, slows down
+  const trip = {
+    get pad() { return pad; },
+    span: (a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))), // how far t is from a to b, 0 to 1
+    // Where something with stops [[ms, picture, x], ...] is now, seen from picture i. It leaves one picture and enters the next.
+    x(stops, i, at = t) { const w = (s) => (s[1] - i) * (300 + pad * 2 + 16) + s[2]; let k = stops.findIndex((s) => s[0] > at); if (k < 0) return w(stops.at(-1)); if (!k) return w(stops[0]); const a = stops[k - 1], b = stops[k]; return w(a) + (w(b) - w(a)) * glide((at - a[0]) / (b[0] - a[0])); },
+    moving: (stops) => { const k = stops.findIndex((s) => s[0] > t); return k > 0 && (stops[k][1] !== stops[k - 1][1] || stops[k][2] !== stops[k - 1][2]); },
+  };
+  const fit = () => pics.forEach((p) => { const w = p.clientWidth, s = Math.min(w / 322, p.clientHeight / 202); if (s) { p.style.setProperty('--s', s); pad = (w / s - 300) / 2; } });
+  const show = () => { draw(t, trip); const f = Math.min(1, (ms + REST + FADE - t) / FADE, t < 0 ? 1 + t / FADE : 1); pics.forEach((p) => p.style.setProperty('--f', Math.max(0, f).toFixed(2))); };
+  addEventListener('resize', () => { fit(); show(); }); fit();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = ms; show(); return; }
+  show(); requestAnimationFrame(function step(ts) { requestAnimationFrame(step); const dt = Math.min(60, ts - (last || ts)); last = ts; if (!document.body.classList.contains('v-intro')) return; t += dt; if (t >= ms + REST + FADE) t = -FADE; show(); });
 }
 
 const $ = (s) => document.querySelector(s);
@@ -385,20 +410,34 @@ seek.oninput = () => { t = +seek.value; v = SPEED[stepAt(t)] || 6; document.body
 $('#zones').innerHTML = C.zones.map(([l], i) => `<span class="zl" data-i="${i}">${l}</span>`).join('');
 mq.addEventListener('change', orient); addEventListener('resize', () => requestAnimationFrame(placeZones));
 orient();
-// The three pictures are the arena itself, cropped: the start, the fans at work, the way through the boxes.
-function crop(id, at, x, y, w, trail) {
-  const c = $(id), k = 2, ar = 1.53; c.width = 560; c.height = 560 / ar;
-  const keep = portrait; portrait = false; drawArena(at); portrait = keep;
-  const h = w / ar, g = c.getContext('2d'); g.setTransform(1, 0, 0, -1, 0, c.height);
-  g.drawImage(off, x * R, y * R, w * R, h * R, 0, 0, c.width, c.height);
-  if (trail) { const m = (p) => [(p[1] - x) / w * c.width, (p[2] - y) / h * c.height]; const pts = PATH.filter((p) => p[0] >= trail[0] && p[0] <= trail[1]).map(m);
-    g.strokeStyle = '#74452e'; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash([2, 15]); g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.stroke(); g.setLineDash([]);
-    const a = pts.at(-1), b = pts.at(-6) || pts[0], an = Math.atan2(a[1] - b[1], a[0] - b[0]); g.fillStyle = '#74452e'; g.beginPath(); g.moveTo(a[0] + 22 * Math.cos(an), a[1] + 22 * Math.sin(an)); for (const d of [2.5, -2.5]) g.lineTo(a[0] + 18 * Math.cos(an + d), a[1] + 18 * Math.sin(an + d)); g.fill(); }
+// ---------- the opening: one drive through three made-up strips of arena, 1.5 m by 1 m, with the robot the demo draws ----------
+const STOPS = [[350, 0, 50], [2500, 1, 138], [4150, 1, 138], [7000, 2, 242]], PUFF = (k) => 2850 + k * 220, WICKS = [[-.05, -.05], [.05, .05], [.05, -.05], [-.05, .05], [0, 0]].map(([a, b]) => [.75 + a * 1.4, .5 + b * 1.4]);
+const lane = (x) => { const u = Math.max(0, Math.min(1, (x + .02) / 1.17)), e = Math.min(1, u * 5, (1 - u) * 5); return .5 + .2 * Math.sin(u * Math.PI * 2) * e * e * (3 - 2 * e); };
+function flame(x, y, t, k, size) { const f = size * R * (1 + .13 * Math.sin(t / 47 + k * 1.7) + .06 * Math.sin(t / 23 + k)), g = ctx.createRadialGradient(x * R, y * R, 0, x * R, y * R, f); g.addColorStop(0, 'rgba(255,240,170,1)'); g.addColorStop(.35, 'rgba(255,165,40,.95)'); g.addColorStop(1, 'rgba(255,120,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x * R, y * R, f, 0, 7); ctx.fill(); }
+function wicks(t, over) { WICKS.forEach(([x, y], k) => { const gone = (t - PUFF(k)) / 900; ctx.globalAlpha = over ? .55 : 1; ctx.fillStyle = '#f7f1e8'; ctx.strokeStyle = '#9c9488'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x * R, y * R, .017 * R, 0, 7); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
+  if (gone < 0) return flame(x, y, t, k, .055); ctx.fillStyle = '#3a3632'; ctx.beginPath(); ctx.arc(x * R, y * R, .006 * R, 0, 7); ctx.fill();
+  if (gone < 1) for (let j = 0; j < 3; j++) { ctx.fillStyle = `rgba(150,145,138,${.42 * (1 - gone)})`; ctx.beginPath(); ctx.arc((x + .02 * Math.sin(j * 2 + gone * 6)) * R, (y + .03 * j * gone) * R, (.012 + .05 * gone) * R, 0, 7); ctx.fill(); } }); }
+function box(x, y, w, h) { ctx.shadowColor = 'rgba(76, 59, 40, .28)'; ctx.shadowBlur = 14; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = -6; ctx.fillStyle = '#fffaf3'; rrect(ctx, (x - w / 2) * R, (y - h / 2) * R, w * R, h * R, 6); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.strokeStyle = 'rgba(52, 47, 41, .35)'; ctx.lineWidth = 2; ctx.stroke(); }
+function strip(i, t, trip) {
+  const c = $('#i' + (i + 1)), cw = c.clientWidth, ch = c.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (!cw) return; if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); }
+  const pad = trip.pad / 200, w = 1.5 + pad * 2, h = w * ch / cw, x0 = -pad, y0 = .5 - h / 2, blow = t > 2550 && t < 4000, x = trip.x(STOPS, i) / 200 + (blow ? .014 * Math.sin((t - 2550) / 75) : 0), y = i === 2 ? lane(x) : .5, th = i === 2 ? Math.atan2(lane(x + .02) - lane(x - .02), .04) : 0, out = trip.span(PUFF(0), PUFF(4));
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 1000, 800); ctx.translate(-x0 * R, -y0 * R); ctx.strokeStyle = 'rgba(75, 63, 49, .07)'; ctx.lineWidth = 2; for (let g = -1; g < 3; g += .25) { ctx.beginPath(); ctx.moveTo(g * R, -400); ctx.lineTo(g * R, 1200); ctx.moveTo(-400, g * R); ctx.lineTo(1200, g * R); ctx.stroke(); }
+  if (i === 0) { ctx.strokeStyle = 'rgba(116, 69, 46, .45)'; ctx.lineWidth = 3; ctx.setLineDash([12, 10]); rrect(ctx, -.02 * R, .2 * R, .54 * R, .6 * R, 14); ctx.stroke(); ctx.setLineDash([]);
+    if (out < 1) { const X = (1.5 + pad + .2) * R, g = ctx.createRadialGradient(X, .5 * R, 0, X, .5 * R, .62 * R); g.addColorStop(0, `rgba(255, 140, 30, ${(.62 + .05 * Math.sin(t / 90)) * (1 - out)})`); g.addColorStop(1, 'rgba(255, 140, 30, 0)'); ctx.fillStyle = g; ctx.fillRect(.6 * R, -.4 * R, 1.2 * R, 1.8 * R); } }
+  if (i === 1) { ctx.fillStyle = 'rgba(150, 93, 60, .12)'; ctx.fillRect(.5 * R, .25 * R, .5 * R, .5 * R); const g = ctx.createLinearGradient(.62 * R, 0, .88 * R, 0); g.addColorStop(0, '#c4bbad'); g.addColorStop(1, '#ddd5c8'); ctx.shadowColor = 'rgba(76, 59, 40, .35)'; ctx.shadowBlur = 8; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = -4; ctx.fillStyle = g; ctx.fillRect(.61 * R, .36 * R, .28 * R, .28 * R); ctx.shadowColor = 'transparent'; }
+  if (i === 2) { ctx.fillStyle = '#4b3f31'; for (let a = 0; a < 3; a++) for (let b = -4; b < 24; b++) if ((a + b) % 2 === 0) ctx.fillRect((1.4 + a * .05) * R, b * .05 * R, .05 * R, .05 * R); }
+  const from = i ? x0 - .02 : .25; if (x > from) { ctx.strokeStyle = 'rgba(116, 69, 46, .6)'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.setLineDash([2, 14]); ctx.beginPath(); const yy = i === 2 ? lane : () => .5, to = Math.min(x, 1.5 + pad + .02); ctx.moveTo(from * R, yy(from) * R); for (let q = from; q < to; q += .02) ctx.lineTo(q * R, yy(q) * R); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt'; }
+  if (i === 1) wicks(t); if (i === 2) { box(.33, .16, .13, .36); box(.8, .84, .13, .36); }
+  ctx.restore();
+  if (x > x0 - .35 && x < 1.85 + pad) { ctx.save(); ctx.setTransform(1, 0, 0, 1, -x0 * R, -y0 * R);
+    if (trip.moving(STOPS) && t < 2200) { const s = .15, fov = D.robot.sonarFov * 1.6, len = .42 + .07 * Math.sin(t / 130); for (const sy of [.1, -.1]) { const g = ctx.createRadialGradient((x + s) * R, (y + sy) * R, 0, (x + s) * R, (y + sy) * R, len * R); g.addColorStop(0, 'rgba(89,102,74,.42)'); g.addColorStop(1, 'rgba(89,102,74,.03)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo((x + s) * R, (y + sy) * R); ctx.arc((x + s) * R, (y + sy) * R, len * R, -fov, fov); ctx.fill(); } }
+    const P = D.world.pedestal; D.world.pedestal = { ...P, x: i === 1 ? .75 : 99, y: .5 }; otv(blow ? t : 0, { x, y, th, contact: false }); D.world.pedestal = P; if (i === 1 && Math.abs(x - .75) < .3) wicks(t, true); ctx.restore(); }
+  const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(1, 0, 0, -1, 0, c.height); g.drawImage(off, 0, 0, w * R, h * R, 0, 0, c.width, c.height);
 }
 document.fonts.ready.then(() => {
   intro({ steps: [['<canvas id="i1"></canvas>', 'Drives itself to the fire'], ['<canvas id="i2"></canvas>', 'Blows out flames'], ['<canvas id="i3"></canvas>', 'Dodges boxes to the end']], go: 'Watch it drive', start: () => { t = 0; play(); } })
     .addEventListener('again', () => { playing = false; dirty = true; });
-  crop('#i1', 0, 0, .19, 2.45, [0, startOf('m1')]); crop('#i2', startOf('m4') + 7000, .1, .22, 1.1); crop('#i3', startOf('n2'), .95, .12, 2.85, [startOf('n2') + 1500, END]);
+  journey(7000, (t, trip) => { for (let i = 0; i < 3; i++) strip(i, t, trip); }); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 1600, 800);
   placeZones(); render(); requestAnimationFrame(frame);
 });
 </script>
