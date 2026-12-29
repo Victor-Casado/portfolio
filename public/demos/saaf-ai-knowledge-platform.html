@@ -115,7 +115,7 @@ h1 { margin: 7px 0 12px; font-size: 24px; font-weight: 680; letter-spacing: -.03
 .foot { display: grid; place-items: center; } .foot .btn { min-height: 52px; min-width: 214px; justify-content: center; padding: 12px 26px; font-size: 17px; border-radius: 12px; } .foot .btn[aria-disabled="true"] { background: var(--line-strong); color: var(--ink-soft); cursor: default; }
 @media (max-width: 760px), (max-height: 480px) { .page { padding: 10px 14px 14px; } .now { font-size: 25px; min-height: 29px; } .win { overflow: hidden; margin: 0 -14px; } .board { width: 960px; margin: 0; grid-template-columns: repeat(3, 300px); gap: 30px; transform-origin: 0 50%; } .foot .btn { width: 100%; } }
 @media (max-width: 350px) { .now { font-size: 22px; } }
-@media (max-height: 480px) { .page { grid-template: "win top" auto "win now" 1fr "win foot" auto / minmax(0, 1fr) 236px; column-gap: 20px; padding: 10px 14px; } .win { grid-area: win; margin: -10px 0 -10px -14px; } .now { align-self: end; text-align: left; } }
+@media (min-width: 520px) and (max-height: 480px) { .page { grid-template: "win top" auto "win now" 1fr "win foot" auto / minmax(0, 1fr) 236px; column-gap: 20px; padding: 10px 14px; } .win { grid-area: win; margin: -10px 0 -10px -14px; } .now { align-self: end; text-align: left; } }
 @media (prefers-reduced-motion: reduce) { .btn, .board, .rb, .wire path, .old .photo { transition: none; } .now span, .pr, .row.new { animation: none; } }
 /* the opening pictures */
 .src { display: grid; gap: 5px; }
