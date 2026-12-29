@@ -185,10 +185,15 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   const sheetIdRef = useRef(0);
   function openProject(project: Project, startInDemo = false) {
     const parkedCopy = parkedRef.current?.project.id === project.id ? parkedRef.current : null;
-    // A parked project comes back where it was, from the chip, a card or an answer. Only ▶ on one parked at its text starts its demo.
+    // A parked project comes back where it was. Only ▶ on one parked at its text starts its demo.
     const comesBack = parkedCopy && (parkedCopy.askedFromDemo || !startInDemo);
     setSheet(comesBack ? { ...parkedCopy, startInDemo } : { id: ++sheetIdRef.current, project, startInDemo });
     if (parkedCopy) setParked(null);
+  }
+  // "Open case study" shows the text. A demo parked from the same project keeps its place behind the chip.
+  function openCaseStudy(project: Project) {
+    if (parkedRef.current?.project.id === project.id && parkedRef.current.askedFromDemo) setSheet({ id: ++sheetIdRef.current, project, startInDemo: false });
+    else openProject(project);
   }
   // A sheet in view: an answer that arrives late doesn't replace the one the visitor went back to.
   const sheetShownRef = useRef(false);
@@ -327,7 +332,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     actionRef.current = (action) => {
       if (action.name === OPEN_CASE_STUDY_ACTION) {
         const project = projects.get(String(action.context.projectId ?? ""));
-        if (project) openProject(project);
+        if (project) openCaseStudy(project);
         return;
       }
       if (action.name === ASSESS_ROLE_FIT_ACTION) {
@@ -579,7 +584,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
                 <h2 id="chat-featured-title" className="sr-only">{copy.featuredLabel}</h2>
                 <div className="chat-featured-grid">
                   {portfolio.projects.map((project) => (
-                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => openProject(project)} picture />
+                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => openCaseStudy(project)} picture />
                   ))}
                 </div>
               </section>
