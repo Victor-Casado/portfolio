@@ -211,7 +211,7 @@ async function seek(to, play) {
     if (FLAT && t > 0) { parent.postMessage({ again: to }, '*'); return; }
     mode = 'loading'; document.body.classList.add(before || frameEl ? 'again' : 'wait'); $('#load').hidden = false; t = 0;
     if (!FLAT) { if (before && frameEl) frameEl.remove(); else before = frameEl; frameEl = document.createElement('iframe'); frameEl.title = 'The match'; frameEl.tabIndex = -1; frameEl.src = 'game/room.html'; $('#screen').prepend(frameEl); draw(); await new Promise((r) => { frameEl.onload = r; }); }
-    while (my === gen && !(win() && win().__game && win().__wsReady)) { const w = win(); if (!w || w.__failed || !w.__step) { document.body.classList.add('wait'); $('#load').hidden = true; $('#fail').hidden = false; mode = 'failed'; return; } await new Promise((r) => setTimeout(r, 30)); }
+    while (my === gen && !(win() && win().__game && win().__wsReady)) { const w = win(); if (!w || w.__failed || !w.__step) { document.body.classList.add('wait'); $('.ctl').style.visibility = 'hidden'; $('#load').hidden = true; $('#fail').hidden = false; mode = 'failed'; return; } await new Promise((r) => setTimeout(r, 30)); }
     if (my !== gen) return;
   }
   mode = 'seek';
@@ -264,7 +264,9 @@ if (START == null) { intro({
     bits.forEach((b, k) => { const u = Math.max(0, Math.min(1, (t - 6350 - (k * .618 % 1) * 500) / 900)), low = 168 + (k * 13) % 24; b.style.visibility = u > 0 ? '' : 'hidden'; b.style.transform = `translate(${(k * 97) % 296 + 14 * Math.sin(u * 7 + k)}px, ${-20 + u * (low + 20)}px) rotate(${u * 420 + k * 40}deg)`; }); // it stays on the grass
   });
 } else { document.body.classList.remove('v-intro'); for (const h of document.querySelectorAll('.help')) h.remove(); }
-draw(); RAF(frame); if (P) seek(START ?? 1, START != null);
+draw(); RAF(frame);
+// The game loads once this page has: until then the site can't hear Escape pressed in here.
+const first = () => { if (P && !frameEl) seek(START ?? 1, START != null || go); }; if (document.readyState === 'complete') first(); else addEventListener('load', first);
 </script>
 </body>
 </html>
