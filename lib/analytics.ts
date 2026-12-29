@@ -25,8 +25,10 @@ const analytics = typeof window !== "undefined" && token
     })
   : null;
 
-export function track(event: string, properties?: Record<string, unknown>) {
-  void analytics?.then((client) => client?.capture(event, properties)).catch(() => {
+export function track(event: string, properties?: Record<string, unknown>, leaving = false) {
+  // A closing page only gets to send a beacon.
+  const options = leaving ? { transport: "sendBeacon", send_instantly: true } as const : undefined;
+  void analytics?.then((client) => client?.capture(event, properties, options)).catch(() => {
     console.warn("PostHog could not capture", event);
   });
 }
@@ -52,6 +54,13 @@ export function trackDemo(document: Document, projectId: string) {
 
   const stage = document.getElementById("stage");
   const bid = document.querySelector<HTMLButtonElement>("#main[data-act=main]");
+  // Replay stops after five minutes without activity, and doesn't count key presses.
+  document.addEventListener("keydown", () => {
+    void analytics.then((client) => client?.markUserActivity("demo_key"));
+  }, true);
+  const fail = (error: unknown) => void analytics.then((client) => client?.captureException(error, { project_id: projectId }));
+  document.defaultView?.addEventListener("error", (event) => fail(event.error ?? event.message));
+  document.defaultView?.addEventListener("unhandledrejection", (event) => fail(event.reason));
   // Read before the Scrabble bot handles the key, which can change all three.
   let intro = false, ready = false, bidding = false;
   if (bid) document.defaultView?.addEventListener("keydown", () => {
@@ -75,7 +84,7 @@ export function trackDemo(document: Document, projectId: string) {
     if (!start || start.pointerId !== event.pointerId) return;
     const dx = event.clientX - start.clientX, dy = event.clientY - start.clientY;
     start = undefined;
-    if (dx || dy) track("demo_interaction", { project_id: projectId, action: "drag", dx, dy, pointer: event.pointerType });
+    track("demo_interaction", { project_id: projectId, action: dx || dy ? "drag" : "tap", dx, dy, pointer: event.pointerType });
   });
   void analytics.then((client) => {
     if (client) recordDemoFrames(document, () => client.sessionRecordingStarted());
@@ -99,6 +108,7 @@ function recordDemoFrames(doc: Document, recording: () => boolean) {
     const scale = Math.min(1, 480 / Math.max(canvas.width, canvas.height));
     buffer.width = Math.round(canvas.width * scale);
     buffer.height = Math.round(canvas.height * scale);
+    if (!buffer.width || !buffer.height) return;
     context.drawImage(canvas, 0, 0, buffer.width, buffer.height);
     const pixels = new Uint32Array(context.getImageData(0, 0, buffer.width, buffer.height).data.buffer);
     let hash = 0, opaque = true, drawn = false;

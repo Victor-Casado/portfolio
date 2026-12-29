@@ -254,8 +254,14 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       setIsTooLong(draft.length > maxMessageLength);
       setInteractive(true);
     });
+    // Closing or reloading the page skips the cleanup below.
+    const onPageHide = () => {
+      if (requestRef.current) track("chat_cancelled", { turn_id: requestRef.current.turnId }, true);
+    };
+    window.addEventListener("pagehide", onPageHide);
     return () => {
       mounted = false;
+      window.removeEventListener("pagehide", onPageHide);
       if (requestRef.current) track("chat_cancelled", { turn_id: requestRef.current.turnId });
       requestRef.current?.controller.abort();
       requestRef.current = null;
@@ -484,8 +490,8 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (!runtime) setRuntime(loaded);
       const target = processor ?? loaded.createPortfolioProcessor((action) => actionRef.current(action));
       if (!processor) setProcessor(target);
-      target.process(result.surface.messages);
-      track("chat_cards_loaded", { turn_id: turnId, cards: result.cardIds, role_form: result.hasRoleForm });
+      if (target.process(result.surface.messages)) track("chat_cards_loaded", { turn_id: turnId, cards: result.cardIds, role_form: result.hasRoleForm });
+      else track("chat_cards_failed", { turn_id: turnId, reason: "processing" });
       setMessages([...turn, {
         ...reply,
         surfaceId: result.surface.surfaceId,

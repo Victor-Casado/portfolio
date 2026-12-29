@@ -46,10 +46,12 @@ answers are also searchable as `chat_submitted` and `chat_answered` events.
 Match them by `turn_id` and open the session replay for context. Chat failures
 and resets, contact opens, case studies, demo opens and interactions are
 tracked separately. Filter by `project_id` to follow a specific demo.
-Open events count each time a view becomes visible, including returns via
-Back or the chat. While replay runs, embedded demos capture up to four
-frames per second. Network timings are enabled. Request bodies, headers and
-console logs are unnecessary for replay and are left to project settings.
+Open events count each time a view becomes visible, including returns via Back
+or the chat. While replay runs, embedded demos capture up to four frames per
+second. Demo errors are captured. Replay starts a moment after the chat box is
+usable, so text typed and deleted before then is lost. Network timings are
+enabled. Request bodies, headers and console logs are unnecessary for replay
+and are left to project settings.
 
 ## A2UI
 
