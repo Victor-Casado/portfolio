@@ -92,7 +92,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 .mini .pr b { font-weight: 800; }
 .intro .go { min-height: 46px; padding: 10px 24px; gap: 9px; font-size: 15px; }
 .pickrow { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
-.seg-l { color: var(--muted); font-size: 14px; font-weight: 600; }
+.seg-l { color: var(--ink-soft); font-size: 14px; font-weight: 600; }
 .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden; background: #fffaf3; }
 .seg button { min-width: 46px; height: 44px; padding: 0 12px; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--ink); font: 650 16px var(--font-display); font-variant-numeric: tabular-nums; }
 .seg button:first-child { border-left: 0; }
@@ -267,9 +267,13 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
   <div class="game" id="game"></div>
   <div class="intro" id="intro"></div>
 </main>
-<!-- Without the engine nothing below can run, so this line stands on its own. -->
-<script src="atreides/engine.js" onerror="document.body.className = ''; document.getElementById('game').innerHTML = '<div class=mid><p class=cap>The game didn’t load.</p><div class=acts><button class=\'btn pri main\' onclick=location.reload()>Try again</button></div></div>'"></script>
+<script src="atreides/engine.js"></script>
 <script>
+if (!window.AtreidesGame) {
+  document.body.className = '';
+  document.getElementById('help').remove();
+  document.getElementById('game').innerHTML = '<div class="mid"><p class="cap" role="alert">The game didn’t load.</p><div class="acts"><button class="btn pri main" onclick="location.reload()">Try again</button></div></div>';
+} else {
 // Fast clicks on one spot are one press. The next one counts only if the same button, with the same words or icon on it, is still under the
 // pointer: + and − take fast clicks, while Next, which turns into Bid on the spot, doesn't place a bid.
 { let first = null; const what = (e) => { const b = e.target.closest('button') ?? e.target; return { b, words: b.matches('button') ? b.textContent + b.ariaLabel : '' }; };
@@ -349,13 +353,20 @@ self.onmessage = (e) => { const { id, type, data } = e.data; let r;
   const w = worker = new Worker(url);
   w.onmessage = (e) => { const { id, r } = e.data, f = rpcs.get(id); if (!f) return; rpcs.delete(id);
     if (id && r.error) { console.error(r.error); S.phase = 'failed'; } else f(r); };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
   wordsReady = new Promise((res, rej) => {
+    // Bound both the dictionary download and the worker's own engine import.
+    controller.signal.onabort = rej;
     w.onerror = rej; // engine.js didn't load
     rpcs.set(0, (r) => (r === true ? res() : rej(r)));
-    fetch('atreides/words.txt').then((r) => { if (!r.ok) throw new Error(`words.txt ${r.status}`); return r.text(); })
+    fetch('atreides/words.txt', { signal: controller.signal }).then((r) => { if (!r.ok) throw new Error(`words.txt ${r.status}`); return r.text(); })
       .then((text) => w.postMessage({ id: 0, type: 'words', data: text }), rej);
   });
-  wordsReady.catch(() => {}).finally(() => URL.revokeObjectURL(url)); // start() shows a failure
+  wordsReady.catch(() => controller.abort()).finally(() => {
+    clearTimeout(timeout);
+    URL.revokeObjectURL(url);
+  }); // start() shows a failure
 }
 
 // ---------- the match ----------
@@ -519,10 +530,17 @@ $('#help').textContent = '?'; $('#help').setAttribute('aria-label', C.help);
 // The first picture's bid counts up in time with its + (see @keyframes press).
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), bidn = $('.bidn'), plusb = $('.plusb');
 function count() { const a = plusb.getAnimations()[0], u = a && !calm.matches ? (a.currentTime / 7000) % 1 : 1, v = String(u < .015 ? 4 : u < .075 ? 5 : u < .135 ? 6 : 7); if (bidn.textContent !== v) bidn.textContent = v; }
-function loop() { requestAnimationFrame(loop); render(); if (intro && !parked) count(); }
+function loop() {
+  requestAnimationFrame(loop);
+  if (parked) return;
+  if (intro) count();
+  else render();
+}
 startWorker();
 S = { phase: 'load', round: 0, bid: 0, shown: [], history: [], snap: null, hint: null, open: null, out: null };
+render();
 document.fonts.ready.then(() => requestAnimationFrame(loop));
+}
 </script>
 </body>
 </html>
