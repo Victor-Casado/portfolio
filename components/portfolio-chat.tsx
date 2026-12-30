@@ -11,7 +11,7 @@ import type { ChatContent } from "@/lib/portfolio/repo-content";
 import type { Project } from "@/lib/portfolio/schema";
 import { CompactProjectCard } from "./compact-project-card";
 import { ContactButton } from "./contact-dialog";
-import { Reset, Send } from "./icons";
+import { ArrowRight, Play, Reset, Send } from "./icons";
 import { ProjectCaseStudyDialog } from "./project-case-study-dialog";
 import type { PortfolioA2uiEnvironment } from "./a2ui/portfolio-catalog";
 import type { PortfolioA2uiProcessor } from "./a2ui/runtime";
@@ -43,6 +43,9 @@ type ChatEntry = {
   failed?: FailedRetry;
   followUps?: string[];
 };
+
+/** An opened case study. Its id keys the dialog, so a sheet keeps its demo's place while it is parked. */
+type Sheet = { id: number; project: Project; startInDemo: boolean; askedFromDemo?: boolean };
 
 const COMPOSER_MAX_LINES = 6;
 const supportsFieldSizing = typeof CSS !== "undefined" && CSS.supports("field-sizing: content");
@@ -84,9 +87,10 @@ function fitComposer(textarea: HTMLTextAreaElement) {
 /**
  * Keeps a new answer in view while its cards load and render. The question
  * above it is aligned with the top of the log, unless that would push the
- * answer below the middle, or the log is scrolled to the end if both are
- * shorter than the space below. With `showPhone`, it scrolls further if the
- * contact card's phone number would be cut off. Following stops after a few
+ * answer below the middle of the part the suggested questions leave clear, or
+ * the log is scrolled to the end if both are shorter than the space below. With
+ * `showPhone`, it scrolls further if the contact card's phone number would be
+ * cut off or under the suggested questions. Following stops after a few
  * seconds or as soon as the visitor scrolls.
  */
 function followAnswer(container: HTMLElement, entryId: string, showPhone = false, showForm = false) {
@@ -97,12 +101,13 @@ function followAnswer(container: HTMLElement, entryId: string, showPhone = false
   const align = () => {
     const top = container.scrollTop - container.getBoundingClientRect().top;
     const questionTarget = question.getBoundingClientRect().top + top - 12;
-    const answerTarget = entry.getBoundingClientRect().top + top - container.clientHeight / 2;
+    const clearHeight = container.clientHeight - parseFloat(getComputedStyle(container).scrollPaddingBottom);
+    const answerTarget = entry.getBoundingClientRect().top + top - clearHeight / 2;
     const form = showForm ? entry.querySelector(".role-fit-form") : null;
     const firstField = form?.querySelector(".role-fit-mad-lib textarea") ?? form;
     const phone = showPhone ? entry.querySelector(".contact-card a[href^='tel:']") : null;
-    const phoneTarget = phone ? phone.getBoundingClientRect().bottom + top - container.clientHeight + 28 : 0;
-    const formBottom = form ? form.getBoundingClientRect().bottom + top - container.clientHeight + 28 : 0;
+    const phoneTarget = phone ? phone.getBoundingClientRect().bottom + top - clearHeight + 28 : 0;
+    const formBottom = form ? form.getBoundingClientRect().bottom + top - clearHeight + 28 : 0;
     const formMaxTop = firstField ? firstField.getBoundingClientRect().top + top - 12 : Number.POSITIVE_INFINITY;
     const formTarget = form ? Math.min(formBottom, formMaxTop) : 0;
     const target = Math.min(Math.max(questionTarget, answerTarget, phoneTarget, formTarget), container.scrollHeight - container.clientHeight);
@@ -173,7 +178,45 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   const [requestError, setRequestError] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatEntry[]>(() => initialMessages(welcome));
-  const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  // After an ask, the sheet hides but stays mounted; the chip above the box brings it back where it was,
+  // even after another project has been opened and closed.
+  const [parked, setParked] = useState<Sheet | null>(null);
+  const sheetIdRef = useRef(0);
+  // A parked project comes back where it was, unless one view is asked for: ▶ on one parked at its text starts its demo,
+  // and "Open case study" shows the text while a parked demo keeps its place behind the chip.
+  function openProject(project: Project, view?: "demo" | "text") {
+    const parkedCopy = parkedRef.current?.project.id === project.id ? parkedRef.current : null;
+    const demoWaits = view === "text" && parkedCopy?.askedFromDemo;
+    const comesBack = parkedCopy && !demoWaits && (parkedCopy.askedFromDemo || view !== "demo");
+    const startInDemo = view === "demo";
+    setSheet(comesBack ? { ...parkedCopy, startInDemo } : { id: ++sheetIdRef.current, project, startInDemo });
+    if (parkedCopy && !demoWaits) setParked(null);
+  }
+  const demoWaitsFor = (entry: Sheet) => Boolean(parked?.askedFromDemo && entry !== parked && entry.project.id === parked.project.id);
+  // A sheet in view: an answer that arrives late doesn't replace the one the visitor went back to.
+  const sheetShownRef = useRef(false);
+  const parkedRef = useRef<Sheet | null>(null);
+  useEffect(() => {
+    sheetShownRef.current = Boolean(sheet);
+    parkedRef.current = parked;
+  });
+  // The second press of a double-click lands on whatever the first one uncovered, like Start over behind Ask.
+  // It counts only on the control that got the first.
+  useEffect(() => {
+    let pressed: Element | null = null;
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as Element;
+      const control = target.closest("button, a, summary") ?? target;
+      if (event.detail < 2) pressed = control;
+      else if (control !== pressed) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("click", onClick, true);
+    return () => window.removeEventListener("click", onClick, true);
+  }, []);
   const [interactive, setInteractive] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -192,6 +235,10 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     profile: portfolio.profile,
     copy,
     homeCopy: portfolio.copy.home,
+    openDemo: (projectId) => {
+      const project = projects.get(projectId);
+      if (project) openProject(project, "demo");
+    },
     openContact: () => contactDialogRef.current?.showModal(),
   }), [projects, portfolio.experience, portfolio.profile, portfolio.copy.home, copy]);
   const moreBelow = useMoreBelow(messagesRef, [messages, loading]);
@@ -226,13 +273,26 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
 
   useEffect(() => () => processor?.dispose(), [processor]);
 
+  // A reload inside a case study, or the browser's Forward, lands on one of its history steps. Reopen it there,
+  // so Back leaves it instead of stepping through them unseen.
+  useEffect(() => {
+    const reopen = () => {
+      const state = history.state as { caseStudy?: string; demo?: boolean } | null;
+      const project = state?.caseStudy ? projects.get(state.caseStudy) : undefined;
+      if (project && !sheetShownRef.current) openProject(project, state?.demo && project.demo ? "demo" : "text");
+    };
+    queueMicrotask(reopen);
+    window.addEventListener("popstate", reopen);
+    return () => window.removeEventListener("popstate", reopen);
+  }, [projects]);
+
   // Give focus back to the box when an answer ends (or focus a new role-fit form),
   // unless on touch, in a case study, or once focus is elsewhere.
   const wasLoadingRef = useRef(false);
   useEffect(() => {
     const finished = wasLoadingRef.current && !loading;
     wasLoadingRef.current = loading;
-    if (!finished || activeProject) return;
+    if (!finished || sheet) return;
     if (!window.matchMedia("(pointer: fine)").matches) return;
     const isUnclaimedFocus = () => {
       const el = document.activeElement;
@@ -255,7 +315,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     if (document.activeElement !== composerRef.current) {
       composerRef.current?.focus({ preventScroll: true });
     }
-  }, [loading, activeProject, messages]);
+  }, [loading, sheet, messages]);
 
   // Older browsers need help fitting the text and placeholder when the width changes.
   useEffect(() => {
@@ -271,7 +331,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     actionRef.current = (action) => {
       if (action.name === OPEN_CASE_STUDY_ACTION) {
         const project = projects.get(String(action.context.projectId ?? ""));
-        if (project) setActiveProject(project);
+        if (project) openProject(project, "text");
         return;
       }
       if (action.name === ASSESS_ROLE_FIT_ACTION) {
@@ -360,7 +420,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     setLoading(true);
     // Keep desktop focus in the box so Send/starter clicks don't drop it while loading; blur on touch so the keyboard clears for the answer.
     if (window.matchMedia("(pointer: fine)").matches) {
-      if (!activeProject) composerRef.current?.focus({ preventScroll: true });
+      if (!sheet) composerRef.current?.focus({ preventScroll: true });
     } else if (document.activeElement === composerRef.current) {
       composerRef.current?.blur();
     }
@@ -392,8 +452,8 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (requestRef.current !== controller) return;
 
       const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
-      // Opening it would interrupt a visitor typing their next question. The card still links to it.
-      if (selectedProject && !composerRef.current?.value.trim()) setActiveProject(selectedProject);
+      // Opening it would interrupt a visitor typing their next question, or cover the case study they went back to. The card still links to it.
+      if (selectedProject && !sheetShownRef.current && !composerRef.current?.value.trim()) openProject(selectedProject, "text");
       if (!result.surface || !loaded) return;
 
       if (!runtime) setRuntime(loaded);
@@ -435,13 +495,34 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     }
   }
 
+  // The starters on the welcome screen, then the latest answer's follow-ups.
+  const lastEntry = messages.filter((entry) => !entry.failed).at(-1);
+  const suggestions = loading ? [] : lastEntry?.id === "welcome" ? portfolio.chat.starterPrompts : lastEntry?.followUps ?? [];
+  const hasSuggestions = suggestions.length > 0;
+  const suggestionsRef = useRef<HTMLDivElement>(null);
+  // The row floats over the conversation, so the log grows by its height and the last message can scroll clear of it.
+  // A layout effect, so the log has grown before followAnswer works out how far to scroll.
+  useLayoutEffect(() => {
+    const row = suggestionsRef.current, log = messagesRef.current;
+    if (!row || !log) return;
+    const makeRoom = () => log.style.setProperty("--suggestions-height", `${row.offsetHeight}px`);
+    makeRoom();
+    const observer = new ResizeObserver(makeRoom);
+    observer.observe(row);
+    return () => {
+      observer.disconnect();
+      log.style.removeProperty("--suggestions-height");
+    };
+  }, [hasSuggestions]);
+
   function resetConversation() {
     requestRef.current?.abort();
     requestRef.current = null;
     setLoading(false);
     setMessages(initialMessages(welcome));
     setProcessor(null);
-    setActiveProject(null);
+    setSheet(null);
+    setParked(null);
     restoredDraftRef.current = null;
     setInput("");
     setRetryRequest(null);
@@ -498,18 +579,11 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
               </button>
             ) : null}
             {entry.id === "welcome" && isLatestAnswer && !loading ? (
-              <div className="chat-starter-prompts" onPointerEnter={loadRuntime} onFocus={loadRuntime}>
-                {portfolio.chat.starterPrompts.map((prompt) => (
-                  <button key={prompt} type="button" onClick={() => void sendMessage(prompt)}>{prompt}</button>
-                ))}
-              </div>
-            ) : null}
-            {entry.id === "welcome" && isLatestAnswer && !loading ? (
               <section className="chat-featured" aria-labelledby="chat-featured-title">
-                <h2 id="chat-featured-title">{copy.featuredLabel}</h2>
+                <h2 id="chat-featured-title" className="sr-only">{copy.featuredLabel}</h2>
                 <div className="chat-featured-grid">
                   {portfolio.projects.map((project) => (
-                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => setActiveProject(project)} picture />
+                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => openProject(project, "text")} picture />
                   ))}
                 </div>
               </section>
@@ -517,13 +591,6 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
             {entry.surfaceId && runtime && processor && isLatestAnswer && !(entry.hasRoleForm && loading)
               ? <runtime.AnswerSurface processor={processor} surfaceId={entry.surfaceId} environment={environment} />
               : null}
-            {entry.followUps?.length && isLatestAnswer && !loading ? (
-              <div className="chat-follow-ups" aria-label={copy.followUpsLabel}>
-                {entry.followUps.map((question) => (
-                  <button key={question} type="button" onClick={() => void sendMessage(question)}>{question}</button>
-                ))}
-              </div>
-            ) : null}
           </div>
           );
         })}
@@ -536,6 +603,25 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         const input = composerRef.current?.value ?? "";
         void sendMessage(retryRequest ?? input, input, undefined, true);
       }}>
+        {/* Suggested questions ride on the composer, over the end of the conversation, so they stay in view. */}
+        {suggestions.length ? (
+          <div ref={suggestionsRef} className="chat-suggestions" role="group" aria-label={copy.followUpsLabel} onPointerEnter={loadRuntime} onFocus={loadRuntime}>
+            {suggestions.map((question) => (
+              <button key={question} type="button" onClick={() => void sendMessage(question)}>{question}</button>
+            ))}
+          </div>
+        ) : null}
+        {parked ? <div className="chat-dock">
+          <button type="button" className="chat-dock-open" onClick={() => openProject(parked.project)} aria-label={`${copy.reopenLabel}: ${parked.project.title}`}>
+            <span className="chat-dock-picture">
+              {parked.project.imageUrl ? <Image src={parked.project.imageUrl} alt="" width={1280} height={720} sizes="64px" /> : null}
+              {parked.askedFromDemo ? <Play /> : null}
+            </span>
+            <span className="chat-dock-title">{parked.project.title}</span>
+            <ArrowRight />
+          </button>
+          <button type="button" className="chat-dock-close" aria-label={copy.dismissReopenLabel} onClick={() => { setParked(null); keepFocusInChat(); }}><span aria-hidden="true">×</span></button>
+        </div> : null}
         <label className="sr-only" htmlFor="portfolio-question">{copy.inputLabel}</label>
         <textarea
           ref={composerRef}
@@ -571,17 +657,27 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         {copy.disclaimer} <ContactButton profile={portfolio.profile} copy={portfolio.copy.home} className="chat-disclaimer-contact" dialogRef={contactDialogRef} onClose={keepFocusInChat}>{copy.disclaimerContactLabel}</ContactButton>
       </div>
     </section>
-    {activeProject ? (
+    {/* Oldest first, so parking or reopening a sheet never moves its demo frame, which would reload it. */}
+    {[sheet, parked].filter((entry) => entry !== null).sort((a, b) => a.id - b.id).map((entry) => (
       <ProjectCaseStudyDialog
-        key={activeProject.id}
-        project={activeProject}
+        key={entry.id}
+        project={entry.project}
         copy={portfolio.copy}
-        onClose={() => { setActiveProject(null); keepFocusInChat(); }}
-        onAsk={(project) => {
+        onClose={() => { setSheet(null); keepFocusInChat(); }}
+        parked={entry === parked}
+        answering={loading}
+        startInDemo={entry.startInDemo}
+        onResumeDemo={demoWaitsFor(entry) ? () => openProject(entry.project) : undefined}
+        onAsk={(project, askedFromDemo) => {
+          if (!demoWaitsFor(entry)) {
+            setParked({ ...entry, askedFromDemo, startInDemo: false });
+            setSheet(null);
+          }
           const prompt = formatCopy(portfolio.copy.caseStudy.askPrompt, { project: project.title });
           void sendMessage(prompt, prompt, project.id);
+          keepFocusInChat();
         }}
       />
-    ) : null}
+    ))}
   </>;
 }

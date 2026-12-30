@@ -37,6 +37,8 @@
   ],
   "exclude": [
     "node_modules",
+    "vendor",
+    "demos",
     ".next/dev"
   ]
 }

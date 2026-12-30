@@ -5,3 +5,6 @@ node_modules/
 *.tsbuildinfo
 .vercel
 .env*
+
+# Built from the vendor/atreides submodule by scripts/build-atreides.mjs
+/public/demos/atreides/
