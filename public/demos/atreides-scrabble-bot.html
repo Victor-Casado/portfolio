@@ -270,13 +270,13 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 <!-- Without the engine nothing below can run, so this line stands on its own. -->
 <script src="atreides/engine.js" onerror="document.body.className = ''; document.getElementById('game').innerHTML = '<div class=mid><p class=cap>The game didn’t load.</p><div class=acts><button class=\'btn pri main\' onclick=location.reload()>Try again</button></div></div>'"></script>
 <script>
-// A double-click is one press. The second counts only if the same button, with the same words on it, is still under the
+// Fast clicks on one spot are one press. The next one counts only if the same button, with the same words or icon on it, is still under the
 // pointer: + and − take fast clicks, while Next, which turns into Bid on the spot, doesn't place a bid.
-{ let first = null; const what = (e) => { const b = e.target.closest('button') ?? e.target; return { b, words: b.matches('button') ? b.textContent : '' }; };
+{ let first = null; const what = (e) => { const b = e.target.closest('button') ?? e.target; return { b, words: b.matches('button') ? b.textContent + b.ariaLabel : '' }; };
   for (const type of ['pointerdown', 'click']) addEventListener(type, (e) => {
     if (type === 'click' && !e.detail) return; // pressed with the keyboard
     const now = what(e);
-    if (first && (e.detail === 2 || e.timeStamp - first.at < 500) && Math.hypot(e.clientX - first.x, e.clientY - first.y) < 12 && (now.b !== first.b || now.words !== first.words)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (first && (e.detail > 1 || e.timeStamp - first.at < 500) && Math.hypot(e.clientX - first.x, e.clientY - first.y) < 12 && (now.b !== first.b || now.words !== first.words)) { e.preventDefault(); e.stopImmediatePropagation(); first.at = e.timeStamp; }
     else if (type === 'click') first = { ...now, at: e.timeStamp, x: e.clientX, y: e.clientY };
   }, true); }
 
@@ -519,7 +519,7 @@ $('#help').textContent = '?'; $('#help').setAttribute('aria-label', C.help);
 // The first picture's bid counts up in time with its + (see @keyframes press).
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), bidn = $('.bidn'), plusb = $('.plusb');
 function count() { const a = plusb.getAnimations()[0], u = a && !calm.matches ? (a.currentTime / 7000) % 1 : 1, v = String(u < .015 ? 4 : u < .075 ? 5 : u < .135 ? 6 : 7); if (bidn.textContent !== v) bidn.textContent = v; }
-function loop() { requestAnimationFrame(loop); render(); if (intro) count(); }
+function loop() { requestAnimationFrame(loop); render(); if (intro && !parked) count(); }
 startWorker();
 S = { phase: 'load', round: 0, bid: 0, shown: [], history: [], snap: null, hint: null, open: null, out: null };
 document.fonts.ready.then(() => requestAnimationFrame(loop));

@@ -94,7 +94,7 @@ body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: 
 .demo > * { width: min(100%, 1120px); margin: 0 auto; }
 .hud { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 28px; font-family: var(--font-display); font-size: 17px; font-weight: 700; }
 .hud > div { display: flex; align-items: center; gap: 10px; color: var(--c); }
-.hud > div:first-child { --c: var(--blue); } .hud > div:last-child { --c: var(--purple); flex-direction: row-reverse; }
+.hud > div:first-child { --c: var(--blue); color: #216a84; } .hud > div:last-child { --c: var(--purple); flex-direction: row-reverse; }
 .hud > div { justify-content: space-between; }
 .life { flex: none; width: calc(100% - 4.1em); height: 16px; border-radius: 999px; overflow: hidden; background: rgba(75, 63, 49, .16); }
 .life i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--c); transition: width .15s; }
@@ -161,13 +161,13 @@ body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: 
 </main>
 <script src="data.js" onerror="document.body.classList.remove('v-intro'); document.querySelector('.ctl').style.visibility = 'hidden'; document.getElementById('load').hidden = true; document.getElementById('fail').hidden = false"></script>
 <script>
-// A double-click is one press. The second counts only if the same button, with the same words on it, is still under the
+// Fast clicks on one spot are one press. The next one counts only if the same button, with the same words or icon on it, is still under the
 // pointer: + and − take fast clicks, while Next, which turns into Bid on the spot, doesn't place a bid.
-{ let first = null; const what = (e) => { const b = e.target.closest('button') ?? e.target; return { b, words: b.matches('button') ? b.textContent : '' }; };
+{ let first = null; const what = (e) => { const b = e.target.closest('button') ?? e.target; return { b, words: b.matches('button') ? b.textContent + b.ariaLabel : '' }; };
   for (const type of ['pointerdown', 'click']) addEventListener(type, (e) => {
     if (type === 'click' && !e.detail) return; // pressed with the keyboard
     const now = what(e);
-    if (first && (e.detail === 2 || e.timeStamp - first.at < 500) && Math.hypot(e.clientX - first.x, e.clientY - first.y) < 12 && (now.b !== first.b || now.words !== first.words)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (first && (e.detail > 1 || e.timeStamp - first.at < 500) && Math.hypot(e.clientX - first.x, e.clientY - first.y) < 12 && (now.b !== first.b || now.words !== first.words)) { e.preventDefault(); e.stopImmediatePropagation(); first.at = e.timeStamp; }
     else if (type === 'click') first = { ...now, at: e.timeStamp, x: e.clientX, y: e.clientY };
   }, true); }
 // intro({ steps: [[pictureHtml, caption], ...], go: 'Play', start, back }) draws the three pictures and the button, which runs start().
@@ -190,6 +190,8 @@ function intro({ steps, go, start, back }) {
 
 // One thing crosses the three opening pictures once, and everything it does on the way stays done.
 // draw(t) draws all three at t ms. The finished pictures rest, fade out, and it starts over. Pictures are 300 x 200 inside.
+// While the visitor asks the chat, the pictures wait too: Safari keeps drawing in a hidden frame. The page can hear that before they start.
+let picturesWait = false; addEventListener('message', (e) => { if (e.origin === location.origin && (e.data === 'demo:pause' || e.data === 'demo:resume')) picturesWait = e.data === 'demo:pause'; });
 function journey(ms, draw) {
   const pics = [...document.querySelectorAll('.step .pic')], REST = 2000, FADE = 320; let pad = 0, t = 0, last = 0;
   const glide = (u) => { const a = .22, v = 1 / (1 - a); return u < a ? v * u * u / (2 * a) : u > 1 - a ? 1 - v * (1 - u) * (1 - u) / (2 * a) : v * (u - a / 2); }; // speeds up, runs, slows down
@@ -204,7 +206,7 @@ function journey(ms, draw) {
   const show = () => { draw(t, trip); const f = Math.min(1, (ms + REST + FADE - t) / FADE, t < 0 ? 1 + t / FADE : 1); pics.forEach((p) => p.style.setProperty('--f', Math.max(0, f).toFixed(2))); };
   const refit = () => { fit(); show(); }; addEventListener('resize', refit); document.querySelector('.howto').addEventListener('again', refit); fit(); // hidden pictures have no size to fit
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = ms; show(); return; }
-  show(); requestAnimationFrame(function step(ts) { requestAnimationFrame(step); const dt = Math.min(60, ts - (last || ts)); last = ts; if (!document.body.classList.contains('v-intro')) return; t += dt; if (t >= ms + REST + FADE) t = -FADE; show(); });
+  show(); requestAnimationFrame(function step(ts) { requestAnimationFrame(step); const dt = Math.min(60, ts - (last || ts)); last = ts; if (picturesWait || !document.body.classList.contains('v-intro')) return; t += dt; if (t >= ms + REST + FADE) t = -FADE; show(); });
 }
 
 const P = window.__DEVO, FLAT = window.__FLAT, $ = (s) => document.querySelector(s), RAF = FLAT ? FLAT.raf : requestAnimationFrame.bind(window);
@@ -221,7 +223,7 @@ async function seek(to, play) {
   if (to < t || !win() || !win().__game) {
     if (FLAT && t > 0) { parent.postMessage({ again: to }, '*'); return; }
     mode = 'loading'; document.body.classList.add(before || frameEl ? 'again' : 'wait'); $('#load').hidden = false; t = 0;
-    if (!FLAT) { if (before && frameEl) frameEl.remove(); else before = frameEl; frameEl = document.createElement('iframe'); frameEl.title = 'The match'; frameEl.tabIndex = -1; frameEl.src = 'game/room.html'; $('#screen').prepend(frameEl); draw(); await new Promise((r) => { frameEl.onload = r; fetch(frameEl.src).catch(r); }); } // Safari doesn't say when a frame can't load
+    if (!FLAT) { if (before && frameEl) frameEl.remove(); else before = frameEl; frameEl = document.createElement('iframe'); frameEl.title = 'The match'; frameEl.tabIndex = -1; frameEl.src = 'game/room.html'; $('#screen').prepend(frameEl); draw(); await new Promise((r) => { frameEl.onload = r; fetch(frameEl.src).then((x) => x.ok || r(), r); }); } // Safari and Firefox don't always say when a frame can't load
     while (my === gen && !(win() && win().__game && win().__wsReady)) { const w = win(); if (!w || w.__failed || !w.__step) { document.body.classList.remove('v-intro'); $('main').inert = false; document.body.classList.add('wait'); $('.ctl').style.visibility = 'hidden'; $('#load').hidden = true; $('#fail').hidden = false; mode = 'failed'; return; } await new Promise((r) => setTimeout(r, 30)); }
     if (my !== gen) return;
   }

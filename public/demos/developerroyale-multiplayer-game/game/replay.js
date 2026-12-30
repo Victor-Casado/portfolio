@@ -57,4 +57,6 @@
     vAbs = t; const cbs = [...raf.values()]; raf.clear(); for (const cb of cbs) cb(vAbs);
   };
   window.__reframe = () => { cam = null; };
+  // The game's own resize waits for the next step, which a paused match doesn't take.
+  window.addEventListener('resize', () => { if (!hooked) return; const g = window.__game; g.app.resize(); cam = null; after(g); g.app.render(); });
 })();

@@ -424,13 +424,13 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script>
-// A double-click is one press. The second counts only if the same button, with the same words on it, is still under the
+// Fast clicks on one spot are one press. The next one counts only if the same button, with the same words or icon on it, is still under the
 // pointer: + and − take fast clicks, while Next, which turns into Bid on the spot, doesn't place a bid.
-{ let first = null; const what = (e) => { const b = e.target.closest('button') ?? e.target; return { b, words: b.matches('button') ? b.textContent : '' }; };
+{ let first = null; const what = (e) => { const b = e.target.closest('button') ?? e.target; return { b, words: b.matches('button') ? b.textContent + b.ariaLabel : '' }; };
   for (const type of ['pointerdown', 'click']) addEventListener(type, (e) => {
     if (type === 'click' && !e.detail) return; // pressed with the keyboard
     const now = what(e);
-    if (first && (e.detail === 2 || e.timeStamp - first.at < 500) && Math.hypot(e.clientX - first.x, e.clientY - first.y) < 12 && (now.b !== first.b || now.words !== first.words)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (first && (e.detail > 1 || e.timeStamp - first.at < 500) && Math.hypot(e.clientX - first.x, e.clientY - first.y) < 12 && (now.b !== first.b || now.words !== first.words)) { e.preventDefault(); e.stopImmediatePropagation(); first.at = e.timeStamp; }
     else if (type === 'click') first = { ...now, at: e.timeStamp, x: e.clientX, y: e.clientY };
   }, true); }
 // intro({ steps: [[pictureHtml, caption], ...], go: 'Play', start, back }) draws the three pictures and the button, which runs start().
