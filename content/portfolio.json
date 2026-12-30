@@ -428,6 +428,7 @@
       "tryDemoLabel": "Try the demo",
       "closeDemoLabel": "Back to the case study",
       "demoTitle": "Demo of {project}",
+      "demoLoadError": "The demo didn’t load.",
       "askLabel": "Ask about this project",
       "askPrompt": "Tell me more about how Victor built {project}."
     },

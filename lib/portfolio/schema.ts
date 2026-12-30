@@ -206,6 +206,7 @@ export const SiteCopySchema = z.object({
     tryDemoLabel: RequiredCopySchema,
     closeDemoLabel: RequiredCopySchema,
     demoTitle: templateCopy("project"),
+    demoLoadError: RequiredCopySchema,
     askLabel: RequiredCopySchema,
     askPrompt: templateCopy("project"),
   }),

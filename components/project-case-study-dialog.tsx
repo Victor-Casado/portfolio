@@ -35,13 +35,20 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   const demoRef = useRef<HTMLIFrameElement>(null);
   // The panel holds the keyboard until the demo has loaded: Escape pressed in a frame that is still empty would do nothing.
   const panelRef = useRef<HTMLElement>(null);
-  const demoLoadedRef = useRef(false);
   // Firefox scrolls everything in a hidden frame back to the top, so an ask notes how far down each part of the demo was.
   const demoScrollRef = useRef<[Element, number][]>([]);
   // The bar repeats the title, and the way into the demo, only while the title is out of view.
   const [headingVisible, setHeadingVisible] = useState(true);
   // The demo widens the sheet and covers the text, which stays mounted so its scroll position survives.
-  const [demoOpen, setDemoOpen] = useState(startInDemo && Boolean(project.demo));
+  const [demoState, setDemoState] = useState<"closed" | "loading" | "ready" | "failed">(startInDemo && project.demo ? "loading" : "closed");
+  const demoOpen = demoState !== "closed";
+  // Some browsers never fire load for a failed frame navigation. Retrying replaces
+  // the frame in this history entry, so Back still leaves the demo in one step.
+  useEffect(() => {
+    if (demoState !== "loading") return;
+    const timer = window.setTimeout(() => setDemoState("failed"), 20000);
+    return () => window.clearTimeout(timer);
+  }, [demoState]);
   const demoOpenRef = useRef(demoOpen);
   const onResumeDemoRef = useRef(onResumeDemo);
   useEffect(() => {
@@ -70,7 +77,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     // Back from an ask: the renderer's shape and the DeveloperRoyale match play on after "demo:resume"; the robot's run waits for Play.
     demoRef.current?.contentWindow?.postMessage("demo:resume", location.origin);
     // Start on the text, not Close, so Page Down and the arrow keys scroll it; a demo gets the keys itself.
-    if (demoOpenRef.current) (demoLoadedRef.current ? demoRef : panelRef).current?.focus();
+    if (demoOpenRef.current) (demoRef.current && !demoRef.current.inert ? demoRef : panelRef).current?.focus();
     else scrollRef.current?.focus();
     // A parked demo reopened by a card's ▶ goes back to the chat too, however it was first opened.
     if (startInDemo && history.state?.caseStudy !== project.id) directRef.current = true;
@@ -87,7 +94,8 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
       leavingRef.current = false;
       if (history.state?.caseStudy === project.id) {
         if (history.state.demo && onResumeDemoRef.current) onResumeDemoRef.current();
-        else setDemoOpen(Boolean(history.state.demo));
+        else if (!history.state.demo) setDemoState("closed");
+        else if (!demoOpenRef.current) setDemoState("loading");
         return;
       }
       poppedRef.current = true;
@@ -102,9 +110,8 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   useEffect(() => {
     if (demoShownRef.current === demoOpen) return;
     demoShownRef.current = demoOpen;
-    if (demoOpen) (demoLoadedRef.current ? demoRef : panelRef).current?.focus();
+    if (demoOpen) panelRef.current?.focus();
     else {
-      demoLoadedRef.current = false;
       const title = document.getElementById(titleId)?.getBoundingClientRect(), text = scrollRef.current?.getBoundingClientRect();
       const titleInView = title && text && title.bottom > text.top && title.top < text.bottom;
       const barButton = titleInView ? null : dialogRef.current?.querySelector<HTMLElement>(".cs-bar-demo");
@@ -116,7 +123,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   const openDemo = () => {
     if (onResumeDemo) return onResumeDemo();
     history.pushState({ caseStudy: project.id, demo: true }, "");
-    setDemoOpen(true);
+    setDemoState("loading");
   };
   // Escape leaves the demo the way the browser's Back does. One step at a time: a second press before the first lands,
   // or while the sheet is on its way out, would go back twice.
@@ -130,7 +137,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     if (!directRef.current) return leaveDemo();
     directRef.current = false;
     history.replaceState({ caseStudy: project.id }, "");
-    setDemoOpen(false);
+    setDemoState("closed");
   };
   const ask = () => {
     if (leavingRef.current) return; // Escape is still on its way out of the demo
@@ -184,7 +191,13 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
         <div ref={scrollRef} className="cs-scroll" role="region" aria-labelledby={titleId} tabIndex={0}>
           <ProjectCaseStudyContent project={project} copy={copy} titleId={titleId} onTryDemo={openDemo} />
         </div>
-        {demoOpen && project.demo ? <iframe
+        {demoState === "failed" ? <div className="cs-demo-frame cs-demo-error">
+          <span role="alert">{copy.caseStudy.demoLoadError}</span>
+          <button type="button" className="cs-demo-button" onClick={() => {
+            panelRef.current?.focus();
+            setDemoState("loading");
+          }}>{copy.chat.retryLabel}</button>
+        </div> : demoOpen && project.demo ? <iframe
           ref={demoRef}
           className="cs-demo-frame"
           src={project.demo.pageUrl}
@@ -195,9 +208,13 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
           inert
           onLoad={(event) => {
             const frame = event.currentTarget;
-            if (!frame.contentDocument) return; // the browser's own error page
+            // A browser error or a same-origin 404 can also fire load.
+            if (!frame.contentDocument?.querySelector("main.demo, main.page")) {
+              setDemoState("failed");
+              return;
+            }
             frame.inert = false;
-            demoLoadedRef.current = true;
+            setDemoState("ready");
             if (parked) frame.contentWindow?.postMessage("demo:pause", location.origin); // asked before it could hear the first one
             else if (document.activeElement === panelRef.current) frame.focus();
             // The demo is same-origin, so listen there too, unless the demo used Escape itself (Atreides closes its rules with it).
@@ -210,7 +227,8 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
             frame.contentWindow?.addEventListener("pagehide", () => {
               if (!frame.isConnected) return;
               frame.inert = true;
-              demoLoadedRef.current = false;
+              // Removing the iframe on Back can fire pagehide before it disconnects.
+              setDemoState((state) => state === "ready" ? "loading" : state);
               if (document.activeElement === frame || document.activeElement === document.body) panelRef.current?.focus();
             });
           }}

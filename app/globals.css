@@ -319,6 +319,7 @@ html:has(.case-study-sheet[open], .contact-dialog[open]) { background: color-mix
 .cs-panel.is-demo { width: min(1180px, 100%); height: min(860px, 100%); }
 .cs-panel.is-demo .cs-scroll, .cs-panel.is-demo .cs-footer { display: none; }
 .cs-demo-frame { flex: 1; min-height: 0; width: 100%; margin-top: 66px; display: block; border: 0; border-top: 1px solid var(--line); background: var(--canvas) center / min(560px, 70%) auto no-repeat; animation: cs-demo-arm .5s !important; }
+.cs-demo-error { display: grid; place-content: center; justify-items: center; gap: 14px; }
 /* Round like Close beside it, so it reads as a way back without a label. */
 .cs-demo-back { width: 38px; height: 38px; position: absolute; top: 14px; left: 22px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--clay-dark); background: var(--paper); box-shadow: var(--shadow-sm); cursor: pointer; }
 .cs-demo-back:hover { border-color: var(--line-strong); }
