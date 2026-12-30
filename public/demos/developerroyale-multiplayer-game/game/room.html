@@ -7,7 +7,6 @@
         <title>DEVOROYALE</title>
         <script src="replay.js"></script>
         <script src="pixi.min.js"></script>
-        <script>PIXI.TextureSource.defaultOptions.scaleMode = "nearest";</script>
         <style>
           html, body { margin: 0; overflow: hidden; }
           #playerCountDisplay {
@@ -28,7 +27,15 @@
         </style>
     </head>
     <body>
-        <script type="module" src="public/js/game.js"></script>
+        <script type="module">
+          // The replay supplies the local socket and clock. Never start the network client without it.
+          if (!window.__step || !window.PIXI) {
+            window.__failed = true;
+          } else {
+            PIXI.TextureSource.defaultOptions.scaleMode = "nearest";
+            import("./public/js/game.js").catch(() => { window.__failed = true; });
+          }
+        </script>
         <div id="playerCountDisplay" style="display:none">0/2 players in room</div>
     </body>
 </html>

@@ -34,7 +34,11 @@ ws.onmessage = (event) => {
     messageQueue.forEach(handleMessage);
     game.startLoop();
     messageQueue = [];
-})();
+})().catch((error) => {
+    // The parent replay owns the retry screen, including failures in Pixi's asset loader.
+    console.error(error);
+    window.__failed = true;
+});
 
 async function handleMessage(data) {
     if (data.type === 'roomFull') {

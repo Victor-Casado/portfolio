@@ -159,7 +159,7 @@ body { --blue: #2f8fb0; --purple: #8a4a9c; background: var(--canvas); overflow: 
   <div class="screen" id="screen"><div class="cap" id="cap"></div><div class="msg" id="load">Loading…</div><div class="msg" id="fail" role="alert" hidden>The game didn’t load.<button class="btn pri" onclick="location.reload()">Try again</button></div><div class="msg end" id="end" role="status" hidden><div><b>Victory Royale!</b></div><button class="btn pri" id="again">Watch again</button></div></div>
   <div class="ctl"><button class="pp" id="pp"></button><div class="chs" id="chs" role="group" aria-label="Moments"></div><button class="help"></button></div>
 </main>
-<script src="data.js" onerror="document.body.classList.remove('v-intro'); document.querySelector('.ctl').style.visibility = 'hidden'; document.getElementById('load').hidden = true; document.getElementById('fail').hidden = false"></script>
+<script src="data.js"></script>
 <script>
 // Fast clicks on one spot are one press. The next one counts only if the same button, with the same words or icon on it, is still under the
 // pointer: + and − take fast clicks, while Next, which turns into Bid on the spot, doesn't place a bid.
@@ -211,9 +211,21 @@ function journey(ms, draw) {
 
 const P = window.__DEVO, FLAT = window.__FLAT, $ = (s) => document.querySelector(s), RAF = FLAT ? FLAT.raf : requestAnimationFrame.bind(window);
 const ICON = { play: '<svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg>', pause: '<svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor"/></svg>' };
-const M = P.marks, CHS = P.show, LAST = CHS.length - 1, END = CHS[LAST][2];
+const M = P?.marks, CHS = P?.show ?? [], LAST = CHS.length - 1, END = CHS[LAST]?.[2];
 let frameEl = null, before = null, t = 0, mode = 'loading', go = false, last = 0, gen = 0;
 const win = () => { if (FLAT) return window; try { return frameEl && frameEl.contentWindow.document && frameEl.contentWindow; } catch { return null; } };
+
+function fail() {
+  mode = 'failed';
+  frameEl?.remove();
+  before?.remove();
+  document.body.classList.remove('v-intro', 'again');
+  $('main').inert = false;
+  document.body.classList.add('wait');
+  $('.ctl').style.visibility = 'hidden';
+  $('#load').hidden = true;
+  $('#fail').hidden = false;
+}
 
 // Going forward runs the match quickly up to that point. Going back starts the game afresh first.
 async function seek(to, play) {
@@ -223,8 +235,27 @@ async function seek(to, play) {
   if (to < t || !win() || !win().__game) {
     if (FLAT && t > 0) { parent.postMessage({ again: to }, '*'); return; }
     mode = 'loading'; document.body.classList.add(before || frameEl ? 'again' : 'wait'); $('#load').hidden = false; t = 0;
-    if (!FLAT) { if (before && frameEl) frameEl.remove(); else before = frameEl; frameEl = document.createElement('iframe'); frameEl.title = 'The match'; frameEl.tabIndex = -1; frameEl.src = 'game/room.html'; $('#screen').prepend(frameEl); draw(); await new Promise((r) => { frameEl.onload = r; fetch(frameEl.src).then((x) => x.ok || r(), r); }); } // Safari and Firefox don't always say when a frame can't load
-    while (my === gen && !(win() && win().__game && win().__wsReady)) { const w = win(); if (!w || w.__failed || !w.__step) { document.body.classList.remove('v-intro'); $('main').inert = false; document.body.classList.add('wait'); $('.ctl').style.visibility = 'hidden'; $('#load').hidden = true; $('#fail').hidden = false; mode = 'failed'; return; } await new Promise((r) => setTimeout(r, 30)); }
+    let loaded = Boolean(FLAT);
+    if (!FLAT) {
+      if (before && frameEl) frameEl.remove(); else before = frameEl;
+      frameEl = document.createElement('iframe');
+      frameEl.title = 'The match';
+      frameEl.tabIndex = -1;
+      frameEl.onload = () => { loaded = true; };
+      frameEl.src = 'game/room.html';
+      $('#screen').prepend(frameEl);
+      draw();
+    }
+    // Only the game frame can report readiness. A failed navigation may never fire
+    // load, and the game's textures can still be loading after that event.
+    const deadline = performance.now() + 20000;
+    while (my === gen) {
+      const w = win();
+      if (w?.__failed || (loaded && !w?.__step)) return fail();
+      if (w?.__step && w.__game && w.__wsReady) break;
+      if (performance.now() >= deadline) return fail();
+      await new Promise((r) => setTimeout(r, 50));
+    }
     if (my !== gen) return;
   }
   mode = 'seek';
@@ -252,10 +283,11 @@ $('#again').onclick = () => seek(1, true);
 const resume = () => { if (mode === 'pause') { mode = 'play'; last = 0; } else go = true; draw(); }, hold = () => { if (mode === 'play') mode = 'pause'; else if (mode !== 'done') go = false; draw(); };
 // The match waits while the opening pictures are up, and while the site hides the demo for a question. Then it goes on, if it was playing.
 let held = false; const park = () => { held ||= mode === 'play' || (go && (mode === 'loading' || mode === 'seek')); hold(); }, unpark = () => { if (held && !document.body.classList.contains('v-intro')) { held = false; resume(); } };
-addEventListener('message', (e) => { if (e.origin !== location.origin) return; if (e.data === 'demo:pause') park(); if (e.data === 'demo:resume') unpark(); });
+addEventListener('message', (e) => { if (mode === 'failed' || e.origin !== location.origin) return; if (e.data === 'demo:pause') park(); if (e.data === 'demo:resume') unpark(); });
 const START = FLAT && FLAT.at != null ? FLAT.at : null;
 const pxi = (c, x, y) => `<i class="px ${c}" style="left: ${x}px; top: ${y}px"></i>`, hero = '<span class="run"><i class="shade"></i><span class="hop"><i class="px guy blue-r"></i><i class="px gun"></i><span class="bar"><i></i></span></span></span>';
-if (START == null) { intro({
+if (!P) fail();
+else if (START == null) { intro({
   steps: [
     [`<span class="sc">${pxi('bush b5', -52, -42)}${pxi('g1', 96, 22)}${pxi('g3', 236, 160)}<i class="shade" style="left: 154px; top: 141px; width: 62px"></i><i class="px chest"></i>${hero}</span>`, 'Grab a gun'],
     [`<span class="sc">${pxi('bush b1', 118, -20)}${pxi('g3', 20, 34)}${pxi('g1', 128, 168)}<span class="foe"><i class="shade"></i><i class="px guy purple-l"></i><i class="px gun"></i><span class="bar"><i></i></span></span>${'<i class="px bul"></i>'.repeat(5)}${hero}</span>`, 'Shoot the other player'],
@@ -277,7 +309,7 @@ if (START == null) { intro({
     bits.forEach((b, k) => { const u = Math.max(0, Math.min(1, (t - 6350 - (k * .618 % 1) * 500) / 900)), low = 168 + (k * 13) % 24; b.style.visibility = u > 0 ? '' : 'hidden'; b.style.transform = `translate(${(k * 97) % 296 + 14 * Math.sin(u * 7 + k)}px, ${-20 + u * (low + 20)}px) rotate(${u * 420 + k * 40}deg)`; }); // it stays on the grass
   });
 } else { document.body.classList.remove('v-intro'); for (const h of document.querySelectorAll('.help')) h.remove(); }
-draw(); RAF(frame); if (P) seek(START ?? 1, START != null);
+if (P) { draw(); RAF(frame); seek(START ?? 1, START != null); }
 </script>
 </body>
 </html>

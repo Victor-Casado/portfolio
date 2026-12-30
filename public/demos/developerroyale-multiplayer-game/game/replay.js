@@ -58,5 +58,13 @@
   };
   window.__reframe = () => { cam = null; };
   // The game's own resize waits for the next step, which a paused match doesn't take.
-  window.addEventListener('resize', () => { if (!hooked) return; const g = window.__game; g.app.resize(); cam = null; after(g); g.app.render(); });
+  window.addEventListener('resize', () => {
+    if (!hooked) return;
+    const g = window.__game;
+    g.app.resize();
+    g.localPlayer?.inventoryUI(); // Slot positions are relative to the viewport, even while paused.
+    cam = null;
+    after(g);
+    g.app.render();
+  });
 })();
