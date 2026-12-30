@@ -183,18 +183,17 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   // even after another project has been opened and closed.
   const [parked, setParked] = useState<Sheet | null>(null);
   const sheetIdRef = useRef(0);
-  function openProject(project: Project, startInDemo = false) {
+  // A parked project comes back where it was, unless one view is asked for: ▶ on one parked at its text starts its demo,
+  // and "Open case study" shows the text while a parked demo keeps its place behind the chip.
+  function openProject(project: Project, view?: "demo" | "text") {
     const parkedCopy = parkedRef.current?.project.id === project.id ? parkedRef.current : null;
-    // A parked project comes back where it was. Only ▶ on one parked at its text starts its demo.
-    const comesBack = parkedCopy && (parkedCopy.askedFromDemo || !startInDemo);
+    const demoWaits = view === "text" && parkedCopy?.askedFromDemo;
+    const comesBack = parkedCopy && !demoWaits && (parkedCopy.askedFromDemo || view !== "demo");
+    const startInDemo = view === "demo";
     setSheet(comesBack ? { ...parkedCopy, startInDemo } : { id: ++sheetIdRef.current, project, startInDemo });
-    if (parkedCopy) setParked(null);
+    if (parkedCopy && !demoWaits) setParked(null);
   }
-  // "Open case study" shows the text. A demo parked from the same project keeps its place behind the chip.
-  function openCaseStudy(project: Project) {
-    if (parkedRef.current?.project.id === project.id && parkedRef.current.askedFromDemo) setSheet({ id: ++sheetIdRef.current, project, startInDemo: false });
-    else openProject(project);
-  }
+  const demoWaitsFor = (entry: Sheet) => Boolean(parked?.askedFromDemo && entry !== parked && entry.project.id === parked.project.id);
   // A sheet in view: an answer that arrives late doesn't replace the one the visitor went back to.
   const sheetShownRef = useRef(false);
   const parkedRef = useRef<Sheet | null>(null);
@@ -238,7 +237,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     homeCopy: portfolio.copy.home,
     openDemo: (projectId) => {
       const project = projects.get(projectId);
-      if (project) openProject(project, true);
+      if (project) openProject(project, "demo");
     },
     openContact: () => contactDialogRef.current?.showModal(),
   }), [projects, portfolio.experience, portfolio.profile, portfolio.copy.home, copy]);
@@ -280,7 +279,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     const reopen = () => {
       const state = history.state as { caseStudy?: string; demo?: boolean } | null;
       const project = state?.caseStudy ? projects.get(state.caseStudy) : undefined;
-      if (project && !sheetShownRef.current) openProject(project, Boolean(state?.demo && project.demo));
+      if (project && !sheetShownRef.current) openProject(project, state?.demo && project.demo ? "demo" : "text");
     };
     queueMicrotask(reopen);
     window.addEventListener("popstate", reopen);
@@ -332,7 +331,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     actionRef.current = (action) => {
       if (action.name === OPEN_CASE_STUDY_ACTION) {
         const project = projects.get(String(action.context.projectId ?? ""));
-        if (project) openCaseStudy(project);
+        if (project) openProject(project, "text");
         return;
       }
       if (action.name === ASSESS_ROLE_FIT_ACTION) {
@@ -454,7 +453,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
 
       const selectedProject = result.openProjectId && result.openProjectId !== closedProjectId ? projects.get(result.openProjectId) : undefined;
       // Opening it would interrupt a visitor typing their next question, or cover the case study they went back to. The card still links to it.
-      if (selectedProject && !sheetShownRef.current && !composerRef.current?.value.trim()) openProject(selectedProject);
+      if (selectedProject && !sheetShownRef.current && !composerRef.current?.value.trim()) openProject(selectedProject, "text");
       if (!result.surface || !loaded) return;
 
       if (!runtime) setRuntime(loaded);
@@ -584,7 +583,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
                 <h2 id="chat-featured-title" className="sr-only">{copy.featuredLabel}</h2>
                 <div className="chat-featured-grid">
                   {portfolio.projects.map((project) => (
-                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => openCaseStudy(project)} picture />
+                    <CompactProjectCard key={project.id} project={project} openLabel={copy.openCaseStudyLabel} onOpen={() => openProject(project, "text")} picture />
                   ))}
                 </div>
               </section>
@@ -668,9 +667,12 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
         parked={entry === parked}
         answering={loading}
         startInDemo={entry.startInDemo}
+        onResumeDemo={demoWaitsFor(entry) ? () => openProject(entry.project) : undefined}
         onAsk={(project, askedFromDemo) => {
-          setParked({ ...entry, askedFromDemo, startInDemo: false });
-          setSheet(null);
+          if (!demoWaitsFor(entry)) {
+            setParked({ ...entry, askedFromDemo, startInDemo: false });
+            setSheet(null);
+          }
           const prompt = formatCopy(portfolio.copy.caseStudy.askPrompt, { project: project.title });
           void sendMessage(prompt, prompt, project.id);
           keepFocusInChat();

@@ -19,9 +19,11 @@ type ProjectCaseStudyDialogProps = {
   answering?: boolean;
   /** Opens straight into the demo, as the ▶ on a chat card does. */
   startInDemo?: boolean;
+  /** Set on the text while this project's demo waits behind the chip: brings that demo back instead of starting another. */
+  onResumeDemo?: () => void;
 };
 
-export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked = false, answering = false, startInDemo = false }: ProjectCaseStudyDialogProps) {
+export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked = false, answering = false, startInDemo = false, onResumeDemo }: ProjectCaseStudyDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -41,7 +43,11 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   // The demo widens the sheet and covers the text, which stays mounted so its scroll position survives.
   const [demoOpen, setDemoOpen] = useState(startInDemo && Boolean(project.demo));
   const demoOpenRef = useRef(demoOpen);
-  useEffect(() => { demoOpenRef.current = demoOpen; });
+  const onResumeDemoRef = useRef(onResumeDemo);
+  useEffect(() => {
+    demoOpenRef.current = demoOpen;
+    onResumeDemoRef.current = onResumeDemo;
+  });
   // Opened straight into the demo from a chat card: one history step, so Back returns to the chat.
   // A reload reopens the sheet on its own history step, so it keeps whichever kind that step was.
   const directRef = useRef(demoOpen && (history.state?.caseStudy !== project.id || Boolean(history.state.direct)));
@@ -68,6 +74,8 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     else scrollRef.current?.focus();
     // A parked demo reopened by a card's ▶ goes back to the chat too, however it was first opened.
     if (startInDemo && history.state?.caseStudy !== project.id) directRef.current = true;
+    // Brought back from its own text, or by the browser's Forward: that step says which kind it is.
+    if (history.state?.caseStudy === project.id) directRef.current = Boolean(history.state.direct);
     // History steps of their own let Back leave the demo, then close the sheet, instead of leaving the site.
     if (directRef.current && demoOpenRef.current) {
       if (history.state?.caseStudy !== project.id) history.pushState({ caseStudy: project.id, demo: true, direct: true }, "");
@@ -78,7 +86,8 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
     const onPopState = () => {
       leavingRef.current = false;
       if (history.state?.caseStudy === project.id) {
-        setDemoOpen(Boolean(history.state.demo));
+        if (history.state.demo && onResumeDemoRef.current) onResumeDemoRef.current();
+        else setDemoOpen(Boolean(history.state.demo));
         return;
       }
       poppedRef.current = true;
@@ -105,12 +114,14 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
 
   const closeDialog = () => dialogRef.current?.close();
   const openDemo = () => {
+    if (onResumeDemo) return onResumeDemo();
     history.pushState({ caseStudy: project.id, demo: true }, "");
     setDemoOpen(true);
   };
-  // Escape leaves the demo the way the browser's Back does. One step at a time: a second press before the first lands would go back twice.
+  // Escape leaves the demo the way the browser's Back does. One step at a time: a second press before the first lands,
+  // or while the sheet is on its way out, would go back twice.
   const leaveDemo = () => {
-    if (leavingRef.current) return;
+    if (leavingRef.current || poppedRef.current) return;
     leavingRef.current = true;
     history.back();
   };
@@ -123,7 +134,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   };
   const ask = () => {
     if (leavingRef.current) return; // Escape is still on its way out of the demo
-    parkingRef.current = true;
+    parkingRef.current = !onResumeDemo; // with its demo already waiting, the text just closes
     // A replay would keep running while hidden; the demo pauses itself on this message.
     demoRef.current?.contentWindow?.postMessage("demo:pause", location.origin);
     demoScrollRef.current = [...demoRef.current?.contentDocument?.querySelectorAll("*") ?? []].filter((element) => element.scrollTop).map((element) => [element, element.scrollTop]);
@@ -187,10 +198,13 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
             if (!frame.contentDocument) return; // the browser's own error page
             frame.inert = false;
             demoLoadedRef.current = true;
-            if (document.activeElement === panelRef.current) frame.focus();
+            if (parked) frame.contentWindow?.postMessage("demo:pause", location.origin); // asked before it could hear the first one
+            else if (document.activeElement === panelRef.current) frame.focus();
             // The demo is same-origin, so listen there too, unless the demo used Escape itself (Atreides closes its rules with it).
             frame.contentWindow?.addEventListener("keydown", (key) => {
-              if (key.key === "Escape" && !key.defaultPrevented) leaveDemo();
+              if (key.key !== "Escape" || key.defaultPrevented) return;
+              panelRef.current?.focus(); // the next press belongs to the page: Safari's engine can crash on a key in a frame being removed
+              leaveDemo();
             });
             // "Try again" inside a demo loads it over.
             frame.contentWindow?.addEventListener("pagehide", () => {
