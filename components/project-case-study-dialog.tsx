@@ -47,9 +47,12 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   // the frame in this history entry, so Back still leaves the demo in one step.
   useEffect(() => {
     if (demoState !== "loading") return;
-    const timer = window.setTimeout(() => setDemoState("failed"), 20000);
+    const timer = window.setTimeout(() => {
+      setDemoState("failed");
+      track("demo_failed", { project_id: project.id, reason: "frame_timeout" });
+    }, 20000);
     return () => window.clearTimeout(timer);
-  }, [demoState]);
+  }, [demoState, project.id]);
   const demoOpenRef = useRef(demoOpen);
   const onResumeDemoRef = useRef(onResumeDemo);
   useEffect(() => {
@@ -218,6 +221,7 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
             // A browser error or a same-origin 404 can also fire load.
             if (!frame.contentDocument?.querySelector("main.demo, main.page")) {
               setDemoState("failed");
+              track("demo_failed", { project_id: project.id, reason: "frame_load" });
               return;
             }
             frame.inert = false;

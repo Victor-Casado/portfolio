@@ -222,7 +222,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
   const messagesRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const contactDialogRef = useRef<HTMLDialogElement>(null);
-  const requestRef = useRef<{ controller: AbortController; turnId: string } | null>(null);
+  const requestRef = useRef<{ controller: AbortController; turnId: string; answered: boolean } | null>(null);
   const restoredDraftRef = useRef<string | null>(null);
   const projects = useMemo(() => new Map(portfolio.projects.map((project) => [project.id, project])), [portfolio.projects]);
   // A2UI actions from rendered surfaces arrive here. The ref lets the
@@ -256,14 +256,16 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     });
     // Closing or reloading the page skips the cleanup below.
     const onPageHide = () => {
-      if (requestRef.current) track("chat_cancelled", { turn_id: requestRef.current.turnId }, true);
+      const request = requestRef.current;
+      if (request && !request.answered) track("chat_cancelled", { turn_id: request.turnId }, true);
     };
     window.addEventListener("pagehide", onPageHide);
     return () => {
       mounted = false;
       window.removeEventListener("pagehide", onPageHide);
-      if (requestRef.current) track("chat_cancelled", { turn_id: requestRef.current.turnId });
-      requestRef.current?.controller.abort();
+      const request = requestRef.current;
+      if (request && !request.answered) track("chat_cancelled", { turn_id: request.turnId });
+      request?.controller.abort();
       requestRef.current = null;
     };
   }, [maxMessageLength]);
@@ -410,7 +412,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
     }
     const controller = new AbortController();
     const turnId = crypto.randomUUID();
-    requestRef.current = { controller, turnId };
+    requestRef.current = { controller, turnId, answered: false };
     const baseMessages = retryEntryId
       ? messages.filter((entry) => entry.id !== retryEntryId)
       : messages.filter((entry) => !(entry.failed && entry.content === displayMessage));
@@ -459,6 +461,7 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (!response.ok) throw new Error(`Chat request failed (${response.status})`);
       const result = (await response.json()) as ChatResponse;
       if (requestRef.current?.controller !== controller) return;
+      requestRef.current.answered = true;
       track("chat_answered", {
         turn_id: turnId,
         answer: result.message,

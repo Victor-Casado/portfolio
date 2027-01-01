@@ -353,7 +353,7 @@ self.onmessage = (e) => { const { id, type, data } = e.data; let r;
   const url = URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(engine)});\n`, glue], { type: 'text/javascript' }));
   const w = worker = new Worker(url);
   w.onmessage = (e) => { const { id, r } = e.data, f = rpcs.get(id); if (!f) return; rpcs.delete(id);
-    if (id && r.error) { console.error(r.error); S.phase = 'failed'; } else f(r); };
+    if (id && r.error) { console.error(r.error); fail('worker_request'); } else f(r); };
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20000);
   wordsReady = new Promise((res, rej) => {
@@ -372,6 +372,10 @@ self.onmessage = (e) => { const { id, type, data } = e.data; let r;
 
 // ---------- the match ----------
 let S;
+function fail(reason) {
+  S.phase = 'failed';
+  document.body.dataset.demoFailure = reason;
+}
 // The match's clock stops while the visitor asks the chat about it or looks at the pictures again, so a reveal waits for them.
 let parked = false, pausedAt = 0, away = 0;
 const now = () => (pausedAt || performance.now()) - away;
@@ -386,8 +390,9 @@ function clock() {
 }
 async function start(seed) {
   const g = ++gen; played = true;
+  delete document.body.dataset.demoFailure;
   S = { seed, phase: 'load', round: 0, open: null, hint: null, snap: null, prev: null, bid: 0, out: null, r0: 0, shown: [], pay: null, yourBest: null, before: null, early: [], history: [], say: '', busy: false, endAt: 0 };
-  try { await wordsReady; } catch { if (g === gen) S.phase = 'failed'; return; }
+  try { await wordsReady; } catch { if (g === gen) fail('worker_startup'); return; }
   if (g !== gen) return;
   const r = await call('init', { seed, letters: ROUNDS });
   S.snap = r.snap; S.yourBest = r.yourBest; S.early = hold(r.words);

@@ -61,6 +61,14 @@ export function trackDemo(document: Document, projectId: string) {
   const fail = (error: unknown) => void analytics.then((client) => client?.captureException(error, { project_id: projectId }));
   document.defaultView?.addEventListener("error", (event) => fail(event.error ?? event.message));
   document.defaultView?.addEventListener("unhandledrejection", (event) => fail(event.reason));
+  // A demo can show Try again before the iframe's load event attaches analytics.
+  const reportFailure = () => {
+    const reason = document.body.dataset.demoFailure;
+    if (reason) track("demo_failed", { project_id: projectId, reason });
+  };
+  reportFailure();
+  const failures = new MutationObserver(reportFailure);
+  failures.observe(document.body, { attributes: true, attributeFilter: ["data-demo-failure"] });
   // Read before the Scrabble bot handles the key, which can change all three.
   let intro = false, ready = false, bidding = false;
   if (bid) document.defaultView?.addEventListener("keydown", () => {
