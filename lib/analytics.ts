@@ -59,8 +59,25 @@ export function trackDemo(document: Document, projectId: string) {
     void analytics.then((client) => client?.markUserActivity("demo_key"));
   }, true);
   const fail = (error: unknown) => void analytics.then((client) => client?.captureException(error, { project_id: projectId }));
-  document.defaultView?.addEventListener("error", (event) => fail(event.error ?? event.message));
-  document.defaultView?.addEventListener("unhandledrejection", (event) => fail(event.reason));
+  const onError = (event: ErrorEvent) => fail(event.error ?? event.message);
+  const onUnhandledRejection = (event: PromiseRejectionEvent) => fail(event.reason);
+  const trackErrors = (view: Window | null) => {
+    view?.addEventListener("error", onError);
+    view?.addEventListener("unhandledrejection", onUnhandledRejection);
+  };
+  trackErrors(document.defaultView);
+  // DeveloperRoyale recreates its same-origin match frame when seeking backwards.
+  const gameScreen = document.getElementById("screen");
+  if (gameScreen) {
+    // Stable handlers avoid adding another listener if the initial blank frame
+    // and its first same-origin navigation share a window.
+    const trackMatch = (frame: HTMLIFrameElement) => trackErrors(frame.contentDocument?.defaultView ?? null);
+    gameScreen.querySelectorAll("iframe").forEach(trackMatch);
+    gameScreen.addEventListener("load", (event) => {
+      const target = event.target as Element | null;
+      if (target?.localName === "iframe") trackMatch(target as HTMLIFrameElement);
+    }, true);
+  }
   // A demo can show Try again before the iframe's load event attaches analytics.
   const reportFailure = () => {
     const reason = document.body.dataset.demoFailure;

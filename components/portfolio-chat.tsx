@@ -493,8 +493,9 @@ export function PortfolioChat({ portfolio, maxMessageLength }: PortfolioChatProp
       if (!runtime) setRuntime(loaded);
       const target = processor ?? loaded.createPortfolioProcessor((action) => actionRef.current(action));
       if (!processor) setProcessor(target);
-      if (target.process(result.surface.messages)) track("chat_cards_loaded", { turn_id: turnId, cards: result.cardIds, role_form: result.hasRoleForm });
-      else track("chat_cards_failed", { turn_id: turnId, reason: "processing" });
+      target.process(result.surface.messages);
+      if (!target.hasSurface(result.surface.surfaceId)) throw new Error("Missing chat surface");
+      track("chat_cards_loaded", { turn_id: turnId, cards: result.cardIds, role_form: result.hasRoleForm });
       setMessages([...turn, {
         ...reply,
         surfaceId: result.surface.surfaceId,

@@ -9,8 +9,7 @@ import { A2uiSurface, type ReactComponentImplementation } from "@a2ui/react/v0_9
 import { PortfolioA2uiContext, portfolioCatalog, type PortfolioA2uiEnvironment } from "./portfolio-catalog";
 
 export type PortfolioA2uiProcessor = {
-  /** False when a message was rejected. The library reports those instead of throwing. */
-  process(messages: A2uiMessage[]): boolean;
+  process(messages: A2uiMessage[]): void;
   hasSurface(surfaceId: string): boolean;
   dispose(): void;
   /** Internal: used by AnswerSurface. */
@@ -18,20 +17,12 @@ export type PortfolioA2uiProcessor = {
 };
 
 export function createPortfolioProcessor(onAction: (action: ActionPayload) => void): PortfolioA2uiProcessor {
-  let accepted = true;
   const inner = new MessageProcessor<ReactComponentImplementation>([portfolioCatalog], onAction, {
-    errorHandler: (error) => {
-      accepted = false;
-      console.warn("[a2ui]", error);
-    },
+    errorHandler: (error) => console.warn("[a2ui]", error),
   });
   return {
     inner,
-    process: (messages) => {
-      accepted = true;
-      inner.processMessages(messages);
-      return accepted;
-    },
+    process: (messages) => inner.processMessages(messages),
     hasSurface: (surfaceId) => Boolean(inner.model.getSurface(surfaceId)),
     dispose: () => inner.dispose(),
   };

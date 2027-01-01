@@ -271,6 +271,7 @@ body { background: var(--canvas); overflow: hidden; font-size: 14px; line-height
 <script src="atreides/engine.js"></script>
 <script>
 if (!window.AtreidesGame) {
+  document.body.dataset.demoFailure = 'engine_load';
   document.body.className = '';
   document.getElementById('help').remove();
   document.getElementById('game').innerHTML = '<div class="mid"><p class="cap" role="alert">The game didn’t load.</p><div class="acts"><button class="btn pri main" onclick="location.reload()">Try again</button></div></div>';
