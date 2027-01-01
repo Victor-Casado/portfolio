@@ -215,8 +215,9 @@ const M = P?.marks, CHS = P?.show ?? [], LAST = CHS.length - 1, END = CHS[LAST]?
 let frameEl = null, before = null, t = 0, mode = 'loading', go = false, last = 0, gen = 0;
 const win = () => { if (FLAT) return window; try { return frameEl && frameEl.contentWindow.document && frameEl.contentWindow; } catch { return null; } };
 
-function fail() {
+function fail(reason) {
   mode = 'failed';
+  document.body.dataset.demoFailure = reason;
   frameEl?.remove();
   before?.remove();
   document.body.classList.remove('v-intro', 'again');
@@ -251,9 +252,9 @@ async function seek(to, play) {
     const deadline = performance.now() + 20000;
     while (my === gen) {
       const w = win();
-      if (w?.__failed || (loaded && !w?.__step)) return fail();
+      if (w?.__failed || (loaded && !w?.__step)) return fail('game_load');
       if (w?.__step && w.__game && w.__wsReady) break;
-      if (performance.now() >= deadline) return fail();
+      if (performance.now() >= deadline) return fail('game_timeout');
       await new Promise((r) => setTimeout(r, 50));
     }
     if (my !== gen) return;
@@ -286,7 +287,7 @@ let held = false; const park = () => { held ||= mode === 'play' || (go && (mode 
 addEventListener('message', (e) => { if (mode === 'failed' || e.origin !== location.origin) return; if (e.data === 'demo:pause') park(); if (e.data === 'demo:resume') unpark(); });
 const START = FLAT && FLAT.at != null ? FLAT.at : null;
 const pxi = (c, x, y) => `<i class="px ${c}" style="left: ${x}px; top: ${y}px"></i>`, hero = '<span class="run"><i class="shade"></i><span class="hop"><i class="px guy blue-r"></i><i class="px gun"></i><span class="bar"><i></i></span></span></span>';
-if (!P) fail();
+if (!P) fail('match_data');
 else if (START == null) { intro({
   steps: [
     [`<span class="sc">${pxi('bush b5', -52, -42)}${pxi('g1', 96, 22)}${pxi('g3', 236, 160)}<i class="shade" style="left: 154px; top: 141px; width: 62px"></i><i class="px chest"></i>${hero}</span>`, 'Grab a gun'],

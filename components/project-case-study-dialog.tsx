@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { track, trackDemo } from "@/lib/analytics";
 import { formatCopy } from "@/lib/portfolio/copy";
 import type { Project, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Message, Play } from "./icons";
@@ -46,15 +47,24 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
   // the frame in this history entry, so Back still leaves the demo in one step.
   useEffect(() => {
     if (demoState !== "loading") return;
-    const timer = window.setTimeout(() => setDemoState("failed"), 20000);
+    const timer = window.setTimeout(() => {
+      setDemoState("failed");
+      track("demo_failed", { project_id: project.id, reason: "frame_timeout" });
+    }, 20000);
     return () => window.clearTimeout(timer);
-  }, [demoState]);
+  }, [demoState, project.id]);
   const demoOpenRef = useRef(demoOpen);
   const onResumeDemoRef = useRef(onResumeDemo);
   useEffect(() => {
     demoOpenRef.current = demoOpen;
     onResumeDemoRef.current = onResumeDemo;
   });
+  const lastView = useRef<string | null>(null);
+  useEffect(() => {
+    const view = parked ? null : demoOpen ? "demo_opened" : "case_study_opened";
+    if (view && view !== lastView.current) track(view, { project_id: project.id });
+    lastView.current = view;
+  }, [demoOpen, parked, project.id]);
   // Opened straight into the demo from a chat card: one history step, so Back returns to the chat.
   // A reload reopens the sheet on its own history step, so it keeps whichever kind that step was.
   const directRef = useRef(demoOpen && (history.state?.caseStudy !== project.id || Boolean(history.state.direct)));
@@ -211,10 +221,12 @@ export function ProjectCaseStudyDialog({ project, copy, onClose, onAsk, parked =
             // A browser error or a same-origin 404 can also fire load.
             if (!frame.contentDocument?.querySelector("main.demo, main.page")) {
               setDemoState("failed");
+              track("demo_failed", { project_id: project.id, reason: "frame_load" });
               return;
             }
             frame.inert = false;
             setDemoState("ready");
+            trackDemo(frame.contentDocument, project.id);
             if (parked) frame.contentWindow?.postMessage("demo:pause", location.origin); // asked before it could hear the first one
             else if (document.activeElement === panelRef.current) frame.focus();
             // The demo is same-origin, so listen there too, unless the demo used Escape itself (Atreides closes its rules with it).

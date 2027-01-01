@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
 import { formatFullPhone, phoneHref } from "@/lib/portfolio/format";
 import type { Profile, SiteCopy } from "@/lib/portfolio/schema";
 import { ArrowUpRight, Mail, Phone } from "./icons";
@@ -73,6 +74,12 @@ export function ContactDetails({ profile, copy }: ContactProps) {
   </dl>;
 }
 
+export function openContactDialog(dialog: HTMLDialogElement | null) {
+  if (!dialog || dialog.open) return;
+  dialog.showModal();
+  track("contact_opened");
+}
+
 export function ContactButton({ profile, copy, className, dialogRef: sharedRef, onClose, children }: ContactButtonProps) {
   const ownRef = useRef<HTMLDialogElement>(null);
   const dialogRef = sharedRef ?? ownRef;
@@ -84,7 +91,7 @@ export function ContactButton({ profile, copy, className, dialogRef: sharedRef, 
   const close = () => dialogRef.current?.close();
 
   return <>
-    <button type="button" className={className} onClick={() => dialogRef.current?.showModal()}>
+    <button type="button" className={className} onClick={() => openContactDialog(dialogRef.current)}>
       {children}
     </button>
     <dialog

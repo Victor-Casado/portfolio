@@ -445,7 +445,7 @@ function strip(i, t, trip) {
   if (x > x0 - .35 && x < 1.85 + pad) { ctx.save(); ctx.setTransform(1, 0, 0, 1, -x0 * R, -y0 * R);
     if (trip.moving(STOPS) && t < 2200) { const s = .15, fov = D.robot.sonarFov * 1.6, len = .42 + .07 * Math.sin(t / 130); for (const sy of [.1, -.1]) { const g = ctx.createRadialGradient((x + s) * R, (y + sy) * R, 0, (x + s) * R, (y + sy) * R, len * R); g.addColorStop(0, 'rgba(89,102,74,.42)'); g.addColorStop(1, 'rgba(89,102,74,.03)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo((x + s) * R, (y + sy) * R); ctx.arc((x + s) * R, (y + sy) * R, len * R, -fov, fov); ctx.fill(); } }
     const P = D.world.pedestal; D.world.pedestal = { ...P, x: i === 1 ? .75 : 99, y: .5 }; otv(blow ? t : 0, { x, y, th, contact: false }); D.world.pedestal = P; if (i === 1 && Math.abs(x - .75) < .3) wicks(t, true); ctx.restore(); }
-  const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(1, 0, 0, -1, 0, c.height); g.drawImage(off, 0, 0, w * R, h * R, 0, 0, c.width, c.height);
+  const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#f1e9dc'; g.fillRect(0, 0, c.width, c.height); g.setTransform(1, 0, 0, -1, 0, c.height); g.drawImage(off, 0, 0, w * R, h * R, 0, 0, c.width, c.height);
 }
 document.fonts.ready.then(() => {
   let ran = false; // whether ? stopped a run
